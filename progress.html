@@ -37,7 +37,7 @@
 <script>
 (() => {
   const { $, esc, store } = WL;
-  const KINDS = { cards: '🃏 cards', quiz: '🔤 quiz', phrases: '✍️ phrases', listen: '👂 listening', read: '📖 stories', kids: '🎈 games' };
+  const KINDS = { cards: '🃏 cards', quiz: '🔤 quiz', phrases: '✍️ phrases', kids: '🎈 games' };
 
   function days(n) { const out = []; const t = new Date(); for (let i = n - 1; i >= 0; i--) { const d = new Date(t); d.setDate(t.getDate() - i); out.push(d); } return out; }
   const total = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
@@ -96,52 +96,7 @@
           ${p.nPile ? `<span>📌 ${p.nPile} to practise</span>` : ''}
         </div></div>`).join('') : '<div class="empty-state">No one yet. Add people in Cards or Quiz, and kids in 🎈 Kids.</div>'}
       <p class="muted">Squares show how much each person practised each day (darker = more). Every card, quiz answer, phrase and kids' game answer counts.
-      Progress lives on each phone, so this shows who practised on <b>this</b> phone. Use <b>Combine</b> below to bring another phone's progress in.</p>
-      <h2>💾 Backup &amp; combine phones</h2>
-      <div class="card">
-        <p style="margin-top:0">One file with everything on this phone: progress, streaks, practice piles, stickers, settings, the word list${''}, and optionally pictures and voices.</p>
-        <label class="chk"><input type="checkbox" id="bkPics" checked> Include pictures</label>
-        <label class="chk" style="margin-left:10px"><input type="checkbox" id="bkVoices" checked> Include voices</label>
-        <div class="row" style="margin-top:10px"><button class="primary" id="bkSave">Save backup file</button><button id="bkLoad">Load a backup…</button></div>
-        <input type="file" id="bkFile" accept=".json,application/json" hidden>
-        <p class="muted" style="margin-bottom:0"><b>Combine</b> adds another phone's progress to this one (nothing here is lost).
-        <b>Replace</b> makes this phone an exact copy of the backup. To see everyone on one phone: save a backup on the other phone, send it over, and Combine.</p>
-      </div>`;
-    bindBackup();
-  }
-  function bindBackup() {
-    $('#bkSave').onclick = async () => {
-      $('#bkSave').disabled = true; $('#bkSave').textContent = 'Saving…';
-      try {
-        const b = await WL.backupExport({ pictures: $('#bkPics').checked, voices: $('#bkVoices').checked });
-        const name = `family-language-backup-${WL.day()}-${String(WL.me()).replace(/[^\p{L}\p{N}]+/gu, '')}.json`;
-        WL.download(name, JSON.stringify(b), 'application/json');
-        WL.toast('Backup saved');
-      } catch (e) { WL.toast('Could not save: ' + e.message); }
-      $('#bkSave').disabled = false; $('#bkSave').textContent = 'Save backup file';
-    };
-    $('#bkLoad').onclick = () => $('#bkFile').click();
-    $('#bkFile').onchange = async e => {
-      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-      let b; try { b = JSON.parse(await f.text()); if (b.app !== 'family-language') throw 0; } catch { return WL.toast('That isn\'t a Family Language backup'); }
-      const d = document.createElement('dialog');
-      d.innerHTML = `<h3 style="margin-top:0">Load backup</h3>
-        <p>From ${esc(new Date(b.made).toLocaleString())}${b.pictures ? ` · ${Object.keys(b.pictures).length} pictures` : ''}${b.voices ? ` · ${Object.keys(b.voices).length} voices` : ''}</p>
-        <button class="primary" data-m="combine" style="width:100%; padding:12px; margin-bottom:8px">➕ Combine with this phone</button>
-        <button data-m="replace" style="width:100%; padding:12px; margin-bottom:8px">♻️ Replace this phone</button>
-        <button data-m="" style="width:100%">Cancel</button>`;
-      document.body.appendChild(d); d.showModal();
-      d.querySelectorAll('[data-m]').forEach(btn => btn.onclick = async () => {
-        const mode = btn.dataset.m; d.close(); d.remove();
-        if (!mode) return;
-        if (mode === 'replace' && !(await WL.grownUp('Replace everything on this phone'))) return;
-        try {
-          const n = await WL.backupRestore(b, mode);
-          WL.toast(`${mode === 'replace' ? 'Replaced' : 'Combined'}${n.pictures ? ` · ${n.pictures} pictures` : ''}${n.voices ? ` · ${n.voices} voices` : ''}`);
-          setTimeout(() => location.reload(), 900);
-        } catch (err) { WL.toast('Could not load: ' + err.message); }
-      });
-    };
+      Progress lives on each phone, so this shows who practised on <b>this</b> phone.</p>`;
   }
   render();
 })();

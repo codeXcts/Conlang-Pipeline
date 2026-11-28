@@ -104,37 +104,7 @@
     for (const w of lib.words) { push(byKey, fold(w.word), w); push(bySound, soundKey(w.word), w); }
   }
   reindex();
-  // ---------- what changed in the word list (for the "New words" badge) ----------
-  // wl.changes = { since, added: {id: entry}, changed: {id: {from, to}}, removed: {id: entry} }, kept until marked seen.
-  const CHG = 'wl.changes';
-  const slim = w => ({ word: w.word, meaning: w.meaning || '', pos: w.pos || '' });
-  function recordChanges(before, after) {
-    if (!before || !before.length) return;                    // first import: nothing is "new"
-    const c = store.get(CHG, null) || { since: new Date().toISOString(), added: {}, changed: {}, removed: {} };
-    const old = new Map(before.map(w => [w.id, w])), now = new Map(after.map(w => [w.id, w]));
-    for (const [id, w] of now) {
-      const o = old.get(id);
-      if (!o) { if (w.meaning) { c.added[id] = slim(w); delete c.removed[id]; } continue; }
-      if (!o.meaning && w.meaning) { c.added[id] = slim(w); delete c.changed[id]; continue; }   // got a meaning = new to learn
-      if (o.word !== w.word || (o.meaning || '') !== (w.meaning || '')) {
-        if (c.added[id]) { c.added[id] = slim(w); continue; }
-        const from = c.changed[id]?.from || slim(o);
-        if (from.word === w.word && from.meaning === (w.meaning || '')) delete c.changed[id];
-        else c.changed[id] = { from, to: slim(w) };
-      }
-    }
-    for (const [id, o] of old) if (!now.has(id) && o.meaning) {
-      if (c.added[id]) delete c.added[id]; else c.removed[id] = slim(o);
-      delete c.changed[id];
-    }
-    const n = Object.keys(c.added).length + Object.keys(c.changed).length + Object.keys(c.removed).length;
-    store.set(CHG, n ? c : null);
-  }
-  const changes = () => store.get(CHG, null);
-  const markChangesSeen = () => { store.set(CHG, null); document.querySelectorAll('.newdot').forEach(d => d.remove()); };
-
   function setWords(words, mode, name) {
-    const before = lib.words;
     if (mode === 'merge' && lib.words.length) {
       const map = new Map(lib.words.map(w => [w.id, w]));
       for (const w of words) {
@@ -145,7 +115,6 @@
     } else lib.words = words;
     if (name) lib.name = name;
     lib.importedAt = new Date().toISOString();
-    recordChanges(before, lib.words);
     const clean = { ...lib, words: lib.words.map(({ id, word, ipa, pos, meaning }) => ({ id, word, ipa, pos, meaning })) };
     if (!store.set(KEY, clean)) toast('Could not save. The list will reset on reload.');
     reindex();
@@ -347,11 +316,6 @@
   function mountNav() {
     const h = $('header.top');
     if (h) h.insertAdjacentHTML('afterbegin', nav());
-    newDot();
-  }
-  function newDot() {
-    const a = document.querySelector('nav.tools a[href="index.html"]');
-    if (a && changes() && !a.querySelector('.newdot')) a.insertAdjacentHTML('beforeend', '<span class="newdot" title="New words"> 🆕</span>');
   }
 
   // Generic file/paste import dialog. opts: { title, help, accept, onText(text, name, mode), modes }
@@ -428,92 +392,6 @@
     if (!pool.length) return null;
     let h = 0; for (const c of day()) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     return pool[h % pool.length];
-  }
-
-  // ---------- one backup file: save / restore / combine two phones ----------
-  const IDBS = [{ db: 'wl-pictures', store: 'pics', key: 'pictures' }, { db: 'wl-audio', store: 'clips', key: 'voices' }];
-  function idb(name, st) {
-    return new Promise((res, rej) => { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => r.result.createObjectStore(st); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-  }
-  async function idbAll(name, st) {
-    const out = {};
-    try { const d = await idb(name, st); await new Promise(res => { const r = d.transaction(st).objectStore(st).openCursor();
-      r.onsuccess = () => { const c = r.result; if (c) { out[c.key] = c.value; c.continue(); } else res(); }; r.onerror = () => res(); }); d.close(); } catch {}
-    return out;
-  }
-  async function idbWrite(name, st, entries, clear) {
-    const d = await idb(name, st);
-    await new Promise((res, rej) => { const t = d.transaction(st, 'readwrite'), s = t.objectStore(st);
-      if (clear) s.clear(); for (const [k, v] of Object.entries(entries)) s.put(v, k);
-      t.oncomplete = res; t.onerror = () => rej(t.error); });
-    d.close();
-  }
-  const ownKey = k => k.startsWith('wl.') || k.startsWith('wordlookup.');
-  async function backupExport({ pictures = true, voices = true } = {}) {
-    const data = {};
-    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (ownKey(k)) data[k] = localStorage.getItem(k); }
-    const out = { app: 'family-language', version: 1, made: new Date().toISOString(), local: data };
-    if (pictures) out.pictures = await idbAll('wl-pictures', 'pics');
-    if (voices) out.voices = await idbAll('wl-audio', 'clips');
-    return out;
-  }
-  // combine one stored value with an incoming one, per kind of data
-  function combineValue(k, mine, theirs) {
-    if (mine == null) return theirs;
-    if (theirs == null) return mine;
-    const uniq = a => [...new Set(a)];
-    if (k === 'wl.activity') {
-      const out = JSON.parse(JSON.stringify(mine));
-      for (const [p, days] of Object.entries(theirs)) for (const [d, kinds] of Object.entries(days)) {
-        const t = ((out[p] ||= {})[d] ||= {});
-        for (const [kind, n] of Object.entries(kinds)) t[kind] = Math.max(t[kind] || 0, n);
-      }
-      return out;
-    }
-    if (k.startsWith('wl.cards.state.')) {
-      const out = { ...mine, cards: { ...mine.cards } };
-      for (const [id, c] of Object.entries(theirs.cards || {})) if (!out.cards[id] || (c.seen || 0) > (out.cards[id].seen || 0)) out.cards[id] = c;
-      return out;
-    }
-    if (k.startsWith('wl.quiz.phr.stats.')) {
-      const out = { ...mine };
-      for (const [ph, s] of Object.entries(theirs)) if (!out[ph] || (s.last || 0) > (out[ph].last || 0)) out[ph] = s;
-      return out;
-    }
-    if (k.startsWith('wl.pile.')) return { words: { ...theirs.words, ...mine.words }, phrases: { ...theirs.phrases, ...mine.phrases } };
-    if (k === 'wl.kids.players') {
-      const out = mine.map(p => ({ ...p }));
-      for (const p of theirs) { const m = out.find(x => x.name === p.name); if (!m) out.push(p); else if (p.stickers.length > m.stickers.length) m.stickers = p.stickers; }
-      return out;
-    }
-    if (k === 'wl.quiz.best') { const out = { ...mine }; for (const [x, v] of Object.entries(theirs)) out[x] = Math.max(out[x] ?? 0, v); return out; }
-    if (k === 'wl.reader.texts') return [...mine, ...theirs.filter(t => !mine.some(m => m.title === t.title))];
-    if (Array.isArray(mine) && Array.isArray(theirs) && mine.every(x => typeof x === 'string')) return uniq([...mine, ...theirs]);
-    return mine;                                              // settings, word list, etc.: keep this phone's
-  }
-  async function backupRestore(b, mode) {
-    if (!b || b.app !== 'family-language' || !b.local) throw new Error('Not a Family Language backup');
-    if (mode === 'replace') {
-      const drop = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (ownKey(k)) drop.push(k); }
-      drop.forEach(k => localStorage.removeItem(k));
-      for (const [k, v] of Object.entries(b.local)) localStorage.setItem(k, v);
-    } else {
-      for (const [k, v] of Object.entries(b.local)) {
-        let mine = null, theirs = null;
-        try { mine = JSON.parse(localStorage.getItem(k)); } catch {}
-        try { theirs = JSON.parse(v); } catch {}
-        const merged = combineValue(k, mine, theirs);
-        if (merged != null) localStorage.setItem(k, JSON.stringify(merged));
-      }
-    }
-    const counts = {};
-    for (const { db, store: st, key } of IDBS) if (b[key]) {
-      let entries = b[key];
-      if (mode !== 'replace') { const have = await idbAll(db, st); entries = Object.fromEntries(Object.entries(entries).filter(([k]) => !(k in have))); }
-      await idbWrite(db, st, entries, mode === 'replace');
-      counts[key] = Object.keys(entries).length;
-    }
-    return counts;
   }
 
   // Grown-up check: a quick sum kids can't easily do. Resolves true/false.
@@ -644,7 +522,6 @@
     parseWordList, setWords, words, defined, find, get lib() { return lib; },
     stars, toggleStar, RULES, analyze, glossOf, rootEntry, shortMeaning, build, variantFor,
     toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp,
-    recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore,
     people, addPerson, me, setMe, day, log, activity, streak, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay,
     wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
   };

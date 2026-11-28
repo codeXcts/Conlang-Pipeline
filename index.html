@@ -77,10 +77,6 @@
     font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   #toast.show { opacity: 1; }
   #more { display: block; margin: 10px auto; }
-  .newbar { display: flex; gap: 8px; align-items: center; background: var(--hl); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 10px; font-size: 15px; }
-  .newbar button { margin-left: auto; white-space: nowrap; }
-  .newtag { font-size: 11px; font-weight: 800; color: #b45309; margin-left: 6px; vertical-align: middle; }
-  .chg { font-size: 14px; } .chg s { color: var(--muted); }
   .today { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; }
   .today .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--accent); font-weight: 700; }
   .today .wotd { display: flex; gap: 12px; align-items: center; margin: 6px 0; }
@@ -255,7 +251,6 @@
     if (!store.set(KEY, lib)) toast('Could not save — list will reset on reload');
   }
   function setWords(words, mode, name) {
-    const before = lib.words.map(({ id, word, meaning, pos }) => ({ id, word, meaning, pos }));
     if (mode === 'merge' && lib.words.length) {
       const map = new Map(lib.words.map(w => [w.id, w]));
       for (const w of words) {
@@ -267,7 +262,6 @@
     } else lib.words = words;
     if (name) lib.name = name;
     lib.importedAt = new Date().toISOString();
-    if (window.WL) { WL.recordChanges(before, lib.words); WL.newDot(); }
     index(); save(); buildPos(); render(true);
   }
 
@@ -339,7 +333,7 @@
     const hw = dir !== 'meaning' ? highlight(w.word, raw) : esc(w.word);
     const hm = w.meaning ? (dir !== 'word' ? highlight(w.meaning, raw) : esc(w.meaning)) : 'no meaning yet';
     return `<div class="card">
-      <div class="w">${hw}${w.ipa ? `<span class="ipa">/${esc(w.ipa)}/</span>` : ''}${newIds().has(w.id) ? '<span class="newtag">🆕 NEW</span>' : ''}</div>
+      <div class="w">${hw}${w.ipa ? `<span class="ipa">/${esc(w.ipa)}/</span>` : ''}</div>
       <div class="meta">
         ${w.pos ? `<span class="pos">${esc(w.pos)}</span>` : ''}
         ${window.AUDIO ? AUDIO.html('w:' + w.id) : ''}
@@ -349,37 +343,6 @@
       <div class="id">${esc(w.id)}</div>
     </div>`;
   }
-
-  // ---------- what's new in the word list ----------
-  let whatsNewOpen = false;
-  const newIds = () => { const c = window.WL && WL.changes(); return new Set(c ? [...Object.keys(c.added), ...Object.keys(c.changed)] : []); };
-  function newBar() {
-    const c = window.WL && WL.changes(); if (!c) return '';
-    const a = Object.keys(c.added).length, ch = Object.keys(c.changed).length, r = Object.keys(c.removed).length;
-    const parts = [a && `<b>${a}</b> new`, ch && `<b>${ch}</b> changed`, r && `<b>${r}</b> removed`].filter(Boolean).join(' · ');
-    return `<div class="newbar">🆕 <span>${parts} in the latest word list</span><button class="primary" id="seeNew">See what's new</button></div>`;
-  }
-  function whatsNew() {
-    const c = WL.changes();
-    if (!c) { whatsNewOpen = false; render(true); return; }
-    const byId = new Map(lib.words.map(w => [w.id, w]));
-    const row = (id, x) => { const w = byId.get(id) || x; return `<div class="card"><div class="w">${esc(w.word)}${w.ipa ? `<span class="ipa">/${esc(w.ipa)}/</span>` : ''}</div>
-      <div class="meta">${w.pos ? `<span class="pos">${esc(w.pos)}</span>` : ''}${window.AUDIO ? AUDIO.html('w:' + id) : ''}</div><div class="m">${esc(w.meaning || '')}</div><div class="id">${esc(id)}</div></div>`; };
-    const sec = (title, ids, fn) => ids.length ? `<h3 style="margin:16px 0 6px">${title} (${ids.length})</h3>` + ids.map(fn).join('') : '';
-    const added = Object.keys(c.added), changed = Object.keys(c.changed), removed = Object.keys(c.removed);
-    $('#count').textContent = `since ${new Date(c.since).toLocaleDateString()}`;
-    $('#list').innerHTML = `<div class="row" style="margin-bottom:6px"><button class="chip" id="nwBack">← All words</button><span class="grow"></span>
-        <button class="primary" id="nwSeen">✓ Mark all as seen</button></div>
-      ${sec('🆕 New words', added, id => row(id, c.added[id]))}
-      ${sec('✏️ Changed', changed, id => { const x = c.changed[id]; return `<div class="card chg"><div class="w">${esc(x.to.word)}</div><div class="m">
-          ${x.from.word !== x.to.word ? `spelling: <s>${esc(x.from.word)}</s> → <b>${esc(x.to.word)}</b><br>` : ''}
-          ${x.from.meaning !== x.to.meaning ? `meaning: <s>${esc(x.from.meaning || '—')}</s> → <b>${esc(x.to.meaning || '—')}</b>` : ''}</div><div class="id">${esc(id)}</div></div>`; })}
-      ${sec('🗑️ Removed', removed, id => `<div class="card chg"><div class="w"><s>${esc(c.removed[id].word)}</s></div><div class="m muted">${esc(c.removed[id].meaning)}</div></div>`)}
-      <p class="muted">Tip: new words show up as new cards in Cards. Starring them here (★ in the list) lets you study only these.</p>`;
-    $('#nwBack').onclick = () => { whatsNewOpen = false; render(true); };
-    $('#nwSeen').onclick = () => { WL.markChangesSeen(); whatsNewOpen = false; render(true); toast('Marked as seen'); };
-  }
-  document.addEventListener('click', e => { if (e.target.id === 'seeNew') { whatsNewOpen = true; window.scrollTo(0, 0); render(true); } });
 
   // Word of the day + the current person's streak and practice pile
   let wotdPic = '';
@@ -416,8 +379,7 @@
         <p class="muted">Try “Both”, untick “Hide blank”, or turn on “Ignore accents”.</p></div>`;
       return;
     }
-    if (whatsNewOpen) { whatsNew(); return; }
-    list.innerHTML = (raw ? '' : newBar() + todayHTML()) + res.slice(0, shown).map(w => card(w, raw)).join('') +
+    list.innerHTML = (raw ? '' : todayHTML()) + res.slice(0, shown).map(w => card(w, raw)).join('') +
       (res.length > shown ? `<button id="more">Show more (${res.length - shown} left)</button>` : '');
   }
 
@@ -529,8 +491,7 @@
   });
 
   // wordlist.txt / words.json next to the pages is auto-loaded by core.js; pick up its result here.
-  document.addEventListener('wl:words', () => { lib = store.get(KEY, lib); index(); buildPos(); render(true); WL.newDot(); });
-  document.addEventListener('DOMContentLoaded', () => window.WL && WL.newDot());
+  document.addEventListener('wl:words', () => { lib = store.get(KEY, lib); index(); buildPos(); render(true); });
 
   index(); buildPos(); render(true);
 })();
