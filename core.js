@@ -104,7 +104,37 @@
     for (const w of lib.words) { push(byKey, fold(w.word), w); push(bySound, soundKey(w.word), w); }
   }
   reindex();
+  // ---------- what changed in the word list (for the "New words" badge) ----------
+  // wl.changes = { since, added: {id: entry}, changed: {id: {from, to}}, removed: {id: entry} }, kept until marked seen.
+  const CHG = 'wl.changes';
+  const slim = w => ({ word: w.word, meaning: w.meaning || '', pos: w.pos || '' });
+  function recordChanges(before, after) {
+    if (!before || !before.length) return;                    // first import: nothing is "new"
+    const c = store.get(CHG, null) || { since: new Date().toISOString(), added: {}, changed: {}, removed: {} };
+    const old = new Map(before.map(w => [w.id, w])), now = new Map(after.map(w => [w.id, w]));
+    for (const [id, w] of now) {
+      const o = old.get(id);
+      if (!o) { if (w.meaning) { c.added[id] = slim(w); delete c.removed[id]; } continue; }
+      if (!o.meaning && w.meaning) { c.added[id] = slim(w); delete c.changed[id]; continue; }   // got a meaning = new to learn
+      if (o.word !== w.word || (o.meaning || '') !== (w.meaning || '')) {
+        if (c.added[id]) { c.added[id] = slim(w); continue; }
+        const from = c.changed[id]?.from || slim(o);
+        if (from.word === w.word && from.meaning === (w.meaning || '')) delete c.changed[id];
+        else c.changed[id] = { from, to: slim(w) };
+      }
+    }
+    for (const [id, o] of old) if (!now.has(id) && o.meaning) {
+      if (c.added[id]) delete c.added[id]; else c.removed[id] = slim(o);
+      delete c.changed[id];
+    }
+    const n = Object.keys(c.added).length + Object.keys(c.changed).length + Object.keys(c.removed).length;
+    store.set(CHG, n ? c : null);
+  }
+  const changes = () => store.get(CHG, null);
+  const markChangesSeen = () => { store.set(CHG, null); document.querySelectorAll('.newdot').forEach(d => d.remove()); };
+
   function setWords(words, mode, name) {
+    const before = lib.words;
     if (mode === 'merge' && lib.words.length) {
       const map = new Map(lib.words.map(w => [w.id, w]));
       for (const w of words) {
@@ -115,6 +145,7 @@
     } else lib.words = words;
     if (name) lib.name = name;
     lib.importedAt = new Date().toISOString();
+    recordChanges(before, lib.words);
     const clean = { ...lib, words: lib.words.map(({ id, word, ipa, pos, meaning }) => ({ id, word, ipa, pos, meaning })) };
     if (!store.set(KEY, clean)) toast('Could not save. The list will reset on reload.');
     reindex();
@@ -307,7 +338,7 @@
   }
   const TOOLS = [
     ['index.html', 'Lookup'], ['flashcards.html', 'Cards'], ['quiz.html', 'Quiz'],
-    ['glosser.html', 'Gloss'], ['builder.html', 'Build'], ['phrasebook.html', 'Phrases'], ['reader.html', 'Read'], ['games.html', '🎈 Kids'],
+    ['glosser.html', 'Gloss'], ['builder.html', 'Build'], ['phrasebook.html', 'Phrases'], ['reader.html', 'Read'], ['progress.html', '👪 Family'], ['games.html', '🎈 Kids'],
   ];
   function nav() {
     const here = location.pathname.split('/').pop() || 'index.html';
@@ -316,6 +347,11 @@
   function mountNav() {
     const h = $('header.top');
     if (h) h.insertAdjacentHTML('afterbegin', nav());
+    newDot();
+  }
+  function newDot() {
+    const a = document.querySelector('nav.tools a[href="index.html"]');
+    if (a && changes() && !a.querySelector('.newdot')) a.insertAdjacentHTML('beforeend', '<span class="newdot" title="New words"> 🆕</span>');
   }
 
   // Generic file/paste import dialog. opts: { title, help, accept, onText(text, name, mode), modes }
@@ -348,6 +384,158 @@
     };
     d.showModal();
   }
+  // ---------- people, activity, streaks, practice pile ----------
+  // People are the grown-up/learner profiles (shared by Cards, Quiz and phrase typing).
+  // Kids' game players are separate (games.html) but log activity under their names too.
+  const PEOPLE = 'wl.cards.people', ME = 'wl.me', ACT = 'wl.activity';
+  const people = () => store.get(PEOPLE, ['Me']);
+  function addPerson(n) { const p = people(); if (!p.includes(n)) { p.push(n); store.set(PEOPLE, p); } }
+  function me() { const p = people(), m = store.get(ME, null); return p.includes(m) ? m : p[0]; }
+  const setMe = n => store.set(ME, n);
+  const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  function log(person, kind, n = 1) {
+    if (!person) return;
+    const a = store.get(ACT, {}), P = a[person] || (a[person] = {}), d = P[day()] || (P[day()] = {});
+    d[kind] = (d[kind] || 0) + n; store.set(ACT, a);
+  }
+  const activity = person => store.get(ACT, {})[person] || {};
+  function streak(person) {
+    const P = activity(person), t = new Date(); let days = 0;
+    const today = !!P[day(t)];
+    if (!today) t.setDate(t.getDate() - 1);
+    while (P[day(t)]) { days++; t.setDate(t.getDate() - 1); }
+    return { days, today };
+  }
+  // practice pile: things someone missed, practised first next time
+  const PILE = p => 'wl.pile.' + p;
+  const pile = p => store.get(PILE(p), { words: {}, phrases: {} });
+  function pileAdd(p, type, key) { if (!p) return; const x = pile(p); x[type][key] = Date.now(); store.set(PILE(p), x); }
+  function pileRemove(p, type, key) { if (!p) return; const x = pile(p); if (x[type][key]) { delete x[type][key]; store.set(PILE(p), x); } }
+  // move or drop everything stored under a person's name
+  const PERSON_KEYS = ['wl.cards.state.', 'wl.pile.', 'wl.quiz.phr.stats.'];
+  function renamePersonData(old, n) {
+    for (const k of PERSON_KEYS) { const v = store.get(k + old, null); if (v != null) { store.set(k + n, v); store.set(k + old, null); } }
+    const a = store.get(ACT, {}); if (a[old]) { a[n] = a[old]; delete a[old]; store.set(ACT, a); }
+    if (store.get(ME, null) === old) setMe(n);
+  }
+  function deletePersonData(p) {
+    for (const k of PERSON_KEYS) store.set(k + p, null);
+    const a = store.get(ACT, {}); if (a[p]) { delete a[p]; store.set(ACT, a); }
+  }
+  // word of the day: the same word for everyone on a given day
+  function wordOfDay() {
+    const pool = defined().filter(w => !/^(ending|prefix|particle|preposition|pronoun|conjunction)$/i.test(w.pos));
+    if (!pool.length) return null;
+    let h = 0; for (const c of day()) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return pool[h % pool.length];
+  }
+
+  // ---------- one backup file: save / restore / combine two phones ----------
+  const IDBS = [{ db: 'wl-pictures', store: 'pics', key: 'pictures' }, { db: 'wl-audio', store: 'clips', key: 'voices' }];
+  function idb(name, st) {
+    return new Promise((res, rej) => { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => r.result.createObjectStore(st); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  }
+  async function idbAll(name, st) {
+    const out = {};
+    try { const d = await idb(name, st); await new Promise(res => { const r = d.transaction(st).objectStore(st).openCursor();
+      r.onsuccess = () => { const c = r.result; if (c) { out[c.key] = c.value; c.continue(); } else res(); }; r.onerror = () => res(); }); d.close(); } catch {}
+    return out;
+  }
+  async function idbWrite(name, st, entries, clear) {
+    const d = await idb(name, st);
+    await new Promise((res, rej) => { const t = d.transaction(st, 'readwrite'), s = t.objectStore(st);
+      if (clear) s.clear(); for (const [k, v] of Object.entries(entries)) s.put(v, k);
+      t.oncomplete = res; t.onerror = () => rej(t.error); });
+    d.close();
+  }
+  const ownKey = k => k.startsWith('wl.') || k.startsWith('wordlookup.');
+  async function backupExport({ pictures = true, voices = true } = {}) {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (ownKey(k)) data[k] = localStorage.getItem(k); }
+    const out = { app: 'family-language', version: 1, made: new Date().toISOString(), local: data };
+    if (pictures) out.pictures = await idbAll('wl-pictures', 'pics');
+    if (voices) out.voices = await idbAll('wl-audio', 'clips');
+    return out;
+  }
+  // combine one stored value with an incoming one, per kind of data
+  function combineValue(k, mine, theirs) {
+    if (mine == null) return theirs;
+    if (theirs == null) return mine;
+    const uniq = a => [...new Set(a)];
+    if (k === 'wl.activity') {
+      const out = JSON.parse(JSON.stringify(mine));
+      for (const [p, days] of Object.entries(theirs)) for (const [d, kinds] of Object.entries(days)) {
+        const t = ((out[p] ||= {})[d] ||= {});
+        for (const [kind, n] of Object.entries(kinds)) t[kind] = Math.max(t[kind] || 0, n);
+      }
+      return out;
+    }
+    if (k.startsWith('wl.cards.state.')) {
+      const out = { ...mine, cards: { ...mine.cards } };
+      for (const [id, c] of Object.entries(theirs.cards || {})) if (!out.cards[id] || (c.seen || 0) > (out.cards[id].seen || 0)) out.cards[id] = c;
+      return out;
+    }
+    if (k.startsWith('wl.quiz.phr.stats.')) {
+      const out = { ...mine };
+      for (const [ph, s] of Object.entries(theirs)) if (!out[ph] || (s.last || 0) > (out[ph].last || 0)) out[ph] = s;
+      return out;
+    }
+    if (k.startsWith('wl.pile.')) return { words: { ...theirs.words, ...mine.words }, phrases: { ...theirs.phrases, ...mine.phrases } };
+    if (k === 'wl.kids.players') {
+      const out = mine.map(p => ({ ...p }));
+      for (const p of theirs) { const m = out.find(x => x.name === p.name); if (!m) out.push(p); else if (p.stickers.length > m.stickers.length) m.stickers = p.stickers; }
+      return out;
+    }
+    if (k === 'wl.quiz.best') { const out = { ...mine }; for (const [x, v] of Object.entries(theirs)) out[x] = Math.max(out[x] ?? 0, v); return out; }
+    if (k === 'wl.reader.texts') return [...mine, ...theirs.filter(t => !mine.some(m => m.title === t.title))];
+    if (Array.isArray(mine) && Array.isArray(theirs) && mine.every(x => typeof x === 'string')) return uniq([...mine, ...theirs]);
+    return mine;                                              // settings, word list, etc.: keep this phone's
+  }
+  async function backupRestore(b, mode) {
+    if (!b || b.app !== 'family-language' || !b.local) throw new Error('Not a Family Language backup');
+    if (mode === 'replace') {
+      const drop = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (ownKey(k)) drop.push(k); }
+      drop.forEach(k => localStorage.removeItem(k));
+      for (const [k, v] of Object.entries(b.local)) localStorage.setItem(k, v);
+    } else {
+      for (const [k, v] of Object.entries(b.local)) {
+        let mine = null, theirs = null;
+        try { mine = JSON.parse(localStorage.getItem(k)); } catch {}
+        try { theirs = JSON.parse(v); } catch {}
+        const merged = combineValue(k, mine, theirs);
+        if (merged != null) localStorage.setItem(k, JSON.stringify(merged));
+      }
+    }
+    const counts = {};
+    for (const { db, store: st, key } of IDBS) if (b[key]) {
+      let entries = b[key];
+      if (mode !== 'replace') { const have = await idbAll(db, st); entries = Object.fromEntries(Object.entries(entries).filter(([k]) => !(k in have))); }
+      await idbWrite(db, st, entries, mode === 'replace');
+      counts[key] = Object.keys(entries).length;
+    }
+    return counts;
+  }
+
+  // Grown-up check: a quick sum kids can't easily do. Resolves true/false.
+  function grownUp(why = 'Grown-ups only') {
+    return new Promise(res => {
+      const a = 4 + Math.floor(Math.random() * 6), b = 3 + Math.floor(Math.random() * 7);
+      const d = document.createElement('dialog');
+      d.innerHTML = `<h3 style="margin-top:0">🔒 ${esc(why)}</h3>
+        <p>What is <b>${a} × ${b}</b>?</p>
+        <input type="number" inputmode="numeric" style="width:100%; font-size:20px">
+        <div class="row" style="margin-top:12px; justify-content:flex-end"><button data-x>Cancel</button><button class="primary" data-go>OK</button></div>`;
+      document.body.appendChild(d);
+      const inp = $('input', d);
+      const end = ok => { d.close(); d.remove(); res(ok); };
+      $('[data-x]', d).onclick = () => end(false);
+      $('[data-go]', d).onclick = () => { if (+inp.value === a * b) end(true); else { inp.value = ''; inp.placeholder = 'Not quite, try again'; inp.focus(); } };
+      inp.onkeydown = e => { if (e.key === 'Enter') $('[data-go]', d).click(); };
+      d.addEventListener('cancel', () => res(false));
+      d.showModal(); inp.focus();
+    });
+  }
+
   function importWords() {
     importDialog({
       title: 'Import word list',
@@ -388,7 +576,7 @@
     const alts = full && r.all.length > 1 ? `<p class="muted">Other readings: ${r.all.slice(1).map(x => `${morphHTML(x)} (${esc(glossOf(x))})`).join(' · ')}</p>` : '';
     return `<div class="morph">${r.liaison ? `<span class="muted">${esc(r.liaison)}'</span>` : ''}${morphHTML(a)}</div>
       <div class="tag" style="margin:4px 0">${esc(glossOf(a))}</div>
-      ${e ? `<div><b>${esc(e.word)}</b> ${e.ipa ? `<span class="ipa">/${esc(e.ipa)}/</span>` : ''} ${e.pos ? `<span class="pos">${esc(e.pos)}</span>` : ''}</div>
+      ${e ? `<div><b>${esc(e.word)}</b> ${window.AUDIO ? AUDIO.html('w:' + e.id) : ''} ${e.ipa ? `<span class="ipa">/${esc(e.ipa)}/</span>` : ''} ${e.pos ? `<span class="pos">${esc(e.pos)}</span>` : ''}</div>
         <div>${e.meaning ? esc(e.meaning) : '<i class="muted">no meaning yet</i>'}</div>` : ''}
       ${a.compound ? `<p class="muted">Guessed as a compound: ${a.parts.filter(p => p.type === 'root').map(p => `<b>${esc(p.entry.word)}</b> (${esc(p.entry.meaning || '?')})`).join(' + ')}. Not in the list as one word.</p>` : ''}
       ${a.irregular ? `<p class="muted">Irregular form.</p>` : ''}
@@ -430,11 +618,34 @@
   }
   setTimeout(autoload, 0);
 
+  // ---------- installable app + offline (service worker) ----------
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; showInstall(); });
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+  function showInstall() {
+    if (standalone() || document.getElementById('installBtn')) return;
+    const navEl = document.querySelector('nav.tools'); if (!navEl) return;
+    const a = document.createElement('a'); a.href = '#'; a.id = 'installBtn'; a.textContent = '📲 Install';
+    a.onclick = async e => {
+      e.preventDefault();
+      if (installEvt) { installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; a.remove(); }
+      else toast('In Safari: tap the Share button, then “Add to Home Screen”.');
+    };
+    navEl.prepend(a);
+  }
+  document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
+
   window.WL = {
     store, fold, soundKey, esc, $, $$, isVowel,
     parseWordList, setWords, words, defined, find, get lib() { return lib; },
     stars, toggleStar, RULES, analyze, glossOf, rootEntry, shortMeaning, build, variantFor,
-    toast, download, mountNav, importDialog, importWords, noWordsHTML,
+    toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp,
+    recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore,
+    people, addPerson, me, setMe, day, log, activity, streak, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay,
     wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
   };
   document.addEventListener('DOMContentLoaded', mountNav);

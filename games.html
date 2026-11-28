@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Words">
 <title>Kids Word Games</title>
 <link rel="stylesheet" href="core.css">
 <style>
@@ -72,6 +79,7 @@
 <input type="file" id="photo" accept="image/*" hidden>
 
 <script src="core.js"></script>
+<script src="audio.js"></script>
 <script src="pictures.js"></script>
 <script>
 (() => {
@@ -141,7 +149,8 @@
       <button class="kidbtn g2" data-g="name"><span class="ic">🖼️</span><span>What is it?<small>See the picture, tap the word</small></span></button>
       <button class="kidbtn g3" data-g="mem"><span class="ic">🃏</span><span>Memory<small>Match each picture with its word</small></span></button>
       ${player() ? `<h2>${player().avatar} ${esc(me)}'s stickers</h2><div class="book">${player().stickers.join('') || '<span class="muted" style="font-size:15px">Play a game to win your first sticker!</span>'}</div>` : ''}
-      <p class="muted" style="margin-top:24px">${pool.length} words have pictures. <a href="#" id="grown">Grown-ups: add pictures</a></p>`;
+      <p class="muted" style="margin-top:24px">${pool.length} words have pictures.<br>
+        Grown-ups: <a href="#" id="grown">pictures &amp; voices</a> · <a href="#" id="manage">players</a></p>`;
     $('#app').querySelectorAll('.player[data-n]').forEach(b => b.onclick = () => { me = b.dataset.n; home(); });
     $('#newP').onclick = newPlayer;
     $('#app').querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
@@ -151,6 +160,33 @@
       ({ find: () => quiz('find'), name: () => quiz('name'), mem: memory })[b.dataset.g]();
     });
     $('#grown').onclick = e => { e.preventDefault(); pictures(); };
+    $('#manage').onclick = async e => { e.preventDefault(); if (await WL.grownUp('Manage players')) managePlayers(); };
+  }
+
+  // ---------- grown-ups: rename / delete players ----------
+  function managePlayers() {
+    $('#app').innerHTML = `<div class="row" style="margin-bottom:8px"><button class="chip" id="back">← Games</button></div>
+      <h2>Players</h2>
+      ${players.length ? players.map((p, i) => `<div class="prow" style="grid-template-columns:52px 1fr auto">
+          <button class="player" data-av="${i}" title="Change animal" style="min-width:0; padding:2px"><span class="av">${p.avatar}</span></button>
+          <div><b>${esc(p.name)}</b><div class="muted">${p.stickers.length} sticker${p.stickers.length === 1 ? '' : 's'}</div></div>
+          <div class="row" style="gap:4px"><button data-ren="${i}">✏️</button><button data-clr="${i}" title="Clear stickers">🧽</button><button data-del="${i}">🗑️</button></div></div>`).join('')
+        : '<p class="muted">No players yet.</p>'}
+      <p class="muted">✏️ rename · tap the animal to change it · 🧽 clear stickers · 🗑️ delete</p>`;
+    $('#back').onclick = home;
+    const pick = i => players[+i];
+    $('#app').querySelectorAll('[data-av]').forEach(b => b.onclick = () => {
+      const p = pick(b.dataset.av); p.avatar = AVATARS[(AVATARS.indexOf(p.avatar) + 1) % AVATARS.length]; savePlayers(); managePlayers(); });
+    $('#app').querySelectorAll('[data-ren]').forEach(b => b.onclick = () => {
+      const p = pick(b.dataset.ren); const n = (prompt('New name:', p.name) || '').trim();
+      if (!n || n === p.name) return;
+      if (players.some(x => x.name === n)) return toast('That name is taken');
+      WL.renamePersonData(p.name, n); if (me === p.name) me = n; p.name = n; savePlayers(); managePlayers(); });
+    $('#app').querySelectorAll('[data-clr]').forEach(b => b.onclick = () => {
+      const p = pick(b.dataset.clr); if (confirm(`Clear all of ${p.name}'s stickers?`)) { p.stickers = []; savePlayers(); managePlayers(); } });
+    $('#app').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+      const p = pick(b.dataset.del); if (!confirm(`Delete ${p.name} and their stickers?`)) return;
+      players.splice(+b.dataset.del, 1); WL.deletePersonData(p.name); if (me === p.name) me = players[0]?.name || null; savePlayers(); managePlayers(); });
   }
   function newPlayer() {
     $('#app').innerHTML = `<h2>What's your name?</h2>
@@ -181,15 +217,19 @@
       const opts = shuffle([q, ...shuffle(pool.filter(x => x !== q)).slice(0, 2)]);
       $('#app').innerHTML = `
         <div class="hud"><button class="chip" id="quit">✖</button><span class="prog">${qs.map((_, k) => `<i class="${marks[k] ? 'ok' : ''}"></i>`).join('')}</span><span>⭐ ${score}</span></div>
-        <div class="prompt">${mode === 'find' ? `<div class="word">${esc(q.w.word)}</div>` : PICS.picHTML(q.p)}</div>
+        <div class="prompt">${mode === 'find' ? `<div class="word">${esc(q.w.word)}</div>${window.AUDIO && AUDIO.has('w:' + q.w.id) ? `<button class="chip" id="hear" style="font-size:22px; margin-top:6px">🔊 Hear it</button>` : ''}` : PICS.picHTML(q.p)}</div>
         <div class="opts ${mode === 'name' ? 'words' : ''}">${opts.map(o => `<div class="opt" data-id="${esc(o.w.id)}">${mode === 'find' ? PICS.picHTML(o.p) : esc(o.w.word)}</div>`).join('')}</div>
         <div class="say" id="say"></div>`;
       $('#quit').onclick = home;
+      const hear = () => window.AUDIO && AUDIO.play('w:' + q.w.id);
+      if ($('#hear')) { $('#hear').onclick = hear; setTimeout(hear, 350); }
       $('#app').querySelectorAll('.opt').forEach(el => el.onclick = () => {
         if (el.classList.contains('wrong') || $('.opt.right')) return;
         if (el.dataset.id === q.w.id) {
           el.classList.add('right'); sfx.yes(); confetti(30);
+          if (window.AUDIO) setTimeout(() => AUDIO.play('w:' + q.w.id), 600);
           if (firstTry) { score++; marks[i] = true; }
+          WL.log(me, 'kids');
           $('#say').innerHTML = `<span>${CHEERS[Math.floor(Math.random() * CHEERS.length)]}</span>`;
           if (mode === 'name' || !firstTry) $('#say').innerHTML += `<div class="muted" style="font-size:18px">${esc(q.w.word)} = ${esc(PICS.firstGloss(q.w.meaning))}</div>`;
           i++; setTimeout(ask, 1400);
@@ -219,8 +259,9 @@
       tries++; $('#tries').textContent = '🔁 ' + tries;
       const [a, b] = open.map(e => cards[+e.dataset.k]);
       if (a.x === b.x && a.side !== b.side) {
+        if (window.AUDIO) setTimeout(() => AUDIO.play('w:' + a.x.w.id), 500);
         open.forEach(e => { e.classList.remove('up'); e.classList.add('done'); });
-        open = []; done++; sfx.yes(); confetti(20);
+        open = []; done++; sfx.yes(); confetti(20); WL.log(me, 'kids');
         $('#say').innerHTML = `<span>${esc(a.x.w.word)}! ${CHEERS[done % CHEERS.length]}</span>`;
         if (done === pairs.length) setTimeout(() => reward(Math.max(1, pairs.length * 2 - (tries - pairs.length)), pairs.length * 2), 1200);
       } else {
@@ -255,7 +296,7 @@
     const own = Object.keys(all).length;
     $('#app').innerHTML = `<div class="row" style="margin-bottom:8px"><button class="chip" id="back">← Games</button><span class="grow"></span>
         <span class="muted">${own} own photo${own === 1 ? '' : 's'}</span></div>
-      <p class="muted">Emoji are added for you. Tap 📷 to use your own photo instead (taken or from the gallery). Photos are shrunk and kept on this phone.</p>
+      <p class="muted">Emoji are added for you. Tap 📷 to use your own photo instead (taken or from the gallery). Tap 🎙 to record how the word sounds (tap again to stop): the games will say it out loud. Everything is kept on this phone.</p>
       <div class="row" style="margin-bottom:8px">
         <div class="seg" id="flt"><button data-f="things">Things</button><button data-f="missing">No picture</button><button data-f="all">All</button></div>
         <input id="pq" type="search" placeholder="Search" class="grow" value="${esc(q)}"></div>
@@ -263,12 +304,14 @@
         const e = PICS.emojiFor(w), img = all[w.id];
         return `<div class="prow"><div>${img ? `<img class="pic" src="${img}">` : `<span class="pic">${e || '—'}</span>`}</div>
           <div><b>${esc(w.word)}</b> <span class="muted">${esc(w.meaning)}</span></div>
-          <div class="row" style="gap:4px"><button data-add="${esc(w.id)}">📷</button>${img ? `<button data-del="${esc(w.id)}">✕</button>` : ''}</div></div>`;
+          <div class="row" style="gap:4px">${window.AUDIO ? AUDIO.html('w:' + w.id, true) : ''}<button data-add="${esc(w.id)}">📷</button>${img ? `<button data-del="${esc(w.id)}">✕</button>` : ''}</div></div>`;
       }).join('') || '<p class="muted">Nothing here.</p>'}</div>
       ${ws.length > 300 ? `<p class="muted">Showing 300 of ${ws.length}. Search to find others.</p>` : ''}
-      <h2>Share pictures with another phone</h2>
+      <h2>Share with another phone</h2>
       <div class="row"><button id="exp">Save picture pack</button><button id="imp">Load picture pack</button></div>
-      <p class="muted">Or put the saved file in your GitHub repo as <code>pictures.json</code> (next to index.html) and every phone gets the pictures automatically.</p>`;
+      <div class="row" style="margin-top:6px"><button id="vexp">Save voice pack (${window.AUDIO ? AUDIO.count() : 0})</button><button id="vimp">Load voice pack</button></div>
+      <p class="muted">Or put the saved files in your GitHub repo as <code>pictures.json</code> and <code>audio.json</code> (next to index.html) and every phone gets them automatically.</p>`;
+    if (window.AUDIO) { $('#vexp').onclick = AUDIO.exportPack; $('#vimp').onclick = AUDIO.importPackDialog; }
     $('#flt').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.f === filter); b.onclick = () => pictures(b.dataset.f, $('#pq').value); });
     let deb; $('#pq').oninput = e => { clearTimeout(deb); deb = setTimeout(() => pictures(filter, e.target.value).then(() => { const i = $('#pq'); i.focus(); i.setSelectionRange(99, 99); }), 300); };
     $('#back').onclick = async () => { await buildPool(); home(); };

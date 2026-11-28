@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Words">
 <title>Flashcards</title>
 <link rel="stylesheet" href="core.css">
 <style>
@@ -29,11 +36,13 @@
     <h1 class="grow">Flashcards</h1>
     <select id="who" aria-label="Who is studying"></select>
     <button id="addWho" title="Add a person">＋</button>
+    <button id="manWho" title="Rename or delete people">⚙️</button>
   </div>
 </header>
 <main id="app"></main>
 
 <script src="core.js"></script>
+<script src="audio.js"></script>
 <script>
 (() => {
   const { $, esc, store, toast } = WL;
@@ -41,6 +50,7 @@
   const DAY = 864e5;
   let people = store.get(PKEY, ['Me']);
   let cfg = store.get(CKEY, { who: people[0], dir: 'w2m', pos: '', newPerDay: 15, starOnly: false });
+  cfg.who = WL.me();   // shared "who's practising" across Cards and Quiz
   let state, queue = [], cur = null, shown = false, sessionDone = 0;
 
   // state per card key "<id>|<dir>": { due, ivl (days), ef, reps, lapses, seen }
@@ -66,7 +76,14 @@
     // new cards: shortest/commonest first (list order), shuffled lightly
     const room = Math.max(0, cfg.newPerDay - state.newCount);
     const newOnes = fresh.slice(0, room * 3).sort(() => Math.random() - .5).slice(0, room);
-    queue = [...due, ...newOnes.map(x => ({ ...x, isNew: true }))];
+    // practice pile (words missed in the Quiz) goes first, whatever the deck filter
+    const pileIds = Object.keys(WL.pile(cfg.who).words);
+    const byId = new Map(WL.defined().map(w => [w.id, w]));
+    const piled = [];
+    for (const id of pileIds) { const w = byId.get(id); if (!w) continue;
+      const d = dirsFor()[0], k = w.id + '|' + d; piled.push({ w, d, k, c: state.cards[k], pile: true }); }
+    const inPile = new Set(piled.map(x => x.k));
+    queue = [...piled, ...due.filter(x => !inPile.has(x.k)), ...newOnes.filter(x => !inPile.has(x.k)).map(x => ({ ...x, isNew: true }))];
   }
 
   function counts() {
@@ -97,6 +114,8 @@
     c.seen = Date.now();
     state.cards[item.k] = c;
     save();
+    WL.log(cfg.who, 'cards');
+    if (grade >= 2) WL.pileRemove(cfg.who, 'words', item.w.id);
   }
   const ivlLabel = (item, g) => {
     const c = state.cards[item.k] || { ivl: 0, ef: 2.5, reps: 0 };
@@ -118,6 +137,8 @@
         <div><b>${n.learned}</b><span class="muted">learned</span></div></div>
       <div class="bar"><i style="width:${n.total ? (n.learned / n.total * 100) : 0}%"></i></div>
       <p class="muted" style="text-align:center">${n.learned} of ${n.total} cards learned (21+ day interval)</p>
+      ${(() => { const n = Object.keys(WL.pile(cfg.who).words).length, st = WL.streak(cfg.who);
+        return `<p style="text-align:center">${st.days ? `🔥 ${st.days} day${st.days > 1 ? 's' : ''}${st.today ? '' : ' · practise today to keep it'}` : ''}${n ? `${st.days ? ' · ' : ''}📌 ${n} from your practice pile first` : ''}</p>`; })()}
       <button class="primary" id="start" style="width:100%; padding:14px; font-size:17px">Study now</button>
       <h2>Deck</h2>
       <div class="card">
@@ -158,15 +179,16 @@
   }
   function card() {
     const { w, d } = cur;
+    const voice = window.AUDIO ? AUDIO.html('w:' + w.id) : '';
     const front = d === 'w2m'
-      ? `<div class="big">${esc(w.word)}</div>${w.ipa ? `<div class="ipa">/${esc(w.ipa)}/</div>` : ''}`
+      ? `<div class="big">${esc(w.word)}</div>${w.ipa ? `<div class="ipa">/${esc(w.ipa)}/</div>` : ''}<div style="margin-top:6px">${voice}</div>`
       : `<div class="big" style="font-size:26px">${esc(w.meaning)}</div>${w.pos ? `<div class="pos" style="margin-top:8px">${esc(w.pos)}</div>` : ''}`;
     const back = d === 'w2m'
       ? `<div class="mid">${esc(w.meaning)}</div>${w.pos ? `<div class="pos" style="margin-top:8px">${esc(w.pos)}</div>` : ''}`
-      : `<div class="mid"><b>${esc(w.word)}</b></div>${w.ipa ? `<div class="ipa">/${esc(w.ipa)}/</div>` : ''}`;
+      : `<div class="mid"><b>${esc(w.word)}</b> ${voice}</div>${w.ipa ? `<div class="ipa">/${esc(w.ipa)}/</div>` : ''}`;
     $('#app').innerHTML = `
       <div class="row muted" style="justify-content:space-between; margin-bottom:6px">
-        <span>${cur.isNew ? '🆕 new' : 'review'}</span><span>${queue.length} left</span>
+        <span>${cur.pile ? '📌 practice pile' : cur.isNew ? '🆕 new' : 'review'}</span><span>${queue.length} left</span>
         <button id="stop" class="chip">Stop</button></div>
       <div class="card flash" id="flash">${front}
         ${shown ? `<hr style="width:60%; border:0; border-top:1px solid var(--line); margin:16px 0">${back}` : `<div class="hint muted">tap to show</div>`}</div>
@@ -192,14 +214,41 @@
   function renderWho() {
     $('#who').innerHTML = people.map(p => `<option ${p === cfg.who ? 'selected' : ''}>${esc(p)}</option>`).join('');
   }
-  $('#who').onchange = e => { cfg.who = e.target.value; save(); cur = null; home(); };
+  $('#who').onchange = e => { cfg.who = e.target.value; WL.setMe(cfg.who); save(); cur = null; home(); };
   $('#addWho').onclick = () => {
     const n = (prompt('Name of the person studying:') || '').trim();
     if (!n) return;
     if (!people.includes(n)) { people.push(n); store.set(PKEY, people); }
-    cfg.who = n; save(); renderWho(); home();
+    cfg.who = n; WL.setMe(n); save(); renderWho(); home();
   };
   document.addEventListener('wl:words', home);
+  // rename / delete people (grown-up check)
+  $('#manWho').onclick = async () => {
+    if (!(await WL.grownUp('Manage people'))) return;
+    const d = document.createElement('dialog');
+    const draw = () => {
+      d.innerHTML = `<h3 style="margin-top:0">People</h3>
+        ${people.map((p, i) => `<div class="row" style="padding:6px 0; border-bottom:1px solid var(--line)"><b class="grow">${esc(p)}</b>
+          <button data-ren="${i}">✏️</button><button data-del="${i}">🗑️</button></div>`).join('')}
+        <div class="row" style="justify-content:flex-end; margin-top:12px"><button class="primary" data-x>Done</button></div>`;
+      $('[data-x]', d).onclick = () => { d.close(); d.remove(); renderWho(); home(); };
+      d.querySelectorAll('[data-ren]').forEach(b => b.onclick = () => {
+        const old = people[+b.dataset.ren], n = (prompt('New name:', old) || '').trim();
+        if (!n || n === old) return;
+        if (people.includes(n)) return toast('That name is taken');
+        WL.renamePersonData(old, n);
+        people[+b.dataset.ren] = n; if (cfg.who === old) cfg.who = n;
+        store.set(PKEY, people); store.set(CKEY, cfg); draw(); });
+      d.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+        const p = people[+b.dataset.del];
+        if (people.length === 1) return toast('Keep at least one person');
+        if (!confirm(`Delete ${p} and all their flashcard progress?`)) return;
+        people.splice(+b.dataset.del, 1); WL.deletePersonData(p);
+        if (cfg.who === p) { cfg.who = people[0]; WL.setMe(cfg.who); }
+        store.set(PKEY, people); store.set(CKEY, cfg); draw(); });
+    };
+    document.body.appendChild(d); draw(); d.showModal();
+  };
   renderWho(); home();
 })();
 </script>

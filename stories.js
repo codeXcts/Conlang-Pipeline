@@ -1,0 +1,58 @@
+/* Stories for the Reader (and the Listen quiz).
+ * BUILTIN holds copies of canon/stories/*.md. parseStory() reads any story file:
+ * "## section" headings, tables with Jotsom / English (and optional Who) columns,
+ * and bullet lines like "- *jotsom* = english". Plain text works too: one line each,
+ * English optional after " = " or a tab.
+ */
+(function () {
+  'use strict';
+  const BUILTIN = [
+    { id: 'cami', md: "# Čāmi (The odd one out)\n\n| | Jotsom | English |\n|---|---|---|\n| 1 | *An žinuliva, zla kųwu tsuben da Monfumo pacolo an unval.* | At olive time, everyone in Monfumo went up the slope in the morning. |\n| 2 | *Kuska ze jugan i ze žloro, i ğibka ze banāta pa guwunes.* | (They) picked green olives and black olives, and carried the baskets to the press. |\n| 3 | *An jōva, zla kųwu jōsin pa jōvaso.* | At the pause, every family went to its pause place. |\n| 4 | *Me nuzoka tus olkle gātsu šlažeç maro tësnurētanka.* | But one old man stayed by himself beside the terrace wall. |\n| 5 | *E hrōmu ža. Nerka ža nu tsuben.* | He was a stranger. Nobody knew him. |\n| 6 | *Ohaka banāta da ža, i cenka maği pųwan.* | (He) opened his basket and started to eat bread. |\n| 7 | *Miroka ža fi dzumibe, Mira.* | A little girl, Mira, saw him. |\n| 8 | *Ğolka pa ža, i dëmka: \"Nie jōžešta! Venšta, wonšešta jōva tse ro!\"* | (She) ran to him and said: \"Don't eat alone! Come, share the pause with us!\" |\n| 9 | *Zemčika gātsu. \"Hël, i tsur jōvaso da tros,\" dëmka ža.* | The man smiled. \"(I'm) tired, and your pause place is far,\" he said. |\n| 10 | *\"Nie tsur! A d'an romocolo. Šta vo hi,\" dëmka Mira, i fazomka ğures pa ža.* | \"(It's) not far! (It's) at the foot of the hill. Let's go,\" said Mira, and (she) handed him a walking stick. |\n| 11 | *Ğurka nano dzu pawadzu, pa jōvaso.* | The two of them walked down the slope, to the pause place. |\n| 12 | *Nājolka cānë, pųwan hëg i hol losan tobas.* | There was stew, warm bread and oil on the table. |\n| 13 | *Dëmka dzūli: \"Unur! Tsošta, mağišta!\"* | Grandma said: \"Welcome! Sit, eat!\" |\n| 14 | *Mağika kųwu dzu ğōko, i hluka. Šo jōvanaka ronği.* | They all ate together, and laughed. The pause meal was full of that warm, everyone's-here feeling. |\n| 15 | *Afa ronği, dëmka gātsu: \"Zūti, e čāmi sa. Jēha, wonše jōva tse tros.\"* | After the meal, the man said: \"Yesterday, I was the odd one out. Today, (I) share the pause with you.\" |\n| 16 | *\"Venšta fo mūju,\" dëmka dzūli. \"Tsilo nājol fes uliva!\"* | \"Come tomorrow too,\" said Grandma. \"There are still lots of olives!\" |\n| 17 | *I an rēnu da l'udzomį žurne, dëmka kųwu dzu pa ža: \"Miroto!\"* | And at the first meeting of the next day, they all said to him: \"Miroto!\" |\n" },
+    { id: 'four-scenes', md: "# Four scenes\n\n## 1. At the pause (home speech)\n\n| Who | Jotsom | English |\n|---|---|---|\n| Vuno | *Abu, venšta maği! Omto mağila.* | Kids, come eat! The meal's ready. |\n| Ğadi | *Hūtsu! Ona blo.* | Not yet! (I'm) playing. |\n| Vuno | *Edo, klubi. Duwisoši cānë.* | Now, please. The stew will get cold. |\n| Baši | *Ğa hifoka ze cimu?* | Washed (your) hands? |\n| Ğadi | *Wi, hifoka tsa.* | Yes, (I) washed them. |\n| Baši | *Ale, tsošta!* | Come on, sit down! |\n| Vuno | *Fazomšta pųwan pa sa, klubi.* | Pass me the bread, please. |\n| Ğaza | *Nie dol miva sa. Vamkaši fegu.* | I don't like beans. (I)'d like meat. |\n| Baši | *Pafikaši lučo tsa. Mōka tsa dzūli o to.* | (You) should try it. Grandma made it for you. |\n| Ğaza | *…Wa, frūtsu!* | …Wow, (it's) delicious! |\n| Vuno | *Dëmka tsa sa, ne?* | I said so, didn't I? |\n| Ğadi | *Zan, klubi!* | More, please! |\n| Baši | *Uce mağika te fes to!* | You've already eaten too much! |\n| Baši | *Si metsu ze horvo to, nājolši gato.* | If you finish (your) vegetables, there'll be cake. |\n| Vuno | *Dëm dzūli da venši ža mūju.* | Grandma says she's coming tomorrow. |\n\n## 2. Phone call to the clinic (outside speech)\n\n| Who | Jotsom | English |\n|---|---|---|\n| A | *Aloę? Klinik da Monfumo.* | Hello? Monfumo clinic. |\n| B | *Bonžur. Vamkaši randevu tse medsen, silvuple.* | Hello. (I)'d like an appointment with the doctor, please. |\n| A | *Vam ven to kohra?* | When do you want to come? |\n| B | *Lendi, si posibl.* | Monday, if possible. |\n| A | *Nie posibl lendi. Nājol gačin mardi an nam ër i du.* | Monday's not possible. There's a slot Tuesday at half past nine. |\n| B | *Hem.* | OK. |\n| A | *Kla ce kela to?* | What's your name? |\n| B | *Kla ce Mira.* | My name is Mira. |\n| A | *Ğa šar çafi tsa to?* | Could you repeat that? |\n| B | *Mira.* | Mira. |\n| A | *Mersi. Pa mardi!* | Thank you. See you Tuesday! |\n| B | *Orëvųwar!* | Goodbye! |\n\n## 3. Grandpa's story\n\n- *An dzëneka sa, dzorka jōsinro an fi dzom maro ze rētanka.* = When I was young, our family lived in a small house beside the terraces.\n- *Kųwu unval, zla kus ze l'uliva bašisa, orko si dzučoka.* = Every morning my dad went to pick olives, even when it rained.\n- *Pon, nājolka nu pųwan an dzom.* = Once, there was no bread in the house.\n- *Dëmka vunosa: \"Si gūka fe grazra hi, mōkaši pųwan sa.\"* = My mom said: \"If we had some flour, I'd make bread.\"\n- *Donk zla sa pa dzom da vezin, i rëşka fe grazra.* = So I went to the neighbor's house and asked for some flour.\n- *Gātsu da fazomka tsa pa sa, e d'ōzul da vunoto ža.* = The man who gave it to me was your mom's grandfather.\n- *Mağika pųwan hëg kųwu ro an nōmar ofra, i ūwin ğirpeka tsa sa.* = We all ate warm bread that evening, and I never forgot it.\n\n## 4. Kids' argument\n\n| Who | Jotsom | English |\n|---|---|---|\n| A | *A nuge žųwe da sa!* | This toy is mine! |\n| B | *Nie! Fazomka tsa vuno pa sa.* | No! Mom gave it to me. |\n| A | *Ril! Kabiçka tsa to!* | Wrong! You stole it! |\n| B | *Nie kabiçka! Šta tur hi.* | (I) didn't! Let's take turns. |\n| A | *Boču sa!* | Me first! |\n| B | *Tōtsol boču to. Nie onsur tsa!* | You're always first. It's not fair! |\n| Vuno | *Šomšta, nano tros! Si nie šar wonše tsa tros, ğëforši tsa sa.* | Stop, you two! If you can't share it, I'll take it. |\n| A | *Me cenka ža!* | But he started it! |\n| Vuno | *Nie nōbam cenka kulom. Dëmšta rišen pa boguto.* | (I) don't care who started. Say sorry to your brother. |\n| B | *Rišen…* | Sorry… |\n| A | *Fo sa.* | Me too. |\n| Vuno | *Hem. Edo çafošta, vo fara hi.* | Good. Now get dressed, we're about to go out. |\n" },
+  ];
+  const unstar = s => s.replace(/\*\*?/g, '').trim();
+  const META = /^(owner|last updated|status|saved on|shows|upstream|written by|note)s?\b/i;
+
+  function parseStory(text, name) {
+    const title = unstar((text.match(/^#\s+(.+)$/m) || [])[1] || name || 'Untitled');
+    const lines = []; let section = '', cols = null, structured = false;
+    for (const raw of text.split(/\r?\n/)) {
+      const l = raw.trim();
+      if (!l) continue;
+      let m;
+      if ((m = l.match(/^##\s+(.+)$/))) {
+        if (/^(notes?|changelog)\b/i.test(m[1])) break;      // stop at notes / changelog
+        section = unstar(m[1]).replace(/^\d+\.\s*/, ''); cols = null; continue;
+      }
+      if (l.startsWith('#')) continue;
+      if (l.startsWith('|')) {
+        const cells = l.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+        if (cells.every(c => /^:?-*:?$/.test(c))) continue;  // |---|---|
+        const low = cells.map(c => c.toLowerCase());
+        const jo = low.findIndex(c => /jotsom|conlang|family language/.test(c));
+        if (jo >= 0 || (!cols && low.some(c => /english/.test(c)))) {
+          cols = { jo: jo >= 0 ? jo : 1, en: low.findIndex(c => /english|meaning|translation/.test(c)), who: low.findIndex(c => c === 'who' || c === 'speaker') };
+          continue;
+        }
+        const c = cols || (cells.length >= 3 ? { jo: 1, en: 2, who: -1 } : { jo: 0, en: 1, who: -1 });
+        const j = unstar(cells[c.jo] || '');
+        if (!j) continue;
+        lines.push({ jo: j, en: c.en >= 0 ? unstar(cells[c.en] || '') : '', who: c.who >= 0 ? unstar(cells[c.who] || '') : '', section });
+        structured = true; continue;
+      }
+      if ((m = l.match(/^[-*•]\s+(.+?)\s+=\s+(.+)$/))) { lines.push({ jo: unstar(m[1]), en: unstar(m[2]), who: '', section }); structured = true; continue; }
+    }
+    if (!structured) {
+      section = '';
+      for (const raw of text.split(/\r?\n/)) {
+        const l = raw.trim();
+        if (!l || l.startsWith('#') || META.test(l)) continue;
+        const [jo, en] = l.split(/\s+=\s+|\t/);
+        lines.push({ jo: unstar(jo), en: unstar(en || ''), who: '', section });
+      }
+    }
+    return { title, lines };
+  }
+  const builtins = () => BUILTIN.map(b => ({ ...parseStory(b.md), id: b.id, builtin: true }));
+  window.STORIES = { parseStory, builtins };
+})();

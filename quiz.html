@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Words">
 <title>Word Quiz</title>
 <link rel="stylesheet" href="core.css">
 <style>
@@ -29,8 +36,8 @@
   .pop { animation: pop .35s ease-out; display: inline-block; }
 
   /* phrase typing */
-  .ptabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-  .ptabs button { padding: 12px; font-size: 16px; font-weight: 700; border-radius: 14px; }
+  .ptabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .ptabs button { padding: 12px 4px; font-size: 15px; font-weight: 700; border-radius: 14px; }
   .ptabs button[aria-pressed=true] { background: var(--accent); color: #fff; border-color: var(--accent); }
   .pq { padding: 18px 14px; }
   .pq .cat { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
@@ -61,8 +68,10 @@
 <main id="app"></main>
 
 <script src="core.js"></script>
+<script src="audio.js"></script>
 <script src="phrases.js"></script>
 <script src="sentences.js"></script>
+<script src="stories.js"></script>
 <script>
 (() => {
   const { $, esc, store, toast } = WL;
@@ -86,16 +95,27 @@
   const poolFor = g => WL.defined().filter(w => GROUPS[g].test(w.pos.toLowerCase()) && clean(w.meaning) && w.word.length < 14);
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
+  // shared person picker (same people as Cards)
+  function personSelect() {
+    return `<select id="player" style="font-size:16px">${WL.people().map(p => `<option ${p === WL.me() ? 'selected' : ''}>${esc(p)}</option>`).join('')}<option value="__new">＋ New person…</option></select>`;
+  }
+  function bindPerson(redraw) {
+    $('#player').onchange = e => {
+      let v = e.target.value;
+      if (v === '__new') { v = (prompt('Name:') || '').trim(); if (!v) { redraw(); return; } WL.addPerson(v); }
+      WL.setMe(v); redraw();
+    };
+  }
   function setup() {
     inPhrase = false;
-    if (!WL.words().length) { $('#app').innerHTML = `<div class="ptabs"><button aria-pressed="true">🔤 Words</button><button id="toPhr">✍️ Type phrases</button></div>` + WL.noWordsHTML(); $('#toPhr').onclick = phraseSetup; return; }
+    if (!WL.words().length) { $('#app').innerHTML = tabs('words') + WL.noWordsHTML(); return; }
     const groups = Object.entries(GROUPS).map(([k, g]) => [k, g, poolFor(k).length]).filter(([, , n]) => n >= 4);
     if (!groups.find(([k]) => k === cfg.group)) cfg.group = groups[0]?.[0] || 'all';
-    const bestKey = `${cfg.player || 'anyone'}|${cfg.group}|${cfg.mode}`;
+    const bestKey = `${WL.me() || 'anyone'}|${cfg.group}|${cfg.mode}`;
     $('#app').innerHTML = `
-      <div class="ptabs"><button aria-pressed="true">🔤 Words</button><button id="toPhr">✍️ Type phrases</button></div>
+      ${tabs('words')}
       <div class="card"><div class="row"><span class="grow" style="font-size:18px">Who's playing?</span>
-        <input id="player" type="text" placeholder="Name" value="${esc(cfg.player)}" style="width:150px"></div></div>
+        ${personSelect()}</div></div>
       <h2>What words?</h2>
       <div class="pick" id="groups">${groups.map(([k, g, n]) => `<button data-g="${k}" aria-pressed="${k === cfg.group}">${g.label}<br><small class="muted">${n} words</small></button>`).join('')}</div>
       <h2>How to play</h2>
@@ -111,13 +131,11 @@
     bind('#groups', 'g', v => cfg.group = v);
     bind('#modes', 'm', v => cfg.mode = v);
     bind('#lens', 'n', v => cfg.len = +v);
-    $('#player').onchange = e => { cfg.player = e.target.value.trim(); store.set(CKEY, cfg); setup(); };
+    bindPerson(setup);
     $('#go').onclick = start;
-    $('#toPhr').onclick = phraseSetup;
   }
 
   function start() {
-    if ($('#player')) { cfg.player = $('#player').value.trim(); store.set(CKEY, cfg); }
     const pool = poolFor(cfg.group);
     const picks = shuffle([...pool]).slice(0, Math.min(cfg.len, pool.length));
     round = { pool, qs: picks, i: 0, score: 0, streak: 0, bestStreak: 0, marks: [] };
@@ -147,7 +165,7 @@
     $('#app').innerHTML = `
       <div class="hud"><span>${r.i + 1} / ${r.qs.length}</span><span class="streak">${r.streak >= 2 ? '🔥 ' + r.streak : ''}</span><span>⭐ ${r.score}</span></div>
       <div class="dots">${r.qs.map((_, i) => `<i class="${r.marks[i] === true ? 'ok' : r.marks[i] === false ? 'no' : i === r.i ? 'now' : ''}"></i>`).join('')}</div>
-      <div class="card q"><div class="prompt ${cfg.mode === 'm2w' ? 'eng' : ''}">${prompt}</div></div>
+      <div class="card q"><div class="prompt ${cfg.mode === 'm2w' ? 'eng' : ''}">${prompt}</div>${cfg.mode === 'w2m' && window.AUDIO ? `<div style="margin-top:8px">${AUDIO.html('w:' + w.id)}</div>` : ''}</div>
       <div class="choices">${opts.map(o => `<button data-id="${esc(o.id)}">${esc(cfg.mode === 'w2m' ? clean(o.meaning) : o.word)}</button>`).join('')}</div>
       <div class="cheer" id="cheer"></div>
       <div class="row" style="justify-content:center; margin-top:8px"><button id="quit" class="chip">Stop</button></div>`;
@@ -163,6 +181,8 @@
     });
     if (!ok) btn.classList.add('wrong');
     r.marks[r.i] = ok;
+    WL.log(WL.me(), 'quiz');
+    if (!ok) WL.pileAdd(WL.me(), 'words', w.id);
     if (ok) { r.score++; r.streak++; r.bestStreak = Math.max(r.bestStreak, r.streak); }
     else r.streak = 0;
     const msg = ok ? CHEERS[Math.floor(Math.random() * CHEERS.length)]
@@ -175,14 +195,14 @@
   function end() {
     const r = round, pct = r.score / r.qs.length;
     const stars = pct === 1 ? 3 : pct >= .7 ? 2 : pct >= .4 ? 1 : 0;
-    const key = `${cfg.player || 'anyone'}|${cfg.group}|${cfg.mode}`;
+    const key = `${WL.me() || 'anyone'}|${cfg.group}|${cfg.mode}`;
     const newBest = best[key] == null || r.score > best[key];
     if (newBest) { best[key] = r.score; store.set(BKEY, best); }
     const missed = r.qs.filter((_, i) => r.marks[i] === false);
     $('#app').innerHTML = `<div class="end">
       <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
       <div class="score">${r.score} / ${r.qs.length}</div>
-      <p style="font-size:20px">${pct === 1 ? 'Perfect! 🏆' : pct >= .7 ? 'Great job' : pct >= .4 ? 'Good try' : 'Keep practicing'}${cfg.player ? ', ' + esc(cfg.player) : ''}!</p>
+      <p style="font-size:20px">${pct === 1 ? 'Perfect! 🏆' : pct >= .7 ? 'Great job' : pct >= .4 ? 'Good try' : 'Keep practicing'}${WL.me() ? ', ' + esc(WL.me()) : ''}!</p>
       ${newBest && r.score ? '<p>🎖️ New best score!</p>' : ''}
       ${r.bestStreak >= 3 ? `<p>🔥 Longest streak: ${r.bestStreak}</p>` : ''}
       ${missed.length ? `<div class="card" style="text-align:left"><b>Words to practice</b>${missed.map(w => `<div>${esc(w.word)} = ${esc(clean(w.meaning))}</div>`).join('')}</div>` : ''}
@@ -197,7 +217,13 @@
   // ✍️ Phrase typing: see the English, type the Jotsom.
   // =====================================================================
   const PSKEY = 'wl.quiz.phr.stats', PCKEY = 'wl.quiz.phr.cfg';
-  let pstats = store.get(PSKEY, {});                       // phrase -> { seen, right, streak, last }
+  const PSK = () => PSKEY + '.' + WL.me();
+  function loadPstats() {
+    const old = store.get(PSKEY, null);
+    if (old && !store.get(PSK(), null)) { store.set(PSK(), old); store.set(PSKEY, null); }
+    return store.get(PSK(), {}) || {};
+  }
+  let pstats = loadPstats();                                  // phrase -> { seen, right, streak, last }
   let pcfg = store.get(PCKEY, { cats: ['all'], len: 10, idioms: true });
   const KEYS = ['ë', 'č', 'ğ', 'š', 'ž', 'ā', 'ē', 'ī', 'ō', 'ū', 'ą', 'ę', 'į', 'ų', 'ç', 'ş', "'"];
 
@@ -278,12 +304,17 @@
     const cats = [...new Set(all.map(p => p.cat))];
     const pbCats = cats.filter(c => !/^Level|^Sentences/.test(c)), sCats = cats.filter(c => /^Level|^Sentences/.test(c));
     const catBtn = c => `<button data-c="${esc(c)}" aria-pressed="${pcfg.cats.includes(c)}">${esc(c)}<br><small class="muted">${all.filter(p => p.cat === c).length}</small></button>`;
+    pstats = loadPstats();
     const known = all.filter(p => (pstats[p.phrase]?.streak || 0) >= 3).length;
+    const pileKeys = Object.keys(WL.pile(WL.me()).phrases);
+    const pilePhrases = all.filter(p => pileKeys.includes(p.phrase));
     const pool = phrasePool();
     $('#app').innerHTML = `
-      <div class="ptabs"><button id="toWords">🔤 Words</button><button aria-pressed="true">✍️ Type phrases</button></div>
+      ${tabs('phrases')}
       ${!window.PHRASES || !window.SENTENCES ? `<p class="bad">Missing file on the website: ${[!window.PHRASES && 'phrases.js', !window.SENTENCES && 'sentences.js'].filter(Boolean).join(' and ')}. Upload it next to quiz.html.</p>` : ''}
+      <div class="card"><div class="row"><span class="grow">Who's practising?</span>${personSelect()}</div></div>
       <p class="muted">See the English, type it in Jotsom. Accents and silent letters are forgiven but pointed out.</p>
+      ${pilePhrases.length ? `<button class="primary" id="ppile" style="width:100%; padding:14px; border-radius:14px; margin-bottom:6px">📌 Practice pile: ${pilePhrases.length} you missed</button>` : ''}
       <h2>Which phrases?</h2>
       <div id="pcats">
         <div class="pick" style="grid-template-columns:1fr"><button data-c="all" aria-pressed="${pcfg.cats.includes('all')}">⭐ Everything (${all.length})</button></div>
@@ -299,7 +330,8 @@
       <details style="margin-top:16px"><summary class="muted">My phrase progress</summary><div class="plist">
         ${all.map(p => { const s = pstats[p.phrase]; return `<div>${s ? (s.streak >= 3 ? '✅' : s.streak ? '🟡' : '🔴') : '⚪'} <b>${esc(p.phrase)}</b> <span class="muted">${esc(p.meaning)}</span></div>`; }).join('')}
       </div><button class="chip" id="preset" style="margin-top:8px">Reset phrase progress</button></details>`;
-    $('#toWords').onclick = setup;
+    bindPerson(phraseSetup);
+    if ($('#ppile')) $('#ppile').onclick = () => phraseRound(shuffle([...pilePhrases]).slice(0, 20));
     $('#pcats').querySelectorAll('button').forEach(b => b.onclick = () => {
       const c = b.dataset.c;
       if (c === 'all') pcfg.cats = ['all'];
@@ -309,7 +341,7 @@
     $('#pid').onchange = e => { pcfg.idioms = e.target.checked; store.set(PCKEY, pcfg); phraseSetup(); };
     $('#plen').querySelectorAll('button').forEach(b => b.onclick = () => { pcfg.len = +b.dataset.n; store.set(PCKEY, pcfg); phraseSetup(); });
     $('#pgo').onclick = () => phraseRound(pickRound(pool));
-    $('#preset').onclick = () => { if (confirm('Reset all phrase progress?')) { pstats = {}; store.set(PSKEY, pstats); phraseSetup(); } };
+    $('#preset').onclick = () => { if (confirm('Reset all phrase progress?')) { pstats = {}; store.set(PSK(), pstats); phraseSetup(); } };
   }
 
   function phraseRound(qs) {
@@ -360,7 +392,9 @@
         const good = !gaveUp && v.level !== 'bad';
         if (good) { s.right++; s.streak = hinted ? Math.max(1, s.streak) : s.streak + 1; score += hinted ? 0.5 : 1; }
         else s.streak = 0;
-        pstats[p.phrase] = s; store.set(PSKEY, pstats);
+        pstats[p.phrase] = s; store.set(PSK(), pstats);
+        WL.log(WL.me(), 'phrases');
+        if (!good) WL.pileAdd(WL.me(), 'phrases', p.phrase); else if (!hinted) WL.pileRemove(WL.me(), 'phrases', p.phrase);
         results.push({ p, good, hinted, level: gaveUp ? 'bad' : v.level });
         inp.disabled = true; inp.className = gaveUp ? 'bad' : v.level;
         const msg = gaveUp ? 'Here it is:' : v.level === 'ok' ? (hinted ? '✔ Right (with a hint)' : '🎉 Perfect!')
@@ -370,7 +404,7 @@
           : o.kind === 'bad' ? `<span class="wd bad">${esc(o.t)}</span>` : `<span class="wd miss">[${esc(o.a)}]</span>`).join('');
         $('#verdict').innerHTML = `<div class="verdict ${gaveUp ? 'bad' : v.level}"><div><b>${msg}</b></div>
           ${diff ? `<div style="margin:4px 0">${diff}</div>` : ''}
-          <div class="ans">${esc(p.phrase)}</div>
+          <div class="ans">${esc(p.phrase)} ${window.AUDIO ? AUDIO.html(AUDIO.phraseKey(p.phrase)) : ''}</div>
           ${p.wbw ? `<div class="wbw2">${esc(p.wbw)}</div>` : ''}
           ${p.note ? `<div class="muted" style="font-size:13px; margin-top:4px">${esc(p.note)}</div>` : ''}
           ${v && v.level === 'near' ? `<div class="muted" style="font-size:13px">Dotted words: right word, different spelling (accents or silent letters).</div>` : ''}
@@ -380,9 +414,10 @@
             <button class="primary" id="next" style="padding:12px 22px">Next →</button></div>`;
         $('#btns').style.display = 'none'; $('#keys').style.display = 'none';
         $('#next').onclick = () => { i++; ask(); };
+        if (window.AUDIO) AUDIO.play(AUDIO.phraseKey(p.phrase));
         $('#next').focus();
         if ($('#mine')) $('#mine').onclick = () => {
-          const st = pstats[p.phrase]; st.right++; st.streak = 1; store.set(PSKEY, pstats);
+          const st = pstats[p.phrase]; st.right++; st.streak = 1; store.set(PSK(), pstats); WL.pileRemove(WL.me(), 'phrases', p.phrase);
           results[results.length - 1].good = true; score += 1; $('#mine').remove(); toast('Counted as right');
         };
       };
@@ -411,8 +446,141 @@
     $('#menu').onclick = phraseSetup;
   }
 
+  // ---------- tabs ----------
+  function tabs(active) {
+    const t = [['words', '🔤 Words'], ['phrases', '✍️ Phrases'], ['listen', '👂 Listen']];
+    return `<div class="ptabs">${t.map(([k, l]) => `<button data-tab="${k}" aria-pressed="${k === active}">${l}</button>`).join('')}</div>`;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]'); if (!b) return;
+    ({ words: setup, phrases: phraseSetup, listen: listenSetup })[b.dataset.tab]();
+  });
+
+  // =====================================================================
+  // 👂 Listen: hear a recording, type what you heard.
+  // =====================================================================
+  const LKEY = 'wl.quiz.listen.cfg';
+  let lcfg = store.get(LKEY, { what: 'both', len: 10 });
+  function listenItems() {
+    if (!window.AUDIO) return [];
+    const out = [], seen = new Set();
+    for (const w of WL.defined()) { const k = 'w:' + w.id; if (AUDIO.has(k)) out.push({ kind: 'word', key: k, phrase: w.word, alts: [], meaning: w.meaning, w }); }
+    const storyLines = [...(window.STORIES ? STORIES.builtins() : []), ...(store.get('wl.reader.texts', []) || [])]
+      .flatMap(s => (s.lines || []).map(l => ({ phrase: l.jo, meaning: l.en || `(from “${s.title}”)` })));
+    for (const p of [...allPhrases(), ...storyLines]) {
+      const k = AUDIO.phraseKey(p.phrase);
+      if (!AUDIO.has(k) || seen.has(k)) continue; seen.add(k);
+      out.push({ kind: 'phrase', key: k, phrase: p.phrase, alts: p.alts || [], meaning: p.meaning, wbw: p.wbw || '' });
+    }
+    return out;
+  }
+  async function listenSetup() {
+    inPhrase = true;
+    if (window.AUDIO) await AUDIO.ready;
+    const items = listenItems(), nW = items.filter(x => x.kind === 'word').length, nP = items.length - nW;
+    const pool = items.filter(x => lcfg.what === 'both' || x.kind === lcfg.what);
+    $('#app').innerHTML = `${tabs('listen')}
+      <div class="card"><div class="row"><span class="grow">Who's practising?</span>${personSelect()}</div></div>
+      <p class="muted">Hear a recording, then type what you heard. Uses the voices you've recorded.</p>
+      ${items.length ? `
+        <h2>What to hear</h2>
+        <div class="pick" id="lwhat" style="grid-template-columns:repeat(3,1fr)">
+          <button data-w="both" aria-pressed="${lcfg.what === 'both'}">Both<br><small class="muted">${items.length}</small></button>
+          <button data-w="word" aria-pressed="${lcfg.what === 'word'}">Words<br><small class="muted">${nW}</small></button>
+          <button data-w="phrase" aria-pressed="${lcfg.what === 'phrase'}">Phrases<br><small class="muted">${nP}</small></button></div>
+        <h2>How many?</h2>
+        <div class="pick" id="llen" style="grid-template-columns:repeat(3,1fr)">${[5, 10, 20].map(n => `<button data-n="${n}" aria-pressed="${lcfg.len === n}">${n}</button>`).join('')}</div>
+        <button class="primary" id="lgo" style="width:100%; padding:18px; font-size:20px; border-radius:16px; margin-top:14px" ${pool.length ? '' : 'disabled'}>👂 Start (${Math.min(lcfg.len, pool.length)})</button>`
+      : `<div class="card"><p><b>No recordings yet.</b></p>
+          <p>Record words in <a href="games.html">🎈 Kids</a> → Grown-ups → pictures &amp; voices, phrases and sentences on the <a href="phrasebook.html">Phrases</a> tab, and story lines in <a href="reader.html">Read</a> (🎙 Record).</p>
+          <p class="muted">Or load a voice pack someone else saved.</p></div>`}`;
+    bindPerson(listenSetup);
+    if (!items.length) return;
+    $('#lwhat').querySelectorAll('button').forEach(b => b.onclick = () => { lcfg.what = b.dataset.w; store.set(LKEY, lcfg); listenSetup(); });
+    $('#llen').querySelectorAll('button').forEach(b => b.onclick = () => { lcfg.len = +b.dataset.n; store.set(LKEY, lcfg); listenSetup(); });
+    $('#lgo').onclick = () => listenRound(shuffle([...pool]).slice(0, Math.min(lcfg.len, pool.length)));
+  }
+  function listenRound(qs) {
+    let i = 0, score = 0; const results = [];
+    function ask() {
+      if (i >= qs.length) return listenEnd(qs, results, score);
+      const q = qs[i]; let hinted = false, checked = false;
+      const words = toks(q.phrase);
+      $('#app').innerHTML = `
+        <div class="hud"><span>${i + 1} / ${qs.length}</span><span>⭐ ${score}</span><button id="lquit" class="chip">Stop</button></div>
+        <div class="card pq" style="text-align:center">
+          <div class="cat">${q.kind === 'word' ? 'A word' : 'A phrase'}</div>
+          <div class="row" style="justify-content:center; margin-top:10px">
+            <button class="primary" id="hearIt" style="font-size:22px; padding:14px 22px; border-radius:16px">🔊 Play</button>
+            <button id="slow" style="font-size:20px; padding:14px 16px; border-radius:16px">🐢 Slower</button></div></div>
+        <input id="typed" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type what you heard…">
+        <div class="keys" id="keys">${KEYS.map(k => `<button data-k="${k}">${k}</button>`).join('')}</div>
+        <div class="hintbox" id="hint"></div>
+        <div class="row" id="btns"><button id="hintBtn">💡 Hint</button><button id="giveup" class="chip">Show answer</button>
+          <span class="grow"></span><button class="primary" id="check" style="padding:12px 22px">Check</button></div>
+        <div id="verdict"></div>`;
+      const inp = $('#typed');
+      $('#lquit').onclick = listenSetup;
+      $('#hearIt').onclick = () => AUDIO.play(q.key);
+      $('#slow').onclick = () => AUDIO.play(q.key, 0.7);
+      setTimeout(() => AUDIO.play(q.key), 300);
+      inp.focus();
+      $('#keys').onclick = e => {
+        const k = e.target.closest('[data-k]'); if (!k) return;
+        const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? a;
+        inp.value = inp.value.slice(0, a) + k.dataset.k + inp.value.slice(b); inp.focus(); inp.setSelectionRange(a + 1, a + 1);
+      };
+      $('#hintBtn').onclick = () => {
+        hinted = true; $('#hintBtn').disabled = true;
+        $('#hint').innerHTML = `<span style="background:none; padding:0" class="muted">${words.length} word${words.length > 1 ? 's' : ''}:</span>` +
+          words.map(w => `<span>${esc(w[0])}${'·'.repeat(Math.max(0, [...w].length - 1))}</span>`).join('');
+      };
+      const finish = (v, gaveUp) => {
+        checked = true;
+        const good = !gaveUp && v.level !== 'bad';
+        if (good) score += hinted ? 0.5 : 1;
+        results.push({ q, good });
+        WL.log(WL.me(), 'listen');
+        if (!good) WL.pileAdd(WL.me(), q.kind === 'word' ? 'words' : 'phrases', q.kind === 'word' ? q.w.id : q.phrase);
+        inp.disabled = true; inp.className = gaveUp ? 'bad' : v.level;
+        const msg = gaveUp ? 'It was:' : v.level === 'ok' ? (hinted ? '✔ Right (with a hint)' : '🎉 Perfect!')
+          : v.level === 'near' ? '👍 Right, but check the spelling' : v.order ? '🔀 Right words, wrong order' : '✗ Not quite';
+        const diff = gaveUp ? '' : v.out.map(o => o.kind === 'ok' ? `<span class="wd ok">${esc(o.t)}</span>`
+          : o.kind === 'accent' || o.kind === 'typo' ? `<span class="wd typo">${esc(o.t)}</span>`
+          : o.kind === 'bad' ? `<span class="wd bad">${esc(o.t)}</span>` : `<span class="wd miss">[${esc(o.a)}]</span>`).join('');
+        $('#verdict').innerHTML = `<div class="verdict ${gaveUp ? 'bad' : v.level}"><div><b>${msg}</b></div>
+            ${diff ? `<div style="margin:4px 0">${diff}</div>` : ''}
+            <div class="ans">${esc(q.phrase)} ${AUDIO.html(q.key)}</div>
+            <div>${esc(q.meaning || '')}</div>
+            ${q.wbw ? `<div class="wbw2">${esc(q.wbw)}</div>` : ''}</div>
+          <div class="row" style="justify-content:flex-end; margin-top:10px"><button class="primary" id="next" style="padding:12px 22px">Next →</button></div>`;
+        $('#btns').style.display = 'none'; $('#keys').style.display = 'none';
+        $('#next').onclick = () => { i++; ask(); }; $('#next').focus();
+      };
+      $('#check').onclick = () => { if (!inp.value.trim()) { inp.focus(); return; } finish(judge(inp.value, q), false); };
+      $('#giveup').onclick = () => finish(null, true);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !checked) { e.preventDefault(); $('#check').click(); } });
+    }
+    ask();
+  }
+  function listenEnd(qs, results, score) {
+    const missed = results.filter(r => !r.good), pct = score / qs.length;
+    const st = pct >= .95 ? 3 : pct >= .7 ? 2 : pct >= .4 ? 1 : 0;
+    $('#app').innerHTML = `<div class="end"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div>
+      <div class="score">${score % 1 ? score.toFixed(1) : score} / ${qs.length}</div>
+      <p style="font-size:18px">${pct >= .95 ? 'Sharp ears! 👂🏆' : pct >= .7 ? 'Good listening 💪' : 'Listening gets easier every time'}</p>
+      ${missed.length ? `<div class="card" style="text-align:left"><b>Listen again</b>${missed.map(r => `<div style="margin-top:6px"><b>${esc(r.q.phrase)}</b> ${AUDIO.html(r.q.key)}<br><span class="muted">${esc(r.q.meaning || '')}</span></div>`).join('')}</div>` : ''}
+      <div class="row" style="justify-content:center; margin-top:14px">
+        ${missed.length ? `<button class="primary" id="lredo" style="padding:14px 18px; font-size:17px">Retry missed (${missed.length})</button>` : ''}
+        <button id="lmenu" style="padding:14px 18px; font-size:17px">Menu</button></div></div>`;
+    if ($('#lredo')) $('#lredo').onclick = () => listenRound(shuffle(missed.map(r => r.q)));
+    $('#lmenu').onclick = listenSetup;
+  }
+
   document.addEventListener('wl:words', () => { if (!inPhrase) setup(); });
-  if (location.hash === '#phrases') phraseSetup(); else setup();
+  const byHash = () => location.hash === '#phrases' ? phraseSetup() : location.hash === '#listen' ? listenSetup() : setup();
+  byHash();
+  window.addEventListener('hashchange', byHash);
 })();
 </script>
 </body>
