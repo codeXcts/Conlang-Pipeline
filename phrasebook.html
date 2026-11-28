@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Words">
 <title>Phrasebook</title>
 <link rel="stylesheet" href="core.css">
 <style>
@@ -38,6 +45,8 @@
 <main id="list"></main>
 
 <script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="audio.js"></script>
 <script src="phrases.js"></script>
 <script src="sentences.js"></script>
 <script>
@@ -73,7 +82,7 @@
         ${i.wbw ? `<div class="wbw">${esc(i.wbw)}</div>` : ''}
         <div class="mean">${esc(i.meaning)}</div>
         ${i.note ? `<div class="note">${esc(i.note)}</div>` : ''}
-        <div class="acts"><a href="glosser.html?t=${encodeURIComponent(i.phrase)}"><button>Gloss</button></a>
+        <div class="acts">${window.AUDIO ? AUDIO.html(AUDIO.phraseKey(i.phrase), true) : ''}<a href="glosser.html?t=${encodeURIComponent(i.phrase)}"><button>Gloss</button></a>
           <button data-copy="${esc(i.phrase)}">Copy</button></div></div>`;
     }).join('') || '<div class="empty-state">No phrases match.</div>';
   }

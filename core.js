@@ -10,7 +10,7 @@
 
   // ---------- storage ----------
   const store = {
-    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    get(k, d) { try { const v = localStorage.getItem(k); const x = v ? JSON.parse(v) : null; return x ?? d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
   };
 
@@ -389,7 +389,12 @@
   // Kids' game players are separate (games.html) but log activity under their names too.
   const PEOPLE = 'wl.cards.people', ME = 'wl.me', ACT = 'wl.activity';
   const people = () => store.get(PEOPLE, ['Me']);
-  function addPerson(n) { const p = people(); if (!p.includes(n)) { p.push(n); store.set(PEOPLE, p); } }
+  function addPerson(n) { const p = people(); if (!p.includes(n)) { p.push(n); store.set(PEOPLE, p); } unGone(n); }
+  // deletes and re-adds carry a time, so the latest one wins on every synced device
+  const GONE = 'wl.sync.gone', ADDED = 'wl.sync.added';
+  function markGone(n) { const g = store.get(GONE, {}); g[n] = Date.now(); store.set(GONE, g); }
+  function unGone(n) { const g = store.get(GONE, {}); if (!g[n]) return; const a = store.get(ADDED, {}); a[n] = Date.now(); store.set(ADDED, a); }
+  const isGone = n => { const g = store.get(GONE, {})[n]; return !!g && g > (store.get(ADDED, {})[n] || 0); };
   function me() { const p = people(), m = store.get(ME, null); return p.includes(m) ? m : p[0]; }
   const setMe = n => store.set(ME, n);
   const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -398,7 +403,17 @@
     const a = store.get(ACT, {}), P = a[person] || (a[person] = {}), d = P[day()] || (P[day()] = {});
     d[kind] = (d[kind] || 0) + n; store.set(ACT, a);
   }
-  const activity = person => store.get(ACT, {})[person] || {};
+  function activity(person) {
+    const own = store.get(ACT, {})[person] || {};
+    const rem = store.get('wl.sync.remote', null);
+    if (!rem || !rem.devices) return own;
+    const out = JSON.parse(JSON.stringify(own));
+    for (const dev of Object.values(rem.devices)) {
+      const a = dev.people?.[person]?.activity; if (!a) continue;
+      for (const [d, kinds] of Object.entries(a)) { const t = (out[d] ||= {}); for (const [k, n] of Object.entries(kinds)) t[k] = (t[k] || 0) + n; }
+    }
+    return out;
+  }
   function streak(person) {
     const P = activity(person), t = new Date(); let days = 0;
     const today = !!P[day(t)];
@@ -409,18 +424,20 @@
   // practice pile: things someone missed, practised first next time
   const PILE = p => 'wl.pile.' + p;
   const pile = p => store.get(PILE(p), { words: {}, phrases: {} });
-  function pileAdd(p, type, key) { if (!p) return; const x = pile(p); x[type][key] = Date.now(); store.set(PILE(p), x); }
-  function pileRemove(p, type, key) { if (!p) return; const x = pile(p); if (x[type][key]) { delete x[type][key]; store.set(PILE(p), x); } }
+  function pileAdd(p, type, key) { if (!p) return; const x = pile(p); x[type][key] = Date.now(); x._t = Date.now(); store.set(PILE(p), x); }
+  function pileRemove(p, type, key) { if (!p) return; const x = pile(p); if (x[type][key]) { delete x[type][key]; x._t = Date.now(); store.set(PILE(p), x); } }
   // move or drop everything stored under a person's name
   const PERSON_KEYS = ['wl.cards.state.', 'wl.pile.', 'wl.quiz.phr.stats.'];
   function renamePersonData(old, n) {
     for (const k of PERSON_KEYS) { const v = store.get(k + old, null); if (v != null) { store.set(k + n, v); store.set(k + old, null); } }
     const a = store.get(ACT, {}); if (a[old]) { a[n] = a[old]; delete a[old]; store.set(ACT, a); }
     if (store.get(ME, null) === old) setMe(n);
+    markGone(old); unGone(n);
   }
   function deletePersonData(p) {
     for (const k of PERSON_KEYS) store.set(k + p, null);
     const a = store.get(ACT, {}); if (a[p]) { delete a[p]; store.set(ACT, a); }
+    markGone(p);
   }
   // word of the day: the same word for everyone on a given day
   function wordOfDay() {
@@ -448,7 +465,7 @@
       t.oncomplete = res; t.onerror = () => rej(t.error); });
     d.close();
   }
-  const ownKey = k => k.startsWith('wl.') || k.startsWith('wordlookup.');
+  const ownKey = k => (k.startsWith('wl.') || k.startsWith('wordlookup.')) && !k.startsWith('wl.sync.');
   async function backupExport({ pictures = true, voices = true } = {}) {
     const data = {};
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (ownKey(k)) data[k] = localStorage.getItem(k); }
@@ -644,7 +661,7 @@
     parseWordList, setWords, words, defined, find, get lib() { return lib; },
     stars, toggleStar, RULES, analyze, glossOf, rootEntry, shortMeaning, build, variantFor,
     toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp,
-    recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore,
+    recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
     people, addPerson, me, setMe, day, log, activity, streak, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay,
     wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
   };

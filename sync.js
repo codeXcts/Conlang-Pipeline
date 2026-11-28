@@ -1,0 +1,210 @@
+/* Family sync through a private GitHub repo.
+ *
+ * Each device writes one file, devices/<device-id>.json, holding the people on it:
+ * their activity (streaks), flashcard progress, phrase progress, practice pile and kids' stickers.
+ * Each device reads every other device's file:
+ *   - flashcards, phrases, piles, players and people are merged into this device (newest wins),
+ *     so a person can switch between phone and laptop;
+ *   - activity is kept per device and added up for streaks, so nothing is counted twice.
+ * Pictures and voices are not synced (use picture / voice packs).
+ *
+ * Settings (GitHub username, repo, token, device name) live only on this device under wl.sync.*,
+ * and are never put in backup files.
+ */
+(function () {
+  'use strict';
+  const { store } = WL;
+  const CFG = 'wl.sync.cfg', REM = 'wl.sync.remote', ST = 'wl.sync.status', DEV = 'wl.sync.device', GONE = 'wl.sync.gone';
+  const API = store.get('wl.sync.api', null) || 'https://api.github.com';   // (override only used for testing)
+  const EVERY = 120e3;          // sync every 2 minutes while the app is open
+  const AFTER_PRACTICE = 15e3;  // and 15 seconds after any practice
+
+  const cfg = () => store.get(CFG, null);
+  const on = () => { const c = cfg(); return !!(c && c.on && c.token && c.owner && c.repo); };
+  function device() {
+    let d = store.get(DEV, null);
+    if (!d) {
+      const ua = navigator.userAgent;
+      const kind = /ipad/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad' : /iphone/i.test(ua) ? 'iPhone'
+        : /android/i.test(ua) ? 'Android' : /mac/i.test(ua) ? 'Mac' : /windows/i.test(ua) ? 'PC' : 'Device';
+      d = { id: (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).slice(0, 12), label: kind };
+      store.set(DEV, d);
+    }
+    return d;
+  }
+  const status = () => store.get(ST, { state: 'off' });
+  const setStatus = s => { store.set(ST, { ...status(), ...s }); document.dispatchEvent(new CustomEvent('wl:sync', { detail: status() })); };
+
+  // ---------- GitHub contents API ----------
+  const b64 = s => { const b = new TextEncoder().encode(s); let out = ''; for (let i = 0; i < b.length; i += 0x8000) out += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(out); };
+  async function gh(path, opts = {}, c = cfg()) {
+    const r = await fetch(`${API}/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}${path}`, {
+      cache: 'no-store', ...opts,
+      headers: { Authorization: `Bearer ${c.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) },
+    });
+    return r;
+  }
+  function explain(r) {
+    if (r.status === 401) return 'The token was refused (typo, or it expired).';
+    if (r.status === 403) return 'The token can’t write to that repo. Check Contents: Read and write.';
+    if (r.status === 404) return 'Repo not found. Check the username and repo name, and that the token includes this repo.';
+    return `GitHub said ${r.status}.`;
+  }
+  // check settings before saving them
+  async function test(c) {
+    try {
+      const r = await gh('', {}, c);
+      if (!r.ok) return { ok: false, msg: explain(r) };
+      const j = await r.json();
+      if (!j.private) return { ok: true, warn: 'This repo is public: anyone could read the progress. Make it private on GitHub.' };
+      return { ok: true };
+    } catch { return { ok: false, msg: 'Could not reach GitHub. Are you online?' }; }
+  }
+
+  // ---------- what this device shares ----------
+  function localPeople() {
+    const kids = store.get('wl.kids.players', []) || [];
+    return [...new Set([...WL.people(), ...kids.map(k => k.name)])].filter(n => !WL.isGone(n));
+  }
+  function snapshot() {
+    const act = store.get('wl.activity', {}) || {}, kids = store.get('wl.kids.players', []) || [];
+    const learners = new Set(WL.people());
+    const people = {};
+    for (const n of localPeople()) {
+      if (n === 'Me' && !act[n] && !store.get('wl.cards.state.' + n, null)) continue;
+      people[n] = {
+        learner: learners.has(n),
+        activity: act[n] || {},
+        cards: store.get('wl.cards.state.' + n, null),
+        phrases: store.get('wl.quiz.phr.stats.' + n, null),
+        pile: store.get('wl.pile.' + n, null),
+        kid: kids.find(k => k.name === n) || null,
+      };
+    }
+    return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), people };
+  }
+  const fingerprint = s => JSON.stringify({ ...s, updated: 0 });
+
+  // ---------- merge another device into this one ----------
+  function mergeDevice(d) {
+    // deletions travel too: a name deleted anywhere stays deleted (unless re-added later)
+    for (const [key, theirs] of [[GONE, d.gone], ['wl.sync.added', d.added]]) {
+      const mine = store.get(key, {});
+      for (const [n, t] of Object.entries(theirs || {})) if (!mine[n] || t > mine[n]) mine[n] = t;
+      store.set(key, mine);
+    }
+    // remove people deleted on another device (the latest delete / re-add wins)
+    for (const n of Object.keys(store.get(GONE, {}))) if (WL.isGone(n)) {
+      const p = WL.people(); if (p.includes(n) && p.length > 1) store.set('wl.cards.people', p.filter(x => x !== n));
+      const kids = store.get('wl.kids.players', []) || []; if (kids.some(k => k.name === n)) store.set('wl.kids.players', kids.filter(k => k.name !== n));
+    }
+    const kids = store.get('wl.kids.players', []) || [];
+    let kidsChanged = false;
+    for (const [n, p] of Object.entries(d.people || {})) {
+      if (WL.isGone(n)) continue;
+      if (p.learner) WL.addPerson(n);
+      if (p.cards) store.set('wl.cards.state.' + n, WL.combineValue('wl.cards.state.x', store.get('wl.cards.state.' + n, null), p.cards));
+      if (p.phrases) store.set('wl.quiz.phr.stats.' + n, WL.combineValue('wl.quiz.phr.stats.x', store.get('wl.quiz.phr.stats.' + n, null), p.phrases));
+      if (p.pile) { const mine = store.get('wl.pile.' + n, null); if (!mine || (p.pile._t || 0) > (mine._t || 0)) store.set('wl.pile.' + n, p.pile); }
+      if (p.kid) {
+        const i = kids.findIndex(k => k.name === n);
+        if (i < 0) { kids.push(p.kid); kidsChanged = true; }
+        else if ((p.kid.t || 0) > (kids[i].t || 0)) { kids[i] = p.kid; kidsChanged = true; }
+      }
+    }
+    if (kidsChanged) store.set('wl.kids.players', kids);
+    // a fresh device starts with a placeholder "Me": drop it once real people arrive
+    const ppl = WL.people(), act = store.get('wl.activity', {}) || {};
+    if (ppl.includes('Me') && ppl.length > 1 && !act.Me && !store.get('wl.cards.state.Me', null)) {
+      store.set('wl.cards.people', ppl.filter(x => x !== 'Me'));
+      if (store.get('wl.me', null) === 'Me') WL.setMe(ppl.find(x => x !== 'Me'));
+    }
+  }
+
+  // ---------- one sync round ----------
+  let running = null, lastPushed = null;
+  async function syncNow() {
+    if (!on()) return status();
+    if (running) return running;
+    running = (async () => {
+      setStatus({ state: 'syncing' });
+      try {
+        const me = device();
+        // 1. list device files
+        let list = [];
+        const lr = await gh('/contents/devices');
+        if (lr.ok) list = await lr.json(); else if (lr.status !== 404) throw new Error(explain(lr));
+        const rem = store.get(REM, null) || { devices: {}, shas: {} };
+        let mineSha = null;
+        for (const f of list) {
+          if (!f.name.endsWith('.json')) continue;
+          const id = f.name.replace(/\.json$/, '');
+          if (id === me.id) { mineSha = f.sha; continue; }
+          if (rem.shas[id] === f.sha && rem.devices[id]) continue;          // unchanged since last time
+          const fr = await gh('/contents/' + f.path, { headers: { Accept: 'application/vnd.github.raw+json' } });
+          if (!fr.ok) continue;
+          let d; try { d = await fr.json(); } catch { continue; }
+          if (d.app !== 'family-language-sync') continue;
+          mergeDevice(d);
+          // keep only what's needed for streaks and the device list
+          rem.devices[id] = { label: d.device?.label || id, updated: d.updated,
+            people: Object.fromEntries(Object.entries(d.people || {}).map(([n, p]) => [n, { activity: p.activity || {} }])) };
+          rem.shas[id] = f.sha;
+        }
+        // forget devices whose files were deleted on GitHub
+        const ids = new Set(list.map(f => f.name.replace(/\.json$/, '')));
+        for (const id of Object.keys(rem.devices)) if (!ids.has(id)) { delete rem.devices[id]; delete rem.shas[id]; }
+        store.set(REM, rem);
+        // 2. upload this device's file if anything changed
+        const snap = snapshot(), fp = fingerprint(snap);
+        if (fp !== lastPushed || !mineSha) {
+          const put = async sha => gh('/contents/devices/' + me.id + '.json', { method: 'PUT',
+            body: JSON.stringify({ message: `sync ${me.label}`, content: b64(JSON.stringify(snap)), ...(sha ? { sha } : {}) }) });
+          let pr = await put(mineSha);
+          if (pr.status === 409 || pr.status === 422) {          // file changed under us: get its sha and retry once
+            const cur = await gh('/contents/devices/' + me.id + '.json');
+            pr = await put(cur.ok ? (await cur.json()).sha : undefined);
+          }
+          if (!pr.ok) throw new Error(explain(pr));
+          lastPushed = fp;
+        }
+        setStatus({ state: 'ok', at: Date.now(), devices: Object.keys(rem.devices).length + 1, error: '' });
+        document.dispatchEvent(new CustomEvent('wl:synced'));
+      } catch (e) {
+        setStatus({ state: 'error', error: e.message || 'Sync failed', errAt: Date.now() });
+      } finally { running = null; }
+      return status();
+    })();
+    return running;
+  }
+
+  // ---------- when to sync ----------
+  let timer = null, soon = null;
+  function schedule() {
+    clearInterval(timer);
+    if (!on()) return;
+    timer = setInterval(() => document.visibilityState === 'visible' && navigator.onLine && syncNow(), EVERY);
+  }
+  // after any practice, sync shortly after
+  const log0 = WL.log;
+  WL.log = function (...a) { log0.apply(this, a); if (on()) { clearTimeout(soon); soon = setTimeout(syncNow, AFTER_PRACTICE); } };
+  document.addEventListener('visibilitychange', () => { if (on() && navigator.onLine) syncNow(); });
+  window.addEventListener('online', () => on() && syncNow());
+  if (on()) setTimeout(() => navigator.onLine && syncNow(), 1200);
+  schedule();
+
+  function setCfg(c) {
+    store.set(CFG, c);
+    if (c && c.label) { const d = device(); d.label = c.label; store.set(DEV, d); }
+    if (!c || !c.on) setStatus({ state: 'off' });
+    lastPushed = null; schedule();
+  }
+  function devices() {
+    const rem = store.get(REM, null) || { devices: {} };
+    return [{ id: device().id, label: (cfg()?.label || device().label) + ' (this one)', updated: status().at ? new Date(status().at).toISOString() : null, me: true },
+      ...Object.entries(rem.devices).map(([id, d]) => ({ id, label: d.label, updated: d.updated, people: Object.keys(d.people || {}) }))];
+  }
+  function forget() { store.set(REM, null); setCfg(null); }
+
+  window.SYNC = { cfg, setCfg, on, test, syncNow, status, devices, device, forget };
+})();

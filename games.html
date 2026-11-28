@@ -79,6 +79,7 @@
 <input type="file" id="photo" accept="image/*" hidden>
 
 <script src="core.js"></script>
+<script src="sync.js"></script>
 <script src="audio.js"></script>
 <script src="pictures.js"></script>
 <script>
@@ -119,7 +120,7 @@
   }
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const CHEERS = ['Yay! 🎉', 'Great! ⭐', 'You got it! 🙌', 'Super! 🌟', 'Wow! 🤩'];
-  const savePlayers = () => store.set(PKEY, players);
+  const savePlayers = (changed) => { if (changed) changed.t = Date.now(); store.set(PKEY, players); };
   const player = () => players.find(p => p.name === me);
 
   $('#mute').textContent = muted ? '🔇' : '🔊';
@@ -176,14 +177,14 @@
     $('#back').onclick = home;
     const pick = i => players[+i];
     $('#app').querySelectorAll('[data-av]').forEach(b => b.onclick = () => {
-      const p = pick(b.dataset.av); p.avatar = AVATARS[(AVATARS.indexOf(p.avatar) + 1) % AVATARS.length]; savePlayers(); managePlayers(); });
+      const p = pick(b.dataset.av); p.avatar = AVATARS[(AVATARS.indexOf(p.avatar) + 1) % AVATARS.length]; savePlayers(p); managePlayers(); });
     $('#app').querySelectorAll('[data-ren]').forEach(b => b.onclick = () => {
       const p = pick(b.dataset.ren); const n = (prompt('New name:', p.name) || '').trim();
       if (!n || n === p.name) return;
       if (players.some(x => x.name === n)) return toast('That name is taken');
-      WL.renamePersonData(p.name, n); if (me === p.name) me = n; p.name = n; savePlayers(); managePlayers(); });
+      WL.renamePersonData(p.name, n); if (me === p.name) me = n; p.name = n; savePlayers(p); managePlayers(); });
     $('#app').querySelectorAll('[data-clr]').forEach(b => b.onclick = () => {
-      const p = pick(b.dataset.clr); if (confirm(`Clear all of ${p.name}'s stickers?`)) { p.stickers = []; savePlayers(); managePlayers(); } });
+      const p = pick(b.dataset.clr); if (confirm(`Clear all of ${p.name}'s stickers?`)) { p.stickers = []; savePlayers(p); managePlayers(); } });
     $('#app').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
       const p = pick(b.dataset.del); if (!confirm(`Delete ${p.name} and their stickers?`)) return;
       players.splice(+b.dataset.del, 1); WL.deletePersonData(p.name); if (me === p.name) me = players[0]?.name || null; savePlayers(); managePlayers(); });
@@ -199,8 +200,9 @@
     $('#app').querySelectorAll('[data-a]').forEach(b => b.onclick = () => { av = b.dataset.a; $('#app').querySelectorAll('[data-a]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
     $('#ok').onclick = () => {
       const n = $('#pn').value.trim(); if (!n) { $('#pn').focus(); return; }
-      if (!players.find(p => p.name === n)) players.push({ name: n, avatar: av, stickers: [] });
-      me = n; savePlayers(); home();
+      let np = players.find(p => p.name === n);
+      if (!np) { np = { name: n, avatar: av, stickers: [] }; players.push(np); WL.unGone(n); }
+      me = n; savePlayers(np); home();
     };
     $('#cancel').onclick = home;
     $('#pn').focus();
@@ -274,7 +276,7 @@
   // ---------- reward ----------
   function reward(score, max) {
     const p = player(); const s = STICKERS[Math.floor(Math.random() * STICKERS.length)];
-    if (p) { p.stickers.push(s); savePlayers(); }
+    if (p) { p.stickers.push(s); savePlayers(p); }
     sfx.win(); confetti(90);
     const stars = score / max >= .9 ? 3 : score / max >= .6 ? 2 : 1;
     $('#app').innerHTML = `<div class="reward">
