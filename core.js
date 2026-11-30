@@ -598,6 +598,64 @@
     });
   }
 
+  // ---------- "Who's using this device?" (asked once per device on the grown-up pages) ----------
+  const ME_OK = 'wl.me.ok';
+  function familyNames() {
+    const rem = store.get('wl.sync.remote', null), names = new Set(people());
+    for (const k of store.get('wl.kids.players', []) || []) names.add(k.name);
+    for (const dev of Object.values(rem?.devices || {})) for (const n of Object.keys(dev.people || {})) names.add(n);
+    return [...names].filter(n => n && n !== 'Me' && !isGone(n)).sort((a, b) => a.localeCompare(b));
+  }
+  // move everything this device saved under the placeholder "Me" onto a real name (combining, never overwriting)
+  function claimName(n) {
+    const from = 'Me';
+    if (n !== from) {
+      for (const k of PERSON_KEYS) {
+        const src = store.get(k + from, null); if (src == null) continue;
+        const dst = store.get(k + n, null);
+        let out;
+        if (k === 'wl.wstats.' || k === 'wl.drill.stats.') {
+          out = JSON.parse(JSON.stringify(dst || {}));
+          for (const [id, e] of Object.entries(src)) { const o = out[id] || (out[id] = { r: 0, w: 0, src: {} }); o.r += e.r || 0; o.w += e.w || 0;
+            if (e.src) { o.src ||= {}; for (const [s, x] of Object.entries(e.src)) o.src[s] = (o.src[s] || 0) + x; }
+            if ((e.last || 0) > (o.last || 0)) { o.last = e.last; o.lastOk = e.lastOk; } }
+        } else out = combineValue(k, dst, src);
+        if (k === 'wl.pile.' && out) out._t = Date.now();
+        store.set(k + n, out); store.set(k + from, null);
+      }
+      const a = store.get(ACT, {});
+      if (a[from]) { const t = a[n] || (a[n] = {}); for (const [d, kinds] of Object.entries(a[from])) { const x = t[d] || (t[d] = {}); for (const [kd, v] of Object.entries(kinds)) x[kd] = (x[kd] || 0) + v; } delete a[from]; store.set(ACT, a); }
+      store.set(PEOPLE, [...new Set([...people().filter(p => p !== from), n])]);
+    } else addPerson(n);
+    unGone(n); setMe(n); store.set(ME_OK, n);
+    document.dispatchEvent(new CustomEvent('wl:me', { detail: n }));
+  }
+  function askWho(force = false) {
+    return new Promise(res => {
+      const names = familyNames(), cur = store.get(ME_OK, null);
+      const d = document.createElement('dialog');
+      d.innerHTML = `<h3 style="margin-top:0">👋 Who's using this ${/iPad|Tablet/i.test(navigator.userAgent) ? 'iPad' : 'device'}?</h3>
+        <p class="muted" style="margin-top:0">Your Cards, Quiz, streak and Insights are saved under this name${window.SYNC && SYNC.on() ? ' on every synced device' : ''}. If you also play in 🎈 Kids, pick the same name.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:8px">${names.map(n => `<button data-n="${esc(n)}" class="${n === cur ? 'primary' : ''}" style="font-size:17px; padding:10px 14px">${esc(n)}</button>`).join('')}</div>
+        <div class="row" style="margin-top:12px"><input placeholder="${names.length ? 'Or a new name' : 'Your name'}" style="flex:1; font-size:17px"><button class="primary" data-new>OK</button></div>
+        <div class="row" style="margin-top:12px; justify-content:space-between"><span class="muted" style="font-size:13px">Change it any time in ⚙️ Settings.</span><button data-x>${force ? 'Cancel' : 'Later'}</button></div>`;
+      document.body.appendChild(d);
+      const end = n => { d.close(); d.remove(); if (n) { claimName(n); toast(`Hi ${n}! 👋`); } else if (!force) sessionStorage.setItem('wl.who.later', 1); res(n || null); };
+      d.querySelectorAll('[data-n]').forEach(b => b.onclick = () => end(b.dataset.n));
+      const inp = $('input', d);
+      $('[data-new]', d).onclick = () => { const n = inp.value.trim(); if (n && n !== 'Me') end(n); else inp.focus(); };
+      inp.onkeydown = e => { if (e.key === 'Enter') $('[data-new]', d).click(); };
+      $('[data-x]', d).onclick = () => end(null);
+      d.addEventListener('cancel', () => end(null));
+      d.showModal();
+    });
+  }
+  const ADULT = /\/(index\.html)?$|\/(lessons|flashcards|quiz|phrasebook|reader|glosser|builder)\.html$/;
+  document.addEventListener('DOMContentLoaded', () => {
+    if (ADULT.test(location.pathname) && !store.get(ME_OK, null) && !sessionStorage.getItem('wl.who.later'))
+      setTimeout(() => { if (!document.querySelector('dialog[open]')) askWho().then(n => { if (n) location.reload(); }); }, 900);
+  });
+
   function importWords() {
     importDialog({
       title: 'Import word list',
@@ -730,7 +788,7 @@
     store, fold, soundKey, esc, $, $$, isVowel,
     parseWordList, setWords, words, defined, find, get lib() { return lib; },
     stars, toggleStar, RULES, analyze, glossOf, rootEntry, shortMeaning, build, variantFor,
-    toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp,
+    toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp, askWho, claimName, familyNames,
     recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
     wordResult, wordStats, drillResult, drillStats,
     people, addPerson, me, setMe, day, log, activity, streak, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay,

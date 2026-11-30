@@ -82,10 +82,11 @@
     $('#peopleCard').innerHTML = ppl.map((p, i) => `<div class="prow"><span class="av">🧑</span>
         <div><b>${esc(p)}</b>${p === me ? ' <span class="pos">practising on this device</span>' : ''}</div>
         <div class="acts">${p !== me ? `<button data-use="${i}" title="Practise as ${esc(p)} on this device">Use</button>` : ''}<button data-ren="${i}">✏️</button><button data-del="${i}">🗑️</button></div></div>`).join('')
-      + `<div class="row" style="margin-top:10px"><button id="addP">＋ Add person</button></div>
+      + `<div class="row" style="margin-top:10px"><button class="primary" id="whoBtn">👋 Who's using this device?</button><button id="addP">＋ Add person</button></div>
          <p class="muted" style="margin-bottom:0">People use Cards, Quiz, phrases and listening. Names must match exactly on every device.</p>`;
     const save = p => store.set('wl.cards.people', p);
-    $('#peopleCard').querySelectorAll('[data-use]').forEach(b => b.onclick = () => { WL.setMe(ppl[+b.dataset.use]); drawPeople(); toast('Switched'); });
+    $('#peopleCard').querySelectorAll('[data-use]').forEach(b => b.onclick = () => { WL.claimName(ppl[+b.dataset.use]); drawPeople(); toast('Switched'); });
+    $('#whoBtn').onclick = () => WL.askWho(true).then(n => n && render());
     $('#peopleCard').querySelectorAll('[data-ren]').forEach(b => b.onclick = () => {
       const old = ppl[+b.dataset.ren], n = (prompt('New name:', old) || '').trim();
       if (!n || n === old) return; if (ppl.includes(n)) return toast('That name is taken');
