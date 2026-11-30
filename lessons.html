@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Words">
+<title>Lessons</title>
+<link rel="stylesheet" href="core.css">
+<style>
+  .wk { padding: 14px; }
+  .wk .kick { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--accent); font-weight: 700; }
+  .wk h2 { margin: 4px 0 6px; font-size: 22px; }
+  .prog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; text-align: center; }
+  .prog div { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 2px; font-size: 12px; color: var(--muted); }
+  .prog b { display: block; font-size: 20px; color: var(--ink); }
+  .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; display: flex; }
+  .bar i { display: block; height: 100%; }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .acts button, .acts a button { width: 100%; padding: 12px 6px; font-size: 15px; border-radius: 12px; }
+  .can label { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; font-size: 15px; }
+  .can input { margin-top: 4px; transform: scale(1.2); }
+  details.ls { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 8px; }
+  details.ls > summary { padding: 12px; cursor: pointer; font-weight: 700; list-style: none; display: flex; gap: 8px; align-items: center; }
+  details.ls > summary::-webkit-details-marker { display: none; }
+  details.ls > summary .day { font-size: 12px; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 8px; }
+  details.ls[open] > summary { border-bottom: 1px solid var(--line); }
+  .ls .in { padding: 8px 12px 12px; }
+  .wgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .wgrid .w { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; cursor: pointer; }
+  .wgrid .w b { display: block; font-size: 17px; }
+  .wgrid .w span { font-size: 13px; color: var(--muted); }
+  .wgrid .w.m { border-color: var(--good); } .wgrid .w.l { border-color: #e0a400; }
+  .ph { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .ph:last-child { border-bottom: 0; }
+  .ph .jo { font-size: 18px; font-weight: 600; }
+  .ph .jo .tw { cursor: pointer; }
+  .ph .en { color: var(--muted); font-size: 14px; }
+  .kidsbox { background: #fff6dd; border-radius: var(--radius); padding: 12px; }
+  @media (prefers-color-scheme: dark) { .kidsbox { background: #2d2716; } }
+  h3.sub { font-size: 13px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); margin: 12px 0 6px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="row"><h1 class="grow">📘 Lessons</h1><select id="wk"></select></div></header>
+<main id="app"></main>
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="audio.js"></script>
+<script src="lessons.js"></script>
+<script>
+(() => {
+  const { $, esc, store, toast } = WL;
+  let showN = null, recMode = false;
+  const TICKS = 'wl.lessons.ticks';
+
+  // a word's status for one person: m = mastered, l = learning, n = new
+  function status(p, id) {
+    const cards = store.get('wl.cards.state.' + p, null)?.cards || {};
+    const cs = ['w2m', 'm2w'].map(d => cards[id + '|' + d]).filter(Boolean);
+    const e = WL.wordStats(p)[id];
+    const ivl = Math.max(0, ...cs.map(c => c.ivl || 0)), n = e ? e.r + e.w : 0;
+    if (ivl >= 21 || (e && e.r >= 4 && e.r / n >= .85)) return 'm';
+    return cs.length || n ? 'l' : 'n';
+  }
+  async function pdfExists(f) {
+    if (!f || !/^https?:$/.test(location.protocol)) return false;
+    try { const r = await fetch(f, { method: 'HEAD', cache: 'no-store' }); return r.ok; } catch { return false; }
+  }
+
+  function render() {
+    const weeks = LESSONS.load();
+    if (!weeks.length) { $('#app').innerHTML = '<div class="empty-state">No lessons yet. Put <code>lessons.txt</code> next to the app.</div>'; return; }
+    const cur = LESSONS.currentN();
+    if (showN == null || !weeks.some(w => w.n === showN)) showN = cur;
+    $('#wk').innerHTML = weeks.map(w => `<option value="${w.n}" ${w.n === showN ? 'selected' : ''}>Week ${w.n}${w.n === cur ? ' ⭐' : ''}</option>`).join('');
+    $('#wk').onchange = e => { showN = +e.target.value; render(); };
+    const w = weeks.find(x => x.n === showN), me = WL.me();
+    const ws = LESSONS.words(w), known = ws.filter(x => x.e);
+    const st = known.map(x => status(me, x.e.id));
+    const cnt = k => st.filter(s => s === k).length, tot = Math.max(1, known.length);
+    const ticks = (store.get(TICKS, {})[me] || {})[w.n] || [];
+    $('#app').innerHTML = `
+      <div class="card wk">
+        <div class="kick">Week ${w.n} of ${weeks.length}${w.n === cur ? ' · this week' : ''}</div>
+        <h2>${esc(w.title)}</h2>
+        ${w.goal ? `<div>${esc(w.goal)}</div>` : ''}
+        <div class="prog"><div><b>${cnt('m')}</b>mastered</div><div><b>${cnt('l')}</b>learning</div><div><b>${cnt('n')}</b>new</div></div>
+        <div class="bar"><i style="width:${cnt('m') / tot * 100}%; background:var(--good)"></i><i style="width:${cnt('l') / tot * 100}%; background:#e0a400"></i></div>
+        <div class="muted" style="font-size:12px; margin-top:4px">${esc(me)}'s progress on this week's ${known.length} words</div>
+        <div class="acts">
+          <a href="flashcards.html#lesson-${w.n}"><button class="primary">🃏 Study the words</button></a>
+          <a href="quiz.html#lesson-${w.n}"><button class="primary">✍️ Type the phrases</button></a>
+          <span id="pdfBtn"></span>
+          ${w.n !== cur ? `<button id="makeCur">⭐ Make this this week</button>` : ''}
+        </div>
+      </div>
+      ${w.can.length ? `<h3 class="sub">By Sunday you can…</h3><div class="card can">${w.can.map((c, i) => `<label><input type="checkbox" data-t="${i}" ${ticks.includes(i) ? 'checked' : ''}> <span>${WL.tappable(c)}</span></label>`).join('')}</div>` : ''}
+      <div class="row" style="margin:14px 0 6px"><h3 class="sub grow" style="margin:0">The lessons</h3>
+        <button class="chip" id="recBtn" aria-pressed="${recMode}">🎙 ${recMode ? 'Recording on' : 'Record'}</button></div>
+      ${w.lessons.map(ls => `<details class="ls" ${w.n === cur ? '' : ''}><summary>${ls.day ? `<span class="day">${esc(ls.day)}</span>` : ''}<span class="grow">${ls.n ? `Lesson ${ls.n} · ` : ''}${esc(ls.title)}</span><span class="muted" style="font-weight:400; font-size:13px">${ls.words.length} words · ${ls.phrases.length} phrases</span></summary>
+        <div class="in">
+          ${ls.words.length ? `<h3 class="sub">Words</h3><div class="wgrid">${ls.words.map(sp => { const e = WL.find(sp)[0]; const s = e ? status(me, e.id) : 'n';
+            return `<div class="w ${s === 'm' ? 'm' : s === 'l' ? 'l' : ''}" data-w="${esc(sp)}"><b>${esc(e ? e.word : sp)} ${e && window.AUDIO ? AUDIO.html('w:' + e.id, recMode) : ''}</b><span>${esc(e ? WL.shortMeaning(e.meaning) : 'not in the word list')}</span></div>`; }).join('')}</div>` : ''}
+          ${ls.phrases.length ? `<h3 class="sub">Read these</h3>${ls.phrases.map(p => `<div class="ph"><div class="jo">${WL.tappable(p.jo)} ${window.AUDIO ? AUDIO.html(AUDIO.phraseKey(p.jo), recMode) : ''}</div><div class="en">${esc(p.en)}</div></div>`).join('')}` : ''}
+        </div></details>`).join('')}
+      ${w.kids.length ? `<h3 class="sub">With the kids this week</h3><div class="kidsbox">${w.kids.map(p => `<div class="ph"><div class="jo">${WL.tappable(p.jo)} ${window.AUDIO ? AUDIO.html(AUDIO.phraseKey(p.jo), recMode) : ''}</div><div class="en">${esc(p.en)}</div></div>`).join('')}</div>` : ''}
+      <p class="muted">Green border = mastered, yellow = learning. Tap any word for its meaning. ${recMode ? 'Tap 🎙 to record a word or phrase; recordings play everywhere in the app and in 👂 Listen.' : ''}</p>`;
+    // open the lesson for today's weekday on the current week
+    if (w.n === cur) { const d = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()]; const order = { Mon: 0, Tue: 0, Wed: 1, Thu: 1, Fri: 2, Sat: 2, Sun: 2 }[d];
+      const el = $('#app').querySelectorAll('details.ls')[order]; if (el) el.open = true; }
+    pdfExists(w.pdf).then(ok => { if (ok && $('#pdfBtn')) $('#pdfBtn').outerHTML = `<a href="${esc(w.pdf)}" target="_blank"><button>📄 Open the PDF</button></a>`; });
+    $('#app').querySelectorAll('.can input').forEach(c => c.onchange = () => {
+      const all = store.get(TICKS, {}); const mine = all[me] || (all[me] = {}); const t = new Set(mine[w.n] || []);
+      c.checked ? t.add(+c.dataset.t) : t.delete(+c.dataset.t); mine[w.n] = [...t]; store.set(TICKS, all);
+      if (t.size === w.can.length) toast('🎉 Everything ticked for this week!');
+    });
+    $('#recBtn').onclick = () => { recMode = !recMode; render(); };
+    if ($('#makeCur')) $('#makeCur').onclick = async () => { if (await WL.grownUp('Set this week')) { LESSONS.setCurrent(w.n); toast(`Week ${w.n} is now this week on every synced device`); render(); } };
+    WL.log && null;
+  }
+  $('#app').addEventListener('click', e => {
+    if (e.target.closest('.voice')) return;
+    const tw = e.target.closest('.tw') || e.target.closest('.wgrid .w');
+    if (tw && WL.words().length) WL.wordSheet(tw.dataset.w);
+  });
+  document.addEventListener('wl:lessons', render);
+  document.addEventListener('wl:words', render);
+  document.addEventListener('wl:synced', render);
+  render();
+})();
+</script>
+</body>
+</html>

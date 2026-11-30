@@ -70,6 +70,7 @@
 <script src="core.js"></script>
 <script src="sync.js"></script>
 <script src="audio.js"></script>
+<script src="lessons.js"></script>
 <script src="phrases.js"></script>
 <script src="sentences.js"></script>
 <script src="stories.js"></script>
@@ -284,7 +285,7 @@
     return b;
   }
 
-  const allPhrases = () => [...(window.PHRASES ? PHRASES.load().filter(p => p.cat !== 'Pet names') : []), ...(window.SENTENCES ? SENTENCES.load() : [])];
+  const allPhrases = () => [...(window.LESSONS ? LESSONS.allPhrases() : []), ...(window.PHRASES ? PHRASES.load().filter(p => p.cat !== 'Pet names') : []), ...(window.SENTENCES ? SENTENCES.load() : [])];
   let sentencesFresh = false;
   function phrasePool() {
     const all = allPhrases().filter(p => toks(p.phrase).length >= 1);
@@ -304,7 +305,7 @@
     if (!sentencesFresh && window.SENTENCES) { sentencesFresh = true; SENTENCES.refresh().then(() => { if ($('#pgo')) phraseSetup(); }); }
     const all = allPhrases();
     const cats = [...new Set(all.map(p => p.cat))];
-    const pbCats = cats.filter(c => !/^Level|^Sentences/.test(c)), sCats = cats.filter(c => /^Level|^Sentences/.test(c));
+    const lCats = cats.filter(c => c.startsWith('📘')), pbCats = cats.filter(c => !/^Level|^Sentences|^📘/.test(c)), sCats = cats.filter(c => /^Level|^Sentences/.test(c));
     const catBtn = c => `<button data-c="${esc(c)}" aria-pressed="${pcfg.cats.includes(c)}">${esc(c)}<br><small class="muted">${all.filter(p => p.cat === c).length}</small></button>`;
     pstats = loadPstats();
     const known = all.filter(p => (pstats[p.phrase]?.streak || 0) >= 3).length;
@@ -320,6 +321,7 @@
       <h2>Which phrases?</h2>
       <div id="pcats">
         <div class="pick" style="grid-template-columns:1fr"><button data-c="all" aria-pressed="${pcfg.cats.includes('all')}">⭐ Everything (${all.length})</button></div>
+        ${lCats.length ? `<div class="muted" style="margin:10px 0 6px">Lessons</div><div class="pick" style="grid-template-columns:1fr 1fr">${lCats.map(catBtn).join('')}</div>` : ''}
         <div class="muted" style="margin:10px 0 6px">Sentences</div>
         <div class="pick" style="grid-template-columns:1fr 1fr">${sCats.map(catBtn).join('')}</div>
         <div class="muted" style="margin:10px 0 6px">Phrasebook</div>
@@ -750,7 +752,8 @@
   }
 
   document.addEventListener('wl:words', () => { if (!inPhrase) setup(); });
-  const byHash = () => location.hash === '#phrases' ? phraseSetup() : location.hash === '#listen' ? listenSetup() : location.hash === '#drills' ? drillSetup() : setup();
+  const byHash = () => { const lm = location.hash.match(/^#lesson-(\d+)/); if (lm) { pcfg.cats = ['📘 Week ' + lm[1]]; store.set(PCKEY, pcfg); return phraseSetup(); }
+    return location.hash === '#phrases' ? phraseSetup() : location.hash === '#listen' ? listenSetup() : location.hash === '#drills' ? drillSetup() : setup(); };
   byHash();
   window.addEventListener('hashchange', byHash);
 })();

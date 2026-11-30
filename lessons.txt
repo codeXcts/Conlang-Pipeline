@@ -1,0 +1,131 @@
+# Lessons for the Family Language app (📘 Lessons tab).
+# Copied from canon/lessons/week-NN.html. The Learning chat adds one block per new week.
+#
+# Format:
+#   ## Week N · Title
+#   goal: one sentence
+#   can: one "by Sunday you can…" item (repeat the line for each)
+#   pdf: file name of the week's PDF, if it's uploaded next to the app (optional)
+#   ### Lesson N · Title (Mon)
+#   words: spellings from the word list, separated by commas
+#   jotsom = English             (a phrase or sentence; repeat for each)
+#   kids: jotsom = English       (for the "With the kids this week" box)
+# Lines starting with # are notes and are skipped.
+
+## Week 1 · Hello at the pause
+goal: Read any word aloud, greet everyone at the right time of day, and say short "verb first" sentences at the pause meal.
+can: read every letter, including š ž č ğ j c h r ë, and the silent ų in pųwan
+can: put the stress in the right place on any word
+can: greet each person the right way: miroto the first time, tijente after that, adzer, anmūci
+can: say what someone eats, drinks, likes or sees: maği pųwan, lëdel ūfo baši
+can: use klubi, tēne to, rišen, wi, nie and hem! at the table
+pdf: Week01-Hello-at-the-pause.pdf
+
+### Lesson 1 · Sounds and greetings (Mon)
+words: baši, vuno, ūfo, pųwan, čavi, maği, jōva, cimu, hëg, dzom, tobas, žom
+miroto = good morning (the first time you see someone that day)
+tijente = hello (any later time)
+adzer = goodbye
+miroši to an jōva = see you at the pause
+a to nëtsu! = welcome home ("you're here!")
+anmūci = goodnight
+nōvinši ğal = sweet dreams
+
+### Lesson 2 · The verb comes first (Wed)
+words: maği, pųwan, lëdel, ūfo, miro, čavi, amu, baši, dol, vuno, sa, to, ža, tsa, hi, ro, tros, dzu
+maği pųwan. = (I) eat bread.
+lëdel ūfo. = (I) drink water.
+amu to. = (I) love you.
+miro sa to. = You see me.
+miro to sa. = I see you.
+maği pųwan baši. = Dad eats bread.
+lëdel ūfo vuno. = Mom drinks water.
+dol čavi ža. = She likes lemons.
+miro vuno baši. = Dad sees Mom.
+maği pųwan hi. = We eat bread. (you and I)
+maği pųwan ro. = We eat bread. (not you)
+
+### Lesson 3 · At the table (Fri)
+words: i, u, tse, an, klubi, tēne, rišen, wi, nie, hem, pelda, rulke, frūtsu, zan
+pųwan i n'ūfo = bread and water
+baši i vuno = Dad and Mom
+čavi u m'uliva? = lemon or olive?
+maği pųwan tse baši. = (I) eat bread with Dad.
+maği pųwan tse l'abu. = (I) eat bread with the children.
+maği pųwan an dzom. = (I) eat bread at home.
+maği pųwan tse baši an dzom. = (I) eat bread with Dad at home.
+vo pa l'ekol. = (I) go to school.
+klubi = please
+tēne to = thank you
+rišen = sorry
+hem! = OK! deal!
+ğa pelda? = (are you) hungry?
+ğa rulke? = (are you) thirsty?
+wa, frūtsu! = wow, delicious!
+zan, klubi! = more, please!
+kids: miroto = good morning (the first time you see someone that day)
+kids: tijente = hello (any later time)
+kids: anmūci = goodnight
+kids: nōvinši ğal = sweet dreams
+kids: klubi = please
+kids: tēne to = thank you
+kids: amu to = (I) love you
+
+## Week 2 · Now, then, later
+goal: Say when something happens by changing the verb's ending, then use the same trick to give orders, make suggestions, ask politely, and say "already" and "right now".
+can: put any plain verb into the past (-ka) or the future (-ši)
+can: give a command (-šta): venšta! hifošta ze cimu!
+can: suggest (šta maği hi) and forbid (nie mağišta tsa!)
+can: ask politely: vamkaši fe ūfo
+can: say "already" and "right now": uce mağika, ona blo
+pdf: Week02-Now-then-later.pdf
+
+### Lesson 1 · Past and future (Mon)
+words: maği, lëdel, miro, ven, dur, dzu, edo, tju, hūtsu, jēha, mūju, zūti
+maği pųwan. = (I) eat bread.
+mağika pųwan. = (I) ate bread.
+mağiši pųwan. = (I) will eat bread.
+lëdelka ūfo baši. = Dad drank water.
+lëdelši ūfo vuno. = Mom will drink water.
+miroka sa to. = You saw me.
+venši baši. = Dad will come.
+durka dzu. = They slept.
+ğa mağika? = Did (you) eat?
+mağiši hi tju. = We'll eat soon.
+venka baši zūti. = Dad came yesterday.
+venši baši mūju. = Dad will come tomorrow.
+
+### Lesson 2 · Orders, let's and don't (Wed)
+words: hifo, ēto, fazom, mun, blo, ven, nie, klubi
+mirošta! = Look!
+mağišta! = Eat!
+venšta maği! = Come eat!
+hifošta ze cimu! = Wash (your) hands!
+fazomšta pųwan pa sa, klubi. = Pass me the bread, please.
+šta vo hi. = Let's go.
+šta maği hi. = Let's eat.
+nie mağišta tsa! = Don't eat it!
+nie munšta! = Don't talk!
+ëbjašta! = Be quiet!
+
+### Lesson 3 · Would, already, right now (Fri)
+words: vam, fe, fegu, fube, ona, uce, hūtsu
+vamkaši fe ūfo. = (I)'d like some water.
+vamkaši fegu. = (I)'d like meat.
+ona maği. = (I'm) eating.
+ona blo. = (I'm) playing.
+ona dur fube. = The child is sleeping.
+uce mağika. = (I've) already eaten.
+uce hifoka ze cimu. = (I've) already washed (my) hands.
+ğa uce mağika? = Have (you) already eaten?
+hūtsu! = Not yet!
+abu, venšta maği! = Kids, come eat!
+nie hifoka. = No, (I) haven't.
+hem! šta maği hi. = OK! Let's eat.
+kids: venšta! = Come!
+kids: hifošta ze cimu! = Wash (your) hands!
+kids: ğa hifoka ze cimu? = Washed (your) hands?
+kids: wi, hifoka tsa. = Yes, (I) washed them.
+kids: mirošta! = Look!
+kids: ētošta! = Wait!
+kids: mağiši hi tju. = We'll eat soon.

@@ -83,7 +83,7 @@
         kid: kids.find(k => k.name === n) || null,
       };
     }
-    return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), people };
+    return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), shared: { lessons: store.get('wl.lessons.current', null) }, people };
   }
   const fingerprint = s => JSON.stringify({ ...s, updated: 0 });
 
@@ -100,6 +100,9 @@
       const p = WL.people(); if (p.includes(n) && p.length > 1) store.set('wl.cards.people', p.filter(x => x !== n));
       const kids = store.get('wl.kids.players', []) || []; if (kids.some(k => k.name === n)) store.set('wl.kids.players', kids.filter(k => k.name !== n));
     }
+    // shared settings: the latest choice of "this week's lesson" wins
+    const theirL = d.shared?.lessons, myL = store.get('wl.lessons.current', null);
+    if (theirL && (!myL || (theirL.t || 0) > (myL.t || 0))) store.set('wl.lessons.current', theirL);
     const kids = store.get('wl.kids.players', []) || [];
     let kidsChanged = false;
     for (const [n, p] of Object.entries(d.people || {})) {

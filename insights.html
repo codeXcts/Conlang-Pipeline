@@ -40,6 +40,7 @@
 <main id="app"></main>
 <script src="core.js"></script>
 <script src="sync.js"></script>
+<script src="lessons.js"></script>
 <script>
 (() => {
   const { $, esc, store, toast } = WL;
@@ -105,6 +106,7 @@
     sel.onchange = e => { sessionStorage.setItem('wl.insights.who', e.target.value); render(); };
 
     const words = wordReport(p), phrases = phraseReport(p);
+    let lessonLine = '';
     const W = lvl => words.filter(r => r.level === lvl), P = lvl => phrases.filter(r => r.level === lvl);
     const ws = W('struggling').sort((a, b) => b.badness - a.badness), wm = W('mastered').sort((a, b) => b.last - a.last), wl = W('learning').sort((a, b) => b.last - a.last);
     const ps = P('struggling').sort((a, b) => a.acc - b.acc), pm = P('mastered'), pl = P('learning');
@@ -137,6 +139,15 @@
       <div class="tiles"><div><b class="g">${pm.length}</b>phrases mastered</div><div><b class="y">${pl.length}</b>learning</div><div><b class="r">${ps.length}</b>struggling</div></div>
       <button class="primary" id="copy" style="width:100%; padding:12px; margin:4px 0 10px">📋 Copy report for lesson planning</button>
 
+      ${(() => { const w = window.LESSONS && LESSONS.current(); if (!w) return '';
+        const byId = new Map(words.map(r => [r.w.id, r])); const lw = LESSONS.words(w).filter(x => x.e);
+        const lvl = x => byId.get(x.e.id)?.level || 'new';
+        const g = k => lw.filter(x => lvl(x) === k);
+        lessonLine = `This week (Week ${w.n}, ${w.title}): ${g('mastered').length} mastered, ${g('learning').length} learning, ${g('struggling').length} struggling, ${g('new').length} not practised yet` + (g('new').length ? ` (${g('new').map(x => x.e.word).join(', ')})` : '');
+        return `<h2>📘 This week: Week ${w.n}</h2><div class="card"><div style="font-weight:700">${esc(w.title)}</div>
+          <div class="muted" style="font-size:14px; margin:4px 0">${lw.length} words: 🟢 ${g('mastered').length} · 🟡 ${g('learning').length} · 🔴 ${g('struggling').length} · ⚪ ${g('new').length} not practised</div>
+          ${g('struggling').length ? `<div style="font-size:14px">🔴 ${g('struggling').map(x => esc(x.e.word)).join(', ')}</div>` : ''}
+          ${g('new').length ? `<div style="font-size:14px">⚪ ${g('new').map(x => esc(x.e.word)).join(', ')}</div>` : ''}</div>`; })()}
       <h2>Needs work</h2>
       ${list('🔴 Struggling words', ws, item, true)}
       ${list('🔴 Struggling phrases', ps, pitem, ps.length > 0)}
@@ -168,6 +179,7 @@
         `Words: ${wm.length} mastered, ${wl.length} learning, ${ws.length} struggling. Phrases: ${pm.length} mastered, ${pl.length} learning, ${ps.length} struggling.`,
         posRows.length ? `By kind of word (weakest first): ${posRows.map(([k, o]) => `${k} ${Math.round(o.r / o.n * 100)}%`).join(', ')}` : '',
         drills.length ? `Endings (weakest first): ${drills.map(([k, o]) => `${k} ${o.r}/${o.n}`).join(', ')}` : '',
+        lessonLine,
         '', '## Struggling words', ...ws.map(fmt), '', '## Struggling phrases', ...ps.map(r => `- ${r.ph} (${r.s.right}/${r.s.seen} right)`),
         '', '## Learning words', ...wl.slice(0, 60).map(fmt), '', '## Mastered words', wm.map(r => r.w.word).join(', '),
         '', '## Mastered phrases', ...pm.map(r => `- ${r.ph}`), '', '## Not practised yet (ideas)', next.map(w => `${w.word} (${short(w.meaning)})`).join(', ')]

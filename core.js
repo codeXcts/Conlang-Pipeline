@@ -337,7 +337,7 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   const TOOLS = [
-    ['index.html', 'Lookup'], ['flashcards.html', 'Cards'], ['quiz.html', 'Quiz'],
+    ['index.html', 'Lookup'], ['lessons.html', '📘 Lessons'], ['flashcards.html', 'Cards'], ['quiz.html', 'Quiz'],
     ['glosser.html', 'Gloss'], ['builder.html', 'Build'], ['phrasebook.html', 'Phrases'], ['reader.html', 'Read'], ['progress.html', '👪 Family'], ['games.html', '🎈 Kids'], ['insights.html', '🔒'], ['settings.html', '⚙️'],
   ];
   function nav() {

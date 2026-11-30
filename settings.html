@@ -33,6 +33,7 @@
 <script src="core.js"></script>
 <script src="sync.js"></script>
 <script src="audio.js"></script>
+<script src="lessons.js"></script>
 <script>
 (() => {
   const { $, esc, store, toast } = WL;
@@ -65,6 +66,15 @@
     if (window.LESSONS && window.drawLessonSettings) window.drawLessonSettings($('#lessonCard'));
     if (location.hash) setTimeout(() => document.querySelector(location.hash)?.scrollIntoView(), 50);
   }
+
+  // ---------- lessons ----------
+  window.drawLessonSettings = el => {
+    const weeks = LESSONS.load(), cur = LESSONS.currentN();
+    el.innerHTML = `<label>This week's lesson<br><select id="lsWeek" style="width:100%; margin-top:4px">${weeks.map(w => `<option value="${w.n}" ${w.n === cur ? 'selected' : ''}>Week ${w.n} · ${esc(w.title)}</option>`).join('')}</select></label>
+      <p class="muted" style="margin-bottom:0">This week's words come first in Cards and show on Lookup. ${window.SYNC && SYNC.on() ? 'Changes sync to every device.' : ''}
+      New weeks: upload an updated <code>lessons.txt</code> next to the app (the Learning chat can write the new block).</p>`;
+    $('#lsWeek').onchange = e => { LESSONS.setCurrent(+e.target.value); toast('This week updated'); };
+  };
 
   // ---------- people (Cards / Quiz learners) ----------
   function drawPeople() {

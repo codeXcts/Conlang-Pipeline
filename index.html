@@ -92,7 +92,7 @@
 </head>
 <body>
 <header>
-  <nav class="tools"><a href="index.html" class="on">Lookup</a><a href="flashcards.html">Cards</a><a href="quiz.html">Quiz</a><a href="glosser.html">Gloss</a><a href="builder.html">Build</a><a href="phrasebook.html">Phrases</a><a href="reader.html">Read</a><a href="progress.html">👪 Family</a><a href="games.html">🎈 Kids</a><a href="insights.html" title="Insights (grown-ups)">🔒</a><a href="settings.html" title="Settings (grown-ups)">⚙️</a></nav>
+  <nav class="tools"><a href="index.html" class="on">Lookup</a><a href="lessons.html">📘 Lessons</a><a href="flashcards.html">Cards</a><a href="quiz.html">Quiz</a><a href="glosser.html">Gloss</a><a href="builder.html">Build</a><a href="phrasebook.html">Phrases</a><a href="reader.html">Read</a><a href="progress.html">👪 Family</a><a href="games.html">🎈 Kids</a><a href="insights.html" title="Insights (grown-ups)">🔒</a><a href="settings.html" title="Settings (grown-ups)">⚙️</a></nav>
   <div class="row" style="margin-bottom:8px">
     <h1 id="title">Word Lookup</h1>
     <span id="count"></span>
@@ -148,6 +148,7 @@
 <script src="core.js"></script>
 <script src="sync.js"></script>
 <script src="audio.js"></script>
+<script src="lessons.js"></script>
 <script src="pictures.js"></script>
 <script>
 (() => {
@@ -396,6 +397,7 @@
       <div class="st">${st.days ? `🔥 <b>${st.days} day${st.days > 1 ? 's' : ''}</b> in a row, ${esc(who)}${st.today ? ' ✓ today' : ' · practise today to keep it going'}`
         : `${esc(who)}: start a streak in <a href="flashcards.html">Cards</a> or <a href="quiz.html">Quiz</a>`}
         ${nPile ? `<br>📌 ${nPile} in your practice pile · <a href="flashcards.html">Cards</a> · <a href="quiz.html#phrases">Phrases</a>` : ''}
+        ${window.LESSONS && LESSONS.current() ? `<br>📘 This week: <a href="lessons.html">Week ${LESSONS.current().n} · ${esc(LESSONS.current().title)}</a>` : ''}
         <br><a href="progress.html">👪 See the whole family</a></div></div>`;
   }
 
@@ -532,6 +534,7 @@
   // wordlist.txt / words.json next to the pages is auto-loaded by core.js; pick up its result here.
   document.addEventListener('wl:words', () => { lib = store.get(KEY, lib); index(); buildPos(); render(true); WL.newDot(); });
   document.addEventListener('DOMContentLoaded', () => window.WL && WL.newDot());
+  document.addEventListener('wl:lessons', () => { if (!$('#q').value.trim()) render(false); });
 
   index(); buildPos(); render(true);
 })();

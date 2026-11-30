@@ -44,6 +44,7 @@
 <script src="core.js"></script>
 <script src="sync.js"></script>
 <script src="audio.js"></script>
+<script src="lessons.js"></script>
 <script>
 (() => {
   const { $, esc, store, toast } = WL;
@@ -59,7 +60,13 @@
   function save() { store.set(SKEY(cfg.who), state); store.set(CKEY, cfg); }
   const today = () => new Date().toISOString().slice(0, 10);
 
+  // 📘 lesson deck: flashcards.html#lesson-2 studies only week 2's words
+  let lessonWeek = null;
+  const lessonIds = n => { const w = window.LESSONS && LESSONS.load().find(x => x.n === n); return new Set(w ? LESSONS.words(w).filter(x => x.e).map(x => x.e.id) : []); };
+  function readHash() { const m = location.hash.match(/lesson-(\d+)/); lessonWeek = m ? +m[1] : null; }
+  readHash();
   function pool() {
+    if (lessonWeek != null) { const ids = lessonIds(lessonWeek); return WL.defined().filter(w => ids.has(w.id)); }
     return WL.defined().filter(w => (!cfg.pos || w.pos.toLowerCase() === cfg.pos) && (!cfg.starOnly || WL.stars.has(w.id))
       && !/^(ending|prefix)$/i.test(w.pos));
   }
@@ -76,7 +83,11 @@
     due.sort((a, b) => a.c.due - b.c.due);
     // new cards: shortest/commonest first (list order), shuffled lightly
     const room = Math.max(0, cfg.newPerDay - state.newCount);
-    const newOnes = fresh.slice(0, room * 3).sort(() => Math.random() - .5).slice(0, room);
+    // this week's lesson words come first among new cards (all of them in lesson mode)
+    const cur = window.LESSONS && LESSONS.currentN() != null ? lessonIds(LESSONS.currentN()) : new Set();
+    const lessonFresh = fresh.filter(x => cur.has(x.w.id)), otherFresh = fresh.filter(x => !cur.has(x.w.id));
+    const newOnes = lessonWeek != null ? fresh
+      : [...lessonFresh.sort(() => Math.random() - .5), ...otherFresh.slice(0, room * 3).sort(() => Math.random() - .5)].slice(0, room);
     // practice pile (words missed in the Quiz) goes first, whatever the deck filter
     const pileIds = Object.keys(WL.pile(cfg.who).words);
     const byId = new Map(WL.defined().map(w => [w.id, w]));
@@ -140,6 +151,7 @@
       <p class="muted" style="text-align:center">${n.learned} of ${n.total} cards learned (21+ day interval)</p>
       ${(() => { const n = Object.keys(WL.pile(cfg.who).words).length, st = WL.streak(cfg.who);
         return `<p style="text-align:center">${st.days ? `🔥 ${st.days} day${st.days > 1 ? 's' : ''}${st.today ? '' : ' · practise today to keep it'}` : ''}${n ? `${st.days ? ' · ' : ''}📌 ${n} from your practice pile first` : ''}</p>`; })()}
+      ${lessonWeek != null ? `<div class="card row" style="background:var(--accent-soft)"><span class="grow">📘 Week ${lessonWeek} words only (${pool().length})</span><button class="chip" id="allDeck">Show all words</button></div>` : ''}
       <button class="primary" id="start" style="width:100%; padding:14px; font-size:17px">Study now</button>
       <h2>Deck</h2>
       <div class="card">
@@ -160,6 +172,7 @@
     $('#npd').onchange = e => { cfg.newPerDay = Math.max(0, +e.target.value || 0); save(); home(); };
     $('#starOnly').onchange = e => { cfg.starOnly = e.target.checked; save(); home(); };
     $('#start').onclick = () => { buildQueue(); sessionDone = 0; next(); };
+    if ($('#allDeck')) $('#allDeck').onclick = () => { history.replaceState(null, '', location.pathname); lessonWeek = null; home(); };
     $('#exp').onclick = () => WL.download(`flashcards-${cfg.who}.json`, JSON.stringify({ who: cfg.who, state }), 'application/json');
     $('#imp').onclick = () => WL.importDialog({ title: 'Restore progress', help: 'Pick a flashcards backup (.json).', modes: false, accept: '.json',
       onText(t) { const d = JSON.parse(t); if (!d.state?.cards) { toast('Not a flashcards backup'); return false; }
@@ -250,6 +263,7 @@
     };
     document.body.appendChild(d); draw(); d.showModal();
   };
+  window.addEventListener('hashchange', () => { readHash(); home(); });
   renderWho(); home();
 })();
 </script>
