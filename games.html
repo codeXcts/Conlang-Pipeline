@@ -103,6 +103,19 @@
   .newbadge { background: #fff6dd; border-radius: 20px; padding: 10px; margin: 10px 0; }
   @media (prefers-color-scheme: dark) { .newbadge { background: #2d2716; } }
   .newbadge .bg { font-size: 70px; display: inline-block; animation: spin 1s ease-out; }
+  /* family race */
+  .race { background: var(--panel); border: 3px solid var(--line); border-radius: 22px; padding: 12px; margin-bottom: 12px; }
+  .lane { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: center; margin: 10px 0; }
+  .lane .medal { font-size: 26px; text-align: center; }
+  .lane .nm { font-weight: 800; font-size: 16px; display: flex; justify-content: space-between; }
+  .track { position: relative; height: 34px; background: var(--bg); border-radius: 999px; border: 2px dashed var(--line); margin-top: 4px; }
+  .track .run { position: absolute; top: -6px; font-size: 34px; transition: left 1.2s cubic-bezier(.2,.8,.2,1); transform: translateX(-50%); }
+  .track .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, #ffd166, #f4a261); opacity: .55; transition: width 1.2s; }
+  .lane.me .track { border-color: var(--pop); border-style: solid; }
+  .chase { text-align: center; font-size: 22px; font-weight: 900; margin: 6px 0 12px; }
+  .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .podium div { background: var(--panel); border: 3px solid var(--line); border-radius: 18px; padding: 8px 4px; }
+  .podium b { display: block; font-size: 26px; }
   /* grown-up picture manager */
   .prow { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
   .prow .pic { font-size: 40px; text-align: center; } .prow img.pic { width: 52px; height: 52px; object-fit: cover; border-radius: 10px; }
@@ -224,13 +237,15 @@
       <button class="kidbtn g5" data-g="pop"><span class="ic">🎈</span><span>Balloon pop<small>Pop the right one</small></span></button>
       <button class="kidbtn g6" data-g="first"><span class="ic">🔠</span><span>First letter<small>How does it start?</small></span></button>
       </div>
+      <button class="kidbtn" id="raceBtn" style="justify-content:center; border-color:#e0a400; margin-top:10px"><span class="ic">🏆</span><span>Family race<small>Who practised most this week?</small></span></button>
       ${player() ? `<div class="row" style="align-items:center; gap:10px; margin-top:14px">${WL.ringHTML(me, 64)}<div><b style="font-size:18px">${player().avatar} ${esc(me)}'s goal today</b>
         <div class="muted" style="font-size:14px">${WL.todayCount(me) >= WL.goal(me) ? '🎯 Done! Amazing!' : `${Math.max(0, WL.goal(me) - WL.todayCount(me))} more right answers to fill the ring`}</div></div></div>
       <h2>${player().avatar} ${esc(me)}'s stickers</h2><div class="book">${player().stickers.join('') || '<span class="muted" style="font-size:15px">Play a game to win your first sticker!</span>'}</div>${shelfHTML(player())}` : ''}
       <p class="muted" style="margin-top:24px">${pool.length} words have pictures.<br>
         Grown-ups: <a href="#" id="grown">pictures &amp; voices</a> · <a href="#" id="manage">players</a> · <a href="settings.html">⚙️ settings</a></p>`;
     $('#app').querySelectorAll('.player[data-n]').forEach(b => b.onclick = () => { setKid(b.dataset.n); home(); });
-    $('#newP').onclick = newPlayer;
+    $('#newP').onclick = async () => { if (!WL.kidsMode() || await WL.grownUp('New player')) newPlayer(); };
+    $('#raceBtn').onclick = () => { location.hash = 'family'; };
     $('#app').querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
       if (!player()) { newPlayer(); return; }
       if (pool.length < 4) { toast('Need at least 4 words with pictures'); return; }
@@ -239,7 +254,7 @@
     });
     $('#app').querySelectorAll('.badge').forEach(b => b.onclick = () => { const x = BADGES.find(y => y.id === b.dataset.b), when = player()?.badges?.[x.id];
       toast(`${x.ic} ${x.name}: ${when ? 'won on ' + when : x.how.toLowerCase()}`); });
-    $('#grown').onclick = e => { e.preventDefault(); pictures(); };
+    $('#grown').onclick = async e => { e.preventDefault(); if (!WL.kidsMode() || await WL.grownUp('Pictures & voices')) pictures(); };
     $('#manage').onclick = async e => { e.preventDefault(); if (await WL.grownUp('Manage players')) managePlayers(); };
   }
 
@@ -472,6 +487,39 @@
     ask();
   }
 
+  // ---------- 🏆 Family race: everyone's practice this week, kid-sized ----------
+  function familyRace() {
+    const kids = store.get(PKEY, []) || [];
+    const names = [...new Set([...WL.people(), ...kids.map(k => k.name)])].filter(n => n && n !== 'Me' && !WL.isGone(n));
+    const all = names.map(n => { const k = kids.find(x => x.name === n);
+      return { n, av: k?.avatar || '🧑', week: WL.weekCount(n), today: WL.todayCount(n), streak: WL.streak(n).days, stickers: k?.stickers.length || 0, badges: Object.keys(k?.badges || {}).length }; })
+      .sort((a, b) => b.week - a.week || b.streak - a.streak);
+    const max = Math.max(1, ...all.map(x => x.week)), medals = ['🥇', '🥈', '🥉'];
+    const mi = all.findIndex(x => x.n === me), mine = all[mi];
+    let chase = '';
+    if (mine) {
+      if (mi === 0 && mine.week) chase = `👑 You're winning this week, ${esc(me)}!`;
+      else if (mi > 0) { const ahead = all[mi - 1], gap = ahead.week - mine.week + 1; chase = `🏃 ${gap} more to pass ${esc(ahead.n)}!`; }
+      else chase = `Play a game to join the race! 🏁`;
+    }
+    const best = (k, label, icon) => { const top = [...all].sort((a, b) => b[k] - a[k])[0]; return top && top[k] ? `<div>${icon}<b>${top[k]}</b>${esc(top.n)}<br><small class="muted">${label}</small></div>` : `<div>${icon}<b>–</b><small class="muted">${label}</small></div>`; };
+    $('#app').innerHTML = `<div class="hud"><button class="chip" id="back">← Games</button><span>🏆 Family race</span><span></span></div>
+      ${chase ? `<div class="chase">${chase}</div>` : ''}
+      <div class="race"><div class="muted" style="font-weight:700">This week (Monday to Sunday)</div>
+        ${all.map((x, i) => `<div class="lane ${x.n === me ? 'me' : ''}"><div class="medal">${medals[i] || ''}</div>
+          <div><div class="nm"><span>${esc(x.n)}</span><span>${x.week}</span></div>
+            <div class="track"><div class="fill" style="width:0%" data-w="${x.week / max * 100}"></div><span class="run" style="left:4%" data-l="${4 + x.week / max * 90}">${x.av}</span></div></div></div>`).join('') || '<p class="muted">No one yet!</p>'}</div>
+      <div class="podium">${best('streak', 'longest streak', '🔥')}${best('stickers', 'most stickers', '🌟')}${best('today', 'most today', '⚡')}</div>
+      <p class="muted" style="text-align:center">Every right answer, card and quiz answer counts. Grown-ups' practice counts too!</p>`;
+    $('#back').onclick = () => { history.replaceState(null, '', location.pathname); home(); };
+    requestAnimationFrame(() => setTimeout(() => {
+      $('#app').querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%');
+      $('#app').querySelectorAll('.run').forEach(r => r.style.left = r.dataset.l + '%');
+      if (mi === 0 && mine?.week) { sfx.win(); confetti(60); }
+    }, 60));
+  }
+  window.addEventListener('hashchange', () => { if (location.hash === '#family') familyRace(); else if (!location.hash) home(); });
+
   // ---------- reward ----------
   function reward(score, max, game) {
     const p = player(); const s = STICKERS[Math.floor(Math.random() * STICKERS.length)];
@@ -544,7 +592,7 @@
   };
 
   document.addEventListener('wl:goal', () => { if (document.querySelector('.games')) home(); });
-  async function start() { await PICS.loadPack(); await buildPool(); if (location.hash === '#grown') pictures(); else home(); }
+  async function start() { await PICS.loadPack(); await buildPool(); if (location.hash === '#grown' && !WL.kidsLocked()) pictures(); else if (location.hash === '#family') familyRace(); else home(); }
   document.addEventListener('wl:synced', () => {
     players = store.get(PKEY, []);
     if (!players.some(p => p.name === me)) me = players[0]?.name || null;

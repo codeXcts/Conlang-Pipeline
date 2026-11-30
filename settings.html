@@ -115,7 +115,10 @@
         <div><b>${esc(k.name)}</b> <span class="muted">${k.stickers.length} 🌟</span>${k.name === last ? ' <span class="pos">last played here</span>' : ''}</div>
         <div class="acts"><button data-ren="${i}">✏️</button><button data-clr="${i}" title="Clear stickers">🧽</button><button data-del="${i}">🗑️</button></div></div>`).join('')
       : '<p class="muted" style="margin-top:0">No players yet. Add them on the 🎈 Kids page.</p>')
-      + `<p class="muted" style="margin-bottom:0">Tap the animal to change it. A grown-up can have a player too: name it exactly like their People name and it counts as the same person.</p>`;
+      + `<p class="muted">Tap the animal to change it. A grown-up can have a player too: name it exactly like their People name and it counts as the same person.</p>
+      <label class="row" style="gap:10px; padding:10px; background:var(--accent-soft); border-radius:10px; cursor:pointer"><input type="checkbox" id="kidsMode" ${WL.kidsMode() ? 'checked' : ''} style="transform:scale(1.4)">
+        <span><b>🎈 Kids-only mode on this device</b><br><span class="muted" style="font-size:13px">The app stays in Kids (games + 🏆 Family race). 🔒 Grown-ups unlocks everything for 15 minutes. New players and pictures need a grown-up.</span></span></label>`;
+    $('#kidsMode').onchange = e => { WL.setKidsMode(e.target.checked); toast(e.target.checked ? 'Kids-only mode on. You stay unlocked until you tap 🔒 Back to kids mode or 15 minutes pass.' : 'Kids-only mode off'); if (e.target.checked) sessionStorage.setItem('wl.kidsmode.until', Date.now() + 15 * 60000); };
     const save = (k) => { if (k) k.t = Date.now(); store.set('wl.kids.players', kids); drawKids(); };
     $('#kidsCard').querySelectorAll('[data-av]').forEach(b => b.onclick = () => { const k = kids[+b.dataset.av]; k.avatar = AVATARS[(AVATARS.indexOf(k.avatar) + 1) % AVATARS.length]; save(k); });
     $('#kidsCard').querySelectorAll('[data-ren]').forEach(b => b.onclick = () => {

@@ -14,6 +14,15 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
   };
 
+  // ---------- kids-only device mode ----------
+  // on a kid's device the app stays in 🎈 Kids; a grown-up unlocks everything for 15 minutes with the times-table question
+  const KM = 'wl.kidsmode', KM_UNTIL = 'wl.kidsmode.until', GROWN_MIN = 15;
+  const kidsMode = () => !!store.get(KM, false);
+  const kidsLocked = () => kidsMode() && Date.now() > (+sessionStorage.getItem(KM_UNTIL) || 0);
+  const KIDS_PAGE = /\/games\.html$/;
+  if (kidsLocked() && !KIDS_PAGE.test(location.pathname)) location.replace('games.html');
+  if (kidsMode() && !KIDS_PAGE.test(location.pathname)) setInterval(() => { if (kidsLocked()) location.replace('games.html'); }, 20000);
+
   // ---------- text helpers ----------
   const VOWELS = 'aeiouëāēīōūąęįų';
   const SILENT = /[ąęįųçş]/g;           // phonology §4b silent letters
@@ -378,11 +387,18 @@
   ];
   function nav() {
     const here = location.pathname.split('/').pop() || 'index.html';
-    return `<nav class="tools">${TOOLS.map(([h, n]) => `<a href="${h}" class="${h === here ? 'on' : ''}">${n}</a>`).join('')}</nav>`;
+    if (kidsLocked()) return `<nav class="tools"><a href="games.html" class="${location.hash !== '#family' ? 'on' : ''}">🎈 Games</a><a href="games.html#family" class="${location.hash === '#family' ? 'on' : ''}">🏆 Family</a><a href="#" data-grownup style="margin-left:auto">🔒 Grown-ups</a></nav>`;
+    return `<nav class="tools">${TOOLS.map(([h, n]) => `<a href="${h}" class="${h === here ? 'on' : ''}">${n}</a>`).join('')}${kidsMode() ? '<a href="#" data-relock>🔒 Back to kids mode</a>' : ''}</nav>`;
   }
+  document.addEventListener('click', async e => {
+    const g = e.target.closest('[data-grownup]'), r = e.target.closest('[data-relock]');
+    if (g) { e.preventDefault(); if (await grownUp('Grown-ups only')) { sessionStorage.setItem(KM_UNTIL, Date.now() + GROWN_MIN * 60000); sessionStorage.setItem('wl.grownup.unlocked', '1'); toast(`Unlocked for ${GROWN_MIN} minutes`); location.href = 'index.html'; } }
+    if (r) { e.preventDefault(); sessionStorage.removeItem(KM_UNTIL); sessionStorage.removeItem('wl.grownup.unlocked'); location.href = 'games.html'; }
+  });
   function mountNav() {
-    const h = $('header.top');
-    if (h) h.insertAdjacentHTML('afterbegin', nav());
+    const h = $('header.top') || $('header'), old = h && h.querySelector('nav.tools');
+    if (old) { if (kidsMode()) old.outerHTML = nav(); }
+    else if (h) h.insertAdjacentHTML('afterbegin', nav());
     newDot();
   }
   function newDot() {
@@ -643,7 +659,7 @@
       t.oncomplete = res; t.onerror = () => rej(t.error); });
     d.close();
   }
-  const ownKey = k => (k.startsWith('wl.') || k.startsWith('wordlookup.')) && !k.startsWith('wl.sync.');
+  const ownKey = k => (k.startsWith('wl.') || k.startsWith('wordlookup.')) && !k.startsWith('wl.sync.') && k !== 'wl.kidsmode';
   async function backupExport({ pictures = true, voices = true } = {}) {
     const data = {};
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (ownKey(k)) data[k] = localStorage.getItem(k); }
@@ -933,8 +949,9 @@
     toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp, askWho, claimName, familyNames,
     recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
     wordResult, wordStats, drillResult, drillStats,
-    people, addPerson, me, setMe, day, log, activity, activityRaw, streak, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay,
+    people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay,
     wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
   };
   document.addEventListener('DOMContentLoaded', mountNav);
+  window.addEventListener('hashchange', () => { const n = document.querySelector('nav.tools'); if (n && kidsLocked()) n.outerHTML = nav(); });
 })();
