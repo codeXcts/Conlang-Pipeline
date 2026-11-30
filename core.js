@@ -403,10 +403,17 @@
     const a = store.get(ACT, {}), P = a[person] || (a[person] = {}), d = P[day()] || (P[day()] = {});
     d[kind] = (d[kind] || 0) + n; store.set(ACT, a);
   }
+  // reading stories is not tracked as practice (there's no way to know it was read), so it never counts
+  const NOT_PRACTICE = ['read'];
   function activity(person) {
+    const out = activityRaw(person);
+    for (const [d, kinds] of Object.entries(out)) { for (const k of NOT_PRACTICE) delete kinds[k]; if (!Object.keys(kinds).length) delete out[d]; }
+    return out;
+  }
+  function activityRaw(person) {
     const own = store.get(ACT, {})[person] || {};
     const rem = store.get('wl.sync.remote', null);
-    if (!rem || !rem.devices) return own;
+    if (!rem || !rem.devices) return JSON.parse(JSON.stringify(own));
     const out = JSON.parse(JSON.stringify(own));
     for (const dev of Object.values(rem.devices)) {
       const a = dev.people?.[person]?.activity; if (!a) continue;
@@ -465,8 +472,44 @@
   const pile = p => store.get(PILE(p), { words: {}, phrases: {} });
   function pileAdd(p, type, key) { if (!p) return; const x = pile(p); x[type][key] = Date.now(); x._t = Date.now(); store.set(PILE(p), x); }
   function pileRemove(p, type, key) { if (!p) return; const x = pile(p); if (x[type][key]) { delete x[type][key]; x._t = Date.now(); store.set(PILE(p), x); } }
+  // ---------- my cards: cards a person makes from Lookup, Build or any word sheet ----------
+  // { id: { word, meaning, note, t, del } } per person; deletes are kept (del) so sync can't bring them back
+  const MYC = p => 'wl.mycards.' + p;
+  const normCard = s => String(s || '').normalize('NFC').trim().toLowerCase();
+  function myCards(p) {
+    return Object.entries(store.get(MYC(p), {}) || {}).filter(([, c]) => !c.del)
+      .map(([id, c]) => ({ id, word: c.word, meaning: c.meaning, note: c.note || '', pos: 'my card', ipa: '', mine: true, t: c.t }))
+      .sort((a, b) => b.t - a.t);
+  }
+  function addMyCard(p, word, meaning, note) {
+    if (!p || !word) return null;
+    const all = store.get(MYC(p), {}) || {}, id = 'c:' + normCard(word);
+    all[id] = { word, meaning, note: note || '', t: Date.now() }; store.set(MYC(p), all);
+    pileAdd(p, 'words', id); return id;
+  }
+  function delMyCard(p, id) {
+    const all = store.get(MYC(p), {}) || {}; if (!all[id]) return;
+    all[id] = { ...all[id], del: true, t: Date.now() }; store.set(MYC(p), all); pileRemove(p, 'words', id);
+  }
+  // a 🃏 button anywhere: data-card="<word id>" queues a word from the list; data-card-word/-mean makes a card of a built form
+  const cardBtn = (id, label = '🃏') => `<button class="cardbtn ${pile(me()).words[id] ? 'on' : ''}" data-card="${esc(id)}" title="Add to my Cards">${label}</button>`;
+  const formCardBtn = (form, meaning, note) => `<button class="cardbtn" data-card-word="${esc(form)}" data-card-mean="${esc(meaning)}" data-card-note="${esc(note || '')}" title="Make a card">🃏 ${esc(form)}</button>`;
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.cardbtn'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const who = me();
+    if (b.dataset.card) {
+      const id = b.dataset.card, w = words().find(x => x.id === id) || myCards(who).find(x => x.id === id);
+      if (pile(who).words[id]) { pileRemove(who, 'words', id); b.classList.remove('on'); toast(`Took ${w ? w.word : 'it'} off ${who}'s next Cards`); }
+      else { pileAdd(who, 'words', id); b.classList.add('on'); toast(`🃏 ${w ? w.word : 'Added'}: first in ${who}'s next Cards`); }
+    } else if (b.dataset.cardWord) {
+      addMyCard(who, b.dataset.cardWord, b.dataset.cardMean, b.dataset.cardNote); b.classList.add('on');
+      toast(`🃏 Card made for ${who}: ${b.dataset.cardWord}`);
+    }
+  }, true);
+
   // move or drop everything stored under a person's name
-  const PERSON_KEYS = ['wl.cards.state.', 'wl.pile.', 'wl.quiz.phr.stats.', 'wl.wstats.', 'wl.drill.stats.'];
+  const PERSON_KEYS = ['wl.cards.state.', 'wl.pile.', 'wl.quiz.phr.stats.', 'wl.wstats.', 'wl.drill.stats.', 'wl.mycards.'];
   function renamePersonData(old, n) {
     for (const k of PERSON_KEYS) { const v = store.get(k + old, null); if (v != null) { store.set(k + n, v); store.set(k + old, null); } }
     const a = store.get(ACT, {}); if (a[old]) { a[n] = a[old]; delete a[old]; store.set(ACT, a); }
@@ -548,6 +591,7 @@
         if (!o) out[id] = e; else { o.r = Math.max(o.r, e.r); o.w = Math.max(o.w, e.w); if ((e.last || 0) > (o.last || 0)) { o.last = e.last; o.lastOk = e.lastOk; } } }
       return out;
     }
+    if (k.startsWith('wl.mycards.')) { const out = { ...mine }; for (const [id, x] of Object.entries(theirs)) if (!out[id] || (x.t || 0) > (out[id].t || 0)) out[id] = x; return out; }
     if (k === 'wl.quiz.best') { const out = { ...mine }; for (const [x, v] of Object.entries(theirs)) out[x] = Math.max(out[x] ?? 0, v); return out; }
     if (k === 'wl.reader.texts') return [...mine, ...theirs.filter(t => !mine.some(m => m.title === t.title))];
     if (Array.isArray(mine) && Array.isArray(theirs) && mine.every(x => typeof x === 'string')) return uniq([...mine, ...theirs]);
@@ -696,10 +740,11 @@
     const alts = full && r.all.length > 1 ? `<p class="muted">Other readings: ${r.all.slice(1).map(x => `${morphHTML(x)} (${esc(glossOf(x))})`).join(' · ')}</p>` : '';
     return `<div class="morph">${r.liaison ? `<span class="muted">${esc(r.liaison)}'</span>` : ''}${morphHTML(a)}</div>
       <div class="tag" style="margin:4px 0">${esc(glossOf(a))}</div>
-      ${e ? `<div><b>${esc(e.word)}</b> ${window.AUDIO ? AUDIO.html('w:' + e.id) : ''} ${e.ipa ? `<span class="ipa">/${esc(e.ipa)}/</span>` : ''} ${e.pos ? `<span class="pos">${esc(e.pos)}</span>` : ''}</div>
+      ${e ? `<div><b>${esc(e.word)}</b> ${window.AUDIO ? AUDIO.html('w:' + e.id) : ''} ${full ? cardBtn(e.id) : ''} ${e.ipa ? `<span class="ipa">/${esc(e.ipa)}/</span>` : ''} ${e.pos ? `<span class="pos">${esc(e.pos)}</span>` : ''}</div>
         <div>${e.meaning ? esc(e.meaning) : '<i class="muted">no meaning yet</i>'}</div>` : ''}
       ${a.compound ? `<p class="muted">Guessed as a compound: ${a.parts.filter(p => p.type === 'root').map(p => `<b>${esc(p.entry.word)}</b> (${esc(p.entry.meaning || '?')})`).join(' + ')}. Not in the list as one word.</p>` : ''}
       ${a.irregular ? `<p class="muted">Irregular form.</p>` : ''}
+      ${full && e && normCard(r.clean || r.token) !== normCard(e.word) ? `<p style="margin:8px 0 0">${formCardBtn(r.clean || r.token, glossOf(a), a.parts.map(p => p.type === 'root' ? p.form : p.type === 'prefix' ? p.form + '-' : '-' + p.form).join(' '))} <span class="muted" style="font-size:13px">make a card for this exact form</span></p>` : ''}
       ${r.liaison ? `<p class="muted">${esc(r.liaison)}' is a liaison from the word before.</p>` : ''}
       ${ends ? `<ul style="margin:6px 0; padding-left:18px">${ends}</ul>` : ''}${alts}`;
   }
@@ -791,7 +836,7 @@
     toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp, askWho, claimName, familyNames,
     recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
     wordResult, wordStats, drillResult, drillStats,
-    people, addPerson, me, setMe, day, log, activity, streak, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay,
+    people, addPerson, me, setMe, day, log, activity, activityRaw, streak, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay,
     wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
   };
   document.addEventListener('DOMContentLoaded', mountNav);

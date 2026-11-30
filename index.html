@@ -345,6 +345,7 @@
       <div class="meta">
         ${w.pos ? `<span class="pos">${esc(w.pos)}</span>` : ''}
         ${window.AUDIO ? AUDIO.html('w:' + w.id) : ''}
+        ${WL.cardBtn(w.id)}
         <button class="star ${stars.has(w.id) ? 'on' : ''}" data-id="${esc(w.id)}" aria-label="Star">${stars.has(w.id) ? '★' : '☆'}</button>
       </div>
       <div class="m ${w.meaning ? '' : 'empty'}">${hm}</div>

@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Words">
 <title>Word Builder</title>
 <link rel="stylesheet" href="core.css">
 <style>
@@ -133,6 +140,7 @@
       ${status}
       ${[...new Set(notes), ...warn].length ? `<ul class="muted" style="text-align:left; margin:10px 0 0; padding-left:18px">${[...new Set(notes), ...warn].map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
       ${steps.length ? `<div class="row" style="justify-content:center; margin-top:12px"><button class="primary" id="save">Save idea</button>
+        ${hits.length ? WL.cardBtn(hits[0].id, '🃏 Add to my Cards') : WL.formCardBtn(form, describe(root, steps), root.word + steps.map(s => ' + ' + stepLabel(s)).join(''))}
         <a href="glosser.html?t=${encodeURIComponent(form)}"><button>Check in Glosser</button></a></div>` : ''}`;
     if ($('#save')) $('#save').onclick = () => {
       const line = `${form} = ${describe(root, steps)} (${root.word}${steps.map(s => ' + ' + stepLabel(s)).join('')})`;

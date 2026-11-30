@@ -81,7 +81,7 @@
     stopAll(); open = i; const t = all()[i];
     if (!t) return library();
     $('#title').textContent = t.title;
-    if (lastLogged !== i) { lastLogged = i; WL.log(WL.me(), 'read'); }
+    // reading isn't counted toward streaks
     const hasEn = t.lines.some(l => l.en), nRec = recorded(t);
     let lastSec = null;
     $('#app').innerHTML = `<div class="bar2"><div class="row">

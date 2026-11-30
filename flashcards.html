@@ -67,7 +67,7 @@
   readHash();
   function pool() {
     if (lessonWeek != null) { const ids = lessonIds(lessonWeek); return WL.defined().filter(w => ids.has(w.id)); }
-    return WL.defined().filter(w => (!cfg.pos || w.pos.toLowerCase() === cfg.pos) && (!cfg.starOnly || WL.stars.has(w.id))
+    return [...WL.myCards(cfg.who), ...WL.defined()].filter(w => w.mine || (!cfg.pos || w.pos.toLowerCase() === cfg.pos) && (!cfg.starOnly || WL.stars.has(w.id))
       && !/^(ending|prefix)$/i.test(w.pos));
   }
   function dirsFor() { return cfg.dir === 'both' ? ['w2m', 'm2w'] : [cfg.dir]; }
@@ -90,7 +90,7 @@
       : [...lessonFresh.sort(() => Math.random() - .5), ...otherFresh.slice(0, room * 3).sort(() => Math.random() - .5)].slice(0, room);
     // practice pile (words missed in the Quiz) goes first, whatever the deck filter
     const pileIds = Object.keys(WL.pile(cfg.who).words);
-    const byId = new Map(WL.defined().map(w => [w.id, w]));
+    const byId = new Map([...WL.defined(), ...WL.myCards(cfg.who)].map(w => [w.id, w]));
     const piled = [];
     for (const id of pileIds) { const w = byId.get(id); if (!w) continue;
       const d = dirsFor()[0], k = w.id + '|' + d; piled.push({ w, d, k, c: state.cards[k], pile: true }); }
@@ -153,6 +153,7 @@
         return `<p style="text-align:center">${st.days ? `🔥 ${st.days} day${st.days > 1 ? 's' : ''}${st.today ? '' : ' · practise today to keep it'}` : ''}${n ? `${st.days ? ' · ' : ''}📌 ${n} from your practice pile first` : ''}</p>`; })()}
       ${lessonWeek != null ? `<div class="card row" style="background:var(--accent-soft)"><span class="grow">📘 Week ${lessonWeek} words only (${pool().length})</span><button class="chip" id="allDeck">Show all words</button></div>` : ''}
       <button class="primary" id="start" style="width:100%; padding:14px; font-size:17px">Study now</button>
+      <div style="text-align:center; margin-top:10px"><button class="chip" id="myCards">🃏 My cards (${WL.myCards(cfg.who).length})</button></div>
       <h2>Deck</h2>
       <div class="card">
         <div class="row" style="margin-bottom:8px"><span class="muted grow">Show me</span>
@@ -172,6 +173,7 @@
     $('#npd').onchange = e => { cfg.newPerDay = Math.max(0, +e.target.value || 0); save(); home(); };
     $('#starOnly').onchange = e => { cfg.starOnly = e.target.checked; save(); home(); };
     $('#start').onclick = () => { buildQueue(); sessionDone = 0; next(); };
+    $('#myCards').onclick = myCardsDialog;
     if ($('#allDeck')) $('#allDeck').onclick = () => { history.replaceState(null, '', location.pathname); lessonWeek = null; home(); };
     $('#exp').onclick = () => WL.download(`flashcards-${cfg.who}.json`, JSON.stringify({ who: cfg.who, state }), 'application/json');
     $('#imp').onclick = () => WL.importDialog({ title: 'Restore progress', help: 'Pick a flashcards backup (.json).', modes: false, accept: '.json',
@@ -197,9 +199,10 @@
     const front = d === 'w2m'
       ? `<div class="big">${esc(w.word)}</div>${w.ipa ? `<div class="ipa">/${esc(w.ipa)}/</div>` : ''}<div style="margin-top:6px">${voice}</div>`
       : `<div class="big" style="font-size:26px">${esc(w.meaning)}</div>${w.pos ? `<div class="pos" style="margin-top:8px">${esc(w.pos)}</div>` : ''}`;
-    const back = d === 'w2m'
+    const note = w.mine && w.note ? `<div class="muted" style="margin-top:6px; font-size:14px">${esc(w.note)}</div>` : '';
+    const back = (d === 'w2m'
       ? `<div class="mid">${esc(w.meaning)}</div>${w.pos ? `<div class="pos" style="margin-top:8px">${esc(w.pos)}</div>` : ''}`
-      : `<div class="mid"><b>${esc(w.word)}</b> ${voice}</div>${w.ipa ? `<div class="ipa">/${esc(w.ipa)}/</div>` : ''}`;
+      : `<div class="mid"><b>${esc(w.word)}</b> ${voice}</div>${w.ipa ? `<div class="ipa">/${esc(w.ipa)}/</div>` : ''}`) + note;
     $('#app').innerHTML = `
       <div class="row muted" style="justify-content:space-between; margin-bottom:6px">
         <span>${cur.pile ? '📌 practice pile' : cur.isNew ? '🆕 new' : 'review'}</span><span>${queue.length} left</span>
@@ -263,6 +266,21 @@
     };
     document.body.appendChild(d); draw(); d.showModal();
   };
+  // cards this person made in Lookup, Build or a word sheet
+  function myCardsDialog() {
+    const d = document.createElement('dialog');
+    const draw = () => {
+      const list = WL.myCards(cfg.who);
+      d.innerHTML = `<h3 style="margin-top:0">🃏 ${esc(cfg.who)}'s cards</h3>
+        ${list.map(c => `<div class="row" style="padding:6px 0; border-bottom:1px solid var(--line)"><div class="grow"><b>${esc(c.word)}</b> <span class="muted">${esc(c.meaning)}</span>${c.note ? `<div class="muted" style="font-size:12px">${esc(c.note)}</div>` : ''}</div><button data-del="${esc(c.id)}">🗑️</button></div>`).join('')
+          || '<p class="muted">None yet. Tap 🃏 on a word in Lookup, a word you tap anywhere, or a word you build, and it comes first in your next session.</p>'}
+        <p class="muted" style="font-size:13px">These are words that aren't in the word list as-is (like built forms). Words from the list you add with 🃏 go straight into your normal cards.</p>
+        <div class="row" style="justify-content:flex-end; margin-top:12px"><button class="primary" data-x>Done</button></div>`;
+      $('[data-x]', d).onclick = () => { d.close(); d.remove(); home(); };
+      d.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { WL.delMyCard(cfg.who, b.dataset.del); draw(); });
+    };
+    document.body.appendChild(d); draw(); d.showModal();
+  }
   window.addEventListener('hashchange', () => { readHash(); home(); });
   renderWho(); home();
 })();
