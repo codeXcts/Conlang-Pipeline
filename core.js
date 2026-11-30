@@ -321,6 +321,42 @@
     return { form, notes };
   }
 
+  // ---------- text size (per device) ----------
+  const TS = 'wl.textsize';
+  const textSize = () => store.get(TS, 1) || 1;
+  function applyTextSize() { const z = textSize(); document.documentElement.style.zoom = z === 1 ? '' : z; }
+  function setTextSize(z) { store.set(TS, z); applyTextSize(); }
+  applyTextSize();
+
+  // ---------- word forms (paradigm), built only from the grammar rules ----------
+  // tenses and "whose" forms are made by build(); words built from it are shown only if they're already in the list
+  const isVerb = e => /verb/i.test(e?.pos || '') && !/adverb/i.test(e?.pos || '');
+  const isFamily = e => /family/i.test(e?.pos || '');
+  function inList(form) { const f = form.normalize('NFC').toLowerCase(); return words().find(w => w.word.normalize('NFC').toLowerCase() === f && w.meaning) || null; }
+  function paradigm(e) {
+    if (!e) return [];
+    const g = shortMeaning(e.meaning || '') || e.word, groups = [];
+    const row = (steps, label) => { const { form, notes } = build(e.word, steps); return { form, label, gloss: `${g} (${label})`, notes, entry: inList(form) }; };
+    if (isVerb(e)) groups.push({ title: 'Tenses', rows: [{ form: e.word, label: 'now', gloss: g, notes: [], entry: e },
+      row([{ type: 'suffix', id: 'past' }], 'past'), row([{ type: 'suffix', id: 'fut' }], 'future'),
+      row([{ type: 'suffix', id: 'would' }], 'would'), row([{ type: 'suffix', id: 'cmd' }], 'command')] });
+    if (isFamily(e)) groups.push({ title: 'Whose', rows: RULES.suffixes.filter(r => r.kind === 'family').map(r => row([{ type: 'suffix', id: r.id }], r.label.replace(' (family)', ''))) });
+    const built = [...RULES.suffixes.filter(r => r.kind === 'derive').map(r => [{ type: 'suffix', id: r.id }, r]), ...RULES.prefixes.map(r => [{ type: 'prefix', id: r.id }, r])]
+      .map(([st, r]) => ({ ...row([st], r.label.split(' (')[0]), affix: st.type === 'prefix' ? r.forms.join('/') + '-' : '-' + r.forms.join('/') })).filter(x => x.entry && x.entry.id !== e.id);
+    if (built.length) groups.push({ title: 'Words built from it', rows: built });
+    return groups;
+  }
+  function formsHTML(e, opts = {}) {
+    const gs = paradigm(e);
+    if (!gs.length) return `<p class="muted" style="margin:6px 0">No endings to show for this kind of word. Try it in <a href="builder.html?root=${encodeURIComponent(e?.word || '')}">Build</a>.</p>`;
+    return `<div class="forms">${gs.map(gp => `<div class="fg">${esc(gp.title)}</div>${gp.rows.map(r => `<div class="fr">
+        <span class="fl">${esc(r.affix || r.label)}</span>
+        <b class="ff">${esc(r.form)}</b>
+        <span class="fm">${esc(r.entry && r.entry.id !== e.id ? shortMeaning(r.entry.meaning) : r.gloss)}${r.notes.some(n => /irregular|s-verb|drops/.test(n)) ? ` <span class="fn" title="${esc(r.notes.join('; '))}">★</span>` : ''}</span>
+        ${opts.cards === false || r.entry?.id === e.id ? '<span></span>' : r.entry ? cardBtn(r.entry.id) : formCardBtn(r.form, r.gloss, e.word + ' ' + (r.affix || '-' + r.label), '🃏')}</div>`).join('')}`).join('')}
+      ${gs.some(gp => gp.rows.some(r => r.notes.some(n => /irregular|s-verb|drops/.test(n)))) ? '<p class="muted" style="font-size:12px; margin:4px 0 0">★ changes shape (irregular, s-verb or dropped s)</p>' : ''}</div>`;
+  }
+
   // ---------- UI helpers ----------
   function toast(msg) {
     let t = $('#toast');
@@ -337,7 +373,7 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   const TOOLS = [
-    ['index.html', 'Lookup'], ['lessons.html', '📘 Lessons'], ['flashcards.html', 'Cards'], ['quiz.html', 'Quiz'],
+    ['index.html', 'Lookup'], ['forms.html', '📐 Forms'], ['lessons.html', '📘 Lessons'], ['flashcards.html', 'Cards'], ['quiz.html', 'Quiz'],
     ['glosser.html', 'Gloss'], ['builder.html', 'Build'], ['phrasebook.html', 'Phrases'], ['reader.html', 'Read'], ['progress.html', '👪 Family'], ['games.html', '🎈 Kids'], ['insights.html', '🔒'], ['settings.html', '⚙️'],
   ];
   function nav() {
@@ -401,7 +437,40 @@
   function log(person, kind, n = 1) {
     if (!person) return;
     const a = store.get(ACT, {}), P = a[person] || (a[person] = {}), d = P[day()] || (P[day()] = {});
+    const before = todayCount(person);
     d[kind] = (d[kind] || 0) + n; store.set(ACT, a);
+    if (!NOT_PRACTICE.includes(kind)) { const g = goal(person); if (before < g && before + n >= g) {
+      toast(`🎯 ${person}'s daily goal done! (${g})`); document.dispatchEvent(new CustomEvent('wl:goal', { detail: person })); celebrate(); } }
+  }
+  // ---------- daily goal ----------
+  const GOALS = 'wl.goals';   // { name: { n, t } }, synced
+  const goal = p => (store.get(GOALS, {})[p]?.n) || 20;
+  function setGoal(p, n) { const g = store.get(GOALS, {}); g[p] = { n, t: Date.now() }; store.set(GOALS, g); }
+  const todayCount = p => Object.values(activity(p)[day()] || {}).reduce((x, y) => x + y, 0);
+  function ringHTML(p, size = 54) {
+    const g = goal(p), n = todayCount(p), f = Math.min(1, n / g), r = size / 2 - 5, C = 2 * Math.PI * r, done = n >= g;
+    return `<button class="ring" data-ring="${esc(p)}" title="Daily goal: ${n} of ${g}" style="width:${size}px; height:${size}px">
+      <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="6"/>
+      <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${done ? '#e0a400' : 'var(--accent)'}" stroke-width="6" stroke-linecap="round"
+        stroke-dasharray="${C * f} ${C}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>
+      <span>${done ? '🎯' : `${n}<small>/${g}</small>`}</span></button>`;
+  }
+  function goalDialog(p) {
+    const d = document.createElement('dialog'), cur = goal(p);
+    d.innerHTML = `<h3 style="margin-top:0">🎯 ${esc(p)}'s daily goal</h3>
+      <p class="muted" style="margin-top:0">Every card, quiz answer, typed phrase and kids' game answer counts 1. Today: ${todayCount(p)}.</p>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px">${[10, 20, 30, 50, 75, 100].map(n => `<button data-g="${n}" class="${n === cur ? 'primary' : ''}" style="padding:12px; font-size:18px">${n}</button>`).join('')}</div>
+      <div class="row" style="justify-content:flex-end; margin-top:12px"><button data-x>Close</button></div>`;
+    document.body.appendChild(d);
+    const end = () => { d.close(); d.remove(); };
+    d.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { setGoal(p, +b.dataset.g); end(); toast(`Goal set: ${b.dataset.g} a day`); document.dispatchEvent(new CustomEvent('wl:goal', { detail: p })); });
+    $('[data-x]', d).onclick = end; d.addEventListener('cancel', end); d.showModal();
+  }
+  document.addEventListener('click', e => { const r = e.target.closest('[data-ring]'); if (r) goalDialog(r.dataset.ring); });
+  function celebrate() {
+    for (let i = 0; i < 24; i++) { const s = document.createElement('span'); s.textContent = ['🎉', '⭐', '🎯', '✨'][i % 4];
+      s.style.cssText = `position:fixed; z-index:80; pointer-events:none; left:${Math.random() * 100}vw; top:-30px; font-size:${18 + Math.random() * 16}px; transition:transform ${1.4 + Math.random()}s linear, opacity 2.4s`;
+      document.body.appendChild(s); requestAnimationFrame(() => { s.style.transform = `translateY(${innerHeight + 60}px) rotate(${Math.random() * 360}deg)`; s.style.opacity = '.3'; }); setTimeout(() => s.remove(), 2600); }
   }
   // reading stories is not tracked as practice (there's no way to know it was read), so it never counts
   const NOT_PRACTICE = ['read'];
@@ -421,12 +490,21 @@
     }
     return out;
   }
+  // streak with freezes: every 7 days practised in a streak earns a 🧊 (hold up to 2); a missed day uses one instead of ending the streak
+  const FREEZE_EVERY = 7, FREEZE_MAX = 2;
   function streak(person) {
-    const P = activity(person), t = new Date(); let days = 0;
-    const today = !!P[day(t)];
-    if (!today) t.setDate(t.getDate() - 1);
-    while (P[day(t)]) { days++; t.setDate(t.getDate() - 1); }
-    return { days, today };
+    const P = activity(person), keys = Object.keys(P).sort(), todayKey = day();
+    const today = !!P[todayKey];
+    if (!keys.length) return { days: 0, today, freezes: 0, frozen: [] };
+    let days = 0, freezes = 0, frozen = [];
+    const t = new Date(keys[0] + 'T12:00:00');
+    for (let k = day(t); k <= todayKey; t.setDate(t.getDate() + 1), k = day(t)) {
+      if (P[k]) { days++; if (days % FREEZE_EVERY === 0) freezes = Math.min(FREEZE_MAX, freezes + 1); }
+      else if (k === todayKey) break;
+      else if (days && freezes) { freezes--; frozen.push(k); }
+      else { days = 0; freezes = 0; frozen = []; }
+    }
+    return { days, today, freezes, frozen };
   }
   // per-word results from the games, quiz and listening: { id: { r, w, last, lastOk, src: {kids, quiz, listen} } }
   // kept per device and added up across synced devices (like activity), so nothing is counted twice
@@ -493,9 +571,9 @@
   }
   // a 🃏 button anywhere: data-card="<word id>" queues a word from the list; data-card-word/-mean makes a card of a built form
   const cardBtn = (id, label = '🃏') => `<button class="cardbtn ${pile(me()).words[id] ? 'on' : ''}" data-card="${esc(id)}" title="Add to my Cards">${label}</button>`;
-  const formCardBtn = (form, meaning, note) => `<button class="cardbtn" data-card-word="${esc(form)}" data-card-mean="${esc(meaning)}" data-card-note="${esc(note || '')}" title="Make a card">🃏 ${esc(form)}</button>`;
+  const formCardBtn = (form, meaning, note, label) => `<button class="cardbtn" data-card-word="${esc(form)}" data-card-mean="${esc(meaning)}" data-card-note="${esc(note || '')}" title="Make a card for ${esc(form)}">${label || '🃏 ' + esc(form)}</button>`;
   document.addEventListener('click', e => {
-    const b = e.target.closest('.cardbtn'); if (!b) return;
+    const b = e.target.closest('.cardbtn[data-card], .cardbtn[data-card-word]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
     const who = me();
     if (b.dataset.card) {
@@ -513,6 +591,7 @@
   function renamePersonData(old, n) {
     for (const k of PERSON_KEYS) { const v = store.get(k + old, null); if (v != null) { store.set(k + n, v); store.set(k + old, null); } }
     const a = store.get(ACT, {}); if (a[old]) { a[n] = a[old]; delete a[old]; store.set(ACT, a); }
+    { const g = store.get(GOALS, {}); if (g[old]) { g[n] = g[old]; delete g[old]; store.set(GOALS, g); } }
     if (store.get(ME, null) === old) setMe(n);
     markGone(old); unGone(n);
   }
@@ -694,7 +773,7 @@
       d.showModal();
     });
   }
-  const ADULT = /\/(index\.html)?$|\/(lessons|flashcards|quiz|phrasebook|reader|glosser|builder)\.html$/;
+  const ADULT = /\/(index\.html)?$|\/(lessons|flashcards|quiz|phrasebook|reader|glosser|builder|forms)\.html$/;
   document.addEventListener('DOMContentLoaded', () => {
     if (ADULT.test(location.pathname) && !store.get(ME_OK, null) && !sessionStorage.getItem('wl.who.later'))
       setTimeout(() => { if (!document.querySelector('dialog[open]')) askWho().then(n => { if (n) location.reload(); }); }, 900);
@@ -744,6 +823,7 @@
         <div>${e.meaning ? esc(e.meaning) : '<i class="muted">no meaning yet</i>'}</div>` : ''}
       ${a.compound ? `<p class="muted">Guessed as a compound: ${a.parts.filter(p => p.type === 'root').map(p => `<b>${esc(p.entry.word)}</b> (${esc(p.entry.meaning || '?')})`).join(' + ')}. Not in the list as one word.</p>` : ''}
       ${a.irregular ? `<p class="muted">Irregular form.</p>` : ''}
+      ${full && e && paradigm(e).length ? `<details style="margin-top:8px"><summary style="cursor:pointer; font-weight:700">📐 All forms of ${esc(e.word)}</summary>${formsHTML(e)}</details>` : ''}
       ${full && e && normCard(r.clean || r.token) !== normCard(e.word) ? `<p style="margin:8px 0 0">${formCardBtn(r.clean || r.token, glossOf(a), a.parts.map(p => p.type === 'root' ? p.form : p.type === 'prefix' ? p.form + '-' : '-' + p.form).join(' '))} <span class="muted" style="font-size:13px">make a card for this exact form</span></p>` : ''}
       ${r.liaison ? `<p class="muted">${esc(r.liaison)}' is a liaison from the word before.</p>` : ''}
       ${ends ? `<ul style="margin:6px 0; padding-left:18px">${ends}</ul>` : ''}${alts}`;
@@ -836,7 +916,7 @@
     toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp, askWho, claimName, familyNames,
     recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
     wordResult, wordStats, drillResult, drillStats,
-    people, addPerson, me, setMe, day, log, activity, activityRaw, streak, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay,
+    people, addPerson, me, setMe, day, log, activity, activityRaw, streak, textSize, setTextSize, goal, setGoal, todayCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay,
     wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
   };
   document.addEventListener('DOMContentLoaded', mountNav);

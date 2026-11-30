@@ -81,6 +81,7 @@
         wstats: store.get('wl.wstats.' + n, null),
         drills: store.get('wl.drill.stats.' + n, null),
         mycards: store.get('wl.mycards.' + n, null),
+        goal: (store.get('wl.goals', {}) || {})[n] || null,
         kid: kids.find(k => k.name === n) || null,
       };
     }
@@ -110,6 +111,7 @@
       if (WL.isGone(n)) continue;
       if (p.learner) WL.addPerson(n);
       if (p.cards) store.set('wl.cards.state.' + n, WL.combineValue('wl.cards.state.x', store.get('wl.cards.state.' + n, null), p.cards));
+      if (p.goal) { const g = store.get('wl.goals', {}) || {}; if (!g[n] || (p.goal.t || 0) > (g[n].t || 0)) { g[n] = p.goal; store.set('wl.goals', g); } }
       if (p.mycards) store.set('wl.mycards.' + n, WL.combineValue('wl.mycards.x', store.get('wl.mycards.' + n, null), p.mycards));
       if (p.phrases) store.set('wl.quiz.phr.stats.' + n, WL.combineValue('wl.quiz.phr.stats.x', store.get('wl.quiz.phr.stats.' + n, null), p.phrases));
       if (p.pile) { const mine = store.get('wl.pile.' + n, null); if (!mine || (p.pile._t || 0) > (mine._t || 0)) store.set('wl.pile.' + n, p.pile); }

@@ -99,7 +99,7 @@
 
   // shared person picker (same people as Cards)
   function personSelect() {
-    return `<select id="player" style="font-size:16px">${WL.people().map(p => `<option ${p === WL.me() ? 'selected' : ''}>${esc(p)}</option>`).join('')}<option value="__new">＋ New person…</option></select>`;
+    return WL.ringHTML(WL.me(), 44) + `<select id="player" style="font-size:16px">${WL.people().map(p => `<option ${p === WL.me() ? 'selected' : ''}>${esc(p)}</option>`).join('')}<option value="__new">＋ New person…</option></select>`;
   }
   function bindPerson(redraw) {
     $('#player').onchange = e => {
@@ -195,6 +195,16 @@
     setTimeout(ask, ok ? 900 : 2200);
   }
 
+  // end of any round: one tap puts everything missed into Cards (words from the list, or your own cards for phrases and forms)
+  function addAllHTML(n) { return n ? `<div style="text-align:center; margin-top:10px"><button class="primary" id="addAll" style="padding:12px 18px; font-size:16px">🃏 Add all ${n} to my Cards</button></div>` : ''; }
+  function bindAddAll(items) {
+    const b = $('#addAll'); if (!b) return;
+    b.onclick = () => {
+      const who = WL.me();
+      for (const it of items) it.id ? WL.pileAdd(who, 'words', it.id) : WL.addMyCard(who, it.word, it.meaning, it.note);
+      b.outerHTML = `<p>✅ Added. They come first in <a href="flashcards.html">${esc(who)}'s next Cards</a>.</p>`;
+    };
+  }
   function end() {
     const r = round, pct = r.score / r.qs.length;
     const stars = pct === 1 ? 3 : pct >= .7 ? 2 : pct >= .4 ? 1 : 0;
@@ -208,10 +218,11 @@
       <p style="font-size:20px">${pct === 1 ? 'Perfect! 🏆' : pct >= .7 ? 'Great job' : pct >= .4 ? 'Good try' : 'Keep practicing'}${WL.me() ? ', ' + esc(WL.me()) : ''}!</p>
       ${newBest && r.score ? '<p>🎖️ New best score!</p>' : ''}
       ${r.bestStreak >= 3 ? `<p>🔥 Longest streak: ${r.bestStreak}</p>` : ''}
-      ${missed.length ? `<div class="card" style="text-align:left"><b>Words to practice</b>${missed.map(w => `<div>${esc(w.word)} = ${esc(clean(w.meaning))}</div>`).join('')}</div>` : ''}
+      ${missed.length ? `<div class="card" style="text-align:left"><b>Words to practice</b>${missed.map(w => `<div>${esc(w.word)} = ${esc(clean(w.meaning))}</div>`).join('')}${addAllHTML(missed.length)}</div>` : ''}
       <div class="row" style="justify-content:center; margin-top:14px">
         <button class="primary" id="again" style="padding:14px 22px; font-size:18px">Play again</button>
         <button id="menu" style="padding:14px 22px; font-size:18px">Menu</button></div></div>`;
+    bindAddAll(missed.map(w => ({ id: w.id })));
     $('#again').onclick = start; $('#menu').onclick = setup;
   }
 
@@ -440,11 +451,12 @@
       <div class="stars">${'⭐'.repeat(pct >= .95 ? 3 : pct >= .7 ? 2 : pct >= .4 ? 1 : 0)}${'☆'.repeat(3 - (pct >= .95 ? 3 : pct >= .7 ? 2 : pct >= .4 ? 1 : 0))}</div>
       <div class="score">${score % 1 ? score.toFixed(1) : score} / ${qs.length}</div>
       <p style="font-size:18px">${pct >= .95 ? 'Flawless! 🏆' : pct >= .7 ? 'Strong work 💪' : 'Keep at it, it sticks with practice'}</p>
-      ${missed.length ? `<div class="card" style="text-align:left"><b>Practice these</b>${missed.map(r => `<div style="margin-top:6px"><b>${esc(r.p.phrase)}</b><br><span class="muted">${esc(r.p.meaning)}</span></div>`).join('')}</div>` : ''}
+      ${missed.length ? `<div class="card" style="text-align:left"><b>Practice these</b>${missed.map(r => `<div style="margin-top:6px"><b>${esc(r.p.phrase)}</b><br><span class="muted">${esc(r.p.meaning)}</span></div>`).join('')}${addAllHTML(missed.length)}</div>` : ''}
       <div class="row" style="justify-content:center; margin-top:14px">
         ${missed.length ? `<button class="primary" id="redo" style="padding:14px 18px; font-size:17px">Retry missed (${missed.length})</button>` : ''}
         <button class="${missed.length ? '' : 'primary'}" id="again" style="padding:14px 18px; font-size:17px">New round</button>
         <button id="menu" style="padding:14px 18px; font-size:17px">Menu</button></div></div>`;
+    bindAddAll(missed.map(r => ({ word: r.p.phrase, meaning: r.p.meaning, note: r.p.cat || '' })));
     if ($('#redo')) $('#redo').onclick = () => phraseRound(shuffle(missed.map(r => r.p)));
     $('#again').onclick = () => phraseRound(pickRound(phrasePool()));
     $('#menu').onclick = phraseSetup;
@@ -574,10 +586,11 @@
     $('#app').innerHTML = `<div class="end"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div>
       <div class="score">${score % 1 ? score.toFixed(1) : score} / ${qs.length}</div>
       <p style="font-size:18px">${pct >= .95 ? 'Sharp ears! 👂🏆' : pct >= .7 ? 'Good listening 💪' : 'Listening gets easier every time'}</p>
-      ${missed.length ? `<div class="card" style="text-align:left"><b>Listen again</b>${missed.map(r => `<div style="margin-top:6px"><b>${esc(r.q.phrase)}</b> ${AUDIO.html(r.q.key)}<br><span class="muted">${esc(r.q.meaning || '')}</span></div>`).join('')}</div>` : ''}
+      ${missed.length ? `<div class="card" style="text-align:left"><b>Listen again</b>${missed.map(r => `<div style="margin-top:6px"><b>${esc(r.q.phrase)}</b> ${AUDIO.html(r.q.key)}<br><span class="muted">${esc(r.q.meaning || '')}</span></div>`).join('')}${addAllHTML(missed.filter(r => r.q.meaning).length)}</div>` : ''}
       <div class="row" style="justify-content:center; margin-top:14px">
         ${missed.length ? `<button class="primary" id="lredo" style="padding:14px 18px; font-size:17px">Retry missed (${missed.length})</button>` : ''}
         <button id="lmenu" style="padding:14px 18px; font-size:17px">Menu</button></div></div>`;
+    bindAddAll(missed.filter(r => r.q.meaning).map(r => { const e = WL.words().find(w => w.word === r.q.phrase); return e ? { id: e.id } : { word: r.q.phrase, meaning: r.q.meaning, note: 'from 👂 Listen' }; }));
     if ($('#lredo')) $('#lredo').onclick = () => listenRound(shuffle(missed.map(r => r.q)));
     $('#lmenu').onclick = listenSetup;
   }
@@ -742,10 +755,11 @@
     $('#app').innerHTML = `<div class="end"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div>
       <div class="score">${score % 1 ? score.toFixed(1) : score} / ${qs.length}</div>
       <p style="font-size:18px">${pct >= .95 ? 'Endings master! 🔧🏆' : pct >= .7 ? 'Solid 💪' : 'The patterns click with practice'}</p>
-      ${missed.length ? `<div class="card" style="text-align:left"><b>Look again</b>${missed.map(r => `<div style="margin-top:6px"><b>${esc(r.it.form)}</b> <span class="muted">= ${esc(r.it.w.word)} + ${esc(ruleName(r.it.rule))}</span>${r.it.notes.length ? `<br><small class="muted">${esc(r.it.notes.join(' · '))}</small>` : ''}</div>`).join('')}</div>` : ''}
+      ${missed.length ? `<div class="card" style="text-align:left"><b>Look again</b>${missed.map(r => `<div style="margin-top:6px"><b>${esc(r.it.form)}</b> <span class="muted">= ${esc(r.it.w.word)} + ${esc(ruleName(r.it.rule))}</span>${r.it.notes.length ? `<br><small class="muted">${esc(r.it.notes.join(' · '))}</small>` : ''}</div>`).join('')}${addAllHTML(missed.length)}</div>` : ''}
       <div class="row" style="justify-content:center; margin-top:14px">
         ${missed.length ? `<button class="primary" id="dredo" style="padding:14px 18px; font-size:17px">Retry missed (${missed.length})</button>` : ''}
         <button id="dagain" style="padding:14px 18px; font-size:17px">New round</button><button id="dmenu" style="padding:14px 18px; font-size:17px">Menu</button></div></div>`;
+    bindAddAll(missed.map(r => ({ word: r.it.form, meaning: `${WL.shortMeaning(r.it.w.meaning)} (${ruleName(r.it.rule)})`, note: `${r.it.w.word} + ${ruleName(r.it.rule)}` })));
     if ($('#dredo')) $('#dredo').onclick = () => drillRound(shuffle(missed.map(r => r.it)));
     $('#dagain').onclick = () => $('#dgo') ? null : (drillSetup(), $('#dgo').click());
     $('#dmenu').onclick = drillSetup;

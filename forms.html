@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Words">
+<title>Forms</title>
+<link rel="stylesheet" href="core.css">
+<style>
+  .sugg { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin-top: 4px; max-height: 260px; overflow: auto; }
+  .sugg div { padding: 8px 10px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .sugg div:last-child { border-bottom: 0; }
+  .head { font-size: 30px; font-weight: 800; }
+  .from { background: var(--accent-soft); border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="row"><h1 class="grow">📐 Forms</h1></div>
+  <input id="q" type="search" placeholder="A word, a form like mağika, or an English meaning…" autocomplete="off" style="width:100%; margin-top:6px">
+  <div id="sugg" class="sugg" hidden></div>
+</header>
+<main id="app"></main>
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="audio.js"></script>
+<script>
+(() => {
+  const { $, esc, store } = WL;
+  const q = $('#q'), sugg = $('#sugg');
+  let cur = null, came = null;
+
+  function show(e, from) {
+    cur = e; came = from || null; sugg.hidden = true;
+    history.replaceState(null, '', '?w=' + encodeURIComponent(e.word));
+    $('#app').innerHTML = `<div class="card">
+      ${came ? `<div class="from"><b>${esc(came.form)}</b> = ${esc(came.gloss)}, a form of <b>${esc(e.word)}</b></div>` : ''}
+      <div class="head">${esc(e.word)} ${window.AUDIO ? AUDIO.html('w:' + e.id) : ''} ${WL.cardBtn(e.id)}</div>
+      <div>${e.pos ? `<span class="pos">${esc(e.pos)}</span> ` : ''}${esc(e.meaning || '')}</div>
+      ${WL.formsHTML(e)}
+      <p class="muted" style="font-size:13px; margin-bottom:0">Tap 🃏 to put a form in your Cards. Want something else? <a href="builder.html?root=${encodeURIComponent(e.word)}">Build it</a>.</p></div>`;
+  }
+  function empty() {
+    $('#app').innerHTML = WL.words().length ? `<div class="empty-state">Type any word to see all its forms:<br>past, future, would, command, "my / your / their…" and the words built from it.<br><br>
+      You can also type a form you came across, like <b>mağika</b>, to find what it comes from.</div>` : WL.noWordsHTML();
+  }
+  q.addEventListener('input', () => {
+    const t = q.value.trim(); if (!t) { sugg.hidden = true; return; }
+    const hits = WL.find(t).slice(0, 3);
+    const f = WL.fold(t);
+    const more = WL.defined().filter(w => !hits.includes(w) && (WL.fold(w.word).startsWith(f) || WL.fold(w.meaning).split(/[,;] */).some(m => m.startsWith(f)))).slice(0, 8);
+    const a = WL.analyze(t), root = a.best && a.best.parts.some(p => p.type !== 'root') ? a.best.parts.find(p => p.type === 'root')?.entry : null;
+    sugg.innerHTML = (root ? `<div data-id="${esc(root.id)}" data-from="1">🔎 <b>${esc(t)}</b> comes from <b>${esc(root.word)}</b> <span class="muted">(${esc(WL.glossOf(a.best))})</span></div>` : '')
+      + [...hits, ...more].map(w => `<div data-id="${esc(w.id)}"><b>${esc(w.word)}</b> <span class="muted">${esc(WL.shortMeaning(w.meaning))}</span></div>`).join('')
+      || '<div class="muted">No match</div>';
+    sugg.hidden = false;
+  });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') { const d = sugg.querySelector('[data-id]'); if (d) d.click(); } });
+  sugg.addEventListener('click', e => {
+    const d = e.target.closest('[data-id]'); if (!d) return;
+    const w = WL.words().find(x => x.id === d.dataset.id); if (!w) return;
+    let from = null;
+    if (d.dataset.from) { const a = WL.analyze(q.value.trim()); from = { form: q.value.trim(), gloss: a.best ? WL.glossOf(a.best) : '' }; }
+    q.value = w.word; show(w, from);
+  });
+  function start() {
+    const w = new URLSearchParams(location.search).get('w');
+    const e = w && (WL.words().find(x => x.word === w) || WL.find(w)[0]);
+    e ? (q.value = e.word, show(e)) : empty();
+  }
+  document.addEventListener('wl:words', () => cur ? show(cur, came) : start());
+  start();
+})();
+</script>
+</body>
+</html>

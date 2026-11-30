@@ -246,7 +246,10 @@
     $('#appCard').innerHTML = `<div class="kv"><span>Version</span><span>${esc(WL.VERSION || '?')}</span>
         <span>Installed as app</span><span>${matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'yes' : 'no (open in the browser)'}</span>
         <span>Works offline</span><span>${navigator.serviceWorker?.controller ? 'yes' : 'after the next visit'}</span></div>
+      <div style="margin-top:12px"><b>Text size</b> <span class="muted" style="font-size:13px">(this device)</span>
+        <div class="row" style="margin-top:6px">${[['1', 'A', 15], ['1.15', 'A', 18], ['1.3', 'A', 21], ['1.45', 'A', 24]].map(([z, l, px]) => `<button data-z="${z}" class="${String(WL.textSize()) === z ? 'primary' : ''}" style="font-size:${px}px; min-width:52px">${l}</button>`).join('')}</div></div>
       <div class="row" style="margin-top:10px"><button id="chk">Check for updates</button><button id="rel">Reload app</button></div>`;
+    $('#appCard').querySelectorAll('[data-z]').forEach(b => b.onclick = () => { WL.setTextSize(+b.dataset.z); drawApp(); });
     $('#chk').onclick = async () => { const r = await WL.checkForUpdate?.(); toast(r ? 'Checking… a banner appears if there is a new version' : 'Updates are checked when online'); };
     $('#rel').onclick = () => location.reload();
   }

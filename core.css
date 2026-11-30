@@ -74,3 +74,16 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 
 .cardbtn { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 2px 8px; font-size: 15px; cursor: pointer; filter: grayscale(.7); opacity: .75; }
 .cardbtn.on { filter: none; opacity: 1; border-color: var(--accent); background: var(--accent-soft); }
+
+.forms { margin-top: 6px; }
+.forms .fg { font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); margin: 10px 0 2px; font-weight: 700; }
+.forms .fr { display: grid; grid-template-columns: 66px auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.forms .fl { font-size: 13px; color: var(--accent); }
+.forms .ff { font-size: 18px; }
+.forms .fm { font-size: 13px; color: var(--muted); }
+.forms .fn { color: #e0a400; cursor: help; }
+
+.ring { position: relative; border: 0; background: none; padding: 0; cursor: pointer; flex: none; }
+.ring svg { display: block; }
+.ring span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; }
+.ring small { font-size: 10px; color: var(--muted); font-weight: 600; }

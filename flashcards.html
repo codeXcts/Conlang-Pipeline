@@ -150,7 +150,7 @@
       <div class="bar"><i style="width:${n.total ? (n.learned / n.total * 100) : 0}%"></i></div>
       <p class="muted" style="text-align:center">${n.learned} of ${n.total} cards learned (21+ day interval)</p>
       ${(() => { const n = Object.keys(WL.pile(cfg.who).words).length, st = WL.streak(cfg.who);
-        return `<p style="text-align:center">${st.days ? `🔥 ${st.days} day${st.days > 1 ? 's' : ''}${st.today ? '' : ' · practise today to keep it'}` : ''}${n ? `${st.days ? ' · ' : ''}📌 ${n} from your practice pile first` : ''}</p>`; })()}
+        return `<div class="row" style="justify-content:center; gap:12px; margin:10px 0">${WL.ringHTML(cfg.who)}<span>${st.days ? `🔥 ${st.days} day${st.days > 1 ? 's' : ''}${st.today ? '' : ' · practise today to keep it'}${st.freezes ? ` · 🧊 ${st.freezes}` : ''}` : ''}${n ? `${st.days ? '<br>' : ''}📌 ${n} from your practice pile first` : ''}</span></div>`; })()}
       ${lessonWeek != null ? `<div class="card row" style="background:var(--accent-soft)"><span class="grow">📘 Week ${lessonWeek} words only (${pool().length})</span><button class="chip" id="allDeck">Show all words</button></div>` : ''}
       <button class="primary" id="start" style="width:100%; padding:14px; font-size:17px">Study now</button>
       <div style="text-align:center; margin-top:10px"><button class="chip" id="myCards">🃏 My cards (${WL.myCards(cfg.who).length})</button></div>
@@ -282,6 +282,7 @@
     document.body.appendChild(d); draw(); d.showModal();
   }
   window.addEventListener('hashchange', () => { readHash(); home(); });
+  document.addEventListener('wl:goal', () => { if (!cur) home(); });
   renderWho(); home();
 })();
 </script>
