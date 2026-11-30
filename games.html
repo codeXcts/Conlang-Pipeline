@@ -67,6 +67,42 @@
   /* confetti */
   .conf { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 60; pointer-events: none; border-radius: 2px; animation: fall linear forwards; }
   @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  /* game grid */
+  .games { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 6px; }
+  .games .kidbtn { flex-direction: column; text-align: center; gap: 4px; margin: 0; font-size: 19px; padding: 14px 8px; }
+  .games .kidbtn .ic { font-size: 40px; }
+  .kidbtn.g4 { border-color: #cdb4db; } .kidbtn.g5 { border-color: #ffafcc; } .kidbtn.g6 { border-color: #ffd166; }
+  /* spelling tiles */
+  .slots { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 4px 0 16px; }
+  .slot { width: 46px; height: 56px; border-bottom: 4px solid var(--line); font-size: 36px; font-weight: 900; display: flex; align-items: flex-end; justify-content: center; }
+  .slot.on { border-color: var(--pop); }
+  .slot.f { border-color: #2a9d8f; animation: bounce .4s; }
+  .tiles { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .tile { width: 58px; height: 62px; border-radius: 14px; border: 3px solid var(--line); background: var(--panel); font-size: 32px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 var(--line); }
+  .tile.used { visibility: hidden; }
+  .tile.wrong { animation: wobble .4s; border-color: #e76f51; }
+  .tiles.big .tile { width: 72px; height: 80px; font-size: 44px; }
+  .word .hl { color: var(--pop); }
+  /* balloons */
+  .sky { position: relative; height: 440px; overflow: hidden; border-radius: 24px; background: linear-gradient(#bde0fe, #eaf6ff); border: 3px solid var(--line); }
+  @media (prefers-color-scheme: dark) { .sky { background: linear-gradient(#1d3557, #274c77); } }
+  .balloon { position: absolute; bottom: -170px; width: 30%; animation: rise 7.5s linear infinite; cursor: pointer; }
+  .balloon .bb { width: 100%; aspect-ratio: 5/6; border-radius: 50% 50% 47% 47% / 55% 55% 45% 45%; display: flex; align-items: center; justify-content: center;
+    box-shadow: inset -10px -12px 0 rgba(0,0,0,.08); animation: sway 2.4s ease-in-out infinite alternate; }
+  .balloon .bb::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 50px; background: rgba(0,0,0,.25); }
+  .balloon .pic { font-size: 50px; } .balloon img.pic { width: 70%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+  .balloon.popped { animation-play-state: paused; } .balloon.popped .bb { animation: pop .3s forwards; }
+  .balloon.wrong .bb { animation: wobble .4s; }
+  @keyframes rise { to { transform: translateY(-640px); } }
+  @keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+  @keyframes pop { 60% { transform: scale(1.35); opacity: .8; } 100% { transform: scale(1.6); opacity: 0; } }
+  /* badges */
+  .shelf { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .badge { aspect-ratio: 1; border-radius: 16px; background: var(--panel); border: 2px solid var(--line); font-size: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .badge.no { filter: grayscale(1); opacity: .25; }
+  .newbadge { background: #fff6dd; border-radius: 20px; padding: 10px; margin: 10px 0; }
+  @media (prefers-color-scheme: dark) { .newbadge { background: #2d2716; } }
+  .newbadge .bg { font-size: 70px; display: inline-block; animation: spin 1s ease-out; }
   /* grown-up picture manager */
   .prow { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
   .prow .pic { font-size: 40px; text-align: center; } .prow img.pic { width: 52px; height: 52px; object-fit: cover; border-radius: 10px; }
@@ -112,6 +148,9 @@
     no() { tone(220, 0, .18, 'sine', .12); tone(185, .15, .25, 'sine', .12); },
     flip() { tone(880, 0, .06, 'square', .05); },
     win() { [523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, i * .12, .3, 'triangle', .2)); },
+    pop() { tone(1200, 0, .05, 'square', .12); tone(300, .03, .12, 'sawtooth', .08); },
+    tick() { tone(660, 0, .08, 'triangle', .12); },
+    badge() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, .9 + i * .15, .4, 'triangle', .2)); },
   };
   function confetti(n = 40) {
     const colors = ['#ffb703', '#fb8500', '#8ecae6', '#2a9d8f', '#e76f51', '#b5e48c', '#cdb4db'];
@@ -124,6 +163,33 @@
   }
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const CHEERS = ['Yay! 🎉', 'Great! ⭐', 'You got it! 🙌', 'Super! 🌟', 'Wow! 🤩'];
+  // ---------- badges (kept on the player, so they sync with the stickers) ----------
+  const GAME_IDS = ['find', 'name', 'mem', 'spell', 'first', 'pop'];
+  const stats = p => { p.stats ||= {}; p.stats.games ||= {}; p.stats.perfect ||= 0; p.stats.spelled ||= 0; return p.stats; };
+  const BADGES = [
+    ['st1', '🌟', 'First sticker', 'Win your first sticker', p => p.stickers.length >= 1],
+    ['st10', '🥉', '10 stickers', 'Win 10 stickers', p => p.stickers.length >= 10],
+    ['st25', '🥈', '25 stickers', 'Win 25 stickers', p => p.stickers.length >= 25],
+    ['st50', '🥇', '50 stickers', 'Win 50 stickers', p => p.stickers.length >= 50],
+    ['st100', '👑', '100 stickers', 'Win 100 stickers', p => p.stickers.length >= 100],
+    ['d3', '🔥', '3 days in a row', 'Play 3 days in a row', p => WL.streak(p.name).days >= 3],
+    ['d7', '🌈', 'A whole week', 'Play 7 days in a row', p => WL.streak(p.name).days >= 7],
+    ['d14', '🚀', 'Two weeks', 'Play 14 days in a row', p => WL.streak(p.name).days >= 14],
+    ['d30', '🏰', 'A whole month', 'Play 30 days in a row', p => WL.streak(p.name).days >= 30],
+    ['all', '🎪', 'Tried them all', 'Play every game once', p => GAME_IDS.every(k => stats(p).games[k])],
+    ['pf1', '💯', 'Perfect!', 'Get every answer right first time', p => stats(p).perfect >= 1],
+    ['pf10', '🏅', '10 perfect games', 'Get 10 perfect games', p => stats(p).perfect >= 10],
+    ['sp10', '✏️', 'Speller', 'Spell 10 words', p => stats(p).spelled >= 10],
+    ['sp50', '📝', 'Super speller', 'Spell 50 words', p => stats(p).spelled >= 50],
+    ['g25', '🎮', 'Game fan', 'Play 25 games', p => Object.values(stats(p).games).reduce((a, b) => a + b, 0) >= 25],
+  ].map(([id, ic, name, how, ok]) => ({ id, ic, name, how, ok }));
+  function newBadges(p) {
+    p.badges ||= {}; const got = BADGES.filter(b => !p.badges[b.id] && b.ok(p));
+    got.forEach(b => p.badges[b.id] = WL.day()); return got;
+  }
+  const shelfHTML = p => `<h2>🏆 ${esc(p.name)}'s badges <span class="muted" style="font-size:15px">${BADGES.filter(b => (p.badges || {})[b.id]).length} of ${BADGES.length}</span></h2>
+    <div class="shelf">${BADGES.map(b => `<button class="badge ${(p.badges || {})[b.id] ? '' : 'no'}" data-b="${b.id}" aria-label="${esc(b.name)}">${b.ic}</button>`).join('')}</div>`;
+
   const savePlayers = (changed) => { if (changed) changed.t = Date.now(); store.set(PKEY, players); };
   const player = () => players.find(p => p.name === me);
 
@@ -150,10 +216,15 @@
       <div class="players">${players.map(p => `<button class="player" data-n="${esc(p.name)}" aria-pressed="${p.name === me}">
           <span class="av">${p.avatar}</span><span class="nm">${esc(p.name)}</span><span class="muted" style="font-size:12px">${p.stickers.length} 🌟</span></button>`).join('')}
         <button class="player" id="newP"><span class="av">➕</span><span class="nm">New</span></button></div>
-      <button class="kidbtn g1" data-g="find"><span class="ic">🔍</span><span>Find it!<small>Read (or hear) the word, tap the picture</small></span></button>
-      <button class="kidbtn g2" data-g="name"><span class="ic">🖼️</span><span>What is it?<small>See the picture, tap the word</small></span></button>
-      <button class="kidbtn g3" data-g="mem"><span class="ic">🃏</span><span>Memory<small>Match each picture with its word</small></span></button>
-      ${player() ? `<h2>${player().avatar} ${esc(me)}'s stickers</h2><div class="book">${player().stickers.join('') || '<span class="muted" style="font-size:15px">Play a game to win your first sticker!</span>'}</div>` : ''}
+      <div class="games">
+      <button class="kidbtn g1" data-g="find"><span class="ic">🔍</span><span>Find it!<small>Word → picture</small></span></button>
+      <button class="kidbtn g2" data-g="name"><span class="ic">🖼️</span><span>What is it?<small>Picture → word</small></span></button>
+      <button class="kidbtn g3" data-g="mem"><span class="ic">🃏</span><span>Memory<small>Match the pairs</small></span></button>
+      <button class="kidbtn g4" data-g="spell"><span class="ic">✏️</span><span>Spell it!<small>Tap the letters</small></span></button>
+      <button class="kidbtn g5" data-g="pop"><span class="ic">🎈</span><span>Balloon pop<small>Pop the right one</small></span></button>
+      <button class="kidbtn g6" data-g="first"><span class="ic">🔠</span><span>First letter<small>How does it start?</small></span></button>
+      </div>
+      ${player() ? `<h2>${player().avatar} ${esc(me)}'s stickers</h2><div class="book">${player().stickers.join('') || '<span class="muted" style="font-size:15px">Play a game to win your first sticker!</span>'}</div>${shelfHTML(player())}` : ''}
       <p class="muted" style="margin-top:24px">${pool.length} words have pictures.<br>
         Grown-ups: <a href="#" id="grown">pictures &amp; voices</a> · <a href="#" id="manage">players</a> · <a href="settings.html">⚙️ settings</a></p>`;
     $('#app').querySelectorAll('.player[data-n]').forEach(b => b.onclick = () => { setKid(b.dataset.n); home(); });
@@ -162,8 +233,10 @@
       if (!player()) { newPlayer(); return; }
       if (pool.length < 4) { toast('Need at least 4 words with pictures'); return; }
       ac = ac || (!muted && new (window.AudioContext || window.webkitAudioContext)()); // unlock sound on iPhone
-      ({ find: () => quiz('find'), name: () => quiz('name'), mem: memory })[b.dataset.g]();
+      ({ find: () => quiz('find'), name: () => quiz('name'), mem: memory, spell, first: firstLetter, pop: balloons })[b.dataset.g]();
     });
+    $('#app').querySelectorAll('.badge').forEach(b => b.onclick = () => { const x = BADGES.find(y => y.id === b.dataset.b), when = player()?.badges?.[x.id];
+      toast(`${x.ic} ${x.name}: ${when ? 'won on ' + when : x.how.toLowerCase()}`); });
     $('#grown').onclick = e => { e.preventDefault(); pictures(); };
     $('#manage').onclick = async e => { e.preventDefault(); if (await WL.grownUp('Manage players')) managePlayers(); };
   }
@@ -218,7 +291,7 @@
     let i = 0, score = 0, firstTry = true;
     const marks = [];
     function ask() {
-      if (i >= qs.length) return reward(score, qs.length);
+      if (i >= qs.length) return reward(score, qs.length, mode);
       const q = qs[i]; firstTry = true;
       const opts = shuffle([q, ...shuffle(pool.filter(x => x !== q)).slice(0, 2)]);
       $('#app').innerHTML = `
@@ -270,7 +343,7 @@
         open.forEach(e => { e.classList.remove('up'); e.classList.add('done'); });
         open = []; done++; sfx.yes(); confetti(20); WL.log(me, 'kids');
         $('#say').innerHTML = `<span>${esc(a.x.w.word)}! ${CHEERS[done % CHEERS.length]}</span>`;
-        if (done === pairs.length) setTimeout(() => reward(Math.max(1, pairs.length * 2 - (tries - pairs.length)), pairs.length * 2), 1200);
+        if (done === pairs.length) setTimeout(() => reward(Math.max(1, pairs.length * 2 - (tries - pairs.length)), pairs.length * 2, 'mem'), 1200);
       } else {
         lock = true; sfx.no();
         setTimeout(() => { open.forEach(e => e.classList.remove('up')); open = []; lock = false; }, 900);
@@ -278,16 +351,137 @@
     });
   }
 
+  // shared bits for the new games
+  const letters = w => Array.from(w.normalize('NFC').toLowerCase());
+  const plain = c => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[şș]/g, 's').replace(/[çč]/g, 'c').replace(/[ğ]/g, 'g').replace(/[šś]/g, 's');
+  const ALPHA = () => [...new Set(pool.flatMap(x => letters(x.w.word)).filter(c => /\p{L}/u.test(c)))];
+  const hud = (qs, marks, score) => `<div class="hud"><button class="chip" id="quit">✖</button><span class="prog">${qs.map((_, k) => `<i class="${marks[k] ? 'ok' : ''}"></i>`).join('')}</span><span>⭐ ${score}</span></div>`;
+  const hearBtn = q => window.AUDIO && AUDIO.has('w:' + q.w.id) ? `<button class="chip" id="hear" style="font-size:20px; margin-top:6px">🔊 Hear it</button>` : '';
+  const cheer = () => `<span>${CHEERS[Math.floor(Math.random() * CHEERS.length)]}</span>`;
+  const enough = (list, n) => { if (list.length < n) { toast(`Need ${n} picture words for this game`); home(); return false; } return true; };
+
+  // ---------- ✏️ Spell it! ----------
+  function spell() {
+    const ok = pool.filter(x => !/[\s'’\-.]/.test(x.w.word) && letters(x.w.word).length >= 2 && letters(x.w.word).length <= 7);
+    if (!enough(ok, 3)) return;
+    const qs = shuffle([...ok]).slice(0, Math.min(5, ok.length)), marks = [], alpha = ALPHA();
+    let i = 0, score = 0;
+    function ask() {
+      if (i >= qs.length) return reward(score, qs.length, 'spell');
+      const q = qs[i], L = letters(q.w.word); let pos = 0, firstTry = true;
+      const extra = shuffle(alpha.filter(c => !L.includes(c))).slice(0, L.length <= 3 ? 2 : 3);
+      const tiles = shuffle([...L, ...extra]);
+      $('#app').innerHTML = `${hud(qs, marks, score)}
+        <div class="prompt">${PICS.picHTML(q.p)}<div id="peekW" class="word" style="min-height:0"></div>
+          <div class="row" style="justify-content:center; gap:6px">${hearBtn(q)}<button class="chip" id="peek" style="font-size:20px; margin-top:6px">👀 Peek</button></div></div>
+        <div class="slots">${L.map((_, k) => `<div class="slot ${k ? '' : 'on'}"></div>`).join('')}</div>
+        <div class="tiles">${tiles.map((c, k) => `<button class="tile" data-k="${k}">${esc(c)}</button>`).join('')}</div>
+        <div class="say" id="say"></div>`;
+      $('#quit').onclick = home;
+      if ($('#hear')) $('#hear').onclick = () => AUDIO.play('w:' + q.w.id);
+      $('#peek').onclick = () => { firstTry = false; $('#peekW').textContent = q.w.word; setTimeout(() => { if ($('#peekW')) $('#peekW').textContent = ''; }, 1500); };
+      const slots = $('#app').querySelectorAll('.slot');
+      $('#app').querySelectorAll('.tile').forEach(t => t.onclick = () => {
+        if (pos >= L.length || t.classList.contains('used')) return;
+        if (tiles[+t.dataset.k] === L[pos]) {
+          t.classList.add('used'); sfx.tick();
+          slots[pos].textContent = L[pos]; slots[pos].className = 'slot f'; pos++;
+          if (slots[pos]) slots[pos].classList.add('on');
+          if (pos === L.length) {
+            sfx.yes(); confetti(30); if (firstTry) { score++; marks[i] = true; }
+            const p = player(); if (p) { stats(p).spelled++; savePlayers(p); }
+            WL.wordResult(me, q.w.id, firstTry, 'kids'); WL.log(me, 'kids');
+            if (window.AUDIO) setTimeout(() => AUDIO.play('w:' + q.w.id), 500);
+            $('#say').innerHTML = cheer() + `<div class="muted" style="font-size:18px">${esc(q.w.word)} = ${esc(PICS.firstGloss(q.w.meaning))}</div>`;
+            i++; setTimeout(ask, 1800);
+          }
+        } else {
+          t.classList.remove('wrong'); void t.offsetWidth; t.classList.add('wrong'); sfx.no(); firstTry = false;
+          $('#say').innerHTML = '<span>Try another letter! 💪</span>';
+        }
+      });
+    }
+    ask();
+  }
+
+  // ---------- 🔠 First letter ----------
+  function firstLetter() {
+    const ok = pool.filter(x => /\p{L}/u.test(letters(x.w.word)[0] || ''));
+    if (!enough(ok, 4)) return;
+    const qs = shuffle([...ok]).slice(0, Math.min(ROUND, ok.length)), marks = [], alpha = ALPHA();
+    let i = 0, score = 0;
+    function ask() {
+      if (i >= qs.length) return reward(score, qs.length, 'first');
+      const q = qs[i], L = letters(q.w.word), c = L[0]; let firstTry = true;
+      // other letters that don't look like this one (no s / š mix-ups for little ones)
+      const opts = shuffle([c, ...shuffle(alpha.filter(x => plain(x) !== plain(c))).slice(0, 3)]);
+      $('#app').innerHTML = `${hud(qs, marks, score)}
+        <div class="prompt">${PICS.picHTML(q.p)}<div class="word" id="ans">${'_ '.repeat(Math.min(L.length, 7)).trim()}</div>${hearBtn(q)}</div>
+        <div class="tiles big">${opts.map(x => `<button class="tile" data-c="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+        <div class="say" id="say"></div>`;
+      $('#quit').onclick = home;
+      if ($('#hear')) $('#hear').onclick = () => AUDIO.play('w:' + q.w.id);
+      $('#app').querySelectorAll('.tile').forEach(t => t.onclick = () => {
+        if ($('#ans').dataset.done) return;
+        if (t.dataset.c === c) {
+          $('#ans').dataset.done = 1; $('#ans').innerHTML = `<span class="hl">${esc(c)}</span>${esc(L.slice(1).join(''))}`;
+          sfx.yes(); confetti(30); if (firstTry) { score++; marks[i] = true; }
+          WL.wordResult(me, q.w.id, firstTry, 'kids'); WL.log(me, 'kids');
+          if (window.AUDIO) setTimeout(() => AUDIO.play('w:' + q.w.id), 500);
+          $('#say').innerHTML = cheer() + `<div class="muted" style="font-size:18px">${esc(q.w.word)} = ${esc(PICS.firstGloss(q.w.meaning))}</div>`;
+          i++; setTimeout(ask, 1700);
+        } else { t.classList.remove('wrong'); void t.offsetWidth; t.classList.add('wrong'); sfx.no(); firstTry = false; $('#say').innerHTML = '<span>Try again! 💪</span>'; }
+      });
+    }
+    ask();
+  }
+
+  // ---------- 🎈 Balloon pop ----------
+  function balloons() {
+    if (!enough(pool, 3)) return;
+    const qs = shuffle([...pool]).slice(0, Math.min(ROUND, pool.length)), marks = [];
+    const COLORS = ['#ffafcc', '#a2d2ff', '#ffd166', '#b5e48c', '#cdb4db', '#ffb4a2'];
+    let i = 0, score = 0;
+    function ask() {
+      if (i >= qs.length) return reward(score, qs.length, 'pop');
+      const q = qs[i]; let firstTry = true;
+      const opts = shuffle([q, ...shuffle(pool.filter(x => x !== q)).slice(0, 2)]);
+      const lanes = shuffle([2, 35, 68]), delays = shuffle([0, -2.5, -5]), cols = shuffle([...COLORS]);
+      $('#app').innerHTML = `${hud(qs, marks, score)}
+        <div class="prompt" style="padding:12px 10px"><div class="word">${esc(q.w.word)}</div>${hearBtn(q)}</div>
+        <div class="sky">${opts.map((o, k) => `<div class="balloon" data-id="${esc(o.w.id)}" style="left:${lanes[k]}%; animation-delay:${delays[k]}s; animation-duration:${7 + k * .6}s">
+          <div class="bb" style="background:${cols[k]}">${PICS.picHTML(o.p)}</div></div>`).join('')}</div>
+        <div class="say" id="say"></div>`;
+      $('#quit').onclick = home;
+      const hear = () => window.AUDIO && AUDIO.play('w:' + q.w.id);
+      if ($('#hear')) { $('#hear').onclick = hear; setTimeout(hear, 350); }
+      $('#app').querySelectorAll('.balloon').forEach(el => el.onclick = () => {
+        if ($('.balloon.popped')) return;
+        if (el.dataset.id === q.w.id) {
+          el.classList.add('popped'); sfx.pop(); setTimeout(() => sfx.yes(), 150); confetti(30);
+          if (firstTry) { score++; marks[i] = true; }
+          WL.wordResult(me, q.w.id, firstTry, 'kids'); WL.log(me, 'kids');
+          $('#say').innerHTML = cheer() + (firstTry ? '' : `<div class="muted" style="font-size:18px">${esc(q.w.word)} = ${esc(PICS.firstGloss(q.w.meaning))}</div>`);
+          i++; setTimeout(ask, 1500);
+        } else { el.classList.remove('wrong'); void el.offsetWidth; el.classList.add('wrong'); sfx.no(); firstTry = false; $('#say').innerHTML = '<span>Not that one! 💪</span>'; }
+      });
+    }
+    ask();
+  }
+
   // ---------- reward ----------
-  function reward(score, max) {
+  function reward(score, max, game) {
     const p = player(); const s = STICKERS[Math.floor(Math.random() * STICKERS.length)];
-    if (p) { p.stickers.push(s); savePlayers(p); }
-    sfx.win(); confetti(90);
+    let fresh = [];
+    if (p) { p.stickers.push(s); const st = stats(p); st.games[game] = (st.games[game] || 0) + 1; if (score >= max) st.perfect++;
+      fresh = newBadges(p); savePlayers(p); }
+    sfx.win(); confetti(90); if (fresh.length) { sfx.badge(); setTimeout(() => confetti(80), 1000); }
     const stars = score / max >= .9 ? 3 : score / max >= .6 ? 2 : 1;
     $('#app').innerHTML = `<div class="reward">
       <div style="font-size:26px; font-weight:900">${'⭐'.repeat(stars)}</div>
       <div style="font-size:26px; font-weight:900">You won a sticker${p ? ', ' + esc(p.name) : ''}!</div>
       <div class="big">${s}</div>
+      ${fresh.map(b => `<div class="newbadge"><div style="font-size:20px; font-weight:900">🏅 New badge!</div><div class="bg">${b.ic}</div><div style="font-size:20px; font-weight:800">${esc(b.name)}</div></div>`).join('')}
       <div class="book" style="margin:14px 0">${p ? p.stickers.slice(-30).join('') : ''}</div>
       <button class="kidbtn g1" id="again" style="justify-content:center">Play again 🔁</button>
       <button class="kidbtn g2" id="menu" style="justify-content:center">Pick a game 🏠</button></div>`;
