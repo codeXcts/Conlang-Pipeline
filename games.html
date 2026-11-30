@@ -224,7 +224,9 @@
       <button class="kidbtn g5" data-g="pop"><span class="ic">🎈</span><span>Balloon pop<small>Pop the right one</small></span></button>
       <button class="kidbtn g6" data-g="first"><span class="ic">🔠</span><span>First letter<small>How does it start?</small></span></button>
       </div>
-      ${player() ? `<h2>${player().avatar} ${esc(me)}'s stickers</h2><div class="book">${player().stickers.join('') || '<span class="muted" style="font-size:15px">Play a game to win your first sticker!</span>'}</div>${shelfHTML(player())}` : ''}
+      ${player() ? `<div class="row" style="align-items:center; gap:10px; margin-top:14px">${WL.ringHTML(me, 64)}<div><b style="font-size:18px">${player().avatar} ${esc(me)}'s goal today</b>
+        <div class="muted" style="font-size:14px">${WL.todayCount(me) >= WL.goal(me) ? '🎯 Done! Amazing!' : `${Math.max(0, WL.goal(me) - WL.todayCount(me))} more right answers to fill the ring`}</div></div></div>
+      <h2>${player().avatar} ${esc(me)}'s stickers</h2><div class="book">${player().stickers.join('') || '<span class="muted" style="font-size:15px">Play a game to win your first sticker!</span>'}</div>${shelfHTML(player())}` : ''}
       <p class="muted" style="margin-top:24px">${pool.length} words have pictures.<br>
         Grown-ups: <a href="#" id="grown">pictures &amp; voices</a> · <a href="#" id="manage">players</a> · <a href="settings.html">⚙️ settings</a></p>`;
     $('#app').querySelectorAll('.player[data-n]').forEach(b => b.onclick = () => { setKid(b.dataset.n); home(); });
@@ -541,6 +543,7 @@
     pictures(pending.filter, pending.q);
   };
 
+  document.addEventListener('wl:goal', () => { if (document.querySelector('.games')) home(); });
   async function start() { await PICS.loadPack(); await buildPool(); if (location.hash === '#grown') pictures(); else home(); }
   document.addEventListener('wl:synced', () => {
     players = store.get(PKEY, []);

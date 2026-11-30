@@ -92,16 +92,19 @@
       const tot = keys.reduce((a, k) => a + total(p.act[k]), 0), on = keys.filter(k => total(p.act[k])).length;
       const kid = kids.find(k => k.name === p.name), badges = Object.entries(kid?.badges || {}).filter(([, d]) => keys.includes(d)).length;
       const goals = keys.filter(k => total(p.act[k]) >= WL.goal(p.name)).length;
-      return { name: p.name, av: p.av, tot, on, badges, goals, streak: p.st.days };
+      const month = Object.entries(p.act).filter(([k]) => k.slice(0, 7) === WL.day(wk[6]).slice(0, 7)).reduce((a, [, v]) => a + total(v), 0);
+      return { name: p.name, av: p.av, tot, on, badges, goals, streak: p.st.days, weekOk: tot >= WL.weekGoal(p.name), month };
     }).filter(r => r.tot).sort((a, b) => b.tot - a.tot);
-    const famTot = rows.reduce((a, r) => a + r.tot, 0);
+    const famTot = rows.reduce((a, r) => a + r.tot, 0), monthName = wk[6].toLocaleDateString(undefined, { month: 'long' });
     const lesson = window.LESSONS && LESSONS.current();
     recapText = [`📅 Family Language week, ${fmt(wk[0])}–${fmt(wk[6])}`, `Family practice: ${famTot} · family streak 🔥 ${fam}`,
-      ...rows.map((r, i) => `${i === 0 ? '👑' : '•'} ${r.name}: ${r.tot} practised, ${r.on}/7 days, 🎯 goal ${r.goals}×, 🔥 ${r.streak}${r.badges ? `, 🏅 ${r.badges} new badge${r.badges > 1 ? 's' : ''}` : ''}`),
+      ...rows.map((r, i) => `${i === 0 ? '👑' : '•'} ${r.name}: ${r.tot} practised${r.weekOk ? ' 🏆 weekly goal' : ''}, ${r.on}/7 days, 🎯 daily goal ${r.goals}×, 🔥 ${r.streak}${r.badges ? `, 🏅 ${r.badges} new badge${r.badges > 1 ? 's' : ''}` : ''}`),
+      `📆 ${monthName} so far: ${rows.map(r => `${r.name} ${r.month}`).join(' · ')}`,
       lesson ? `📘 This week's lesson: Week ${lesson.n} · ${lesson.title}` : ''].filter(Boolean).join('\n');
     const body = `<div class="card recap"><div style="font-weight:800; font-size:18px">📅 ${thisWeek ? 'This week' : 'Last week'}: ${fmt(wk[0])}–${fmt(wk[6])}</div>
       <div class="muted" style="font-size:14px">Family practice: <b>${famTot}</b>${rows[0] ? ` · 👑 ${esc(rows[0].name)}` : ''}</div>
-      ${rows.length ? `<table><tr><th></th><th>Practised</th><th>Days</th><th>🎯</th><th>🏅</th></tr>${rows.map(r => `<tr><td>${r.av} ${esc(r.name)}</td><td>${r.tot}</td><td>${r.on}/7</td><td>${r.goals}</td><td>${r.badges || ''}</td></tr>`).join('')}</table>` : '<p class="muted">No practice that week.</p>'}
+      ${rows.length ? `<table><tr><th></th><th>Practised</th><th>Days</th><th>🎯 days</th><th>🏅</th></tr>${rows.map(r => `<tr><td>${r.av} ${esc(r.name)}</td><td>${r.tot}${r.weekOk ? ' 🏆' : ''}</td><td>${r.on}/7</td><td>${r.goals}</td><td>${r.badges || ''}</td></tr>`).join('')}</table>
+      <div class="muted" style="font-size:13px; margin-top:6px">🏆 weekly goal reached · 📆 ${esc(monthName)} so far: ${rows.map(r => `${esc(r.name)} ${r.month}`).join(' · ')}</div>` : '<p class="muted">No practice that week.</p>'}
       <button id="copyRecap" style="width:100%; margin-top:10px">📋 Copy for the family chat</button></div>`;
     // on Sunday and Monday the recap sits at the top; other days it's folded at the bottom
     const dow = new Date().getDay();
@@ -137,7 +140,7 @@
         </div></div>`).join('') : '<div class="empty-state">No one yet. Add people in Cards or Quiz, and kids in 🎈 Kids.</div>'}
       ${recapOnTop ? '' : recap}
       <p class="muted">Squares show how much each person practised each day (darker = more; light blue = 🧊 freeze used). Every card, quiz answer, phrase and kids' game answer counts; reading doesn't.
-      🎯 rings are each person's daily goal (tap to change it). Every 7 days practised earns a 🧊 freeze (up to 2) that saves the streak on a missed day.
+      🎯 Inner ring = today's goal, outer ring = this week's (tap to see or change; kids' goals are fixed). Every 7 days practised earns a 🧊 freeze (up to 2) that saves the streak on a missed day.
       ${window.SYNC && SYNC.on() ? 'Includes every synced device.' : `Progress lives on each phone, so this shows who practised on <b>this</b> phone. Turn on <b>Family sync</b> in ⚙️ Settings to bring other devices in.`}</p>
       <div class="card row" id="syncLine" style="font-size:14px"></div>`;
     drawSyncLine();

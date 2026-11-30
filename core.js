@@ -437,33 +437,50 @@
   function log(person, kind, n = 1) {
     if (!person) return;
     const a = store.get(ACT, {}), P = a[person] || (a[person] = {}), d = P[day()] || (P[day()] = {});
-    const before = todayCount(person);
+    const before = todayCount(person), wBefore = weekCount(person);
     d[kind] = (d[kind] || 0) + n; store.set(ACT, a);
-    if (!NOT_PRACTICE.includes(kind)) { const g = goal(person); if (before < g && before + n >= g) {
-      toast(`🎯 ${person}'s daily goal done! (${g})`); document.dispatchEvent(new CustomEvent('wl:goal', { detail: person })); celebrate(); } }
+    if (!NOT_PRACTICE.includes(kind)) {
+      const g = goal(person), wg = weekGoal(person);
+      const dayDone = before < g && before + n >= g, weekDone = wBefore < wg && wBefore + n >= wg;
+      if (dayDone || weekDone) { toast(weekDone ? `🏆 ${person}'s weekly goal done! (${wg})` : `🎯 ${person}'s daily goal done! (${g})`);
+        document.dispatchEvent(new CustomEvent('wl:goal', { detail: person })); celebrate(); }
+    }
   }
-  // ---------- daily goal ----------
-  const GOALS = 'wl.goals';   // { name: { n, t } }, synced
-  const goal = p => (store.get(GOALS, {})[p]?.n) || 20;
-  function setGoal(p, n) { const g = store.get(GOALS, {}); g[p] = { n, t: Date.now() }; store.set(GOALS, g); }
+  // ---------- daily + weekly goals ----------
+  // grown-ups set their own; kids (a Kids name that isn't a grown-up profile) have fixed goals
+  const GOALS = 'wl.goals';   // { name: { n: daily, w: weekly, t } }, synced
+  const KID_DAY = 15, KID_WEEK = 75;
+  const isKid = p => !people().includes(p) && (store.get('wl.kids.players', []) || []).some(k => k.name === p);
+  const goal = p => isKid(p) ? KID_DAY : (store.get(GOALS, {})[p]?.n) || 20;
+  const weekGoal = p => isKid(p) ? KID_WEEK : (store.get(GOALS, {})[p]?.w) || goal(p) * 5;
+  function setGoal(p, n, w) { const g = store.get(GOALS, {}), o = g[p] || {}; g[p] = { n: n ?? o.n ?? 20, w: w ?? o.w ?? null, t: Date.now() }; if (g[p].w == null) delete g[p].w; store.set(GOALS, g); }
   const todayCount = p => Object.values(activity(p)[day()] || {}).reduce((x, y) => x + y, 0);
+  function weekDays(t = new Date()) { const dow = (t.getDay() + 6) % 7, out = []; for (let i = 0; i <= dow; i++) { const d = new Date(t); d.setDate(t.getDate() - dow + i); out.push(day(d)); } return out; }
+  const weekCount = p => { const a = activity(p); return weekDays().reduce((s, k) => s + Object.values(a[k] || {}).reduce((x, y) => x + y, 0), 0); };
   function ringHTML(p, size = 54) {
-    const g = goal(p), n = todayCount(p), f = Math.min(1, n / g), r = size / 2 - 5, C = 2 * Math.PI * r, done = n >= g;
-    return `<button class="ring" data-ring="${esc(p)}" title="Daily goal: ${n} of ${g}" style="width:${size}px; height:${size}px">
-      <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="6"/>
-      <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${done ? '#e0a400' : 'var(--accent)'}" stroke-width="6" stroke-linecap="round"
-        stroke-dasharray="${C * f} ${C}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>
-      <span>${done ? '🎯' : `${n}<small>/${g}</small>`}</span></button>`;
+    const g = goal(p), n = todayCount(p), wg = weekGoal(p), wn = weekCount(p), c = size / 2;
+    const arc = (r, f, col, w) => { const C = 2 * Math.PI * r; return `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${w}"/>
+      <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C * Math.min(1, f)} ${C}" transform="rotate(-90 ${c} ${c})"/>`; };
+    const ow = Math.max(4, size / 12), iw = Math.max(4, size / 11);
+    const ro = c - ow / 2 - 1, ri = ro - ow / 2 - iw / 2 - 2;
+    return `<button class="ring" data-ring="${esc(p)}" title="Today ${n}/${g} · this week ${wn}/${wg}" style="width:${size}px; height:${size}px">
+      <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${arc(ro, wn / wg, wn >= wg ? '#e0a400' : '#8ecae6', ow)}${arc(ri, n / g, n >= g ? '#e0a400' : 'var(--accent)', iw)}</svg>
+      <span>${n >= g ? '🎯' : `${n}<small>/${g}</small>`}</span></button>`;
   }
   function goalDialog(p) {
-    const d = document.createElement('dialog'), cur = goal(p);
-    d.innerHTML = `<h3 style="margin-top:0">🎯 ${esc(p)}'s daily goal</h3>
-      <p class="muted" style="margin-top:0">Every card, quiz answer, typed phrase and kids' game answer counts 1. Today: ${todayCount(p)}.</p>
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px">${[10, 20, 30, 50, 75, 100].map(n => `<button data-g="${n}" class="${n === cur ? 'primary' : ''}" style="padding:12px; font-size:18px">${n}</button>`).join('')}</div>
+    const d = document.createElement('dialog'), kid = isKid(p), cur = goal(p), wcur = weekGoal(p);
+    const pick = (vals, now, attr) => `<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px">${vals.map(n => `<button ${attr}="${n}" class="${n === now ? 'primary' : ''}" style="padding:10px; font-size:17px">${n}</button>`).join('')}</div>`;
+    d.innerHTML = `<h3 style="margin-top:0">🎯 ${esc(p)}'s goals</h3>
+      <p style="margin-top:0">Today <b>${todayCount(p)}</b> of ${cur} · this week <b>${weekCount(p)}</b> of ${wcur}</p>
+      <p class="muted" style="margin-top:0; font-size:14px">Inner ring = today, outer ring = this week (Monday to Sunday). Every card, quiz answer, typed phrase and kids' game answer counts 1. Any practice keeps the streak; the rings are just targets.</p>
+      ${kid ? `<p>🎈 Kids' goals are set: <b>${KID_DAY} a day</b> (about 2 games) and <b>${KID_WEEK} a week</b>. Just have fun!</p>`
+        : `<b>Each day</b>${pick([10, 20, 30, 50, 75, 100], cur, 'data-g')}<div style="margin-top:12px"><b>Each week</b></div>${pick([50, 100, 150, 250, 400, 600], wcur, 'data-w')}`}
       <div class="row" style="justify-content:flex-end; margin-top:12px"><button data-x>Close</button></div>`;
     document.body.appendChild(d);
     const end = () => { d.close(); d.remove(); };
-    d.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { setGoal(p, +b.dataset.g); end(); toast(`Goal set: ${b.dataset.g} a day`); document.dispatchEvent(new CustomEvent('wl:goal', { detail: p })); });
+    const changed = () => { document.dispatchEvent(new CustomEvent('wl:goal', { detail: p })); };
+    d.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { setGoal(p, +b.dataset.g, null); d.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('primary', x === b)); toast(`Daily goal: ${b.dataset.g}`); changed(); });
+    d.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { setGoal(p, null, +b.dataset.w); d.querySelectorAll('[data-w]').forEach(x => x.classList.toggle('primary', x === b)); toast(`Weekly goal: ${b.dataset.w}`); changed(); });
     $('[data-x]', d).onclick = end; d.addEventListener('cancel', end); d.showModal();
   }
   document.addEventListener('click', e => { const r = e.target.closest('[data-ring]'); if (r) goalDialog(r.dataset.ring); });
@@ -916,7 +933,7 @@
     toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp, askWho, claimName, familyNames,
     recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
     wordResult, wordStats, drillResult, drillStats,
-    people, addPerson, me, setMe, day, log, activity, activityRaw, streak, textSize, setTextSize, goal, setGoal, todayCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay,
+    people, addPerson, me, setMe, day, log, activity, activityRaw, streak, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay,
     wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
   };
   document.addEventListener('DOMContentLoaded', mountNav);
