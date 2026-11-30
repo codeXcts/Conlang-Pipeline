@@ -36,8 +36,8 @@
   .pop { animation: pop .35s ease-out; display: inline-block; }
 
   /* phrase typing */
-  .ptabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-  .ptabs button { padding: 12px 4px; font-size: 15px; font-weight: 700; border-radius: 14px; }
+  .ptabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  .ptabs button { padding: 10px 2px; font-size: 13px; font-weight: 700; border-radius: 14px; }
   .ptabs button[aria-pressed=true] { background: var(--accent); color: #fff; border-color: var(--accent); }
   .pq { padding: 18px 14px; }
   .pq .cat { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
@@ -450,12 +450,12 @@
 
   // ---------- tabs ----------
   function tabs(active) {
-    const t = [['words', '🔤 Words'], ['phrases', '✍️ Phrases'], ['listen', '👂 Listen']];
+    const t = [['words', '🔤 Words'], ['phrases', '✍️ Phrases'], ['listen', '👂 Listen'], ['drills', '🔧 Endings']];
     return `<div class="ptabs">${t.map(([k, l]) => `<button data-tab="${k}" aria-pressed="${k === active}">${l}</button>`).join('')}</div>`;
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-tab]'); if (!b) return;
-    ({ words: setup, phrases: phraseSetup, listen: listenSetup })[b.dataset.tab]();
+    ({ words: setup, phrases: phraseSetup, listen: listenSetup, drills: drillSetup })[b.dataset.tab]();
   });
 
   // =====================================================================
@@ -580,8 +580,177 @@
     $('#lmenu').onclick = listenSetup;
   }
 
+  // =====================================================================
+  // 🔧 Endings: put endings on words (build it), or take them apart (spot it).
+  // Uses the same rules as the Build tab (core.js RULES), so answers always match the grammar.
+  // =====================================================================
+  const DKEY = 'wl.quiz.drill.cfg';
+  let dcfg = store.get(DKEY, { set: 'verbs', mode: 'build', len: 10 });
+  const DSETS = {
+    verbs: { label: '⏱️ Verb endings', sub: 'past · future · command · would', rules: ['past', 'fut', 'cmd', 'would'] },
+    build: { label: '🧱 Word-building', sub: 'noun · describer · doer · little · un- · re-', rules: ['noun', 'desc', 'doer', 'dim', 'opp', 'again'] },
+    family: { label: '👪 Family endings', sub: 'my · your · his/her · our · their', rules: ['my', 'your', 'his', 'ourI', 'ourX', 'yall', 'their'] },
+  };
+  const ruleOf = id => WL.RULES.suffixes.find(r => r.id === id) || WL.RULES.prefixes.find(r => r.id === id);
+  const isPrefix = id => WL.RULES.prefixes.some(r => r.id === id);
+  const ruleName = id => ({ past: 'past', fut: 'future', cmd: 'command', would: 'would', noun: 'noun', desc: 'describer', doer: 'doer', dim: 'little / dear',
+    opp: 'opposite', again: 'again', my: 'my', your: 'your', his: 'his / her', ourI: 'our (incl. you)', ourX: 'our (not you)', yall: "you all's", their: 'their' })[id] || id;
+  const plain = s => s.toLowerCase().normalize('NFC').replace(/[!?.,;:"“”'’]/g, '').trim();
+  const kindOf = w => (w.pos || '').toLowerCase();
+  // which words each ending goes on
+  function rootsFor(rule) {
+    const d = WL.defined().filter(w => /^[\p{L}\p{M}]+$/u.test(w.word) && w.word.length >= 2);
+    if (['past', 'fut', 'cmd', 'would', 'doer', 'again'].includes(rule)) return d.filter(w => kindOf(w) === 'verb');
+    if (rule === 'noun') return d.filter(w => kindOf(w) === 'verb' || /^adjective/.test(kindOf(w)));
+    if (rule === 'opp') return d.filter(w => /^adjective/.test(kindOf(w)));
+    if (rule === 'desc' || rule === 'dim') return d.filter(w => kindOf(w) === 'noun');
+    return d.filter(w => /family/.test(kindOf(w)));
+  }
+  // tricky roots come up more: irregulars, s-verbs, verbs ending in s/š (s drops), silent letters
+  function weight(w, rule) {
+    const x = w.word;
+    if (['past', 'would'].includes(rule) && (x === 'vo' || x === 'a')) return 6;
+    if (WL.RULES.sVerbs[x]) return 5;
+    if (['fut', 'cmd'].includes(rule) && /[sšş]$/.test(x)) return 4;
+    if (/[ąęįųçş]/.test(x)) return 2.5;
+    return 1;
+  }
+  function pickWeighted(arr, wfn) {
+    const tot = arr.reduce((a, x) => a + wfn(x), 0); let r = Math.random() * tot;
+    for (const x of arr) { r -= wfn(x); if (r <= 0) return x; } return arr[arr.length - 1];
+  }
+  function makeItem(set) {
+    for (let tries = 0; tries < 30; tries++) {
+      const rule = DSETS[set].rules[Math.floor(Math.random() * DSETS[set].rules.length)];
+      const roots = rootsFor(rule); if (!roots.length) continue;
+      const w = pickWeighted(roots, x => weight(x, rule));
+      const { form, notes } = WL.build(w.word, [{ type: isPrefix(rule) ? 'prefix' : 'suffix', id: rule }]);
+      if (!form || form === w.word) continue;
+      const exists = WL.find(form)[0];
+      return { w, rule, form, notes, exists };
+    }
+    return null;
+  }
+  function drillSetup() {
+    inPhrase = true;
+    const stats = WL.drillStats(WL.me());
+    const acc = id => { const s = stats[id]; return s && s.r + s.w ? Math.round(s.r / (s.r + s.w) * 100) : null; };
+    $('#app').innerHTML = `${tabs('drills')}
+      <div class="card"><div class="row"><span class="grow">Who's practising?</span>${personSelect()}</div></div>
+      <p class="muted">Practise putting endings on words, using the same rules as the Build tab. Tricky ones (went, was, mōka, tsošta…) come up more.</p>
+      <h2>What to practise</h2>
+      <div class="pick" id="dset" style="grid-template-columns:1fr">${Object.entries(DSETS).map(([k, s]) => `<button data-s="${k}" aria-pressed="${dcfg.set === k}">${s.label}<br><small class="muted">${s.sub}</small></button>`).join('')}</div>
+      <h2>How</h2>
+      <div class="pick" id="dmode">
+        <button data-m="build" aria-pressed="${dcfg.mode === 'build'}">✏️ Build it<br><small class="muted">mos + past → type it</small></button>
+        <button data-m="spot" aria-pressed="${dcfg.mode === 'spot'}">🔍 Spot it<br><small class="muted">mōka → which ending?</small></button></div>
+      <h2>How many?</h2>
+      <div class="pick" id="dlen" style="grid-template-columns:repeat(3,1fr)">${[5, 10, 20].map(n => `<button data-n="${n}" aria-pressed="${dcfg.len === n}">${n}</button>`).join('')}</div>
+      <button class="primary" id="dgo" style="width:100%; padding:18px; font-size:20px; border-radius:16px; margin-top:14px">🔧 Start</button>
+      ${Object.keys(stats).length ? `<details style="margin-top:14px"><summary class="muted">My endings so far</summary><div class="plist">
+        ${Object.values(DSETS).flatMap(s => s.rules).filter(id => stats[id]).map(id => `<div>${acc(id) >= 85 ? '✅' : acc(id) >= 60 ? '🟡' : '🔴'} <b>${esc(ruleName(id))}</b> <span class="muted">${stats[id].r}/${stats[id].r + stats[id].w} · ${acc(id)}%</span></div>`).join('')}</div></details>` : ''}`;
+    bindPerson(drillSetup);
+    const bind = (sel, attr, fn) => $(sel).querySelectorAll('button').forEach(b => b.onclick = () => { fn(b.dataset[attr]); store.set(DKEY, dcfg); drillSetup(); });
+    bind('#dset', 's', v => dcfg.set = v); bind('#dmode', 'm', v => dcfg.mode = v); bind('#dlen', 'n', v => dcfg.len = +v);
+    $('#dgo').onclick = () => {
+      const items = []; const seen = new Set();
+      for (let k = 0; k < dcfg.len * 4 && items.length < dcfg.len; k++) { const it = makeItem(dcfg.set); if (it && !seen.has(it.form)) { seen.add(it.form); items.push(it); } }
+      if (!items.length) return toast('Not enough words with meanings for this set yet');
+      drillRound(items);
+    };
+  }
+  function drillRound(qs) {
+    let i = 0, score = 0; const results = [];
+    const label = it => isPrefix(it.rule) ? `${ruleName(it.rule)} + ${it.w.word}` : `${it.w.word} + ${ruleName(it.rule)}`;
+    function ask() {
+      if (i >= qs.length) return drillEnd(qs, results, score);
+      const it = qs[i]; let checked = false, hinted = false;
+      const head = `<div class="hud"><span>${i + 1} / ${qs.length}</span><span>⭐ ${score % 1 ? score.toFixed(1) : score}</span><button id="dquit" class="chip">Stop</button></div>`;
+      if (dcfg.mode === 'build') {
+        $('#app').innerHTML = head + `
+          <div class="card pq" style="text-align:center">
+            <div class="cat">${esc(WL.shortMeaning(it.w.meaning))}</div>
+            <div class="en" style="font-size:30px">${isPrefix(it.rule) ? `<span class="pos" style="font-size:16px">${esc(ruleName(it.rule))}</span> + ` : ''}${esc(it.w.word)}${isPrefix(it.rule) ? '' : ` + <span class="pos" style="font-size:16px">${esc(ruleName(it.rule))}</span>`}</div></div>
+          <input id="typed" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the whole word…">
+          <div class="keys" id="keys">${KEYS.map(k => `<button data-k="${k}">${k}</button>`).join('')}</div>
+          <div class="hintbox" id="hint"></div>
+          <div class="row" id="btns"><button id="hintBtn">💡 Hint</button><button id="giveup" class="chip">Show answer</button>
+            <span class="grow"></span><button class="primary" id="check" style="padding:12px 22px">Check</button></div>
+          <div id="verdict"></div>`;
+        const inp = $('#typed'); inp.focus();
+        $('#keys').onclick = e => { const k = e.target.closest('[data-k]'); if (!k) return;
+          const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? a;
+          inp.value = inp.value.slice(0, a) + k.dataset.k + inp.value.slice(b); inp.focus(); inp.setSelectionRange(a + 1, a + 1); };
+        $('#hintBtn').onclick = () => { hinted = true; $('#hintBtn').disabled = true;
+          const r = ruleOf(it.rule);
+          $('#hint').innerHTML = `<span>${esc(r.forms.map(f => isPrefix(it.rule) ? f + '-' : '-' + f).join(' / '))}</span>${it.notes.length ? it.notes.map(n => `<span style="background:none" class="muted">${esc(n)}</span>`).join('') : ''}`; };
+        const finish = (typed, gaveUp) => {
+          checked = true;
+          const exact = !gaveUp && plain(typed) === plain(it.form);
+          const near = !gaveUp && !exact && WL.soundKey(plain(typed)) === WL.soundKey(plain(it.form));
+          const pts = exact ? (hinted ? .5 : 1) : near ? .5 : 0; score += pts;
+          results.push({ it, ok: exact });
+          WL.drillResult(WL.me(), it.rule, exact); WL.log(WL.me(), 'drills');
+          inp.disabled = true; inp.className = gaveUp ? 'bad' : exact ? 'ok' : near ? 'near' : 'bad';
+          verdict(it, gaveUp ? 'It is:' : exact ? (hinted ? '✔ Right (with a hint)' : '🎉 Perfect!') : near ? '👍 Almost: check the letters' : '✗ Not quite', gaveUp ? 'bad' : exact ? 'ok' : near ? 'near' : 'bad', typed);
+        };
+        $('#check').onclick = () => { if (!inp.value.trim()) return inp.focus(); finish(inp.value, false); };
+        $('#giveup').onclick = () => finish('', true);
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !checked) { e.preventDefault(); $('#check').click(); } });
+      } else {
+        // spot it: which root + ending makes this word?
+        const rules = DSETS[dcfg.set].rules;
+        const opts = [{ w: it.w, rule: it.rule }];
+        const others = shuffle(rules.filter(r => r !== it.rule));
+        for (const r of others) { if (opts.length >= 3) break; const f = WL.build(it.w.word, [{ type: isPrefix(r) ? 'prefix' : 'suffix', id: r }]).form; if (f && f !== it.form) opts.push({ w: it.w, rule: r }); }
+        for (let t = 0; t < 20 && opts.length < 4; t++) { const o = makeItem(dcfg.set); if (o && o.rule === it.rule && o.w.id !== it.w.id && !opts.some(x => x.w.id === o.w.id && x.rule === o.rule)) opts.push({ w: o.w, rule: o.rule }); }
+        const sh = shuffle(opts);
+        $('#app').innerHTML = head + `
+          <div class="card pq" style="text-align:center"><div class="cat">Which word and ending make…</div><div class="en" style="font-size:36px">${esc(it.form)}</div></div>
+          <div class="choices" style="grid-template-columns:1fr">${sh.map((o, k) => `<button data-k="${k}" style="min-height:64px; font-size:18px">${esc(label({ ...o }))}</button>`).join('')}</div>
+          <div id="verdict"></div>`;
+        $('#app').querySelectorAll('.choices button').forEach(b => b.onclick = () => {
+          const o = sh[+b.dataset.k], ok = o.w.id === it.w.id && o.rule === it.rule;
+          $('#app').querySelectorAll('.choices button').forEach(x => { x.disabled = true; const oo = sh[+x.dataset.k]; if (oo.w.id === it.w.id && oo.rule === it.rule) x.classList.add('right'); });
+          if (!ok) b.classList.add('wrong');
+          if (ok) score++;
+          results.push({ it, ok }); WL.drillResult(WL.me(), it.rule, ok); WL.log(WL.me(), 'drills');
+          verdict(it, ok ? '🎉 Right!' : '✗ Not quite', ok ? 'ok' : 'bad');
+        });
+      }
+      $('#dquit').onclick = drillSetup;
+    }
+    function verdict(it, msg, level, typed) {
+      $('#verdict').innerHTML = `<div class="verdict ${level}"><div><b>${msg}</b></div>
+          ${typed && level !== 'ok' ? `<div style="margin:4px 0"><span class="wd bad">${esc(typed)}</span></div>` : ''}
+          <div class="ans">${esc(it.form)}</div>
+          <div class="wbw2">${esc(label(it))}</div>
+          ${it.notes.length ? `<div class="muted" style="font-size:13px; margin-top:4px">${esc(it.notes.join(' · '))}</div>` : ''}
+          ${it.exists ? `<div class="muted" style="font-size:13px; margin-top:4px">In the word list: <b>${esc(it.exists.word)}</b> = ${esc(it.exists.meaning || '…')}</div>` : ''}</div>
+        <div class="row" style="justify-content:flex-end; margin-top:10px"><button class="primary" id="next" style="padding:12px 22px">Next →</button></div>`;
+      if ($('#btns')) $('#btns').style.display = 'none'; if ($('#keys')) $('#keys').style.display = 'none';
+      $('#next').onclick = () => { i++; ask(); }; $('#next').focus();
+    }
+    ask();
+  }
+  function drillEnd(qs, results, score) {
+    const pct = score / qs.length, st = pct >= .95 ? 3 : pct >= .7 ? 2 : pct >= .4 ? 1 : 0;
+    const missed = results.filter(r => !r.ok);
+    const byRule = {}; for (const r of missed) byRule[r.it.rule] = (byRule[r.it.rule] || 0) + 1;
+    $('#app').innerHTML = `<div class="end"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div>
+      <div class="score">${score % 1 ? score.toFixed(1) : score} / ${qs.length}</div>
+      <p style="font-size:18px">${pct >= .95 ? 'Endings master! 🔧🏆' : pct >= .7 ? 'Solid 💪' : 'The patterns click with practice'}</p>
+      ${missed.length ? `<div class="card" style="text-align:left"><b>Look again</b>${missed.map(r => `<div style="margin-top:6px"><b>${esc(r.it.form)}</b> <span class="muted">= ${esc(r.it.w.word)} + ${esc(ruleName(r.it.rule))}</span>${r.it.notes.length ? `<br><small class="muted">${esc(r.it.notes.join(' · '))}</small>` : ''}</div>`).join('')}</div>` : ''}
+      <div class="row" style="justify-content:center; margin-top:14px">
+        ${missed.length ? `<button class="primary" id="dredo" style="padding:14px 18px; font-size:17px">Retry missed (${missed.length})</button>` : ''}
+        <button id="dagain" style="padding:14px 18px; font-size:17px">New round</button><button id="dmenu" style="padding:14px 18px; font-size:17px">Menu</button></div></div>`;
+    if ($('#dredo')) $('#dredo').onclick = () => drillRound(shuffle(missed.map(r => r.it)));
+    $('#dagain').onclick = () => $('#dgo') ? null : (drillSetup(), $('#dgo').click());
+    $('#dmenu').onclick = drillSetup;
+  }
+
   document.addEventListener('wl:words', () => { if (!inPhrase) setup(); });
-  const byHash = () => location.hash === '#phrases' ? phraseSetup() : location.hash === '#listen' ? listenSetup() : setup();
+  const byHash = () => location.hash === '#phrases' ? phraseSetup() : location.hash === '#listen' ? listenSetup() : location.hash === '#drills' ? drillSetup() : setup();
   byHash();
   window.addEventListener('hashchange', byHash);
 })();

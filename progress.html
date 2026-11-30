@@ -38,7 +38,7 @@
 <script>
 (() => {
   const { $, esc, store } = WL;
-  const KINDS = { cards: '🃏 cards', quiz: '🔤 quiz', phrases: '✍️ phrases', listen: '👂 listening', read: '📖 stories', kids: '🎈 games' };
+  const KINDS = { cards: '🃏 cards', quiz: '🔤 quiz', phrases: '✍️ phrases', listen: '👂 listening', read: '📖 stories', drills: '🔧 endings', kids: '🎈 games' };
 
   function days(n) { const out = []; const t = new Date(); for (let i = n - 1; i >= 0; i--) { const d = new Date(t); d.setDate(t.getDate() - i); out.push(d); } return out; }
   const total = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
@@ -97,106 +97,20 @@
           ${p.nPile ? `<span>📌 ${p.nPile} to practise</span>` : ''}
         </div></div>`).join('') : '<div class="empty-state">No one yet. Add people in Cards or Quiz, and kids in 🎈 Kids.</div>'}
       <p class="muted">Squares show how much each person practised each day (darker = more). Every card, quiz answer, phrase and kids' game answer counts.
-      ${window.SYNC && SYNC.on() ? 'Includes every synced device.' : `Progress lives on each phone, so this shows who practised on <b>this</b> phone. Turn on <b>Family sync</b> below, or use <b>Combine</b>, to bring other devices in.`}</p>
-      <h2>🔄 Family sync</h2>
-      <div class="card" id="syncCard"></div>
-      <h2>💾 Backup &amp; combine phones</h2>
-      <div class="card">
-        <p style="margin-top:0">One file with everything on this phone: progress, streaks, practice piles, stickers, settings, the word list${''}, and optionally pictures and voices.</p>
-        <label class="chk"><input type="checkbox" id="bkPics" checked> Include pictures</label>
-        <label class="chk" style="margin-left:10px"><input type="checkbox" id="bkVoices" checked> Include voices</label>
-        <div class="row" style="margin-top:10px"><button class="primary" id="bkSave">Save backup file</button><button id="bkLoad">Load a backup…</button></div>
-        <input type="file" id="bkFile" accept=".json,application/json" hidden>
-        <p class="muted" style="margin-bottom:0"><b>Combine</b> adds another phone's progress to this one (nothing here is lost).
-        <b>Replace</b> makes this phone an exact copy of the backup. To see everyone on one phone: save a backup on the other phone, send it over, and Combine.</p>
-      </div>`;
-    bindBackup();
-    drawSync();
+      ${window.SYNC && SYNC.on() ? 'Includes every synced device.' : `Progress lives on each phone, so this shows who practised on <b>this</b> phone. Turn on <b>Family sync</b> in ⚙️ Settings to bring other devices in.`}</p>
+      <div class="card row" id="syncLine" style="font-size:14px"></div>`;
+    drawSyncLine();
   }
-
-  // ---------- sync settings ----------
   const ago = t => { if (!t) return 'never'; const s = (Date.now() - new Date(t)) / 1000;
     return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago'; };
-  function drawSync(editing) {
-    const el = $('#syncCard'); if (!el || !window.SYNC) return;
-    const c = SYNC.cfg(), st = SYNC.status();
-    if (c && c.on && !editing) {
-      el.innerHTML = `<div class="row"><b class="grow">${st.state === 'error' ? '⚠️ Not syncing' : st.state === 'syncing' ? '🔄 Syncing…' : '✅ Syncing'}</b>
-          <button class="chip" id="syNow">Sync now</button><button class="chip" id="syEdit">⚙️</button></div>
-        <div class="muted" style="margin:4px 0 8px">${st.state === 'error' ? esc(st.error) : `Last synced ${ago(st.at)} · ${st.devices || 1} device${(st.devices || 1) === 1 ? '' : 's'}`}</div>
-        ${SYNC.devices().map(d => `<div class="row" style="font-size:14px; padding:3px 0"><span class="grow">📱 ${esc(d.label)}${d.people?.length ? ` <span class="muted">· ${esc(d.people.join(', '))}</span>` : ''}</span><span class="muted">${ago(d.updated)}</span></div>`).join('')}`;
-      $('#syNow').onclick = () => SYNC.syncNow();
-      $('#syEdit').onclick = async () => { if (await WL.grownUp('Sync settings')) drawSync(true); };
-      return;
-    }
-    if (!c && !editing) {
-      el.innerHTML = `<p style="margin-top:0">Share everyone's progress between phones, tablets and laptops through your private GitHub repo. Each device updates when the app opens, when you switch tabs, and every couple of minutes.</p>
-        <button class="primary" id="sySetup">Set up sync</button>`;
-      $('#sySetup').onclick = async () => { if (await WL.grownUp('Sync settings')) drawSync(true); };
-      return;
-    }
-    const host = location.hostname.match(/^([^.]+)\.github\.io$/);
-    const v = c || { owner: host ? host[1] : '', repo: 'family-language-data', token: '', label: SYNC.device().label };
-    el.innerHTML = `<div style="display:grid; gap:8px">
-        <label>GitHub username<br><input id="syOwner" type="text" autocapitalize="off" autocorrect="off" value="${esc(v.owner)}" style="width:100%"></label>
-        <label>Progress repo (private)<br><input id="syRepo" type="text" autocapitalize="off" autocorrect="off" value="${esc(v.repo)}" style="width:100%"></label>
-        <label>Token<br><input id="syToken" type="password" autocomplete="off" placeholder="github_pat_…" value="${esc(v.token)}" style="width:100%"></label>
-        <label>Name for this device<br><input id="syLabel" type="text" value="${esc(v.label || SYNC.device().label)}" placeholder="Mom's phone" style="width:100%"></label>
-        <div class="muted">The token stays on this device only. It's never put in backups.</div>
-        <div id="syMsg"></div>
-        <div class="row"><button class="primary" id="sySave">Save &amp; sync</button><button id="syCancel">Cancel</button>
-          ${c ? '<span class="grow"></span><button class="chip" id="syOff">Turn off on this device</button>' : ''}</div></div>`;
-    $('#syCancel').onclick = () => drawSync(false);
-    if ($('#syOff')) $('#syOff').onclick = () => { if (confirm('Stop syncing on this device? Progress already here stays.')) { SYNC.forget(); render(); } };
-    $('#sySave').onclick = async () => {
-      const nc = { owner: $('#syOwner').value.trim(), repo: $('#syRepo').value.trim(), token: $('#syToken').value.trim(), label: $('#syLabel').value.trim() || SYNC.device().label, on: true };
-      if (!nc.owner || !nc.repo || !nc.token) { $('#syMsg').innerHTML = '<span class="bad">Fill in the username, repo and token.</span>'; return; }
-      $('#sySave').disabled = true; $('#syMsg').innerHTML = '<span class="muted">Checking with GitHub…</span>';
-      const t = await SYNC.test(nc);
-      $('#sySave').disabled = false;
-      if (!t.ok) { $('#syMsg').innerHTML = `<span class="bad">${esc(t.msg)}</span>`; return; }
-      SYNC.setCfg(nc);
-      if (t.warn) WL.toast(t.warn);
-      drawSync(false);
-      await SYNC.syncNow();
-    };
+  function drawSyncLine() {
+    const el = $('#syncLine'); if (!el) return;
+    const on = window.SYNC && SYNC.on(), st = on ? SYNC.status() : null;
+    el.innerHTML = `<span class="grow">${!on ? '🔄 Family sync is off on this device.' : st.state === 'error' ? `⚠️ Not syncing: ${esc(st.error)}` : `🔄 Synced ${ago(st.at)} · ${st.devices || 1} device${(st.devices || 1) === 1 ? '' : 's'}`}</span>
+      <a href="settings.html#sync"><button class="chip">⚙️ Sync &amp; backup</button></a>`;
   }
-  document.addEventListener('wl:sync', () => { if (!document.querySelector('#syOwner')) drawSync(false); });
-  document.addEventListener('wl:synced', () => { if (!document.querySelector('#syOwner')) render(); });
-  function bindBackup() {
-    $('#bkSave').onclick = async () => {
-      $('#bkSave').disabled = true; $('#bkSave').textContent = 'Saving…';
-      try {
-        const b = await WL.backupExport({ pictures: $('#bkPics').checked, voices: $('#bkVoices').checked });
-        const name = `family-language-backup-${WL.day()}-${String(WL.me()).replace(/[^\p{L}\p{N}]+/gu, '')}.json`;
-        WL.download(name, JSON.stringify(b), 'application/json');
-        WL.toast('Backup saved');
-      } catch (e) { WL.toast('Could not save: ' + e.message); }
-      $('#bkSave').disabled = false; $('#bkSave').textContent = 'Save backup file';
-    };
-    $('#bkLoad').onclick = () => $('#bkFile').click();
-    $('#bkFile').onchange = async e => {
-      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-      let b; try { b = JSON.parse(await f.text()); if (b.app !== 'family-language') throw 0; } catch { return WL.toast('That isn\'t a Family Language backup'); }
-      const d = document.createElement('dialog');
-      d.innerHTML = `<h3 style="margin-top:0">Load backup</h3>
-        <p>From ${esc(new Date(b.made).toLocaleString())}${b.pictures ? ` · ${Object.keys(b.pictures).length} pictures` : ''}${b.voices ? ` · ${Object.keys(b.voices).length} voices` : ''}</p>
-        <button class="primary" data-m="combine" style="width:100%; padding:12px; margin-bottom:8px">➕ Combine with this phone</button>
-        <button data-m="replace" style="width:100%; padding:12px; margin-bottom:8px">♻️ Replace this phone</button>
-        <button data-m="" style="width:100%">Cancel</button>`;
-      document.body.appendChild(d); d.showModal();
-      d.querySelectorAll('[data-m]').forEach(btn => btn.onclick = async () => {
-        const mode = btn.dataset.m; d.close(); d.remove();
-        if (!mode) return;
-        if (mode === 'replace' && !(await WL.grownUp('Replace everything on this phone'))) return;
-        try {
-          const n = await WL.backupRestore(b, mode);
-          WL.toast(`${mode === 'replace' ? 'Replaced' : 'Combined'}${n.pictures ? ` · ${n.pictures} pictures` : ''}${n.voices ? ` · ${n.voices} voices` : ''}`);
-          setTimeout(() => location.reload(), 900);
-        } catch (err) { WL.toast('Could not load: ' + err.message); }
-      });
-    };
-  }
+  document.addEventListener('wl:sync', drawSyncLine);
+  document.addEventListener('wl:synced', () => render());
   render();
 })();
 </script>

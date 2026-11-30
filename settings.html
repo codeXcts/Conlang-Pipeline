@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Words">
+<title>Settings</title>
+<link rel="stylesheet" href="core.css">
+<style>
+  section { margin-bottom: 18px; }
+  section > h2 { margin: 22px 0 8px; }
+  .prow { display: grid; grid-template-columns: 40px 1fr auto; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .prow:last-child { border-bottom: 0; }
+  .prow .av { font-size: 26px; text-align: center; background: none; border: 0; padding: 0; }
+  .prow .acts { display: flex; gap: 4px; }
+  .prow .acts button { padding: 5px 8px; }
+  .toc { display: flex; flex-wrap: wrap; gap: 6px; }
+  .toc a { text-decoration: none; }
+  .lock { text-align: center; padding: 50px 10px; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; }
+  .kv span:nth-child(odd) { color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="top"><div class="row"><h1 class="grow">⚙️ Settings</h1></div></header>
+<main id="app"></main>
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="audio.js"></script>
+<script>
+(() => {
+  const { $, esc, store, toast } = WL;
+  const UNLOCK = 'wl.grownup.unlocked';
+  const AVATARS = ['🦊', '🐻', '🐰', '🐸', '🦁', '🐼', '🐯', '🦄', '🐙', '🐢', '🐧', '🐨'];
+  const ago = t => { if (!t) return 'never'; const s = (Date.now() - new Date(t)) / 1000;
+    return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago'; };
+
+  function render() {
+    $('#app').innerHTML = `
+      <div class="toc"><a href="#people"><button class="chip">👥 People</button></a><a href="#kids"><button class="chip">🎈 Kids</button></a>
+        ${window.LESSONS ? '<a href="#lessons"><button class="chip">📘 Lessons</button></a>' : ''}
+        <a href="#sync"><button class="chip">🔄 Sync</button></a><a href="#backup"><button class="chip">💾 Backup</button></a>
+        <a href="#media"><button class="chip">🖼️ Pictures &amp; voices</button></a><a href="#words"><button class="chip">📖 Word list</button></a><a href="#app-info"><button class="chip">ℹ️ App</button></a></div>
+      <section id="people"><h2>👥 People</h2><div class="card" id="peopleCard"></div></section>
+      <section id="kids"><h2>🎈 Kids' players</h2><div class="card" id="kidsCard"></div></section>
+      ${window.LESSONS ? '<section id="lessons"><h2>📘 Lessons</h2><div class="card" id="lessonCard"></div></section>' : ''}
+      <section id="sync"><h2>🔄 Family sync</h2><div class="card" id="syncCard"></div></section>
+      <section id="backup"><h2>💾 Backup &amp; combine devices</h2><div class="card">
+        <p style="margin-top:0">One file with everything on this device: progress, streaks, practice piles, stickers, settings, the word list, and optionally pictures and voices.</p>
+        <label class="chk"><input type="checkbox" id="bkPics" checked> Include pictures</label>
+        <label class="chk" style="margin-left:10px"><input type="checkbox" id="bkVoices" checked> Include voices</label>
+        <div class="row" style="margin-top:10px"><button class="primary" id="bkSave">Save backup file</button><button id="bkLoad">Load a backup…</button></div>
+        <input type="file" id="bkFile" accept=".json,application/json" hidden>
+        <p class="muted" style="margin-bottom:0"><b>Combine</b> adds another device's progress to this one (nothing here is lost). <b>Replace</b> makes this device an exact copy.</p></div></section>
+      <section id="media"><h2>🖼️ Pictures &amp; 🎙 voices</h2><div class="card" id="mediaCard"></div></section>
+      <section id="words"><h2>📖 Word list</h2><div class="card" id="wordsCard"></div></section>
+      <section id="app-info"><h2>ℹ️ App</h2><div class="card" id="appCard"></div></section>`;
+    drawPeople(); drawKids(); drawSync(); bindBackup(); drawMedia(); drawWords(); drawApp();
+    if (window.LESSONS && window.drawLessonSettings) window.drawLessonSettings($('#lessonCard'));
+    if (location.hash) setTimeout(() => document.querySelector(location.hash)?.scrollIntoView(), 50);
+  }
+
+  // ---------- people (Cards / Quiz learners) ----------
+  function drawPeople() {
+    const ppl = WL.people(), me = WL.me();
+    $('#peopleCard').innerHTML = ppl.map((p, i) => `<div class="prow"><span class="av">🧑</span>
+        <div><b>${esc(p)}</b>${p === me ? ' <span class="pos">practising on this device</span>' : ''}</div>
+        <div class="acts">${p !== me ? `<button data-use="${i}" title="Practise as ${esc(p)} on this device">Use</button>` : ''}<button data-ren="${i}">✏️</button><button data-del="${i}">🗑️</button></div></div>`).join('')
+      + `<div class="row" style="margin-top:10px"><button id="addP">＋ Add person</button></div>
+         <p class="muted" style="margin-bottom:0">People use Cards, Quiz, phrases and listening. Names must match exactly on every device.</p>`;
+    const save = p => store.set('wl.cards.people', p);
+    $('#peopleCard').querySelectorAll('[data-use]').forEach(b => b.onclick = () => { WL.setMe(ppl[+b.dataset.use]); drawPeople(); toast('Switched'); });
+    $('#peopleCard').querySelectorAll('[data-ren]').forEach(b => b.onclick = () => {
+      const old = ppl[+b.dataset.ren], n = (prompt('New name:', old) || '').trim();
+      if (!n || n === old) return; if (ppl.includes(n)) return toast('That name is taken');
+      WL.renamePersonData(old, n); ppl[+b.dataset.ren] = n; save(ppl);
+      // a kid with the same name is the same person
+      const kids = store.get('wl.kids.players', []); const k = kids.find(x => x.name === old); if (k) { k.name = n; k.t = Date.now(); store.set('wl.kids.players', kids); }
+      render();
+    });
+    $('#peopleCard').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+      const p = ppl[+b.dataset.del];
+      if (ppl.length === 1) return toast('Keep at least one person');
+      if (!confirm(`Delete ${p} and all their progress, on every synced device?`)) return;
+      ppl.splice(+b.dataset.del, 1); save(ppl); WL.deletePersonData(p);
+      if (WL.me() === p) WL.setMe(ppl[0]);
+      render();
+    });
+    $('#addP').onclick = () => { const n = (prompt('Name:') || '').trim(); if (!n) return; WL.addPerson(n); drawPeople(); };
+  }
+
+  // ---------- kids' players ----------
+  function drawKids() {
+    const kids = store.get('wl.kids.players', []) || [];
+    const last = store.get('wl.kids.me', null);
+    $('#kidsCard').innerHTML = (kids.length ? kids.map((k, i) => `<div class="prow">
+        <button class="av" data-av="${i}" title="Change animal">${k.avatar}</button>
+        <div><b>${esc(k.name)}</b> <span class="muted">${k.stickers.length} 🌟</span>${k.name === last ? ' <span class="pos">last played here</span>' : ''}</div>
+        <div class="acts"><button data-ren="${i}">✏️</button><button data-clr="${i}" title="Clear stickers">🧽</button><button data-del="${i}">🗑️</button></div></div>`).join('')
+      : '<p class="muted" style="margin-top:0">No players yet. Add them on the 🎈 Kids page.</p>')
+      + `<p class="muted" style="margin-bottom:0">Tap the animal to change it. A grown-up can have a player too: name it exactly like their People name and it counts as the same person.</p>`;
+    const save = (k) => { if (k) k.t = Date.now(); store.set('wl.kids.players', kids); drawKids(); };
+    $('#kidsCard').querySelectorAll('[data-av]').forEach(b => b.onclick = () => { const k = kids[+b.dataset.av]; k.avatar = AVATARS[(AVATARS.indexOf(k.avatar) + 1) % AVATARS.length]; save(k); });
+    $('#kidsCard').querySelectorAll('[data-ren]').forEach(b => b.onclick = () => {
+      const k = kids[+b.dataset.ren], n = (prompt('New name:', k.name) || '').trim();
+      if (!n || n === k.name) return; if (kids.some(x => x.name === n)) return toast('That name is taken');
+      if (!WL.people().includes(k.name)) WL.renamePersonData(k.name, n);
+      if (last === k.name) store.set('wl.kids.me', n);
+      k.name = n; save(k);
+    });
+    $('#kidsCard').querySelectorAll('[data-clr]').forEach(b => b.onclick = () => { const k = kids[+b.dataset.clr]; if (confirm(`Clear all of ${k.name}'s stickers?`)) { k.stickers = []; save(k); } });
+    $('#kidsCard').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+      const k = kids[+b.dataset.del]; if (!confirm(`Delete ${k.name} and their stickers?`)) return;
+      kids.splice(+b.dataset.del, 1);
+      if (!WL.people().includes(k.name)) WL.deletePersonData(k.name);
+      if (last === k.name) store.set('wl.kids.me', kids[0]?.name || null);
+      save();
+    });
+  }
+
+  // ---------- family sync ----------
+  function drawSync(editing) {
+    const el = $('#syncCard'); if (!el || !window.SYNC) return;
+    const c = SYNC.cfg(), st = SYNC.status();
+    if (c && c.on && !editing) {
+      el.innerHTML = `<div class="row"><b class="grow">${st.state === 'error' ? '⚠️ Not syncing' : st.state === 'syncing' ? '🔄 Syncing…' : '✅ Syncing'}</b>
+          <button class="chip" id="syNow">Sync now</button><button class="chip" id="syEdit">✏️ Change</button></div>
+        <div class="muted" style="margin:4px 0 8px">${st.state === 'error' ? esc(st.error) : `Last synced ${ago(st.at)} · ${st.devices || 1} device${(st.devices || 1) === 1 ? '' : 's'}`}</div>
+        ${SYNC.devices().map(d => `<div class="row" style="font-size:14px; padding:3px 0"><span class="grow">📱 ${esc(d.label)}${d.people?.length ? ` <span class="muted">· ${esc(d.people.join(', '))}</span>` : ''}</span><span class="muted">${ago(d.updated)}</span></div>`).join('')}`;
+      $('#syNow').onclick = () => SYNC.syncNow();
+      $('#syEdit').onclick = () => drawSync(true);
+      return;
+    }
+    if (!c && !editing) {
+      el.innerHTML = `<p style="margin-top:0">Share everyone's progress between phones, tablets and laptops through your private GitHub repo.</p>
+        <button class="primary" id="sySetup">Set up sync</button>`;
+      $('#sySetup').onclick = () => drawSync(true);
+      return;
+    }
+    const host = location.hostname.match(/^([^.]+)\.github\.io$/);
+    const v = c || { owner: host ? host[1] : '', repo: 'family-language-data', token: '', label: SYNC.device().label };
+    el.innerHTML = `<div style="display:grid; gap:8px">
+        <label>GitHub username<br><input id="syOwner" type="text" autocapitalize="off" autocorrect="off" value="${esc(v.owner)}" style="width:100%"></label>
+        <label>Progress repo (private)<br><input id="syRepo" type="text" autocapitalize="off" autocorrect="off" value="${esc(v.repo)}" style="width:100%"></label>
+        <label>Token<br><input id="syToken" type="password" autocomplete="off" placeholder="github_pat_…" value="${esc(v.token)}" style="width:100%"></label>
+        <label>Name for this device<br><input id="syLabel" type="text" value="${esc(v.label || SYNC.device().label)}" placeholder="Mom's phone" style="width:100%"></label>
+        <div class="muted">The token stays on this device only. It's never put in backups.</div>
+        <div id="syMsg"></div>
+        <div class="row"><button class="primary" id="sySave">Save &amp; sync</button><button id="syCancel">Cancel</button>
+          ${c ? '<span class="grow"></span><button class="chip" id="syOff">Turn off on this device</button>' : ''}</div></div>`;
+    $('#syCancel').onclick = () => drawSync(false);
+    if ($('#syOff')) $('#syOff').onclick = () => { if (confirm('Stop syncing on this device? Progress already here stays.')) { SYNC.forget(); drawSync(false); } };
+    $('#sySave').onclick = async () => {
+      const nc = { owner: $('#syOwner').value.trim(), repo: $('#syRepo').value.trim(), token: $('#syToken').value.trim(), label: $('#syLabel').value.trim() || SYNC.device().label, on: true };
+      if (!nc.owner || !nc.repo || !nc.token) { $('#syMsg').innerHTML = '<span class="bad">Fill in the username, repo and token.</span>'; return; }
+      $('#sySave').disabled = true; $('#syMsg').innerHTML = '<span class="muted">Checking with GitHub…</span>';
+      const t = await SYNC.test(nc);
+      $('#sySave').disabled = false;
+      if (!t.ok) { $('#syMsg').innerHTML = `<span class="bad">${esc(t.msg)}</span>`; return; }
+      SYNC.setCfg(nc); if (t.warn) toast(t.warn);
+      drawSync(false); await SYNC.syncNow();
+    };
+  }
+  document.addEventListener('wl:sync', () => { if (!$('#syOwner')) drawSync(false); });
+  document.addEventListener('wl:synced', () => { if (!$('#syOwner')) { drawSync(false); drawPeople(); drawKids(); } });
+
+  // ---------- backup ----------
+  function bindBackup() {
+    $('#bkSave').onclick = async () => {
+      $('#bkSave').disabled = true; $('#bkSave').textContent = 'Saving…';
+      try {
+        const b = await WL.backupExport({ pictures: $('#bkPics').checked, voices: $('#bkVoices').checked });
+        WL.download(`family-language-backup-${WL.day()}-${String(WL.me()).replace(/[^\p{L}\p{N}]+/gu, '')}.json`, JSON.stringify(b), 'application/json');
+        toast('Backup saved');
+      } catch (e) { toast('Could not save: ' + e.message); }
+      $('#bkSave').disabled = false; $('#bkSave').textContent = 'Save backup file';
+    };
+    $('#bkLoad').onclick = () => $('#bkFile').click();
+    $('#bkFile').onchange = async e => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      let b; try { b = JSON.parse(await f.text()); if (b.app !== 'family-language') throw 0; } catch { return toast('That isn\'t a Family Language backup'); }
+      const d = document.createElement('dialog');
+      d.innerHTML = `<h3 style="margin-top:0">Load backup</h3>
+        <p>From ${esc(new Date(b.made).toLocaleString())}${b.pictures ? ` · ${Object.keys(b.pictures).length} pictures` : ''}${b.voices ? ` · ${Object.keys(b.voices).length} voices` : ''}</p>
+        <button class="primary" data-m="combine" style="width:100%; padding:12px; margin-bottom:8px">➕ Combine with this device</button>
+        <button data-m="replace" style="width:100%; padding:12px; margin-bottom:8px">♻️ Replace this device</button>
+        <button data-m="" style="width:100%">Cancel</button>`;
+      document.body.appendChild(d); d.showModal();
+      d.querySelectorAll('[data-m]').forEach(btn => btn.onclick = async () => {
+        const mode = btn.dataset.m; d.close(); d.remove();
+        if (!mode) return;
+        if (mode === 'replace' && !confirm('Replace everything on this device with the backup?')) return;
+        try {
+          const n = await WL.backupRestore(b, mode);
+          toast(`${mode === 'replace' ? 'Replaced' : 'Combined'}${n.pictures ? ` · ${n.pictures} pictures` : ''}${n.voices ? ` · ${n.voices} voices` : ''}`);
+          setTimeout(() => location.reload(), 900);
+        } catch (err) { toast('Could not load: ' + err.message); }
+      });
+    };
+  }
+
+  // ---------- pictures & voices ----------
+  async function drawMedia() {
+    let pics = 0;
+    try { pics = await new Promise(res => { const r = indexedDB.open('wl-pictures', 1); r.onupgradeneeded = () => r.result.createObjectStore('pics');
+      r.onsuccess = () => { const q = r.result.transaction('pics').objectStore('pics').count(); q.onsuccess = () => res(q.result); q.onerror = () => res(0); }; r.onerror = () => res(0); }); } catch {}
+    if (window.AUDIO) await AUDIO.ready;
+    $('#mediaCard').innerHTML = `<div class="kv"><span>Your own photos</span><span>${pics}</span><span>Voice recordings</span><span>${window.AUDIO ? AUDIO.count() : 0}</span></div>
+      <div class="row" style="margin-top:10px"><a href="games.html#grown"><button>📷 Add pictures &amp; 🎙 record words</button></a></div>
+      <div class="row" style="margin-top:6px"><button id="vexp">Save voice pack</button><button id="vimp">Load voice pack</button></div>
+      <p class="muted" style="margin-bottom:0">Picture packs are saved and loaded on the Kids grown-ups page. Put <code>pictures.json</code> and <code>audio.json</code> next to index.html on the website and every device gets them.</p>`;
+    if (window.AUDIO) { $('#vexp').onclick = AUDIO.exportPack; $('#vimp').onclick = AUDIO.importPackDialog; }
+  }
+
+  // ---------- word list ----------
+  function drawWords() {
+    const lib = WL.lib, ch = WL.changes();
+    $('#wordsCard').innerHTML = `<div class="kv"><span>Words</span><span>${lib.words.length} (${WL.defined().length} with meanings)</span>
+        <span>Last updated</span><span>${lib.importedAt ? new Date(lib.importedAt).toLocaleString() : '—'}</span>
+        <span>Changes not yet seen</span><span>${ch ? `${Object.keys(ch.added).length} new · ${Object.keys(ch.changed).length} changed · ${Object.keys(ch.removed).length} removed` : 'none'}</span></div>
+      <div class="row" style="margin-top:10px"><button id="wImp">Import a word list…</button>${ch ? '<a href="index.html"><button>See what’s new</button></a>' : ''}</div>
+      <p class="muted" style="margin-bottom:0">On the website, <code>wordlist.txt</code> next to index.html loads by itself on every device. Phrasebook and sentences update from the Phrases tab (Update).</p>`;
+    $('#wImp').onclick = WL.importWords;
+  }
+  document.addEventListener('wl:words', () => $('#wordsCard') && drawWords());
+
+  // ---------- app ----------
+  function drawApp() {
+    $('#appCard').innerHTML = `<div class="kv"><span>Version</span><span>${esc(WL.VERSION || '?')}</span>
+        <span>Installed as app</span><span>${matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'yes' : 'no (open in the browser)'}</span>
+        <span>Works offline</span><span>${navigator.serviceWorker?.controller ? 'yes' : 'after the next visit'}</span></div>
+      <div class="row" style="margin-top:10px"><button id="chk">Check for updates</button><button id="rel">Reload app</button></div>`;
+    $('#chk').onclick = async () => { const r = await WL.checkForUpdate?.(); toast(r ? 'Checking… a banner appears if there is a new version' : 'Updates are checked when online'); };
+    $('#rel').onclick = () => location.reload();
+  }
+
+  function start() {
+    if (sessionStorage.getItem(UNLOCK)) return render();
+    $('#app').innerHTML = `<div class="lock"><p style="font-size:44px">🔒</p><p>Grown-ups only.</p><p><button class="primary" id="unlock">Unlock</button></p></div>`;
+    $('#unlock').onclick = async () => { if (await WL.grownUp('Settings')) { sessionStorage.setItem(UNLOCK, '1'); render(); } };
+    $('#unlock').click();
+  }
+  window.addEventListener('hashchange', () => document.querySelector(location.hash)?.scrollIntoView());
+  start();
+})();
+</script>
+</body>
+</html>

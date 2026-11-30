@@ -44,7 +44,7 @@
 (() => {
   const { $, esc, store, toast } = WL;
   const SRC = { cards: '🃏', kids: '🎈', quiz: '🔤', listen: '👂' };
-  const UNLOCK = 'wl.insights.unlocked';   // stays unlocked while this tab is open
+  const UNLOCK = 'wl.grownup.unlocked';   // stays unlocked while this tab is open
 
   function everyone() {
     const kids = store.get('wl.kids.players', []) || [];
@@ -116,6 +116,10 @@
     // accuracy by kind of word
     const byPos = {}; for (const r of words) if (r.n) { const k = (r.w.pos || 'other').toLowerCase().replace(/\s*\(.*\)/, ''); const o = byPos[k] || (byPos[k] = { r: 0, n: 0 }); o.r += r.r; o.n += r.n; }
     const posRows = Object.entries(byPos).filter(([, o]) => o.n >= 3).sort((a, b) => a[1].r / a[1].n - b[1].r / b[1].n);
+    // ending drills, weakest first
+    const ENAME = { past: 'past -ka', fut: 'future -ši', cmd: 'command -šta', would: 'would -kaši', noun: 'noun -al/-la', desc: 'describer -on/-na', doer: 'doer -il/-li', dim: 'little -be',
+      opp: 'opposite ul-', again: 'again mo-/om-', my: 'my -sa', your: 'your -to', his: 'his/her -ža', ourI: 'our -hi', ourX: 'our -ro', yall: "you all's -tros", their: 'their -dzu' };
+    const drills = Object.entries(WL.drillStats ? WL.drillStats(p) : {}).map(([k, o]) => [ENAME[k] || k, { r: o.r, n: o.r + o.w }]).filter(([, o]) => o.n).sort((a, b) => a[1].r / a[1].n - b[1].r / b[1].n);
     // next words to teach: defined, everyday kinds, never practised (list order = app order)
     const seen = new Set(words.map(r => r.w.id));
     const next = WL.defined().filter(w => !seen.has(w.id) && !/^(ending|prefix|particle|preposition|conjunction)$/i.test(w.pos)).slice(0, 15);
@@ -146,9 +150,12 @@
       ${posRows.length ? `<h2>By kind of word</h2><div class="card bars">${posRows.map(([k, o]) => `<div class="b"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:${Math.round(o.r / o.n * 100)}%"></div></div><span>${Math.round(o.r / o.n * 100)}%</span></div>`).join('')}
         <p class="muted" style="margin-bottom:0">Right answers in games, quiz and listening, weakest first.</p></div>` : ''}
 
+      ${drills.length ? `<h2>🔧 Endings</h2><div class="card bars">${drills.map(([k, o]) => `<div class="b"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:${Math.round(o.r / o.n * 100)}%; background:${o.r / o.n < .6 ? 'var(--bad)' : o.r / o.n < .85 ? '#e0a400' : 'var(--accent)'}"></div></div><span>${o.r}/${o.n}</span></div>`).join('')}
+        <p class="muted" style="margin-bottom:0">From the Quiz's 🔧 Endings drills, weakest first.</p></div>` : ''}
+
       <h2>Last 14 days</h2>
       <div class="card"><div class="days">${days.map(n => `<i class="${n ? '' : 'zero'}" style="height:${Math.max(3, n / maxDay * 100)}%" title="${n}"></i>`).join('')}</div>
-        <div class="muted" style="margin-top:8px; font-size:13px">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${({ cards: '🃏 cards', quiz: '🔤 quiz', phrases: '✍️ phrases', listen: '👂 listening', read: '📖 stories', kids: '🎈 games' })[k] || k} ${n}`).join(' · ') || 'Nothing yet.'}</div></div>
+        <div class="muted" style="margin-top:8px; font-size:13px">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${({ cards: '🃏 cards', quiz: '🔤 quiz', phrases: '✍️ phrases', listen: '👂 listening', read: '📖 stories', drills: '🔧 endings', kids: '🎈 games' })[k] || k} ${n}`).join(' · ') || 'Nothing yet.'}</div></div>
 
       ${next.length ? `<h2>Not practised yet</h2><div class="card wl"><p class="muted" style="margin-top:0">Ideas for the next lesson: words with meanings ${esc(p)} hasn't met in the app.</p>
         ${next.map(w => `<div class="it"><div><b>${esc(w.word)}</b> <span class="muted">${esc(short(w.meaning))}</span></div><div class="sc"><span class="pos">${esc(w.pos)}</span></div></div>`).join('')}</div>` : ''}
@@ -160,6 +167,7 @@
         `Streak ${st.days} days · active ${days.filter(Boolean).length}/14 days · ${answered ? Math.round(right / answered * 100) + '% right overall' : 'no answers yet'}`,
         `Words: ${wm.length} mastered, ${wl.length} learning, ${ws.length} struggling. Phrases: ${pm.length} mastered, ${pl.length} learning, ${ps.length} struggling.`,
         posRows.length ? `By kind of word (weakest first): ${posRows.map(([k, o]) => `${k} ${Math.round(o.r / o.n * 100)}%`).join(', ')}` : '',
+        drills.length ? `Endings (weakest first): ${drills.map(([k, o]) => `${k} ${o.r}/${o.n}`).join(', ')}` : '',
         '', '## Struggling words', ...ws.map(fmt), '', '## Struggling phrases', ...ps.map(r => `- ${r.ph} (${r.s.right}/${r.s.seen} right)`),
         '', '## Learning words', ...wl.slice(0, 60).map(fmt), '', '## Mastered words', wm.map(r => r.w.word).join(', '),
         '', '## Mastered phrases', ...pm.map(r => `- ${r.ph}`), '', '## Not practised yet (ideas)', next.map(w => `${w.word} (${short(w.meaning)})`).join(', ')]

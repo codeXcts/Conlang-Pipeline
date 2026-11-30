@@ -155,7 +155,7 @@
       <button class="kidbtn g3" data-g="mem"><span class="ic">🃏</span><span>Memory<small>Match each picture with its word</small></span></button>
       ${player() ? `<h2>${player().avatar} ${esc(me)}'s stickers</h2><div class="book">${player().stickers.join('') || '<span class="muted" style="font-size:15px">Play a game to win your first sticker!</span>'}</div>` : ''}
       <p class="muted" style="margin-top:24px">${pool.length} words have pictures.<br>
-        Grown-ups: <a href="#" id="grown">pictures &amp; voices</a> · <a href="#" id="manage">players</a></p>`;
+        Grown-ups: <a href="#" id="grown">pictures &amp; voices</a> · <a href="#" id="manage">players</a> · <a href="settings.html">⚙️ settings</a></p>`;
     $('#app').querySelectorAll('.player[data-n]').forEach(b => b.onclick = () => { setKid(b.dataset.n); home(); });
     $('#newP').onclick = newPlayer;
     $('#app').querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
@@ -346,7 +346,7 @@
     pictures(pending.filter, pending.q);
   };
 
-  async function start() { await PICS.loadPack(); await buildPool(); home(); }
+  async function start() { await PICS.loadPack(); await buildPool(); if (location.hash === '#grown') pictures(); else home(); }
   document.addEventListener('wl:synced', () => {
     players = store.get(PKEY, []);
     if (!players.some(p => p.name === me)) me = players[0]?.name || null;

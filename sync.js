@@ -79,6 +79,7 @@
         phrases: store.get('wl.quiz.phr.stats.' + n, null),
         pile: store.get('wl.pile.' + n, null),
         wstats: store.get('wl.wstats.' + n, null),
+        drills: store.get('wl.drill.stats.' + n, null),
         kid: kids.find(k => k.name === n) || null,
       };
     }
@@ -149,7 +150,7 @@
           mergeDevice(d);
           // keep only what's needed for streaks and the device list
           rem.devices[id] = { label: d.device?.label || id, updated: d.updated,
-            people: Object.fromEntries(Object.entries(d.people || {}).map(([n, p]) => [n, { activity: p.activity || {}, wstats: p.wstats || null }])) };
+            people: Object.fromEntries(Object.entries(d.people || {}).map(([n, p]) => [n, { activity: p.activity || {}, wstats: p.wstats || null, drills: p.drills || null }])) };
           rem.shas[id] = f.sha;
         }
         // forget devices whose files were deleted on GitHub

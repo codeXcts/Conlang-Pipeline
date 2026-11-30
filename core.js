@@ -338,7 +338,7 @@
   }
   const TOOLS = [
     ['index.html', 'Lookup'], ['flashcards.html', 'Cards'], ['quiz.html', 'Quiz'],
-    ['glosser.html', 'Gloss'], ['builder.html', 'Build'], ['phrasebook.html', 'Phrases'], ['reader.html', 'Read'], ['progress.html', '👪 Family'], ['games.html', '🎈 Kids'], ['insights.html', '🔒'],
+    ['glosser.html', 'Gloss'], ['builder.html', 'Build'], ['phrasebook.html', 'Phrases'], ['reader.html', 'Read'], ['progress.html', '👪 Family'], ['games.html', '🎈 Kids'], ['insights.html', '🔒'], ['settings.html', '⚙️'],
   ];
   function nav() {
     const here = location.pathname.split('/').pop() || 'index.html';
@@ -445,13 +445,28 @@
     return out;
   }
 
+  // per-ending drill results: { ruleId: { r, w, last } }, per device and summed across synced devices
+  const DS = p => 'wl.drill.stats.' + p;
+  function drillResult(p, rule, ok) {
+    if (!p || !rule) return;
+    const s = store.get(DS(p), {}), e = s[rule] || (s[rule] = { r: 0, w: 0 });
+    ok ? e.r++ : e.w++; e.last = Date.now(); store.set(DS(p), s);
+  }
+  function drillStats(p) {
+    const out = JSON.parse(JSON.stringify(store.get(DS(p), {})));
+    for (const dev of Object.values(store.get('wl.sync.remote', null)?.devices || {})) {
+      for (const [k, e] of Object.entries(dev.people?.[p]?.drills || {})) { const o = out[k] || (out[k] = { r: 0, w: 0 }); o.r += e.r || 0; o.w += e.w || 0; }
+    }
+    return out;
+  }
+
   // practice pile: things someone missed, practised first next time
   const PILE = p => 'wl.pile.' + p;
   const pile = p => store.get(PILE(p), { words: {}, phrases: {} });
   function pileAdd(p, type, key) { if (!p) return; const x = pile(p); x[type][key] = Date.now(); x._t = Date.now(); store.set(PILE(p), x); }
   function pileRemove(p, type, key) { if (!p) return; const x = pile(p); if (x[type][key]) { delete x[type][key]; x._t = Date.now(); store.set(PILE(p), x); } }
   // move or drop everything stored under a person's name
-  const PERSON_KEYS = ['wl.cards.state.', 'wl.pile.', 'wl.quiz.phr.stats.', 'wl.wstats.'];
+  const PERSON_KEYS = ['wl.cards.state.', 'wl.pile.', 'wl.quiz.phr.stats.', 'wl.wstats.', 'wl.drill.stats.'];
   function renamePersonData(old, n) {
     for (const k of PERSON_KEYS) { const v = store.get(k + old, null); if (v != null) { store.set(k + n, v); store.set(k + old, null); } }
     const a = store.get(ACT, {}); if (a[old]) { a[n] = a[old]; delete a[old]; store.set(ACT, a); }
@@ -527,7 +542,7 @@
       for (const p of theirs) { const m = out.find(x => x.name === p.name); if (!m) out.push(p); else if (p.stickers.length > m.stickers.length) m.stickers = p.stickers; }
       return out;
     }
-    if (k.startsWith('wl.wstats.')) {          // combining backups: keep the larger counts (safe to repeat)
+    if (k.startsWith('wl.wstats.') || k.startsWith('wl.drill.stats.')) {   // combining backups: keep the larger counts (safe to repeat)
       const out = JSON.parse(JSON.stringify(mine));
       for (const [id, e] of Object.entries(theirs)) { const o = out[id];
         if (!o) out[id] = e; else { o.r = Math.max(o.r, e.r); o.w = Math.max(o.w, e.w); if ((e.last || 0) > (o.last || 0)) { o.last = e.last; o.lastOk = e.lastOk; } } }
@@ -666,8 +681,31 @@
   setTimeout(autoload, 0);
 
   // ---------- installable app + offline (service worker) ----------
+  // When a new version is uploaded, the service worker downloads it in the background;
+  // once it's ready, a banner offers a refresh.
+  let swReg = null;
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      swReg = reg;
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing; if (!nw) return;
+        nw.addEventListener('statechange', () => { if (nw.state === 'activated' && hadController) showUpdateBanner(); });
+      });
+      const check = () => navigator.onLine && reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && check());
+      setInterval(check, 30 * 60e3);
+    }).catch(() => {});
+  }
+  async function checkForUpdate() { if (!swReg) return false; try { await swReg.update(); return true; } catch { return false; } }
+  function showUpdateBanner() {
+    if (document.getElementById('updBanner')) return;
+    const b = document.createElement('div'); b.id = 'updBanner';
+    b.style.cssText = 'position:fixed;left:10px;right:10px;bottom:12px;z-index:70;background:var(--accent);color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:15px';
+    b.innerHTML = '<span style="flex:1">✨ A new version of the app is ready.</span><button style="background:#fff;color:var(--accent);border:0;font-weight:700">Refresh</button><button aria-label="Later" style="background:none;border:0;color:#fff;font-size:18px">×</button>';
+    b.children[1].onclick = () => location.reload();
+    b.children[2].onclick = () => b.remove();
+    document.body.appendChild(b);
   }
   let installEvt = null;
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; showInstall(); });
@@ -686,13 +724,15 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
+  const VERSION = '2026-11-30';
   window.WL = {
+    VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
     parseWordList, setWords, words, defined, find, get lib() { return lib; },
     stars, toggleStar, RULES, analyze, glossOf, rootEntry, shortMeaning, build, variantFor,
     toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp,
     recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
-    wordResult, wordStats,
+    wordResult, wordStats, drillResult, drillStats,
     people, addPerson, me, setMe, day, log, activity, streak, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay,
     wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
   };
