@@ -338,7 +338,7 @@
   }
   const TOOLS = [
     ['index.html', 'Lookup'], ['flashcards.html', 'Cards'], ['quiz.html', 'Quiz'],
-    ['glosser.html', 'Gloss'], ['builder.html', 'Build'], ['phrasebook.html', 'Phrases'], ['reader.html', 'Read'], ['progress.html', '👪 Family'], ['games.html', '🎈 Kids'],
+    ['glosser.html', 'Gloss'], ['builder.html', 'Build'], ['phrasebook.html', 'Phrases'], ['reader.html', 'Read'], ['progress.html', '👪 Family'], ['games.html', '🎈 Kids'], ['insights.html', '🔒'],
   ];
   function nav() {
     const here = location.pathname.split('/').pop() || 'index.html';
@@ -421,13 +421,37 @@
     while (P[day(t)]) { days++; t.setDate(t.getDate() - 1); }
     return { days, today };
   }
+  // per-word results from the games, quiz and listening: { id: { r, w, last, lastOk, src: {kids, quiz, listen} } }
+  // kept per device and added up across synced devices (like activity), so nothing is counted twice
+  const WS = p => 'wl.wstats.' + p;
+  function wordResult(p, id, ok, src) {
+    if (!p || !id) return;
+    const s = store.get(WS(p), {}), e = s[id] || (s[id] = { r: 0, w: 0, src: {} });
+    ok ? e.r++ : e.w++; e.last = Date.now(); e.lastOk = !!ok; e.src[src] = (e.src[src] || 0) + 1;
+    store.set(WS(p), s);
+  }
+  function wordStats(p) {
+    const out = JSON.parse(JSON.stringify(store.get(WS(p), {})));
+    const rem = store.get('wl.sync.remote', null);
+    for (const dev of Object.values(rem?.devices || {})) {
+      const ws = dev.people?.[p]?.wstats; if (!ws) continue;
+      for (const [id, e] of Object.entries(ws)) {
+        const o = out[id] || (out[id] = { r: 0, w: 0, src: {} });
+        o.r += e.r || 0; o.w += e.w || 0;
+        for (const [k, n] of Object.entries(e.src || {})) o.src[k] = (o.src[k] || 0) + n;
+        if ((e.last || 0) > (o.last || 0)) { o.last = e.last; o.lastOk = e.lastOk; }
+      }
+    }
+    return out;
+  }
+
   // practice pile: things someone missed, practised first next time
   const PILE = p => 'wl.pile.' + p;
   const pile = p => store.get(PILE(p), { words: {}, phrases: {} });
   function pileAdd(p, type, key) { if (!p) return; const x = pile(p); x[type][key] = Date.now(); x._t = Date.now(); store.set(PILE(p), x); }
   function pileRemove(p, type, key) { if (!p) return; const x = pile(p); if (x[type][key]) { delete x[type][key]; x._t = Date.now(); store.set(PILE(p), x); } }
   // move or drop everything stored under a person's name
-  const PERSON_KEYS = ['wl.cards.state.', 'wl.pile.', 'wl.quiz.phr.stats.'];
+  const PERSON_KEYS = ['wl.cards.state.', 'wl.pile.', 'wl.quiz.phr.stats.', 'wl.wstats.'];
   function renamePersonData(old, n) {
     for (const k of PERSON_KEYS) { const v = store.get(k + old, null); if (v != null) { store.set(k + n, v); store.set(k + old, null); } }
     const a = store.get(ACT, {}); if (a[old]) { a[n] = a[old]; delete a[old]; store.set(ACT, a); }
@@ -501,6 +525,12 @@
     if (k === 'wl.kids.players') {
       const out = mine.map(p => ({ ...p }));
       for (const p of theirs) { const m = out.find(x => x.name === p.name); if (!m) out.push(p); else if (p.stickers.length > m.stickers.length) m.stickers = p.stickers; }
+      return out;
+    }
+    if (k.startsWith('wl.wstats.')) {          // combining backups: keep the larger counts (safe to repeat)
+      const out = JSON.parse(JSON.stringify(mine));
+      for (const [id, e] of Object.entries(theirs)) { const o = out[id];
+        if (!o) out[id] = e; else { o.r = Math.max(o.r, e.r); o.w = Math.max(o.w, e.w); if ((e.last || 0) > (o.last || 0)) { o.last = e.last; o.lastOk = e.lastOk; } } }
       return out;
     }
     if (k === 'wl.quiz.best') { const out = { ...mine }; for (const [x, v] of Object.entries(theirs)) out[x] = Math.max(out[x] ?? 0, v); return out; }
@@ -662,6 +692,7 @@
     stars, toggleStar, RULES, analyze, glossOf, rootEntry, shortMeaning, build, variantFor,
     toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp,
     recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
+    wordResult, wordStats,
     people, addPerson, me, setMe, day, log, activity, streak, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay,
     wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
   };

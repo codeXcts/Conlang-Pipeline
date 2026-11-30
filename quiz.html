@@ -184,6 +184,7 @@
     r.marks[r.i] = ok;
     WL.log(WL.me(), 'quiz');
     if (!ok) WL.pileAdd(WL.me(), 'words', w.id);
+    WL.wordResult(WL.me(), w.id, ok, 'quiz');
     if (ok) { r.score++; r.streak++; r.bestStreak = Math.max(r.bestStreak, r.streak); }
     else r.streak = 0;
     const msg = ok ? CHEERS[Math.floor(Math.random() * CHEERS.length)]
@@ -543,6 +544,7 @@
         results.push({ q, good });
         WL.log(WL.me(), 'listen');
         if (!good) WL.pileAdd(WL.me(), q.kind === 'word' ? 'words' : 'phrases', q.kind === 'word' ? q.w.id : q.phrase);
+        if (q.kind === 'word') WL.wordResult(WL.me(), q.w.id, good, 'listen');
         inp.disabled = true; inp.className = gaveUp ? 'bad' : v.level;
         const msg = gaveUp ? 'It was:' : v.level === 'ok' ? (hinted ? '✔ Right (with a hint)' : '🎉 Perfect!')
           : v.level === 'near' ? '👍 Right, but check the spelling' : v.order ? '🔀 Right words, wrong order' : '✗ Not quite';

@@ -78,6 +78,7 @@
         cards: store.get('wl.cards.state.' + n, null),
         phrases: store.get('wl.quiz.phr.stats.' + n, null),
         pile: store.get('wl.pile.' + n, null),
+        wstats: store.get('wl.wstats.' + n, null),
         kid: kids.find(k => k.name === n) || null,
       };
     }
@@ -148,7 +149,7 @@
           mergeDevice(d);
           // keep only what's needed for streaks and the device list
           rem.devices[id] = { label: d.device?.label || id, updated: d.updated,
-            people: Object.fromEntries(Object.entries(d.people || {}).map(([n, p]) => [n, { activity: p.activity || {} }])) };
+            people: Object.fromEntries(Object.entries(d.people || {}).map(([n, p]) => [n, { activity: p.activity || {}, wstats: p.wstats || null }])) };
           rem.shas[id] = f.sha;
         }
         // forget devices whose files were deleted on GitHub

@@ -88,7 +88,11 @@
   const PKEY = 'wl.kids.players', MKEY = 'wl.kids.mute';
   const AVATARS = ['🦊', '🐻', '🐰', '🐸', '🦁', '🐼', '🐯', '🦄', '🐙', '🐢', '🐧', '🐨'];
   const STICKERS = ['🌟', '🚀', '🦋', '🌈', '🍭', '🎈', '🦖', '🏆', '🐳', '🌻', '🍉', '🎨', '🦄', '🐞', '🍩', '🎉', '🐬', '🌙', '⚽', '🧁'];
-  let players = store.get(PKEY, []), me = players[0]?.name || null;
+  // which kids' profile this device used last (kept on this device only, never synced)
+  const MEKEY = 'wl.kids.me';
+  let players = store.get(PKEY, []), me = null;
+  const setKid = n => { me = n; store.set(MEKEY, n); };
+  { const last = store.get(MEKEY, null); me = players.some(p => p.name === last) ? last : players[0]?.name || null; }
   let muted = store.get(MKEY, false);
   let pool = [];          // [{ w, p }] words that have a picture
   const ROUND = 8;
@@ -152,7 +156,7 @@
       ${player() ? `<h2>${player().avatar} ${esc(me)}'s stickers</h2><div class="book">${player().stickers.join('') || '<span class="muted" style="font-size:15px">Play a game to win your first sticker!</span>'}</div>` : ''}
       <p class="muted" style="margin-top:24px">${pool.length} words have pictures.<br>
         Grown-ups: <a href="#" id="grown">pictures &amp; voices</a> · <a href="#" id="manage">players</a></p>`;
-    $('#app').querySelectorAll('.player[data-n]').forEach(b => b.onclick = () => { me = b.dataset.n; home(); });
+    $('#app').querySelectorAll('.player[data-n]').forEach(b => b.onclick = () => { setKid(b.dataset.n); home(); });
     $('#newP').onclick = newPlayer;
     $('#app').querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
       if (!player()) { newPlayer(); return; }
@@ -182,12 +186,12 @@
       const p = pick(b.dataset.ren); const n = (prompt('New name:', p.name) || '').trim();
       if (!n || n === p.name) return;
       if (players.some(x => x.name === n)) return toast('That name is taken');
-      WL.renamePersonData(p.name, n); if (me === p.name) me = n; p.name = n; savePlayers(p); managePlayers(); });
+      WL.renamePersonData(p.name, n); if (me === p.name) setKid(n); p.name = n; savePlayers(p); managePlayers(); });
     $('#app').querySelectorAll('[data-clr]').forEach(b => b.onclick = () => {
       const p = pick(b.dataset.clr); if (confirm(`Clear all of ${p.name}'s stickers?`)) { p.stickers = []; savePlayers(p); managePlayers(); } });
     $('#app').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
       const p = pick(b.dataset.del); if (!confirm(`Delete ${p.name} and their stickers?`)) return;
-      players.splice(+b.dataset.del, 1); WL.deletePersonData(p.name); if (me === p.name) me = players[0]?.name || null; savePlayers(); managePlayers(); });
+      players.splice(+b.dataset.del, 1); WL.deletePersonData(p.name); if (me === p.name) setKid(players[0]?.name || null); savePlayers(); managePlayers(); });
   }
   function newPlayer() {
     $('#app').innerHTML = `<h2>What's your name?</h2>
@@ -202,7 +206,7 @@
       const n = $('#pn').value.trim(); if (!n) { $('#pn').focus(); return; }
       let np = players.find(p => p.name === n);
       if (!np) { np = { name: n, avatar: av, stickers: [] }; players.push(np); WL.unGone(n); }
-      me = n; savePlayers(np); home();
+      setKid(n); savePlayers(np); home();
     };
     $('#cancel').onclick = home;
     $('#pn').focus();
@@ -231,6 +235,7 @@
           el.classList.add('right'); sfx.yes(); confetti(30);
           if (window.AUDIO) setTimeout(() => AUDIO.play('w:' + q.w.id), 600);
           if (firstTry) { score++; marks[i] = true; }
+          WL.wordResult(me, q.w.id, firstTry, 'kids');
           WL.log(me, 'kids');
           $('#say').innerHTML = `<span>${CHEERS[Math.floor(Math.random() * CHEERS.length)]}</span>`;
           if (mode === 'name' || !firstTry) $('#say').innerHTML += `<div class="muted" style="font-size:18px">${esc(q.w.word)} = ${esc(PICS.firstGloss(q.w.meaning))}</div>`;
@@ -342,6 +347,11 @@
   };
 
   async function start() { await PICS.loadPack(); await buildPool(); home(); }
+  document.addEventListener('wl:synced', () => {
+    players = store.get(PKEY, []);
+    if (!players.some(p => p.name === me)) me = players[0]?.name || null;
+    if ($('#newP')) home();
+  });
   document.addEventListener('wl:words', start);
   start();
 })();
