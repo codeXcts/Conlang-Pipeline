@@ -106,7 +106,9 @@
     sel.onchange = e => { sessionStorage.setItem('wl.insights.who', e.target.value); render(); };
 
     const words = wordReport(p), phrases = phraseReport(p);
-    let lessonLine = '';
+    let lessonLine = '', kidsLine = '';
+    const kid = (store.get('wl.kids.players', []) || []).find(k => k.name === p);
+    const kidWords = words.filter(r => r.src.kids);
     const W = lvl => words.filter(r => r.level === lvl), P = lvl => phrases.filter(r => r.level === lvl);
     const ws = W('struggling').sort((a, b) => b.badness - a.badness), wm = W('mastered').sort((a, b) => b.last - a.last), wl = W('learning').sort((a, b) => b.last - a.last);
     const ps = P('struggling').sort((a, b) => a.acc - b.acc), pm = P('mastered'), pl = P('learning');
@@ -148,6 +150,17 @@
           <div class="muted" style="font-size:14px; margin:4px 0">${lw.length} words: 🟢 ${g('mastered').length} · 🟡 ${g('learning').length} · 🔴 ${g('struggling').length} · ⚪ ${g('new').length} not practised</div>
           ${g('struggling').length ? `<div style="font-size:14px">🔴 ${g('struggling').map(x => esc(x.e.word)).join(', ')}</div>` : ''}
           ${g('new').length ? `<div style="font-size:14px">⚪ ${g('new').map(x => esc(x.e.word)).join(', ')}</div>` : ''}</div>`; })()}
+      ${(() => { if (!kid && !kidWords.length && !kinds.kids) return '';
+        const GN = { find: '🔍 Find it', name: '🖼️ What is it', mem: '🃏 Memory', spell: '✏️ Spell it', first: '🔠 First letter', pop: '🎈 Balloon pop' };
+        const BI = { st1: '🌟', st10: '🥉', st25: '🥈', st50: '🥇', st100: '👑', d3: '🔥', d7: '🌈', d14: '🚀', d30: '🏰', all: '🎪', pf1: '💯', pf10: '🏅', sp10: '✏️', sp50: '📝', g25: '🎮' };
+        const games = Object.entries(kid?.stats?.games || {}).sort((a, b) => b[1] - a[1]);
+        const kr = kidWords.reduce((a, r) => a + (r.src.kids || 0), 0), kOk = kidWords.filter(r => r.level === 'mastered').length, kBad = kidWords.filter(r => r.level === 'struggling');
+        kidsLine = `Kids games: ${kid ? kid.stickers.length + ' stickers, ' + Object.keys(kid.badges || {}).length + ' badges, ' : ''}${games.map(([g, c]) => `${(GN[g] || g).slice(3)} ${c}`).join(', ') || 'rounds not counted yet'}; ${kidWords.length} words met in games${kBad.length ? ` (struggling: ${kBad.map(r => r.w.word).join(', ')})` : ''}`;
+        return `<h2>🎈 Kids games</h2><div class="card">
+          ${kid ? `<div style="font-size:15px">${kid.avatar || ''} ${kid.stickers.length} stickers · ${Object.keys(kid.badges || {}).length} badges ${Object.keys(kid.badges || {}).map(b => BI[b] || '').join('')}</div>` : ''}
+          <div class="muted" style="font-size:14px; margin:6px 0">${games.length ? 'Games finished: ' + games.map(([g, c]) => `${GN[g] || g} ${c}`).join(' · ') : 'Finished games are counted from this update on.'}</div>
+          <div style="font-size:14px">${kidWords.length} words met in the games (${kr} answers) · 🟢 ${kOk} mastered${kBad.length ? ` · 🔴 ${kBad.map(r => esc(r.w.word)).join(', ')}` : ''}</div>
+          <p class="muted" style="margin:6px 0 0; font-size:13px">Words from the games are also in the lists below, marked 🎈.</p></div>`; })()}
       <h2>Needs work</h2>
       ${list('🔴 Struggling words', ws, item, true)}
       ${list('🔴 Struggling phrases', ps, pitem, ps.length > 0)}
@@ -180,6 +193,7 @@
         posRows.length ? `By kind of word (weakest first): ${posRows.map(([k, o]) => `${k} ${Math.round(o.r / o.n * 100)}%`).join(', ')}` : '',
         drills.length ? `Endings (weakest first): ${drills.map(([k, o]) => `${k} ${o.r}/${o.n}`).join(', ')}` : '',
         lessonLine,
+        kidsLine,
         '', '## Struggling words', ...ws.map(fmt), '', '## Struggling phrases', ...ps.map(r => `- ${r.ph} (${r.s.right}/${r.s.seen} right)`),
         '', '## Learning words', ...wl.slice(0, 60).map(fmt), '', '## Mastered words', wm.map(r => r.w.word).join(', '),
         '', '## Mastered phrases', ...pm.map(r => `- ${r.ph}`), '', '## Not practised yet (ideas)', next.map(w => `${w.word} (${short(w.meaning)})`).join(', ')]

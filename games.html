@@ -326,7 +326,7 @@
   function memory() {
     const pairs = shuffle([...pool]).slice(0, Math.min(4, pool.length));
     const cards = shuffle(pairs.flatMap(x => [{ x, side: 'pic' }, { x, side: 'word' }]));
-    let open = [], done = 0, tries = 0, lock = false;
+    let open = [], done = 0, tries = 0, lock = false; const mixed = new Set();
     $('#app').innerHTML = `<div class="hud"><button class="chip" id="quit">✖</button><span>Find the pairs!</span><span id="tries">🔁 0</span></div>
       <div class="mem">${cards.map((c, k) => `<div class="card3" data-k="${k}"><div class="b">❓</div>
         <div class="f">${c.side === 'pic' ? PICS.picHTML(c.x.p) : esc(c.x.w.word)}</div></div>`).join('')}</div>
@@ -341,10 +341,11 @@
       if (a.x === b.x && a.side !== b.side) {
         if (window.AUDIO) setTimeout(() => AUDIO.play('w:' + a.x.w.id), 500);
         open.forEach(e => { e.classList.remove('up'); e.classList.add('done'); });
-        open = []; done++; sfx.yes(); confetti(20); WL.log(me, 'kids');
+        open = []; done++; sfx.yes(); confetti(20); WL.log(me, 'kids'); WL.wordResult(me, a.x.w.id, !mixed.has(a.x), 'kids');
         $('#say').innerHTML = `<span>${esc(a.x.w.word)}! ${CHEERS[done % CHEERS.length]}</span>`;
         if (done === pairs.length) setTimeout(() => reward(Math.max(1, pairs.length * 2 - (tries - pairs.length)), pairs.length * 2, 'mem'), 1200);
       } else {
+        if (a.side !== b.side) { mixed.add(a.x); mixed.add(b.x); }
         lock = true; sfx.no();
         setTimeout(() => { open.forEach(e => e.classList.remove('up')); open = []; lock = false; }, 900);
       }
