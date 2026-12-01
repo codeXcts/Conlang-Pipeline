@@ -1,0 +1,63 @@
+/* What's new: patch notes grouped by day (newest first). Shown in ⚙️ Settings → What's new.
+ * Each update adds its lines to today's entry (or starts a new day at the top). */
+window.CHANGELOG = [
+  {
+    day: '2026-11-30', version: 'v16',
+    groups: [
+      ['🧭 Layout', [
+        'New bottom bar: Lookup, Lessons, Cards, Quiz and ☰ More (Read, Phrases, Forms, Build, Gloss, Family, Kids, Insights, Settings).',
+        'The bar hides while you type.',
+        '☀️/🌙 Light or dark switch and 4 text sizes in Settings (per device).',
+        'Settings shows the app version, whether this device has it offline, and when the word list last loaded.',
+        'This What\'s new list.',
+      ]],
+      ['📘 Lessons', [
+        'New Lessons tab: this week\'s goal, "by Sunday you can…" checklist, the three lessons and the kids box, from lessons.txt.',
+        'Study the week\'s words in Cards or type its phrases in the Quiz; this week\'s words come first in Cards.',
+        'Grown-ups pick "this week" in Settings; it syncs to every device. Insights shows progress on this week\'s words.',
+      ]],
+      ['🔎 Lookup, Forms & Cards', [
+        '📐 Forms tab and a 📐 button in Lookup: every form of a word (past, future, would, command, my/your/their…) built from the grammar rules.',
+        '🃏 on any word (Lookup, word panel, Build, Forms) puts it first in your next Cards; built forms become your own cards.',
+        '🃏 My cards list in Cards, ↩ Undo for the last rating.',
+        'Phrase of the day and your last 10 searches on Lookup.',
+      ]],
+      ['🔤 Quiz', [
+        '🔧 Endings drills: tenses, family endings and word-building, weighted to the tricky ones.',
+        'Lesson phrases join the phrase typing.',
+        'Every round ends with "🃏 Add all to my Cards" for what you missed.',
+      ]],
+      ['🎯 Goals & streaks', [
+        'Daily + weekly goal rings for everyone; grown-ups set their own, kids have fixed goals (15 a day, 75 a week).',
+        '🧊 Streak freezes: every 7 days practised earns one (up to 2); a missed day uses it.',
+        'Reading stories no longer counts toward streaks.',
+        '📅 Weekly family recap on the Family page with a copy button, plus monthly totals.',
+      ]],
+      ['🎈 Kids', [
+        'New games: ✏️ Spell it, 🎈 Balloon pop and 🔠 First letter.',
+        '🏆 15 badges with a trophy shelf, and a 🏆 Family race to see who practised most this week.',
+        '🎨 My page: kids pick their own animal, color and pattern for their Kids home.',
+        'Kids-only mode for a kid\'s device; 🔒 Grown-ups unlocks for 15 minutes.',
+        'Memory now records words, and Insights shows each kid\'s games, stickers and badges.',
+      ]],
+      ['👪 People & sync', [
+        '"Who\'s using this device?" asked once per device, so nobody is stuck as "Me"; old "Me" progress moves to the chosen name.',
+        'Grown-ups can pick their own emoji.',
+        '"Update ready" banner when a new version is uploaded.',
+        '⚙️ Settings hub: people, kids, sync, backup, pictures, word list and app in one place.',
+      ]],
+    ],
+  },
+  {
+    day: 'Earlier', version: '',
+    groups: [
+      ['🧱 The first versions', [
+        'Offline word Lookup with import, search and stars.',
+        'Cards (spaced repetition), Quiz with word and ✍️ phrase typing, 👂 Listen, Gloss, Build, Phrases and Read.',
+        '🎈 Kids word games with pictures, sounds and stickers.',
+        'Family sync through the private GitHub repo, the 👪 Family page and streaks.',
+        '🔒 Insights for planning lessons, practice pile, voice recordings and your own pictures.',
+      ]],
+    ],
+  },
+];

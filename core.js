@@ -428,7 +428,7 @@
     m.innerHTML = `<div class="panel"><div class="row"><b class="grow" style="font-size:17px">☰ More</b><button class="chip" data-close>✕</button></div>
       ${MORE.map(([g, xs]) => `<div class="mg">${g}</div><div class="mt">${xs.map(([f, ic, l]) => `<a href="${f}" class="${f === h ? 'on' : ''}"><span class="ic">${ic}</span>${l}</a>`).join('')}</div>`).join('')}
       ${kidsMode() ? '<div class="mg">Kids mode</div><div class="mt"><a href="#" data-relock><span class="ic">🔒</span>Back to kids mode</a></div>' : ''}
-      <div class="muted" style="text-align:center; margin-top:10px">Family Words · ${esc(VERSION)}</div></div>`;
+      <div class="muted" style="text-align:center; margin-top:10px">Family Words · ${esc(VERSION)} · <a href="settings.html#whatsnew">📝 What's new</a></div></div>`;
     m.classList.add('open');
   }
   document.addEventListener('click', e => { if (e.target.closest('[data-more]')) { e.preventDefault(); moreSheet(); } });
@@ -1017,7 +1017,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v15 · 2026-11-30';
+  const VERSION = 'v16 · 2026-11-30';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,

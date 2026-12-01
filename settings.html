@@ -34,6 +34,7 @@
 <script src="sync.js"></script>
 <script src="audio.js"></script>
 <script src="lessons.js"></script>
+<script src="changelog.js"></script>
 <script>
 (() => {
   const { $, esc, store, toast } = WL;
@@ -47,7 +48,7 @@
       <div class="toc"><a href="#people"><button class="chip">👥 People</button></a><a href="#kids"><button class="chip">🎈 Kids</button></a>
         ${window.LESSONS ? '<a href="#lessons"><button class="chip">📘 Lessons</button></a>' : ''}
         <a href="#sync"><button class="chip">🔄 Sync</button></a><a href="#backup"><button class="chip">💾 Backup</button></a>
-        <a href="#media"><button class="chip">🖼️ Pictures &amp; voices</button></a><a href="#words"><button class="chip">📖 Word list</button></a><a href="#app-info"><button class="chip">ℹ️ App</button></a></div>
+        <a href="#media"><button class="chip">🖼️ Pictures &amp; voices</button></a><a href="#words"><button class="chip">📖 Word list</button></a><a href="#app-info"><button class="chip">ℹ️ App</button></a><a href="#whatsnew"><button class="chip">📝 What's new</button></a></div>
       <section id="people"><h2>👥 People</h2><div class="card" id="peopleCard"></div></section>
       <section id="kids"><h2>🎈 Kids' players</h2><div class="card" id="kidsCard"></div></section>
       ${window.LESSONS ? '<section id="lessons"><h2>📘 Lessons</h2><div class="card" id="lessonCard"></div></section>' : ''}
@@ -61,9 +62,10 @@
         <p class="muted" style="margin-bottom:0"><b>Combine</b> adds another device's progress to this one (nothing here is lost). <b>Replace</b> makes this device an exact copy.</p></div></section>
       <section id="media"><h2>🖼️ Pictures &amp; 🎙 voices</h2><div class="card" id="mediaCard"></div></section>
       <section id="words"><h2>📖 Word list</h2><div class="card" id="wordsCard"></div></section>
-      <section id="app-info"><h2>ℹ️ App</h2><div class="card" id="appCard"></div></section>`;
+      <section id="app-info"><h2>ℹ️ App</h2><div class="card" id="appCard"></div></section>
+      <section id="whatsnew"><h2>📝 What's new</h2><div id="newCard"></div></section>`;
     if (!window.__avl) { window.__avl = 1; document.addEventListener('wl:avatar', () => { drawPeople(); drawKids(); }); }
-    drawPeople(); drawKids(); drawSync(); bindBackup(); drawMedia(); drawWords(); drawApp();
+    drawPeople(); drawKids(); drawSync(); bindBackup(); drawMedia(); drawWords(); drawApp(); drawNew();
     if (window.LESSONS && window.drawLessonSettings) window.drawLessonSettings($('#lessonCard'));
     if (location.hash) setTimeout(() => document.querySelector(location.hash)?.scrollIntoView(), 50);
   }
@@ -246,6 +248,13 @@
   document.addEventListener('wl:words', () => $('#wordsCard') && drawWords());
 
   // ---------- app ----------
+  function drawNew() {
+    const log = window.CHANGELOG || [];
+    const fmt = d => /^\d{4}-/.test(d) ? new Date(d + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' }) : d;
+    $('#newCard').innerHTML = log.map((d, i) => `<details class="card" ${i === 0 ? 'open' : ''} style="padding:0"><summary style="padding:12px; cursor:pointer; font-weight:700">${esc(fmt(d.day))}${d.version ? ` <span class="pos">${esc(d.version)}</span>` : ''}</summary>
+      <div style="padding:0 12px 12px">${d.groups.map(([t, xs]) => `<div style="font-weight:700; margin-top:10px">${esc(t)}</div><ul style="margin:4px 0 0; padding-left:20px">${xs.map(x => `<li style="margin:3px 0">${esc(x)}</li>`).join('')}</ul>`).join('')}</div></details>`).join('')
+      || '<p class="muted">No notes yet.</p>';
+  }
   function drawApp() {
     const lib = WL.lib, when = lib.importedAt ? new Date(lib.importedAt) : null;
     $('#appCard').innerHTML = `<div class="kv"><span>App version</span><span><b>${esc(WL.VERSION || '?')}</b> <span id="cacheV" class="muted"></span></span>

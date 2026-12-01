@@ -3,10 +3,10 @@
  * voice packs: fetched fresh when online, the saved copy is used when offline.
  * Bump VERSION if you ever want to force every phone to drop its old copy.
  */
-const VERSION = 'family-language-v15';
+const VERSION = 'family-language-v16';
 const SHELL = [
   './', 'index.html', 'lessons.html', 'forms.html', 'flashcards.html', 'quiz.html', 'glosser.html', 'builder.html', 'phrasebook.html', 'reader.html', 'games.html',
-  'core.js', 'core.css', 'phrases.js', 'sentences.js', 'stories.js', 'lessons.js', 'pictures.js', 'audio.js', 'sync.js',
+  'core.js', 'core.css', 'phrases.js', 'sentences.js', 'stories.js', 'lessons.js', 'changelog.js', 'pictures.js', 'audio.js', 'sync.js',
   'progress.html', 'insights.html', 'settings.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png',
   'wordlist.txt', 'sentences.txt', 'lessons.txt', 'pictures.json', 'audio.json',
 ];
