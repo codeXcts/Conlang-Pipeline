@@ -270,3 +270,167 @@ kids: wi, hifoka tsa. = Yes, (I) washed them.
 kids: mirošta! = Look!
 kids: ētošta! = Wait!
 kids: mağiši hi tju. = We'll eat soon.
+
+## Week 3 · Two verbs and odd verbs
+goal: Say what you can, want, have to, should, are about to and used to do, then use the few odd verbs.
+can: say what you can, want to and have to do (šar, vam, pafi)
+can: say what you should do (pafikaši) and what you're about to do (vo)
+can: say what you used to do (dolka) and let or make someone do something (flë, mos)
+can: use the odd past forms: zla (went) and e (was)
+can: use the odd forms of mos, dos and gus (mōka, dōka, gūka)
+can: say "sit down!" and "pick it!" (tsošta, kušta)
+pdf: Week03-Two-verbs-and-odd-verbs.pdf
+
+### Lesson 1 · Can, want, have to, should (Mon)
+words: šar, vam, pafi, maği, lëdel, dur, vo, blo, lučo, dze
+šar dze tsa to! = You can do it!
+vam maği. = (I) want to eat.
+pafi vo. = (I) have to go.
+pafikaši lučo tsa. = (You) should try it.
+vam lëdel ūfo. = (I) want to drink water.
+pafi dur. = (I) have to sleep.
+šar blo sa. = I can play.
+nie vam maği. = (I) don't want to eat.
+ğa vam maği to? = Do you want to eat?
+vam maği baši. = Dad wants to eat.
+vamka maği. = (I) wanted to eat.
+pafika vo. = (I) had to go.
+pafiši vo. = (I) will have to go.
+pafikaši vo. = (I) should go.
+maği pųwan sa. = I eat bread.
+vam maği pųwan sa. = I want to eat bread.
+ğa vam maği? = Do (you) want to eat?
+ex: A · Read, then write the English.
+q: vam lëdel ūfo. | (I) want to drink water.
+q: pafi dur. | (I) have to sleep.
+q: šar blo sa. | I can play.
+q: nie vam maği. | (I) don't want to eat.
+q: pafikaši lučo tsa. | (You) should try it.
+q: vam maği baši. | Dad wants to eat.
+ex: B · Make each one past. [edit]
+q: vam maği. | vamka maği.
+q: pafi vo. | pafika vo.
+q: pafi dur. | pafika dur.
+q: vam lëdel ūfo. | vamka lëdel ūfo.
+ex: C · Write in the language.
+q: (I) want to eat. | vam maği.
+q: (I) have to go. | pafi vo.
+q: You can do it! | šar dze tsa to!
+q: (I) don't want to sleep. | nie vam dur.
+q: Do you want to drink water? | ğa vam lëdel ūfo to?
+q: Dad has to go. | pafi vo baši.
+ex: D · Put the words in order. [order]
+q: Dad wants to eat: baši · vam · maği | vam maği baši
+q: (You) should try it: tsa · lučo · pafikaši | pafikaši lučo tsa
+q: I can play: sa · blo · šar | šar blo sa
+ex: E · Read each line aloud twice. [say]
+q: vam maği.
+q: pafi vo.
+q: šar dze tsa to!
+
+### Lesson 2 · About to, used to, make and let (Wed)
+words: vo, mos, flë, fube, fegu, dzom, pa, dur, blo
+vo maği hi. = We're about to eat.
+vo dur. = (I'm) about to sleep.
+dolka maği fegu. = (I) used to eat meat.
+dolka blo. = (I) used to play.
+flëšta dur fube! = Let the child sleep!
+flëši dur fube. = (I'll) let the child sleep.
+mōšta dur fube! = Make the child sleep!
+šta vo hi. = Let's go.
+vo pa dzom. = (I) go home.
+maği hi. = We eat.
+šta maği hi. = Let's eat.
+maği fegu. = (I) eat meat.
+dur fube. = The child sleeps.
+ex: A · Read, then write the English.
+q: vo maği hi. | We're about to eat.
+q: dolka blo. | (I) used to play.
+q: flëšta dur fube! | Let the child sleep!
+q: vo dur. | (I'm) about to sleep.
+q: dolka maği fegu. | (I) used to eat meat.
+q: mōšta dur fube! | Make the child sleep!
+ex: B · Which helper? vo, dolka or flë. [pick: vo, dolka, flë]
+q: (I'm) about to eat. ___ maği | vo
+q: (I) used to play. ___ blo | dolka
+q: (I) used to eat meat. ___ maği fegu | dolka
+ex: C · Write in the language.
+q: We're about to eat. | vo maği hi.
+q: (I) used to eat meat. | dolka maği fegu.
+q: Let's go. | šta vo hi.
+q: Let the child sleep! | flëšta dur fube!
+q: (I) go home. | vo pa dzom.
+q: Make the child sleep! | mōšta dur fube!
+ex: D · Put the words in order. [order]
+q: We're about to eat: hi · maği · vo | vo maği hi
+q: (I) used to eat meat: fegu · dolka · maği | dolka maği fegu
+q: Let the child sleep!: fube · dur · flëšta | flëšta dur fube
+ex: E · Read each line aloud twice. [say]
+q: vo maği hi.
+q: dolka maği fegu.
+q: flëšta dur fube!
+
+### Lesson 3 · The odd verbs (Fri)
+words: zla, e, a, an, mos, dos, gus, nano, kuwiču, tsos, kus, clus, žlëš, dzom
+zla pa dzom. = (I) went home.
+zla ro. = We went.
+e baši an dzom. = Dad was at home.
+gus nano fube. = (I) have two children.
+gūka kuwiču. = (I) had the key.
+mōka tsa baši. = Dad made it.
+mōši tsa sa. = I'll make it.
+tsošta! = Sit down!
+kušta! = Pick it!
+zlaši hi. = We would go.
+vo pa dzom. = (I) go home.
+a baši an dzom. = Dad is at home.
+mos tsa baši. = Dad makes it.
+Šta vo hi. = Let's go.
+Nie vam vo. Vam blo. = (I) don't want to go. (I) want to play.
+Pafi vo. = (We) have to go.
+Hūtsu! Vo maği sa. = Not yet! I'm about to eat.
+Ğa uce mağika to? = Have you already eaten?
+Wi, mağika. = Yes, (I) ate.
+Tsošta! Pafi hifo ze cimu to. = Sit down! You have to wash (your) hands.
+Hem! = OK!
+ex: A · Read, then write the English.
+q: zla pa dzom. | (I) went home.
+q: e baši an dzom. | Dad was at home.
+q: gūka kuwiču. | (I) had the key.
+q: mōka tsa baši. | Dad made it.
+q: tsošta! | Sit down!
+q: zlaši hi. | We would go.
+ex: B · Make each one past. [edit]
+q: vo pa dzom. | zla pa dzom.
+q: gus nano fube. | gūka nano fube.
+q: mos tsa baši. | mōka tsa baši.
+q: a baši an dzom. | e baši an dzom.
+ex: C · Make each one a command. [edit]
+q: tsos | tsošta
+q: kus | kušta
+q: mos | mōšta
+q: dos | dōšta
+ex: D · Make each one future. [edit]
+q: mos tsa sa. | mōši tsa sa.
+q: gus kuwiču. | gūši kuwiču.
+q: tsos. | tsoši.
+ex: E · Write in the language.
+q: (I) went home. | zla pa dzom.
+q: Dad was at home. | e baši an dzom.
+q: (I) have two children. | gus nano fube.
+q: Sit down! | tsošta!
+q: We would go. | zlaši hi.
+q: Dad made it. | mōka tsa baši.
+ex: F · Put the words in order. [order]
+q: Dad was at home: dzom · baši · an · e | e baši an dzom
+q: (I) had the key: kuwiču · gūka | gūka kuwiču
+ex: G · Read each line aloud twice. [say]
+q: zla pa dzom.
+q: gūka kuwiču.
+q: tsošta!
+
+kids: šar dze tsa to! = You can do it!
+kids: šta vo hi. = Let's go.
+kids: tsošta! = Sit down!
+kids: flëšta dur fube! = Let the child sleep!
+kids: ğa vam maği? = Do (you) want to eat?
