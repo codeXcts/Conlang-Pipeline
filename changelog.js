@@ -2,8 +2,13 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-11-30', version: 'v21',
+    day: '2026-11-30', version: 'v22',
     groups: [
+      ['🔑 Grown-up lock', [
+        'Settings → 🔑 Secret answer: type your secret number in the times-table box to unlock every grown-up page until the app is closed. It syncs to every family phone.',
+        '☰ More → 🔒 Lock grown-up pages locks it again early.',
+        'Fixed: on kids-only devices the 🔒 Grown-ups tab and "Back to kids mode" now work.',
+      ]],
       ['🔄 Sync', [
         'Settings → Sync: a 🗑️ button removes an old device (like a deleted Home Screen app). Its practice history moves onto this device first, so streaks stay the same.',
       ]],

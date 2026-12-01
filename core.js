@@ -427,11 +427,19 @@
     const h = here();
     m.innerHTML = `<div class="panel"><div class="row"><b class="grow" style="font-size:17px">☰ More</b><button class="chip" data-close>✕</button></div>
       ${MORE.map(([g, xs]) => `<div class="mg">${g}</div><div class="mt">${xs.map(([f, ic, l]) => `<a href="${f}" class="${f === h ? 'on' : ''}"><span class="ic">${ic}</span>${l}</a>`).join('')}</div>`).join('')}
-      ${kidsMode() ? '<div class="mg">Kids mode</div><div class="mt"><a href="#" data-relock><span class="ic">🔒</span>Back to kids mode</a></div>' : ''}
+      ${kidsMode() || gateOpen() ? `<div class="mg">Lock</div><div class="mt"><a href="#" data-relock><span class="ic">🔒</span>${kidsMode() ? 'Back to kids mode' : 'Lock grown-up pages'}</a></div>` : ''}
       <div class="muted" style="text-align:center; margin-top:10px">Family Words · ${esc(VERSION)} · <a href="settings.html#whatsnew">📝 What's new</a></div></div>`;
     m.classList.add('open');
   }
   document.addEventListener('click', e => { if (e.target.closest('[data-more]')) { e.preventDefault(); moreSheet(); } });
+  // kids-only devices: 🔒 Grown-ups unlocks everything for 15 minutes; 🔒 Back to kids mode / Lock ends it (and the secret answer's unlock)
+  document.addEventListener('click', async e => {
+    if (e.target.closest('[data-grownup]')) { e.preventDefault();
+      if (await grownUp('Grown-ups')) { if (!gateOpen()) sessionStorage.setItem(KM_UNTIL, Date.now() + GROWN_MIN * 60000); location.href = 'home.html'; } }
+    else if (e.target.closest('[data-relock]')) { e.preventDefault();
+      for (const k of [GATE_OPEN, KM_UNTIL, 'wl.grownup.unlocked']) sessionStorage.removeItem(k); toast('🔒 Locked');
+      location.href = kidsMode() ? 'games.html' : location.href; }
+  });
   // hide the bar while typing so it doesn't sit on top of the keyboard
   document.addEventListener('focusin', e => { if (e.target.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea')) document.body.classList.add('kb'); });
   document.addEventListener('focusout', () => document.body.classList.remove('kb'));
@@ -812,7 +820,16 @@
   }
 
   // Grown-up check: a quick sum kids can't easily do. Resolves true/false.
+  // 🔑 secret answer: typed into the times-table box, it unlocks every grown-up page until the app is closed.
+  // Only a hash is kept (synced to the family, so one answer works on every phone). sessionStorage ends when the app is closed.
+  const SECRET = 'wl.gate.secret', GATE_OPEN = 'wl.gate.open';
+  const gateOpen = () => sessionStorage.getItem(GATE_OPEN) === '1';
+  async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('family-words|' + s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  const hasSecret = () => !!store.get(SECRET, null)?.h;
+  async function setSecret(code) { store.set(SECRET, code ? { h: await sha(String(code).trim()), t: Date.now() } : { h: null, t: Date.now() }); }
+  async function isSecret(v) { const s = store.get(SECRET, null); return !!(s?.h && v && await sha(String(v).trim()) === s.h); }
   function grownUp(why = 'Grown-ups only') {
+    if (gateOpen()) return Promise.resolve(true);
     return new Promise(res => {
       const a = 4 + Math.floor(Math.random() * 6), b = 3 + Math.floor(Math.random() * 7);
       const d = document.createElement('dialog');
@@ -824,7 +841,10 @@
       const inp = $('input', d);
       const end = ok => { d.close(); d.remove(); res(ok); };
       $('[data-x]', d).onclick = () => end(false);
-      $('[data-go]', d).onclick = () => { if (+inp.value === a * b) end(true); else { inp.value = ''; inp.placeholder = 'Not quite, try again'; inp.focus(); } };
+      $('[data-go]', d).onclick = async () => {
+        if (+inp.value === a * b) return end(true);
+        if (await isSecret(inp.value)) { sessionStorage.setItem(GATE_OPEN, '1'); if (kidsMode()) sessionStorage.setItem(KM_UNTIL, 9e15); toast('🔓 Unlocked until you close the app'); return end(true); }
+        inp.value = ''; inp.placeholder = 'Not quite, try again'; inp.focus(); };
       inp.onkeydown = e => { if (e.key === 'Enter') $('[data-go]', d).click(); };
       d.addEventListener('cancel', () => res(false));
       d.showModal(); inp.focus();
@@ -1017,13 +1037,13 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v21 · 2026-11-30';
+  const VERSION = 'v22 · 2026-11-30';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
     parseWordList, setWords, words, defined, find, get lib() { return lib; },
     stars, toggleStar, RULES, analyze, glossOf, rootEntry, shortMeaning, build, variantFor,
-    toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp, askWho, claimName, familyNames,
+    toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp, hasSecret, setSecret, gateOpen, askWho, claimName, familyNames,
     recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
     wordResult, wordStats, drillResult, drillStats,
     people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,

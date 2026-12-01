@@ -52,6 +52,7 @@
       <section id="people"><h2>👥 People</h2><div class="card" id="peopleCard"></div></section>
       <section id="kids"><h2>🎈 Kids' players</h2><div class="card" id="kidsCard"></div></section>
       ${window.LESSONS ? '<section id="lessons"><h2>📘 Lessons</h2><div class="card" id="lessonCard"></div></section>' : ''}
+      <section id="secret"><h2>🔑 Secret answer</h2><div class="card" id="secretCard"></div></section>
       <section id="sync"><h2>🔄 Family sync</h2><div class="card" id="syncCard"></div></section>
       <section id="backup"><h2>💾 Backup &amp; combine devices</h2><div class="card">
         <p style="margin-top:0">One file with everything on this device: progress, streaks, practice piles, stickers, settings, the word list, and optionally pictures and voices.</p>
@@ -65,7 +66,7 @@
       <section id="app-info"><h2>ℹ️ App</h2><div class="card" id="appCard"></div></section>
       <section id="whatsnew"><h2>📝 What's new</h2><div id="newCard"></div></section>`;
     if (!window.__avl) { window.__avl = 1; document.addEventListener('wl:avatar', () => { drawPeople(); drawKids(); }); }
-    drawPeople(); drawKids(); drawSync(); bindBackup(); drawMedia(); drawWords(); drawApp(); drawNew();
+    drawPeople(); drawKids(); drawSecret(); drawSync(); bindBackup(); drawMedia(); drawWords(); drawApp(); drawNew();
     if (window.LESSONS && window.drawLessonSettings) window.drawLessonSettings($('#lessonCard'));
     if (location.hash) setTimeout(() => document.querySelector(location.hash)?.scrollIntoView(), 50);
   }
@@ -142,6 +143,18 @@
   }
 
   // ---------- family sync ----------
+  function drawSecret() {
+    const el = $('#secretCard'); if (!el) return;
+    const on = WL.hasSecret();
+    el.innerHTML = `<p style="margin-top:0">Type it instead of the times-table answer to unlock every grown-up page until the app is closed.${window.SYNC && SYNC.on() ? ' It syncs, so it works on every family phone.' : ''}</p>
+      <div class="row"><input id="secIn" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="${on ? 'New number (3+ digits)' : 'A number, 3+ digits'}" class="grow" autocomplete="off">
+        <button class="primary" id="secSet">${on ? 'Change' : 'Set'}</button>${on ? '<button id="secDel">Remove</button>' : ''}</div>
+      <div class="muted" style="font-size:13px; margin-top:6px">${on ? '✅ A secret answer is set.' : 'Not set.'}${WL.gateOpen() ? ' 🔓 Unlocked now; lock again from ☰ More.' : ''}</div>`;
+    $('#secSet').onclick = async () => { const v = $('#secIn').value.trim();
+      if (!/^\d{3,}$/.test(v)) { toast('Use a number with at least 3 digits'); return; }
+      await WL.setSecret(v); toast('🔑 Secret answer saved'); drawSecret(); };
+    if ($('#secDel')) $('#secDel').onclick = async () => { if (!confirm('Remove the secret answer?')) return; await WL.setSecret(null); toast('Removed'); drawSecret(); };
+  }
   function drawSync(editing) {
     const el = $('#syncCard'); if (!el || !window.SYNC) return;
     const c = SYNC.cfg(), st = SYNC.status();
