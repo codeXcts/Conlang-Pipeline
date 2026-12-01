@@ -2,6 +2,14 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-01', version: 'v25',
+    groups: [
+      ['✏️ Spelling', [
+        'Early morning is now mūči (was mūci): goodnight is anmūči and quiet-time is mūčina, in the phrases and the built-in lessons. The word list update brings it everywhere else.',
+      ]],
+    ],
+  },
+  {
     day: '2026-11-30', version: 'v24',
     groups: [
       ['📖 Read', [

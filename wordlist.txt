@@ -320,11 +320,12 @@ w4523 | kāk /kāk/ | Noun | helmet
 w4532 | aloę /alo/ | interjection | hello (on the phone)
 w4563 | ale /ale/ | interjection | come on!
 w4725 | šta /ʃta/ | ending | command ending; let's (at sentence start)
+w4825 | sen /sen/ | Noun | stage (a platform to perform on)
 w0006 | žlum /ʒlum/ | Verb | agree
 w0007 | olër /oləʁ/ | Number | eleven
 w0012 | lofa /lofa/ | noun (family) | husband
 w0017 | rjas /ʁjas/ | Adjective | different
-w0023 | mūci /mūθi/ | Noun | early morning (time spent apart)
+w0023 | mūči /mūtʃi/ | Noun | early morning (time spent apart)
 w0030 | žlas /ʒlas/ | Noun | nightmare
 w0048 | miro /miʁo/ | Verb | see
 w0051 | vova /vova/ | noun (family) | uncle
@@ -709,7 +710,7 @@ w3212 | sine /sine/ | Verb | sign (one's name)
 w3221 | mone /mone/ | Noun | change (coins back)
 w3222 | kont /kont/ | Noun | account (bank)
 w3241 | stad /stad/ | Noun | stadium
-w3249 | lang /lanɡ/ | Noun | language (in general)
+w3249 | lang /lanɡ/ | Noun | language (formal, outside)
 w3253 | imaž /imaʒ/ | Noun | image
 w3275 | viza /viza/ | Noun | visa
 w3278 | pake /pake/ | Noun | package
@@ -828,6 +829,14 @@ w4558 | fren /fʁen/ | Noun | brake
 w4562 | flut /flut/ | Noun | flute
 w4564 | kilo /kilo/ | Noun | kilo (weight)
 w4759 | žuna /ʒuna/ | Adjective | juicy
+w4829 | staž /staʒ/ | Noun | internship, apprenticeship
+w4830 | afer /afeʁ/ | Noun | business (a small firm you run)
+w4838 | mond /mond/ | Noun | world
+w4839 | luks /luks/ | Adjective | fancy, luxurious
+w4841 | abon /abon/ | interjection | oh, I see
+w4844 | nisa /nisa/ | proper noun | Nice (the city)
+w4845 | gras /ɡʁas/ | proper noun | Grasse (the perfume town)
+w4850 | klip /klip/ | Noun | clip (short piece of audio or video)
 w0001 | wišul /wiʃul/ | Noun | snow
 w0002 | romis /ʁomis/ | Adjective | cheerful
 w0020 | kalra /kalʁa/ | question word | why
@@ -959,7 +968,7 @@ w0848 | tsoltsu /tsoltsu/ | Verb | save (keep)
 w0857 | haodo /çaodo/ | Adjective | wise
 w0861 | fēžųwo /fēʒwo/ | Noun | cloud
 w0862 | amnar /amnaʁ/ | Adjective | honest
-w0864 | jotsom /jotsom/ | Noun | Jotsom (what the family calls its own language)
+w0864 | jotsom /jotsom/ | Noun | language
 w0874 | wenur /wenuʁ/ | Noun | chair
 w0875 | frūtsu /fʁūtsu/ | Adjective | delicious
 w0876 | lëdel /lədel/ | Verb | drink
@@ -1551,6 +1560,16 @@ w4769 | ohana /oçana/ | Adjective | open (not closed)
 w4771 | lųjana /ljana/ | Adjective | cuddly
 w4773 | sënon /sənon/ | Adjective | useful
 w4801 | amula /amula/ | Noun | love (the feeling)
+w4824 | fëral /fəʁal/ | Noun | show, performance (something put on for an audience)
+w4826 | ulven /ulven/ | Verb | skip, miss (an event you could have come to)
+w4827 | amuli /amuli/ | Noun | girlfriend, boyfriend, sweetheart (a partner you aren't married to)
+w4833 | trete /tʁete/ | Verb | process, treat (raw material)
+w4834 | surtu /suʁtu/ | Adverb | mostly, mainly
+w4842 | omųwen /omwen/ | Adverb | at least
+w4843 | frans /fʁans/ | proper noun | France (the country)
+w4852 | komsi /komsi/ | conjunction | as if, like (clause joiner)
+w4853 | marše /maʁʃe/ | Verb | work, run (a machine or system)
+w4854 | ileso /ileso/ | Noun | gap (the space between two things)
 w0021 | tulčer /tultʃeʁ/ | Noun | wolf
 w0036 | prunda /pʁunda/ | Noun | sack
 w0052 | guwewa /ɡuwewa/ | Noun | life
@@ -2018,7 +2037,7 @@ w4679 | colobe /θolobe/ | Noun | mound
 w4685 | pawadzu /pawadzu/ | Adverb | seaward, downslope (toward the sea)
 w4686 | pacolo /paθolo/ | Adverb | ridgeward, upslope (toward the hill)
 w4696 | jōvali /jōvali/ | Noun | household member (someone who shares your pause)
-w4700 | mūcina /mūθina/ | Adjective | on-your-own, early-morning lonely (feeling)
+w4700 | mūčina /mūtʃina/ | Adjective | on-your-own, quiet, time-for-yourself (early-morning feeling)
 w4701 | jōvana /jōvana/ | Adjective | warm, everyone-is-here (feeling)
 w4702 | ofrana /ofʁana/ | Adjective | winding down, evening-calm (feeling)
 w4704 | čavina /tʃavina/ | Adjective | lemon-colored (pale yellow-green)
@@ -2048,12 +2067,18 @@ w4793 | kabobe /kabobe/ | Noun | puppy
 w4794 | minube /minube/ | Noun | kitten
 w4795 | sëbube /səbube/ | Noun | piglet
 w4797 | rawube /ʁawube/ | Noun | foal
-w4800 | mağila /madʒila/ | Noun | meal
+w4800 | mağila /madʒila/ | Noun | meal, food
 w4810 | ërroği /əʁʁodʒi/ | Noun | bedtime
 w4816 | žučavi /ʒutʃavi/ | Noun | lemon juice
 w4817 | žuzeču /ʒuzetʃu/ | Noun | orange juice
 w4822 | miroto /miʁoto/ | interjection | good morning (first greeting of the day)
-w4823 | anmūci /anmūθi/ | interjection | goodnight
+w4823 | anmūči /anmūtʃi/ | interjection | goodnight
+w4831 | adapte /adapte/ | Verb | adjust, get used to
+w4832 | pasjon /pasjon/ | Noun | passion, hobby (something you love doing)
+w4840 | sanble /sanble/ | Verb | seem, sound like
+w4849 | direkt /diʁekt/ | Adverb | live (broadcast, as it happens)
+w4851 | podkāt /podkāt/ | Noun | podcast
+w4855 | vowula /vowula/ | Noun | space, room (free room for things)
 w0005 | monfumo /monfumo/ | proper noun | the town's name (the ridge)
 w0341 | tijente /tijente/ | interjection | hello, hi
 w0418 | duwesro /duwesʁo/ | Noun | forest
@@ -2242,6 +2267,10 @@ w4796 | mëltsabe /məltsabe/ | Noun | duckling
 w4798 | šërgobe /ʃəʁɡobe/ | Noun | fawn
 w4799 | kabrabe /kabʁabe/ | Noun | kid (young goat)
 w4812 | zrëwadzu /zʁəwadzu/ | Noun | seaweed
+w4835 | antrëpo /antʁəpo/ | Noun | warehouse
+w4836 | materjo /mateʁjo/ | Noun | materials (raw or packaging)
+w4837 | varjete /vaʁjete/ | Noun | variety, cultivar (of a crop)
+w4846 | rivjera /ʁivjeʁa/ | proper noun | the French Riviera, Côte d'Azur
 w2123 | dulorğëmį /duloʁdʒəm/ | Noun | toad
 w2161 | vohižųwus /voçiʒwus/ | Noun | radish
 w2342 | žųwasulžiç /ʒwasulʒi/ | Noun | raisin
@@ -2349,6 +2378,7 @@ w4815 | holuliva /çoluliva/ | Noun | olive oil
 w4819 | blerčavi /bleʁtʃavi/ | Noun | lemon tree
 w4820 | blerfiga /bleʁfiɡa/ | Noun | fig tree
 w4821 | blerzeču /bleʁzetʃu/ | Noun | orange tree
+w4848 | mëšolūfo /məʃolūfo/ | Noun | reflection (in water or a mirror)
 w2087 | horblūhomç /çoʁblūçom/ | Noun | gravel
 w2240 | vrolųječus /vʁoljetʃus/ | Noun | curse
 w2476 | krevolbas /kʁevolbas/ | Noun | grudge
@@ -2398,6 +2428,8 @@ w4806 | culiscomi /θulisθomi/ | Noun | eyelid
 w4809 | wonğirdzin /wondʒiʁdzin/ | Noun | firewood
 w4814 | forullase /foʁullase/ | Noun | skull
 w4818 | bleruliva /bleʁuliva/ | Noun | olive tree
+w4828 | tadilofra /tadilofʁa/ | Noun | night shift (evening-night work)
+w4847 | lilšeludu /lilʃeludu/ | Noun | sign (omen, a good or bad sign)
 w2333 | trirhunįtol /tʁiʁçuntol/ | Noun | neighborhood
 w3153 | guvernëman /ɡuveʁnəman/ | Noun | government
 w3186 | supermarše /supeʁmaʁʃe/ | Noun | supermarket

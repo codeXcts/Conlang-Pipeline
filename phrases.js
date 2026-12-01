@@ -10,7 +10,7 @@
 | # | Phrase | Word by word | Meaning |
 |---|---|---|---|
 | 1 | amu to | love you | (I) love you |
-| 2 | anmūci (an-MŪ-ci) | at early-morning | Goodnight. [Locked] fused from *an mūci*, short for *miroši to an mūci* |
+| 2 | anmūči (an-MŪ-či) | at early-morning | Goodnight. [Locked] fused from *an mūči*, short for *miroši to an mūči* |
 | 3 | duršta ğal! | sleep-CMD well | Sleep well! |
 | 4 | kofešta sa! | hug-CMD me | Hug me! (little hug: *kofebe*) |
 | 5 | mwašta sa! | kiss-CMD me | Kiss me! (kiss = *mwa*, was *mja*; Chilly, 2026-11-16; little kiss: *mwabe*) |
@@ -75,7 +75,7 @@
 2. *Wonšešta jōva tse ro!* = Share the pause with us! (said to someone eating alone; lore §5).
 3. *a jōvali to* = you're one of us at the pause. **Close friends only** (Lore, 2026-11-17); family stays blood and in-laws only. **For a casual guest** (Chilly, 2026-11-17): *Unur! Ğa pelda?* = welcome! hungry?
 4. *Nie jōžešta!* = Don't eat alone! (a scold; *jōže* = eat the pause meal alone, "a crime"). Lore: still fits. Never scold for skipping the meal, only for eating alone.
-5. *mūci sa* = (I'm) taking my quiet time → leave me be, happily. *mūci* is used as a verb (noun → verb, no marker). *sa* may drop when clear. Replaces *a d'an mūci* (Chilly, 2026-11-17: early morning is good alone time, not sad; Lore).
+5. *mūči sa* = (I'm) taking my quiet time → leave me be, happily. *mūči* is used as a verb (noun → verb, no marker). *sa* may drop when clear. Replaces *a d'an mūči* (Chilly, 2026-11-17: early morning is good alone time, not sad; Lore).
 6. *Miroto, miroto?* = a tease for forgetting you already greeted someone.
 7. [Draft] *a čāmi ža* = he's the odd one out → the special one (lore §6). Lore: stays special, with a tone-dependent edge (warm = "one of a kind", cold = a jab); Chilly is still unsure. *trahi* = a pair plus one.
 8. *Ētošta ze uliva.* = Wait for the olives → be patient, good things take time.

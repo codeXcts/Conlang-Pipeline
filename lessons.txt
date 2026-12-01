@@ -20,7 +20,7 @@
 goal: Read any word aloud, greet everyone at the right time of day, and say short "verb first" sentences at the pause meal.
 can: read every letter, including š ž č ğ j c h r ë, and the silent ų in pųwan
 can: put the stress in the right place on any word
-can: greet each person the right way: miroto the first time, tijente after that, adzer, anmūci
+can: greet each person the right way: miroto the first time, tijente after that, adzer, anmūči
 can: say what someone eats, drinks, likes or sees: maği pųwan, lëdel ūfo baši
 can: use klubi, tēne to, rišen, wi, nie and hem! at the table
 pdf: Week01-Hello-at-the-pause.pdf
@@ -32,7 +32,7 @@ tijente = hello (any later time)
 adzer = goodbye
 miroši to an jōva = see you at the pause
 a to nëtsu! = welcome home ("you're here!")
-anmūci = goodnight
+anmūči = goodnight
 nōvinši ğal = sweet dreams
 
 ex: A · Read aloud, then write where the stress falls. [say case]
@@ -56,7 +56,7 @@ q: You walk into the kitchen and see Chilly for the first time today. | miroto
 q: You see him again at noon. | tijente
 q: Someone leaves the house. | adzer
 q: Someone comes home. | a to nëtsu!
-q: You tuck the 6-year-old into bed. (two things) | anmūci and nōvinši ğal
+q: You tuck the 6-year-old into bed. (two things) | anmūči and nōvinši ğal
 q: You'll see someone at the midday pause. | miroši to an jōva
 
 ### Lesson 2 · The verb comes first (Wed)
@@ -132,7 +132,7 @@ q: (I) eat with the children. | maği tse l'abu
 
 kids: miroto = good morning (the first time you see someone that day)
 kids: tijente = hello (any later time)
-kids: anmūci = goodnight
+kids: anmūči = goodnight
 kids: nōvinši ğal = sweet dreams
 kids: klubi = please
 kids: tēne to = thank you
