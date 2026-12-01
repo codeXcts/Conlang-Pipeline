@@ -15,6 +15,7 @@
 <style>
   .line { padding: 10px 6px; border-bottom: 1px solid var(--line); border-radius: 8px; transition: background .2s; }
   .line.playing { background: var(--accent-soft); }
+  .line.next { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
   .jo { font-size: 20px; line-height: 1.6; }
   .who { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .4px; }
   .tw { cursor: pointer; border-radius: 4px; padding: 0 1px; }
@@ -145,7 +146,18 @@
     }
   });
   // a new recording on this page refreshes the Play all count
-  document.addEventListener('wl:audio', () => { if (open != null && !playing) { const b = $('#playAll'); if (!b) read(open); else b.textContent = `▶ Play all (${recorded(all()[open])})`; } });
+  document.addEventListener('wl:audio', e => {
+    if (open == null || playing) return;
+    const b = $('#playAll'); if (!b) read(open); else b.textContent = `▶ Play all (${recorded(all()[open])})`;
+    // recording a story: after each line is saved, bring the next line up, ready for 🎙
+    if (!recMode) return;
+    const t = all()[open], n = t ? t.lines.findIndex(l => lineKey(l) === e.detail) : -1;
+    if (n < 0 || !window.AUDIO?.has(e.detail)) return;
+    document.querySelectorAll('.line.next').forEach(x => x.classList.remove('next'));
+    const nx = $('#ln' + (n + 1));
+    if (nx) { nx.classList.add('next'); setTimeout(() => nx.scrollIntoView({ block: 'center', behavior: 'smooth' }), 600); }
+    else toast('🎉 Last line recorded');
+  });
   document.addEventListener('wl:words', () => open != null ? read(open) : library());
   if (window.AUDIO) AUDIO.ready.then(() => open == null && library());
   library();

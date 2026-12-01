@@ -2,8 +2,14 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-01', version: 'v25',
+    day: '2026-12-01', version: 'v26',
     groups: [
+      ['🎙 Recording', [
+        'New 🎙 Record words (☰ More → Grown-ups): one word at a time with its meaning and pronunciation. Tap, say it, tap again, and it moves on. This week\'s lesson words first, then all lessons, then every word; it only shows the ones not recorded yet, so you can stop any time.',
+        'Recordings are about a quarter of the size now (clear for speech), and the mic stays ready between words.',
+        'With sync on, recordings are shared with the family automatically, in batches, through the private sync repo. No voice pack to upload. Re-recording a word replaces it everywhere.',
+        '📖 Read: while recording a story, the next line comes up by itself after each one.',
+      ]],
       ['✏️ Spelling', [
         'Early morning is now mūči (was mūci): goodnight is anmūči and quiet-time is mūčina, in the phrases and the built-in lessons. The word list update brings it everywhere else.',
       ]],

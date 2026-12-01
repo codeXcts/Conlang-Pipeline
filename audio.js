@@ -4,7 +4,9 @@
  *
  * Anywhere a page renders <span class="voice" data-vk="KEY" data-rec="1"></span>, this file fills in
  * a 🔊 button (if there's a recording) and, with data-rec, 🎙 record / ✕ delete buttons.
- * Keys: "w:<word id>" for words, "p:<phrase text>" for phrases and sentences.
+ * Keys: "w:<word id>" for words, "p:<phrase text>" for phrases and sentences ("s:…" = lesson-sheet answers).
+ * Family sync (sync.js) shares recordings in batches: wl.audio.meta keeps, per key, when it was last
+ * recorded or deleted and whether this phone has uploaded that change yet. The newest change wins.
  */
 (function () {
   'use strict';
@@ -20,6 +22,11 @@
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   }));
   const clips = {};
+  // ---------- change tracking (for family sync) ----------
+  const META = 'wl.audio.meta';
+  const tracked = key => !String(key).startsWith('s:');
+  let meta = WL.store.get(META, {}) || {};
+  const saveMeta = () => WL.store.set(META, meta);
   const ready = (async () => {
     try {
       const d = await db();
@@ -29,18 +36,41 @@
         r.onerror = () => res();
       });
     } catch {}
+    // recordings made before sync knew about them: upload once (oldest possible time, so any newer one wins)
+    let m = false; for (const k of Object.keys(clips)) if (tracked(k) && !meta[k]) { meta[k] = { t: 1, up: 0 }; m = true; }
+    if (m) saveMeta();
     await loadPack();
     paint();
   })();
-  async function put(key, url) {
+  // remote = it came from another phone (already uploaded, keep its time)
+  async function put(key, url, remote) {
     const d = await db();
     await new Promise((res, rej) => { const t = d.transaction('clips', 'readwrite'); t.objectStore('clips').put(url, key); t.oncomplete = res; t.onerror = () => rej(t.error); });
-    clips[key] = url; changed(key);
+    clips[key] = url;
+    if (tracked(key)) { meta[key] = remote ? { t: remote.t || 1, up: 1 } : { t: Date.now(), up: 0 }; saveMeta(); }
+    changed(key);
   }
-  async function del(key) {
+  async function del(key, remote) {
     const d = await db();
     await new Promise(res => { const t = d.transaction('clips', 'readwrite'); t.objectStore('clips').delete(key); t.oncomplete = res; t.onerror = res; });
-    delete clips[key]; changed(key);
+    delete clips[key];
+    if (tracked(key)) { meta[key] = remote ? { t: remote.t, up: 1, del: 1 } : { t: Date.now(), up: 0, del: 1 }; saveMeta(); }
+    changed(key);
+  }
+  // changes this phone hasn't uploaded yet: [{ key, t, url } or { key, t, del: 1 }]
+  function pending() {
+    return Object.entries(meta).filter(([k, m]) => !m.up && tracked(k) && (m.del || clips[k])).map(([key, m]) => m.del ? { key, t: m.t, del: 1 } : { key, t: m.t, url: clips[key] });
+  }
+  function markUp(items) { for (const it of items) if (meta[it.key] && meta[it.key].t === it.t) meta[it.key].up = 1; saveMeta(); }
+  // recordings from another phone: { key: { t, url } | { t, del: 1 } }; the newest change wins
+  async function apply(batch) {
+    let n = 0;
+    for (const [key, c] of Object.entries(batch || {})) {
+      if (!tracked(key) || !c || (meta[key] && meta[key].t >= c.t)) continue;
+      if (c.del) { if (clips[key]) await del(key, c); else { meta[key] = { t: c.t, up: 1, del: 1 }; saveMeta(); } }
+      else if (/^data:audio\//.test(c.url || '')) { await put(key, c.url, c); n++; }
+    }
+    return n;
   }
   const has = key => !!clips[key];
 
@@ -66,22 +96,37 @@
 
   // ---------- record ----------
   let rec = null;   // { key, mr, chunks, timer, started }
-  async function toggleRecord(key) {
+  // The mic stays open for a short while after a recording, so the next one starts at once
+  // (and the phone doesn't ask for the microphone again) during a recording session.
+  let live = null, liveT = null;
+  const KEEP_MIC = 45000;
+  async function mic() {
+    clearTimeout(liveT);
+    if (live && live.getTracks().every(t => t.readyState === 'live')) return live;
+    live = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    return live;
+  }
+  function releaseMic(now) { clearTimeout(liveT); const go = () => { live?.getTracks().forEach(t => t.stop()); live = null; }; if (now) go(); else liveT = setTimeout(go, KEEP_MIC); }
+  // opts: { onSaved(key), quiet (no toast / no playback) }
+  async function toggleRecord(key, opts = {}) {
     if (rec) { const same = rec.key === key; stop(); if (same) return; }
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { WL.toast('This browser can’t record. Try Chrome or Safari.'); return; }
     let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    try { stream = await mic(); }
     catch { WL.toast('Microphone blocked. Allow it in the browser settings.'); return; }
     const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/aac'].find(t => MediaRecorder.isTypeSupported?.(t)) || '';
-    const mr = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+    // speech only needs a low bit rate: about a quarter of the default size
+    let mr;
+    try { mr = new MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 24000 }); }
+    catch { mr = new MediaRecorder(stream, type ? { mimeType: type } : undefined); }
     const chunks = [];
     mr.ondataavailable = e => e.data.size && chunks.push(e.data);
     mr.onstop = () => {
-      stream.getTracks().forEach(t => t.stop());
+      releaseMic();
       const blob = new Blob(chunks, { type: mr.mimeType || type || 'audio/webm' });
-      if (blob.size < 500) { WL.toast('Too short. Hold on a moment longer.'); paint(); return; }
+      if (blob.size < 300) { WL.toast('Too short. Hold on a moment longer.'); paint(); opts.onShort?.(key); return; }
       const fr = new FileReader();
-      fr.onload = async () => { await put(key, fr.result); WL.toast('Saved 🎙'); play(key); };
+      fr.onload = async () => { await put(key, fr.result); if (!opts.quiet) { WL.toast('Saved 🎙'); play(key); } opts.onSaved?.(key); };
       fr.readAsDataURL(blob);
     };
     rec = { key, mr, started: Date.now() };
@@ -140,7 +185,7 @@
       const r = await fetch('audio.json', { cache: 'no-store' });
       if (!r.ok) return 0;
       const pack = await r.json(); let n = 0;
-      for (const [k, url] of Object.entries(pack)) if (!clips[k] && /^data:audio\//.test(url)) { await put(k, url); n++; }
+      for (const [k, url] of Object.entries(pack)) if (!clips[k] && !meta[k]?.del && /^data:audio\//.test(url)) { await put(k, url, { t: 1 }); n++; }
       return n;
     } catch { return 0; }
   }
@@ -162,5 +207,6 @@
   // play a clip that isn't saved on this phone (e.g. a recording inside a lesson sheet)
   function playURL(url) { try { current && current.pause(); } catch {} current = new Audio(url); return current.play().then(() => true, () => false); }
 
-  window.AUDIO = { ready, has, play, playWait, stopPlaying, keys, toggleRecord, del, html, wordKey, phraseKey, exportPack, importPackDialog, count, paint, get, playURL };
+  const recording = () => rec?.key || null;
+  window.AUDIO = { ready, has, play, playWait, stopPlaying, keys, toggleRecord, stop, recording, releaseMic, del, html, wordKey, phraseKey, exportPack, importPackDialog, count, paint, get, playURL, pending, markUp, apply };
 })();

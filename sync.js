@@ -186,7 +186,7 @@
           lastPushed = fp;
         }
         setStatus({ state: 'ok', at: Date.now(), devices: Object.keys(rem.devices).length + 1, error: '' });
-        await flushOutbox(); badge();
+        await flushOutbox(); badge(); voices();
         document.dispatchEvent(new CustomEvent('wl:synced'));
       } catch (e) {
         setStatus({ state: 'error', error: e.message || 'Sync failed', errAt: Date.now() });
@@ -314,5 +314,49 @@
     return true;
   }
 
-  window.SYNC = { cfg, setCfg, on, test, syncNow, status, devices, device, forget, listDir, readJSON, writeJSON, removeDevice, sendItem, queue, flushOutbox, badge };
+  // ---------- 🔊 voice recordings, shared in batches ----------
+  // Each phone uploads its new recordings (and deletions) as voices/<device id>-<number>.json, about 1.5 MB
+  // at most each. Other phones download only the batch files they haven't seen. The newest recording of a word wins.
+  const VSEEN = 'wl.voices.seen', VSEQ = 'wl.voices.seq', VMAX = 1500000;
+  let voicing = null, vSoon = null;
+  const vstate = { up: 0, down: 0, left: 0 };   // for the recording page's status line
+  function voices() {
+    if (voicing) return voicing;
+    if (!window.AUDIO || !on() || !navigator.onLine) return Promise.resolve();
+    voicing = (async () => {
+      try {
+        await AUDIO.ready;
+        const me = device().id, seen = store.get(VSEEN, {}) || {};
+        // download what the family recorded
+        const files = (await listDir('voices')).filter(f => f.name.endsWith('.json') && !f.name.startsWith(me + '-') && seen[f.path] !== f.sha);
+        let got = 0;
+        for (const f of files) {
+          const d = await readJSON(f.path);
+          if (d?.clips) got += await AUDIO.apply(d.clips);
+          seen[f.path] = f.sha; store.set(VSEEN, seen);
+        }
+        if (got) { vstate.down += got; WL.toast(`🔊 ${got} new recording${got === 1 ? '' : 's'} from the family`); }
+        // upload this phone's new recordings
+        let pend = AUDIO.pending();
+        vstate.left = pend.length; document.dispatchEvent(new CustomEvent('wl:voices'));
+        while (pend.length) {
+          const batch = {}, items = []; let size = 0;
+          for (const it of pend) { const s = (it.url || '').length + 80; if (items.length && size + s > VMAX) break; size += s; items.push(it); batch[it.key] = it.del ? { t: it.t, del: 1 } : { t: it.t, url: it.url }; }
+          const n = (store.get(VSEQ, 0) || 0) + 1;
+          await writeJSON(`voices/${me}-${String(n).padStart(4, '0')}.json`, { app: 'family-language-voices', v: 1, device: me, label: cfg()?.label || device().label, at: Date.now(), clips: batch }, `voices ${n} (${items.length})`);
+          store.set(VSEQ, n); AUDIO.markUp(items);
+          vstate.up += items.length;
+          pend = AUDIO.pending(); vstate.left = pend.length; document.dispatchEvent(new CustomEvent('wl:voices'));
+        }
+      } catch (e) { vstate.error = e.message; }
+      finally { voicing = null; document.dispatchEvent(new CustomEvent('wl:voices')); }
+    })();
+    return voicing;
+  }
+  // after recording, share them a little later (batched, so a session of 50 words is one upload)
+  document.addEventListener('wl:audio', e => { if (!on() || String(e.detail || '').startsWith('s:')) return; clearTimeout(vSoon); vSoon = setTimeout(voices, 30000); });
+  window.addEventListener('pagehide', () => { if (on() && window.AUDIO?.pending().length) voices(); });
+  const voiceState = () => ({ ...vstate, busy: !!voicing });
+
+  window.SYNC = { cfg, setCfg, on, test, syncNow, status, devices, device, forget, listDir, readJSON, writeJSON, removeDevice, sendItem, queue, flushOutbox, badge, voices, voiceState };
 })();

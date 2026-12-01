@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Words">
+<title>Record words</title>
+<link rel="stylesheet" href="core.css">
+<style>
+  .prog { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; margin: 6px 0 4px; }
+  .prog i { display: block; height: 100%; background: var(--good); }
+  .lists { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .lists button { border-radius: 999px; padding: 6px 12px; font-size: 14px; }
+  .lists button[aria-pressed=true] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .wcard { text-align: center; padding: 22px 14px 16px; }
+  .wcard .w { font-size: 40px; font-weight: 700; line-height: 1.15; word-break: break-word; }
+  .wcard .ipa { color: var(--muted); font-size: 17px; margin-top: 4px; }
+  .wcard .m { font-size: 19px; margin-top: 8px; }
+  .wcard .has { font-size: 13px; color: var(--good); margin-top: 6px; min-height: 18px; }
+  .big { display: block; margin: 16px auto 8px; width: 132px; height: 132px; border-radius: 50%; font-size: 52px; border: 4px solid var(--accent);
+    background: var(--accent-soft); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .big.on { background: #c0392b; border-color: #c0392b; color: #fff; animation: vpulse 1s infinite; }
+  .hint { text-align: center; color: var(--muted); font-size: 14px; min-height: 20px; }
+  .nav3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .nav3 button { padding: 12px 4px; font-size: 15px; border-radius: 12px; }
+  .last { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .cloud { font-size: 13px; color: var(--muted); }
+  @keyframes vpulse { 50% { opacity: .65 } }
+</style>
+</head>
+<body>
+<header class="top"><div class="row"><h1 class="grow">🎙 Record words</h1></div></header>
+<main id="app"></main>
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="audio.js"></script>
+<script src="lessons.js"></script>
+<script>
+(() => {
+  const { $, esc, store, toast } = WL;
+  const LIST = 'wl.rec.list', ONLY = 'wl.rec.only';
+  let list = store.get(LIST, 'week'), onlyNew = store.get(ONLY, true) !== false;
+  let order = [], i = 0, last = null, busy = false, pinned = null;   // pinned: a word being redone stays in the list
+  const key = w => AUDIO.wordKey(w);
+
+  // ---------- which words, in what order: this week's lesson words, then all lessons, then everything ----------
+  function lessonWords(weeks) {
+    const by = new Map(WL.defined().map(w => [w.word.normalize('NFC').toLowerCase(), w])), out = [], seen = new Set();
+    for (const wk of weeks) for (const ls of wk.lessons) for (const s of ls.words) {
+      const w = by.get(String(s).normalize('NFC').toLowerCase()); if (w && !seen.has(w.id)) { seen.add(w.id); out.push(w); }
+    }
+    return out;
+  }
+  function build() {
+    const all = WL.defined();
+    let words;
+    if (list === 'week') words = lessonWords(LESSONS.current() ? [LESSONS.current()] : []);
+    else if (list === 'lessons') words = lessonWords(LESSONS.load());
+    else { const first = lessonWords(LESSONS.load()), ids = new Set(first.map(w => w.id)); words = [...first, ...all.filter(w => !ids.has(w.id))]; }
+    order = onlyNew ? words.filter(w => !AUDIO.has(key(w)) || w.id === pinned) : words;
+    i = Math.min(i, Math.max(0, order.length - 1));
+    return words;
+  }
+
+  function render() {
+    if (!WL.words().length) { $('#app').innerHTML = WL.noWordsHTML ? WL.noWordsHTML() : '<div class="empty-state">Load the word list first.</div>'; return; }
+    const words = build(), all = WL.defined(), done = all.filter(w => AUDIO.has(key(w))).length;
+    const inList = words.filter(w => AUDIO.has(key(w))).length, w = order[i];
+    const vs = window.SYNC?.on() ? SYNC.voiceState() : null;
+    $('#app').innerHTML = `
+      <div class="card"><div class="row"><b class="grow">${done.toLocaleString()} of ${all.length.toLocaleString()} words recorded</b></div>
+        <div class="prog"><i style="width:${all.length ? done / all.length * 100 : 0}%"></i></div>
+        <div class="cloud" id="cloud">${cloudLine(vs)}</div>
+        <div class="lists">${[['week', 'This week'], ['lessons', 'All lessons'], ['all', 'All words']].map(([k, l]) => `<button data-list="${k}" aria-pressed="${list === k}">${l}</button>`).join('')}</div>
+        <label class="chk"><input type="checkbox" id="only" ${onlyNew ? 'checked' : ''}> Only words not recorded yet</label>
+        <div class="muted" style="font-size:13px; margin-top:4px">${inList} of ${words.length} in this list recorded${onlyNew ? ` · ${order.length} to go` : ''}</div></div>
+      ${w ? `<div class="card wcard">
+          <div class="w">${esc(w.word)}</div>
+          ${w.ipa ? `<div class="ipa">/${esc(w.ipa)}/${w.pos ? ` · ${esc(w.pos)}` : ''}</div>` : w.pos ? `<div class="ipa">${esc(w.pos)}</div>` : ''}
+          <div class="m">${esc(w.meaning)}</div>
+          <div class="has">${AUDIO.has(key(w)) ? '✓ already recorded (recording again replaces it)' : ''}</div>
+          <button class="big" id="mic" aria-label="Record">🎙</button>
+          <div class="hint" id="hint">Tap, say the word, tap again. It moves on by itself.</div>
+          <div class="nav3"><button id="prev" ${i ? '' : 'disabled'}>⏮ Back</button><button id="play" ${AUDIO.has(key(w)) ? '' : 'disabled'}>🔊 Play</button><button id="skip">Skip ⏭</button></div>
+        </div>`
+        : `<div class="card empty-state"><div style="font-size:40px">🎉</div><p><b>Every word in this list is recorded.</b></p><p class="muted">Pick another list above, or untick “Only words not recorded yet” to redo some.</p></div>`}
+      ${last ? `<div class="card last"><span class="grow">Last: <b>${esc(last.word)}</b></span><button class="chip" id="lastPlay">🔊</button><button class="chip" id="lastRedo">↩️ Redo</button></div>` : ''}
+      <p class="muted">Recordings are saved on this phone right away${window.SYNC?.on() ? ' and shared with the family by sync a little later' : '. Turn on sync in ⚙️ Settings to share them with the family automatically'}. Stories are recorded line by line in 📖 Read (🎙 Record).</p>`;
+    bind();
+  }
+  function cloudLine(vs) {
+    if (!vs) return 'Sync is off: recordings stay on this phone.';
+    if (vs.busy) return `☁️ Sharing… ${vs.left ? `${vs.left} to upload` : ''}`;
+    const left = AUDIO.pending().length;
+    return left ? `☁️ ${left} waiting to be shared (in a moment)` : '☁️ All shared with the family';
+  }
+
+  function bind() {
+    $('#app').querySelectorAll('[data-list]').forEach(b => b.onclick = () => { list = b.dataset.list; store.set(LIST, list); i = 0; render(); });
+    $('#only').onchange = e => { onlyNew = e.target.checked; store.set(ONLY, onlyNew); i = 0; render(); };
+    const w = order[i];
+    if (w) {
+      $('#mic').onclick = () => toggle(w);
+      $('#skip').onclick = () => { if (AUDIO.recording()) AUDIO.stop(); i = Math.min(i + 1, order.length - 1); if (i === order.length - 1 && order[i] === w) toast('That was the last one'); render(); };
+      $('#prev').onclick = () => { if (AUDIO.recording()) AUDIO.stop(); i = Math.max(0, i - 1); render(); };
+      $('#play').onclick = () => AUDIO.play(key(w));
+    }
+    if ($('#lastPlay')) $('#lastPlay').onclick = () => AUDIO.play(key(last));
+    if ($('#lastRedo')) $('#lastRedo').onclick = () => {
+      // put the last word back in front, then record it again
+      pinned = last.id; build();
+      const k = order.findIndex(x => x.id === last.id); if (k >= 0) i = k;
+      const w2 = last; render(); toggle(w2);
+    };
+  }
+  function toggle(w) {
+    if (busy) return;
+    if (AUDIO.recording() === key(w)) { AUDIO.stop(); $('#hint').textContent = 'Saving…'; busy = true; return; }
+    AUDIO.toggleRecord(key(w), {
+      quiet: true,
+      onSaved: () => {
+        busy = false; last = w; pinned = null;
+        // in "only new" mode the word drops out of the list, so the same index is the next word
+        if (!onlyNew) i = Math.min(i + 1, order.length - 1);
+        else { const k = order.findIndex(x => x.id === w.id); if (k >= 0 && k < i) i--; }
+        render();
+      },
+      onShort: () => { busy = false; render(); },
+    });
+    // the mic button shows the recording state
+    const tick = setInterval(() => {
+      const on = AUDIO.recording() === key(w), b = $('#mic');
+      if (!b) return clearInterval(tick);
+      b.classList.toggle('on', on); b.textContent = on ? '⏹' : '🎙';
+      if (on) $('#hint').textContent = 'Recording… tap ⏹ when you’re done (8 s max)';
+      else if (!busy) { clearInterval(tick); }
+    }, 120);
+  }
+
+  document.addEventListener('wl:voices', () => { const c = $('#cloud'); if (c) c.textContent = cloudLine(window.SYNC?.on() ? SYNC.voiceState() : null); });
+  document.addEventListener('wl:words', render);
+  document.addEventListener('wl:lessons', () => { if (!AUDIO.recording()) render(); });
+  window.addEventListener('pagehide', () => AUDIO.releaseMic(true));
+
+  (async () => {
+    if (!await WL.grownUp('Record words')) { location.href = 'home.html'; return; }
+    await AUDIO.ready; render();
+  })();
+})();
+</script>
+</body>
+</html>
