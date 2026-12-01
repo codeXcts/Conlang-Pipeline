@@ -87,7 +87,8 @@
         <div><b>${esc(p)}</b>${p === me ? ' <span class="pos">practising on this device</span>' : ''}</div>
         <div class="acts">${p !== me ? `<button data-use="${i}" title="Practise as ${esc(p)} on this device">Use</button>` : ''}<button data-ren="${i}">✏️</button><button data-del="${i}">🗑️</button></div></div>`).join('')
       + `<div class="row" style="margin-top:10px"><button class="primary" id="whoBtn">👋 Who's using this device?</button><button id="addP">＋ Add person</button></div>
-         <p class="muted" style="margin-bottom:0">People use Cards, Quiz, phrases and listening. Names must match exactly on every device.</p>`;
+         <p class="muted" style="margin-bottom:0">People use Cards, Quiz, phrases and listening. Names must match exactly on every device.</p>${trashHTML()}`;
+    bindTrash($('#peopleCard'));
     const save = p => store.set('wl.cards.people', p);
     $('#peopleCard').querySelectorAll('[data-use]').forEach(b => b.onclick = () => { WL.claimName(ppl[+b.dataset.use]); drawPeople(); toast('Switched'); });
     $('#whoBtn').onclick = () => WL.askWho(true).then(n => n && render());
@@ -99,15 +100,32 @@
       const kids = store.get('wl.kids.players', []); const k = kids.find(x => x.name === old); if (k) { k.name = n; k.t = Date.now(); store.set('wl.kids.players', kids); }
       render();
     });
-    $('#peopleCard').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    $('#peopleCard').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
       const p = ppl[+b.dataset.del];
       if (ppl.length === 1) return toast('Keep at least one person');
-      if (!confirm(`Delete ${p} and all their progress, on every synced device?`)) return;
-      ppl.splice(+b.dataset.del, 1); save(ppl); WL.deletePersonData(p);
+      if (!confirm(`Delete ${p} and all their progress, on every synced device?\n\nYou can bring them back from 🗑️ Recently deleted for 30 days.`)) return;
+      if (!await WL.master(`Delete ${p}`)) return;
+      WL.trashPerson(p); ppl.splice(+b.dataset.del, 1); save(ppl); WL.deletePersonData(p);
       if (WL.me() === p) WL.setMe(ppl[0]);
       render();
     });
     $('#addP').onclick = () => { const n = (prompt('Name:') || '').trim(); if (!n) return; WL.addPerson(n); drawPeople(); };
+  }
+
+  // ---------- 🗑️ recently deleted (people and kids' players, 30 days) ----------
+  function trashHTML() {
+    const t = WL.trashList(); if (!t.length) return '';
+    return `<details style="margin-top:10px"><summary class="muted" style="cursor:pointer">🗑️ Recently deleted (${t.length})</summary>
+      ${t.map(x => `<div class="row" style="padding:6px 0"><span class="grow">${x.kid && !x.learner ? '🎈' : '🧑'} <b>${esc(x.name)}</b> <span class="muted" style="font-size:13px">deleted ${new Date(x.t).toLocaleDateString()}</span></span>
+        <button data-restore="${esc(x.name)}">↩️ Bring back</button></div>`).join('')}
+      <div class="muted" style="font-size:12px">Kept for 30 days after deleting.</div></details>`;
+  }
+  function bindTrash(el) {
+    el.querySelectorAll('[data-restore]').forEach(b => b.onclick = () => {
+      const n = b.dataset.restore;
+      if (WL.people().includes(n) && (store.get('wl.kids.players', []) || []).some(k => k.name === n)) return toast(`${n} is already here`);
+      if (WL.restorePerson(n)) { toast(`↩️ ${n} is back`); if (window.SYNC?.on()) SYNC.syncNow(); render(); }
+    });
   }
 
   // ---------- kids' players ----------
@@ -132,10 +150,11 @@
       if (last === k.name) store.set('wl.kids.me', n);
       k.name = n; save(k);
     });
-    $('#kidsCard').querySelectorAll('[data-clr]').forEach(b => b.onclick = () => { const k = kids[+b.dataset.clr]; if (confirm(`Clear all of ${k.name}'s stickers?`)) { k.stickers = []; save(k); } });
-    $('#kidsCard').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
-      const k = kids[+b.dataset.del]; if (!confirm(`Delete ${k.name} and their stickers?`)) return;
-      kids.splice(+b.dataset.del, 1);
+    $('#kidsCard').querySelectorAll('[data-clr]').forEach(b => b.onclick = async () => { const k = kids[+b.dataset.clr]; if (confirm(`Clear all of ${k.name}'s stickers?`) && await WL.master(`Clear ${k.name}'s stickers`)) { k.stickers = []; save(k); } });
+    $('#kidsCard').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+      const k = kids[+b.dataset.del]; if (!confirm(`Delete ${k.name} and their stickers?\n\nYou can bring them back from 🗑️ Recently deleted (under People) for 30 days.`)) return;
+      if (!await WL.master(`Delete ${k.name}`)) return;
+      WL.trashPerson(k.name); kids.splice(+b.dataset.del, 1);
       if (!WL.people().includes(k.name)) WL.deletePersonData(k.name);
       if (last === k.name) store.set('wl.kids.me', kids[0]?.name || null);
       save();
@@ -146,14 +165,15 @@
   function drawSecret() {
     const el = $('#secretCard'); if (!el) return;
     const on = WL.hasSecret();
-    el.innerHTML = `<p style="margin-top:0">Type it instead of the times-table answer to unlock every grown-up page until the app is closed.${window.SYNC && SYNC.on() ? ' It syncs, so it works on every family phone.' : ''}</p>
+    el.innerHTML = `<p style="margin-top:0">Type it instead of the times-table answer to unlock every grown-up page until the app is closed. Deleting people, players, devices or replacing from a backup always asks for it.${window.SYNC && SYNC.on() ? ' It syncs, so it works on every family phone.' : ''}</p>
       <div class="row"><input id="secIn" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="${on ? 'New number (3+ digits)' : 'A number, 3+ digits'}" class="grow" autocomplete="off">
         <button class="primary" id="secSet">${on ? 'Change' : 'Set'}</button>${on ? '<button id="secDel">Remove</button>' : ''}</div>
       <div class="muted" style="font-size:13px; margin-top:6px">${on ? '✅ A secret answer is set.' : 'Not set.'}${WL.gateOpen() ? ' 🔓 Unlocked now; lock again from ☰ More.' : ''}</div>`;
     $('#secSet').onclick = async () => { const v = $('#secIn').value.trim();
       if (!/^\d{3,}$/.test(v)) { toast('Use a number with at least 3 digits'); return; }
+      if (WL.hasSecret() && !await WL.master('Change the secret answer')) return;
       await WL.setSecret(v); toast('🔑 Secret answer saved'); drawSecret(); };
-    if ($('#secDel')) $('#secDel').onclick = async () => { if (!confirm('Remove the secret answer?')) return; await WL.setSecret(null); toast('Removed'); drawSecret(); };
+    if ($('#secDel')) $('#secDel').onclick = async () => { if (!confirm('Remove the secret answer?') || !await WL.master('Remove the secret answer')) return; await WL.setSecret(null); toast('Removed'); drawSecret(); };
   }
   function drawSync(editing) {
     const el = $('#syncCard'); if (!el || !window.SYNC) return;
@@ -167,6 +187,7 @@
       el.querySelectorAll('[data-rmdev]').forEach(b => b.onclick = async () => {
         const d = SYNC.devices().find(x => x.id === b.dataset.rmdev);
         if (!confirm(`Remove “${d?.label || 'this device'}” from sync?\n\nIts practice history moves onto this device first. If it's still in use, it will add itself back the next time it syncs.`)) return;
+        if (!await WL.master(`Remove ${d?.label || 'device'}`)) return;
         b.disabled = true; b.textContent = '…';
         try { await SYNC.removeDevice(b.dataset.rmdev); toast('Removed 🗑️'); } catch (e) { toast('Couldn’t remove: ' + e.message); }
         drawSync();
@@ -233,7 +254,7 @@
       d.querySelectorAll('[data-m]').forEach(btn => btn.onclick = async () => {
         const mode = btn.dataset.m; d.close(); d.remove();
         if (!mode) return;
-        if (mode === 'replace' && !confirm('Replace everything on this device with the backup?')) return;
+        if (mode === 'replace' && (!confirm('Replace everything on this device with the backup?') || !await WL.master('Replace this device'))) return;
         try {
           const n = await WL.backupRestore(b, mode);
           toast(`${mode === 'replace' ? 'Replaced' : 'Combined'}${n.pictures ? ` · ${n.pictures} pictures` : ''}${n.voices ? ` · ${n.voices} voices` : ''}`);

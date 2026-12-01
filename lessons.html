@@ -82,7 +82,9 @@
   function sheetState(w, ls) {
     const s = SHEETS.get(WL.me(), w.n, ls.n), n = SHEETS.count(ls);
     if (s.review) { const sc = SHEETS.score(s, ls); return { ic: '✅', t: `Graded: ${sc.ok} of ${sc.n} right` }; }
+    if (s.queued) return { ic: '⏳', t: 'Waiting for signal to send' };
     if (s.sent) return { ic: '📬', t: 'Sent, waiting to be graded' };
+    if (s.redo?.length) return { ic: '🔁', t: `Redo the ${s.redo.length} you missed` };
     if (s.done) return { ic: '☑️', t: 'Done: send it to be checked' };
     if (Object.values(s.ans || {}).some(v => String(v).trim())) return { ic: '✏️', t: 'Started: keep going' };
     const u = SHEETS.unlock(WL.me(), w.n, ls.n); if (!u.open) return { ic: '🔒', t: u.why, locked: true };
@@ -94,8 +96,7 @@
     return `<a class="sheetbtn" href="sheet.html#w${w.n}-l${ls.n}"><span style="font-size:24px">${st.ic}</span><span class="grow"><b>Do the exercises</b><small>${esc(st.t)}</small></span><span>›</span></a>`; };
   async function checkSheets() {
     try { const fresh = await SHEETS.pullReviews(WL.me()); if (fresh.length) { toast(`✅ ${fresh.length === 1 ? 'Your sheet was' : fresh.length + ' sheets were'} graded!`); render(); } } catch {}
-    try { const box = await SHEETS.inbox(); const mine = SHEETS.slug(WL.me()) + '-';
-      const n = (box || []).filter(f => f.isNew && !f.name.startsWith(mine)).length; if (n !== inboxN) { inboxN = n; render(); } } catch {}
+    try { await SYNC.badge(); const n = store.get('wl.sheets.badge', null)?.grade || 0; if (n !== inboxN) { inboxN = n; render(); } } catch {}
   }
 
   function render() {
@@ -136,7 +137,7 @@
           ${ls.phrases.length ? `<h3 class="sub">Read these</h3>${ls.phrases.map(p => `<div class="ph"><div class="jo">${WL.tappable(p.jo)} ${window.AUDIO ? AUDIO.html(AUDIO.phraseKey(p.jo), recMode) : ''}</div><div class="en">${esc(p.en)}</div></div>`).join('')}` : ''}
         </div></details>`).join('')}
       ${w.kids.length ? `<h3 class="sub">With the kids this week</h3><div class="kidsbox">${w.kids.map(p => `<div class="ph"><div class="jo">${WL.tappable(p.jo)} ${window.AUDIO ? AUDIO.html(AUDIO.phraseKey(p.jo), recMode) : ''}</div><div class="en">${esc(p.en)}</div></div>`).join('')}</div>` : ''}
-      <a href="grading.html" class="inboxln" id="inbox">📝 Grading: sent sheets${inboxN ? ` <b class="bad">(${inboxN} new)</b>` : ''}</a>
+      <a href="grading.html" class="inboxln" id="inbox">📝 Grading: sent sheets${inboxN ? ` <b class="bad">(${inboxN} to grade)</b>` : ''}</a>
       <p class="muted">Green border = mastered, yellow = learning. Tap any word for its meaning. ${recMode ? 'Tap 🎙 to record a word or phrase; recordings play everywhere in the app and in 👂 Listen.' : ''}</p>`;
     // open the lesson for today's weekday on the current week
     if (w.n === cur) { const d = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()]; const order = { Mon: 0, Tue: 0, Wed: 1, Thu: 1, Fri: 2, Sat: 2, Sun: 2 }[d];
@@ -159,6 +160,7 @@
   document.addEventListener('wl:lessons', render);
   document.addEventListener('wl:words', render);
   document.addEventListener('wl:synced', render);
+  document.addEventListener('wl:sheets', render);
   render();
   checkSheets();
 })();

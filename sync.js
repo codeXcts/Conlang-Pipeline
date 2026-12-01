@@ -86,7 +86,7 @@
         kid: kids.find(k => k.name === n) || null,
       };
     }
-    return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), shared: { lessons: store.get('wl.lessons.current', null), secret: store.get('wl.gate.secret', null) }, people };
+    return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), shared: { lessons: store.get('wl.lessons.current', null), secret: store.get('wl.gate.secret', null), trash: store.get('wl.trash', null) }, people };
   }
   const fingerprint = s => JSON.stringify({ ...s, updated: 0 });
 
@@ -108,6 +108,10 @@
     if (theirL && (!myL || (theirL.t || 0) > (myL.t || 0))) store.set('wl.lessons.current', theirL);
     const theirS = d.shared?.secret, myS = store.get('wl.gate.secret', null);
     if (theirS && (!myS || (theirS.t || 0) > (myS.t || 0))) store.set('wl.gate.secret', theirS);
+    // 🗑️ recently deleted: the newest delete or bring-back of each name wins
+    if (d.shared?.trash) { const mine = store.get('wl.trash', {}) || {}, last = e => Math.max(e?.t || 0, e?.restored || 0); let ch = false;
+      for (const [n, e] of Object.entries(d.shared.trash)) if (last(e) > last(mine[n])) { mine[n] = e; ch = true; }
+      if (ch) store.set('wl.trash', mine); }
     const kids = store.get('wl.kids.players', []) || [];
     let kidsChanged = false;
     for (const [n, p] of Object.entries(d.people || {})) {
@@ -182,6 +186,7 @@
           lastPushed = fp;
         }
         setStatus({ state: 'ok', at: Date.now(), devices: Object.keys(rem.devices).length + 1, error: '' });
+        await flushOutbox(); badge();
         document.dispatchEvent(new CustomEvent('wl:synced'));
       } catch (e) {
         setStatus({ state: 'error', error: e.message || 'Sync failed', errAt: Date.now() });
@@ -240,7 +245,39 @@
     let r = await put(await shaOf());
     if (r.status === 409 || r.status === 422) r = await put(await shaOf());
     if (!r.ok) throw new Error(explain(r));
-    return true;
+    try { return (await r.json())?.content?.sha || true; } catch { return true; }
+  }
+
+  // ---------- 📝 lesson sheets: send, the outbox (no signal), and the Lessons badge ----------
+  const OUT = 'wl.sheets.outbox';
+  async function sendItem(it) {
+    if (it.audio) await writeJSON(it.audioPath, it.audio, it.msg + ' (voices)');
+    const sha = await writeJSON(it.path, it.file, it.msg);
+    const ss = store.get('wl.sheets.sentsha', {}) || {}; ss[it.path] = typeof sha === 'string' ? sha : null; store.set('wl.sheets.sentsha', ss);
+  }
+  function queue(it) { const q = (store.get(OUT, []) || []).filter(x => x.path !== it.path); q.push(it); store.set(OUT, q); }
+  async function flushOutbox() {
+    let q = store.get(OUT, []) || []; if (!q.length || !on() || !navigator.onLine) return 0;
+    let n = 0;
+    for (const it of [...q]) {
+      try { await sendItem(it); n++; q = q.filter(x => x !== it); store.set(OUT, q);
+        const all = store.get(it.key, {}) || {}; if (all[it.id]) { all[it.id].queued = false; store.set(it.key, all); }
+      } catch { break; }
+    }
+    if (n) { WL.toast(`📬 ${n === 1 ? 'Your lesson sheet was' : n + ' lesson sheets were'} sent`); document.dispatchEvent(new CustomEvent('wl:sheets')); }
+    return n;
+  }
+  // badge on the Lessons tab: sheets waiting for this person to grade + this person's newly graded sheets
+  async function badge() {
+    if (!on() || !navigator.onLine) return;
+    try {
+      const files = (await listDir('sheets')).filter(f => f.name.endsWith('.json')), mine = WL.slug(WL.me()) + '-';
+      const st = store.get('wl.sheets.status', {}) || {}, ss = store.get('wl.sheets.sentsha', {}) || {};
+      const grade = files.filter(f => !f.name.startsWith(mine) && !(st[f.path]?.sha === f.sha && st[f.path].graded)).length;
+      const graded = files.filter(f => f.name.startsWith(mine) && ss[f.path] && ss[f.path] !== f.sha).length;
+      const old = store.get('wl.sheets.badge', null);
+      if (!old || old.grade !== grade || old.graded !== graded) { store.set('wl.sheets.badge', { grade, graded, t: Date.now() }); document.dispatchEvent(new CustomEvent('wl:badge')); }
+    } catch {}
   }
 
   // ---------- remove an old device (e.g. a deleted Home Screen app) ----------
@@ -277,5 +314,5 @@
     return true;
   }
 
-  window.SYNC = { cfg, setCfg, on, test, syncNow, status, devices, device, forget, listDir, readJSON, writeJSON, removeDevice };
+  window.SYNC = { cfg, setCfg, on, test, syncNow, status, devices, device, forget, listDir, readJSON, writeJSON, removeDevice, sendItem, queue, flushOutbox, badge };
 })();

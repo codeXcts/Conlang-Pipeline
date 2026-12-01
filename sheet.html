@@ -50,6 +50,9 @@
     const locked = !!s.done;
     const save = () => SHEETS.put(me, w, l, s);
     const total = SHEETS.count(ls);
+    const redo = !locked && s.redo?.length ? new Set(s.redo) : null;   // 🔁 only the ones that were wrong
+    const shown = ex => ex.qs.filter(q => !redo || redo.has(SHEETS.qid(ex, q)));
+    if (s.review) SHEETS.gradeSeen(me, w, l);
 
     const qRow = (ex, q) => {
       const id = SHEETS.qid(ex, q), v = s.ans[id] ?? (ex.flags.edit ? q.q : '');
@@ -73,20 +76,24 @@
     let banner = '';
     if (locked) {
       const c = counts();
+      const tries = (s.history || []).length > 1 ? `<div class="muted" style="font-size:13px; margin-top:4px">Tries: ${s.history.map(h => `${h.ok}/${h.n}`).join(' → ')}</div>` : '';
       if (s.review) { const sc = SHEETS.score(s, ls);
-        banner = `<div class="banner done"><b>✅ Graded by ${esc(s.review.by || 'someone')}: ${sc.ok} of ${sc.n} right</b>${s.review.note ? `<div style="margin-top:4px">💬 ${esc(s.review.note)}</div>` : ''}</div>`; }
+        banner = `<div class="banner done"><b>✅ Graded by ${esc(s.review.by || 'someone')}: ${sc.ok} of ${sc.n} right</b>${s.review.note ? `<div style="margin-top:4px">💬 ${esc(s.review.note)}</div>` : ''}${tries}</div>`; }
+      else if (s.queued) banner = `<div class="banner sent"><b>⏳ Waiting for signal.</b> It sends by itself when the phone is back online.</div>`;
       else if (s.sent) banner = `<div class="banner sent"><b>📬 Sent ${new Date(s.sent).toLocaleDateString()}.</b> Waiting for someone to grade it in 📝 Grading.</div>`;
       banner += `<div class="sum"><div><b>${c.ok}</b>✅ right</div><div><b>${c.almost}</b>🟡 almost</div><div><b>${c.check + c.blank}</b>❔ to check</div></div>`;
     }
     $('#app').innerHTML = `
       <div class="card"><b style="font-size:18px">${esc(ls.title)}</b><div class="muted">${esc(me)}'s sheet · ${total} questions${ls.ex.some(e => e.flags.say) ? ' · 🎙 = record yourself saying it' : ''}</div></div>
       ${banner}
-      ${ls.ex.map(ex => `<div class="card ex"><h3>${esc(ex.id)}. ${esc(ex.title)}</h3>
+      ${redo ? `<div class="banner sent"><b>🔁 Redo: the ${redo.size} you missed.</b> The ones you got right stay right.</div>` : ''}
+      ${ls.ex.filter(ex => shown(ex).length).map(ex => `<div class="card ex"><h3>${esc(ex.id)}. ${esc(ex.title)}</h3>
         ${!locked ? `<div class="how">${ex.flags.order ? 'Tap the words in the right order. Tap a word in the box to take it back.' : ex.flags.pick ? 'Tap one.' : ex.flags.edit ? 'Change the words in the box.' : ''}${ex.flags.say ? ' Tap 🎙 and say it, tap again to stop.' : ''}</div>` : ''}
-        ${ex.qs.map(q => qRow(ex, q)).join('')}</div>`).join('')}
+        ${shown(ex).map(q => qRow(ex, q)).join('')}</div>`).join('')}
       <div class="foot">${!locked ? `<button class="primary" id="check">✅ Check my answers</button><div class="muted" style="font-size:13px; text-align:center">Your answers are saved as you go.</div>`
         : `${!s.sent ? (syncOn() ? `<button class="primary" id="send">📬 Send to be graded</button>` : `<button class="primary" id="file">💾 Save the sheet to send</button><div class="muted" style="font-size:13px">Sync is off, so send the saved file to whoever checks it (message or email). With sync on in ⚙️ Settings, it goes by itself.</div>`) : ''}
-          ${s.sent && !s.review && syncOn() ? `<button id="send">📬 Send again</button>` : ''}
+          ${s.sent && !s.review && !s.queued && syncOn() ? `<button id="send">📬 Send again</button>` : ''}
+          ${s.review && SHEETS.score(s, ls).ok < total ? `<button class="primary" id="redoWrong">🔁 Redo the ${total - SHEETS.score(s, ls).ok} wrong ones</button>` : ''}
           <button id="redo">🔁 Start over</button>`}</div>`;
 
     // ----- typing, with a row of special letters under the box you're in -----
@@ -106,31 +113,33 @@
     $('#app').querySelectorAll('[data-built] [data-un]').forEach(b => b.onclick = () => { const id = b.closest('[data-built]').dataset.built, t = (s.ans[id] || '').split(' '); t.splice(+b.dataset.un, 1); s.ans[id] = t.join(' '); save(); sheet(w, l); });
 
     if ($('#check')) $('#check').onclick = () => {
-      let blanks = 0; const marks = {};
-      for (const ex of ls.ex) for (const q of ex.qs) { const id = SHEETS.qid(ex, q), v = s.ans[id] ?? (ex.flags.edit ? q.q : '');
+      let blanks = 0; const marks = redo ? { ...(s.marks || {}) } : {};
+      for (const ex of ls.ex) for (const q of shown(ex)) { const id = SHEETS.qid(ex, q), v = s.ans[id] ?? (ex.flags.edit ? q.q : '');
         if (ex.flags.edit && s.ans[id] == null) s.ans[id] = v;
         // in "change the words" exercises, leaving the question as it was only counts if the key says "no change"
         marks[id] = ex.flags.edit && v.trim() === q.q.trim() && !/^no change/i.test(q.a) ? 'blank' : SHEETS.grade(v, q, ex);
         if (marks[id] === 'blank') blanks++; }
       if (blanks && !confirm(`${blanks} question${blanks === 1 ? ' is' : 's are'} still empty. Check anyway?`)) return;
-      s.marks = marks; s.done = Date.now(); s.review = null; s.sent = null; save();
-      const answered = total - blanks; if (answered) WL.log(me, 'sheet', answered);
+      s.marks = marks; s.done = Date.now(); s.review = null; s.sent = null; s.redo = null; save();
+      const answered = (redo ? redo.size : total) - blanks; if (answered) WL.log(me, 'sheet', answered);
       const c = counts(); toast(`✅ ${c.ok} right${c.almost ? ` · 🟡 ${c.almost} almost` : ''}`);
       scrollTo(0, 0); sheet(w, l);
     };
     const doSend = async () => { const b = $('#send'); b.disabled = true; b.textContent = 'Sending…';
-      try { await SHEETS.send(me, w, l); toast('📬 Sent!'); sheet(w, l); }
+      try { const r = await SHEETS.send(me, w, l); toast(r.queued ? '⏳ No signal: it will send by itself when you’re back online' : '📬 Sent!'); sheet(w, l); }
       catch (e) { toast('Couldn’t send: ' + (e.message || 'are you online?')); b.disabled = false; b.textContent = '📬 Send to be graded'; } };
     if ($('#send')) $('#send').onclick = doSend;
     if ($('#file')) $('#file').onclick = () => { SHEETS.saveFile(me, w, l); sheet(w, l); };
     if ($('#redo')) $('#redo').onclick = () => {
       if (!confirm('Start this sheet over? Your answers are cleared (recordings stay until you record again).')) return;
-      SHEETS.put(me, w, l, { ans: {} }); scrollTo(0, 0); sheet(w, l);
+      SHEETS.put(me, w, l, { ans: {}, history: s.history || [] }); scrollTo(0, 0); sheet(w, l);
     };
+    if ($('#redoWrong')) $('#redoWrong').onclick = () => { SHEETS.startRedo(me, w, l); scrollTo(0, 0); sheet(w, l); };
     // a grown-up may have checked it since
     if (s.sent && !s.review && !pulled) { pulled = true; SHEETS.pullReviews(me).then(f => { if (f.some(x => x.w === w && x.l === l)) { toast('✅ Your sheet was graded!'); sheet(w, l); } }); }
   }
   let pulled = false;
+  document.addEventListener('wl:sheets', () => { if (/^#w\d+-l\d+$/.test(location.hash)) route(); });
 
   window.addEventListener('hashchange', route);
   document.addEventListener('wl:lessons', () => { if (/^#w\d+-l\d+$/.test(location.hash) && !document.activeElement?.matches('input')) route(); });

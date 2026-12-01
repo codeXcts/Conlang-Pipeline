@@ -16,8 +16,7 @@
   function put(p, w, l, s) { const a = all(p); s.t = Date.now(); a[`${w}-${l}`] = s; store.set(KEY(p), a); }
   const qid = (ex, q) => `${ex.id}.${q.n}`;
   const voiceKey = (p, w, l, id) => `s:${p}|${w}-${l}|${id}`;
-  const slug = p => p.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-    || 'p' + [...p].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7).toString(36);
+  const slug = p => WL.slug(p);
   const base = (p, w, l) => `${slug(p)}-w${w}-l${l}.json`;
   const path = (p, w, l) => 'sheets/' + base(p, w, l);
   const audioPath = (p, w, l) => 'sheets/audio/' + base(p, w, l);
@@ -65,16 +64,25 @@
       exs: (L?.ls.ex || []).map(ex => ({ id: ex.id, title: ex.title, flags: ex.flags,
         qs: ex.qs.map(q => { const id = qid(ex, q); return { id, n: q.n, q: q.q, a: q.a, ans: s.ans[id] || '', auto: s.marks?.[id] || null,
           voice: !!(window.AUDIO && AUDIO.has(voiceKey(p, w, l, id))) }; }) })),
-      sent: s.sent, from: (window.SYNC && SYNC.cfg()?.label) || '', review: null };
+      sent: s.sent, from: (window.SYNC && SYNC.cfg()?.label) || '', review: null, history: s.history || [] };
   }
-  async function send(p, w, l) {
-    const s = get(p, w, l); s.sent = Date.now(); s.review = null;
+  // the files to upload for one sheet (built now, so they can wait in the outbox if there's no signal)
+  function outItem(p, w, l, s) {
     const file = sheetFile(p, w, l, s), voices = {};
     for (const ex of file.exs) for (const q of ex.qs) if (q.voice) voices[q.id] = AUDIO.get(voiceKey(p, w, l, q.id));
-    if (Object.keys(voices).length) await SYNC.writeJSON(audioPath(p, w, l), { app: 'family-language-sheet-audio', v: 1, voices }, `sheet voices ${p} w${w} l${l}`);
-    await SYNC.writeJSON(path(p, w, l), file, `sheet ${p} w${w} l${l}`);
-    put(p, w, l, s);
-    return s;
+    return { key: KEY(p), id: `${w}-${l}`, path: path(p, w, l), file, msg: `sheet ${p} w${w} l${l}`,
+      audioPath: Object.keys(voices).length ? audioPath(p, w, l) : null, audio: Object.keys(voices).length ? { app: 'family-language-sheet-audio', v: 1, voices } : null };
+  }
+  // send now; with no signal it waits in the outbox and sync sends it when the phone is back online
+  async function send(p, w, l) {
+    const s = get(p, w, l); s.sent = Date.now(); s.review = null; s.reviewSha = null;
+    const item = outItem(p, w, l, s);
+    if (navigator.onLine) {
+      try { await SYNC.sendItem(item); s.queued = false; put(p, w, l, s); return { sent: true }; }
+      catch (e) { if (!/fetch|network|load failed|offline/i.test(e.message || '')) throw e; }
+    }
+    s.queued = true; put(p, w, l, s); SYNC.queue(item);
+    return { queued: true };
   }
   // without sync: the same file to send by message / email
   function saveFile(p, w, l) {
@@ -87,16 +95,36 @@
   async function pullReviews(p) {
     if (!window.SYNC || !SYNC.on() || !navigator.onLine) return [];
     const a = all(p), fresh = [];
+    let shas = {}; try { for (const f of await SYNC.listDir('sheets')) shas[f.path] = f.sha; } catch { return []; }
     for (const [k, s] of Object.entries(a)) {
-      if (!s.sent) continue;
-      const [w, l] = k.split('-');
+      if (!s.sent || s.queued) continue;
+      const [w, l] = k.split('-'), pth = path(p, w, l);
+      if (!shas[pth] || (s.review && s.reviewSha === shas[pth])) continue;
       try {
-        const f = await SYNC.readJSON(path(p, w, l));
-        if (f?.review && f.sent === s.sent && (!s.review || f.review.at > s.review.at)) { s.review = f.review; fresh.push({ w: +w, l: +l, review: f.review }); }
+        const f = await SYNC.readJSON(pth);
+        if (f?.review && f.sent === s.sent && (!s.review || f.review.at > s.review.at)) {
+          s.review = f.review; s.reviewSha = shas[pth];
+          // keep every graded try for 📈 score history
+          const L = lesson(w, l), sc = score(s, L?.ls); (s.history ||= []).push({ at: f.review.at, ok: sc.ok, n: sc.n, by: f.review.by });
+          fresh.push({ w: +w, l: +l, review: f.review });
+        }
       } catch {}
     }
     if (fresh.length) store.set(KEY(p), a);
     return fresh;
+  }
+  // the learner opened a graded sheet: its Lessons badge goes away
+  function gradeSeen(p, w, l) {
+    const s = get(p, w, l); if (!s.review || !s.reviewSha) return;
+    const ss = store.get('wl.sheets.sentsha', {}) || {}; if (ss[path(p, w, l)] === s.reviewSha) return;
+    ss[path(p, w, l)] = s.reviewSha; store.set('wl.sheets.sentsha', ss); SYNC.badge?.();
+  }
+  // 🔁 redo only the ones marked wrong: the right ones stay right, the rest start empty
+  function startRedo(p, w, l) {
+    const s = get(p, w, l), L = lesson(w, l); if (!L) return;
+    const ids = [], marks = {};
+    for (const ex of L.ls.ex) for (const q of ex.qs) { const id = qid(ex, q); if (finalMark(s, id) === 'ok') marks[id] = 'ok'; else { ids.push(id); delete s.ans[id]; } }
+    put(p, w, l, { ans: s.ans, marks, redo: ids, history: s.history || [] });
   }
   // sheets in the sync repo that changed since this device last looked (for "📬 to check")
   async function inbox() {
@@ -105,7 +133,8 @@
     const seen = store.get(SEEN, {}) || {};
     return files.map(f => ({ ...f, isNew: seen[f.path] !== f.sha }));
   }
-  function markSeen(pathStr, sha) { const s = store.get(SEEN, {}) || {}; s[pathStr] = sha; store.set(SEEN, s); }
+  function markSeen(pathStr, sha, graded) { const s = store.get(SEEN, {}) || {}; s[pathStr] = sha; store.set(SEEN, s);
+    if (graded != null) { const st = store.get('wl.sheets.status', {}) || {}; st[pathStr] = { sha, graded: !!graded }; store.set('wl.sheets.status', st); } }
   function score(s, ls) {
     let ok = 0, n = 0;
     for (const ex of ls?.ex || []) for (const q of ex.qs) { n++; if (finalMark(s, qid(ex, q)) === 'ok') ok++; }
@@ -134,5 +163,5 @@
     return { open: false, why: +w === cur ? `Opens ${({ Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' })[DAYS[di]]}, or when ${prev.t} is sent` : `Opens when ${prev.t} is sent` };
   }
 
-  window.SHEETS = { unlock, all, get, put, qid, voiceKey, slug, path, audioPath, lesson, count, grade, variants, finalMark, send, saveFile, pullReviews, inbox, markSeen, score };
+  window.SHEETS = { unlock, gradeSeen, startRedo, outItem, all, get, put, qid, voiceKey, slug, path, audioPath, lesson, count, grade, variants, finalMark, send, saveFile, pullReviews, inbox, markSeen, score };
 })();

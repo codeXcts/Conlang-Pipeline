@@ -417,7 +417,9 @@
       return `<nav class="tabbar"><a href="games.html" class="${fam ? '' : 'on'}"><span class="ic">🎈</span>Games</a><a href="games.html#family" class="${fam ? 'on' : ''}"><span class="ic">🏆</span>Family</a><a href="#" data-grownup><span class="ic">🔒</span>Grown-ups</a></nav>`;
     }
     const inMore = MORE.flatMap(([, xs]) => xs).find(([f]) => f === h);
-    return `<nav class="tabbar">${TABS.map(([f, ic, l]) => `<a href="${f}" class="${f === h ? 'on' : ''}"><span class="ic">${ic}</span>${l}</a>`).join('')}
+    const badge = f => { if (f !== 'lessons.html') return ''; const b = store.get('wl.sheets.badge', null), n = (b?.grade || 0) + (b?.graded || 0);
+      return n ? `<span class="tabdot">${n > 9 ? '9+' : n}</span>` : ''; };
+    return `<nav class="tabbar">${TABS.map(([f, ic, l]) => `<a href="${f}" class="${f === h ? 'on' : ''}"><span class="ic">${ic}</span>${badge(f)}${l}</a>`).join('')}
       <button data-more class="${inMore ? 'on' : ''}"><span class="ic">${inMore ? inMore[1] : '☰'}</span>${inMore ? inMore[2] : 'More'}</button></nav>`;
   }
   function moreSheet() {
@@ -442,7 +444,12 @@
   });
   // hide the bar while typing so it doesn't sit on top of the keyboard
   document.addEventListener('focusin', e => { if (e.target.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea')) document.body.classList.add('kb'); });
-  document.addEventListener('focusout', () => document.body.classList.remove('kb'));
+  // (wait a moment before showing it again: a tap that closes the keyboard must land where it was aimed, not on the bar)
+  let kbT = null;
+  document.addEventListener('focusin', () => clearTimeout(kbT));
+  document.addEventListener('focusout', () => { clearTimeout(kbT); kbT = setTimeout(() => { if (!document.activeElement?.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea')) document.body.classList.remove('kb'); }, 350); });
+  // update the Lessons badge when sync or a page changes it
+  document.addEventListener('wl:badge', () => { if (document.querySelector('nav.tabbar')) { const kb = document.body.classList.contains('kb'); mountNav(); if (kb) document.body.classList.add('kb'); } });
   function mountNav() {
     document.querySelectorAll('nav.tools, nav.tabbar').forEach(n => n.remove());
     document.body.insertAdjacentHTML('beforeend', nav());
@@ -678,6 +685,39 @@
     if (store.get(ME, null) === old) setMe(n);
     markGone(old); unGone(n);
   }
+  // 🗑️ recently deleted: a copy of everything a person had, kept 30 days (synced), so a delete can be undone
+  const TRASH = 'wl.trash', KEEP_DAYS = 30;
+  function trashPerson(n) {
+    const data = { keys: {}, learner: people().includes(n), kid: (store.get('wl.kids.players', []) || []).find(k => k.name === n) || null,
+      activity: store.get(ACT, {})[n] || null, goal: store.get(GOALS, {})[n] || null, avatar: store.get(AVS, {})[n] || null };
+    for (const k of [...PERSON_KEYS, 'wl.sheets.']) { const v = store.get(k + n, null); if (v != null) data.keys[k] = v; }
+    const t = store.get(TRASH, {}) || {}; t[n] = { t: Date.now(), data }; store.set(TRASH, t);
+  }
+  function trashList() {
+    const t = store.get(TRASH, {}) || {}, cut = Date.now() - KEEP_DAYS * 864e5; let changed = false;
+    for (const [n, e] of Object.entries(t)) if (e.t < cut || (e.restored && e.restored < cut)) { delete t[n]; changed = true; }
+    if (changed) store.set(TRASH, t);
+    return Object.entries(t).filter(([, e]) => !e.restored && e.data).map(([name, e]) => ({ name, t: e.t, kid: !!e.data.kid, learner: !!e.data.learner })).sort((a, b) => b.t - a.t);
+  }
+  function restorePerson(n) {
+    const t = store.get(TRASH, {}) || {}, e = t[n]; if (!e?.data) return false;
+    const d = e.data;
+    for (const [k, v] of Object.entries(d.keys || {})) if (store.get(k + n, null) == null) store.set(k + n, v);
+    if (d.activity) { const a = store.get(ACT, {}); const P = a[n] || (a[n] = {});
+      for (const [day, kinds] of Object.entries(d.activity)) { const x = P[day] || (P[day] = {}); for (const [k, c] of Object.entries(kinds)) x[k] = Math.max(x[k] || 0, c); }
+      store.set(ACT, a); }
+    if (d.goal) { const g = store.get(GOALS, {}); if (!g[n]) { g[n] = { ...d.goal, t: Date.now() }; store.set(GOALS, g); } }
+    if (d.avatar) { const v = store.get(AVS, {}); if (!v[n]) { v[n] = { ...d.avatar, t: Date.now() }; store.set(AVS, v); } }
+    if (d.learner) addPerson(n);
+    if (d.kid) { const ks = store.get('wl.kids.players', []) || []; if (!ks.some(k => k.name === n)) { ks.push({ ...d.kid, t: Date.now() }); store.set('wl.kids.players', ks); } }
+    unGone(n);
+    { const a = store.get(ADDED, {}); a[n] = Date.now(); store.set(ADDED, a); }
+    t[n] = { t: e.t, restored: Date.now() }; store.set(TRASH, t);
+    return true;
+  }
+  // a person's name as a file name (lesson sheets in the sync repo)
+  const slug = p => String(p).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    || 'p' + [...String(p)].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7).toString(36);
   function deletePersonData(p) {
     for (const k of PERSON_KEYS) store.set(k + p, null);
     const a = store.get(ACT, {}); if (a[p]) { delete a[p]; store.set(ACT, a); }
@@ -749,6 +789,7 @@
     const data = {};
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (ownKey(k)) data[k] = localStorage.getItem(k); }
     const out = { app: 'family-language', version: 1, made: new Date().toISOString(), local: data };
+    store.set('wl.backup.last', Date.now());
     if (pictures) out.pictures = await idbAll('wl-pictures', 'pics');
     if (voices) out.voices = await idbAll('wl-audio', 'clips');
     return out;
@@ -828,6 +869,25 @@
   const hasSecret = () => !!store.get(SECRET, null)?.h;
   async function setSecret(code) { store.set(SECRET, code ? { h: await sha(String(code).trim()), t: Date.now() } : { h: null, t: Date.now() }); }
   async function isSecret(v) { const s = store.get(SECRET, null); return !!(s?.h && v && await sha(String(v).trim()) === s.h); }
+  // deleting someone's progress needs the secret answer itself (falls back to the times table if none is set)
+  function master(why = 'Delete') {
+    if (!hasSecret()) return grownUp(why);
+    return new Promise(res => {
+      const d = document.createElement('dialog');
+      d.innerHTML = `<h3 style="margin-top:0">🔑 ${esc(why)}</h3>
+        <p>This deletes progress, so it needs the <b>secret answer</b>.</p>
+        <input type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" style="width:100%; font-size:20px">
+        <div class="row" style="margin-top:12px; justify-content:flex-end"><button data-x>Cancel</button><button class="primary" data-go>OK</button></div>`;
+      document.body.appendChild(d);
+      const inp = $('input', d);
+      const end = ok => { d.close(); d.remove(); res(ok); };
+      $('[data-x]', d).onclick = () => end(false);
+      $('[data-go]', d).onclick = async () => { if (await isSecret(inp.value)) end(true); else { inp.value = ''; inp.placeholder = 'That isn’t the secret answer'; inp.focus(); } };
+      inp.onkeydown = e => { if (e.key === 'Enter') $('[data-go]', d).click(); };
+      d.addEventListener('cancel', () => res(false));
+      d.showModal(); inp.focus();
+    });
+  }
   function grownUp(why = 'Grown-ups only') {
     if (gateOpen()) return Promise.resolve(true);
     return new Promise(res => {
@@ -1037,13 +1097,13 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v22 · 2026-11-30';
+  const VERSION = 'v23 · 2026-11-30';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
     parseWordList, setWords, words, defined, find, get lib() { return lib; },
     stars, toggleStar, RULES, analyze, glossOf, rootEntry, shortMeaning, build, variantFor,
-    toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp, hasSecret, setSecret, gateOpen, askWho, claimName, familyNames,
+    toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp, master, slug, hasSecret, setSecret, gateOpen, trashPerson, trashList, restorePerson, askWho, claimName, familyNames,
     recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
     wordResult, wordStats, drillResult, drillStats,
     people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,

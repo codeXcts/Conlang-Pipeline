@@ -40,6 +40,8 @@
 <main id="app"></main>
 <script src="core.js"></script>
 <script src="sync.js"></script>
+<script src="lessons.js"></script>
+<script src="sheets.js"></script>
 <script>
 (() => {
   const { $, esc, store } = WL;
@@ -142,10 +144,47 @@
       <p class="muted">Squares show how much each person practised each day (darker = more; light blue = 🧊 freeze used). Every card, quiz answer, phrase and kids' game answer counts; reading doesn't.
       🎯 Inner ring = today's goal, outer ring = this week's (tap to see or change; kids' goals are fixed). Every 7 days practised earns a 🧊 freeze (up to 2) that saves the streak on a missed day.
       ${window.SYNC && SYNC.on() ? 'Includes every synced device.' : `Progress lives on each phone, so this shows who practised on <b>this</b> phone. Turn on <b>Family sync</b> in ⚙️ Settings to bring other devices in.`}</p>
+      <div id="scores"></div>
       <div class="card row" id="syncLine" style="font-size:14px"></div>`;
-    drawSyncLine();
+    drawSyncLine(); drawScores();
     $('#copyRecap').onclick = () => navigator.clipboard?.writeText(recapText).then(() => WL.toast('Copied. Paste it in the family chat.'), () => WL.download('family-week.txt', recapText, 'text/plain'));
   }
+  // ---------- 📈 lesson sheet scores, week by week ----------
+  let scoreRows = null;   // [{ person, week, lesson, title, ok, n, graded, tries: [ok/n…] }]
+  async function loadScores() {
+    const rows = [];
+    if (window.SYNC && SYNC.on() && navigator.onLine) {
+      try { for (const f of (await SYNC.listDir('sheets')).filter(x => x.name.endsWith('.json'))) {
+        const d = await SYNC.readJSON(f.path); if (d?.app !== 'family-language-sheet') continue;
+        const n = d.exs.reduce((k, e) => k + e.qs.length, 0), ok = d.review ? Object.values(d.review.marks || {}).filter(m => m === 'ok').length : 0;
+        // earlier graded tries travel in the file; the latest grade is the review itself
+        const tries = (d.history || []).filter(h => h.at !== d.review?.at).map(h => h.ok); if (d.review) tries.push(ok);
+        rows.push({ person: d.person, week: d.week, lesson: d.lesson, title: d.title, n, graded: !!d.review, ok, tries });
+      } } catch {}
+    }
+    // sheets on this phone (and ones not sent yet)
+    for (const p of WL.people()) for (const [k, s] of Object.entries(SHEETS.all(p))) {
+      const [w, l] = k.split('-').map(Number); if (rows.some(r => r.person === p && r.week === w && r.lesson === l)) continue;
+      const L = SHEETS.lesson(w, l); if (!L || !s.done) continue;
+      const sc = SHEETS.score(s, L.ls); rows.push({ person: p, week: w, lesson: l, title: L.ls.title, n: sc.n, ok: sc.ok, graded: !!s.review, tries: (s.history || []).map(h => h.ok) });
+    }
+    scoreRows = rows; drawScores();
+  }
+  function drawScores() {
+    const el = $('#scores'); if (!el) return;
+    if (!scoreRows) { el.innerHTML = ''; return; }
+    if (!scoreRows.length) { el.innerHTML = ''; return; }
+    const byP = {}; for (const r of scoreRows) (byP[r.person] ||= []).push(r);
+    el.innerHTML = `<h3 style="margin:16px 0 6px">📈 Lesson sheet scores</h3>` + Object.entries(byP).map(([p, rs]) => {
+      rs.sort((a, b) => a.week - b.week || a.lesson - b.lesson);
+      return `<div class="card"><b>${WL.personAvatar(p)} ${esc(p)}</b>${rs.map(r => { const pct = r.n ? Math.round(r.ok / r.n * 100) : 0;
+        return `<div style="display:grid; grid-template-columns:62px 1fr 64px; gap:8px; align-items:center; padding:6px 0; border-top:1px solid var(--line); font-size:14px">
+          <span class="muted">W${r.week} · L${r.lesson}</span>
+          <div><div style="height:10px; background:var(--line); border-radius:5px; overflow:hidden"><i style="display:block; height:100%; width:${r.graded ? pct : 0}%; background:${pct >= 80 ? 'var(--good)' : pct >= 50 ? '#e0a400' : 'var(--bad)'}"></i></div>
+            ${r.tries.length > 1 ? `<div class="muted" style="font-size:12px">tries: ${r.tries.join(' → ')} of ${r.n}</div>` : ''}</div>
+          <span style="text-align:right">${r.graded ? `<b>${r.ok}</b>/${r.n}` : '<span class="muted">waiting</span>'}</span></div>`; }).join('')}</div>`; }).join('');
+  }
+  loadScores();
   const ago = t => { if (!t) return 'never'; const s = (Date.now() - new Date(t)) / 1000;
     return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago'; };
   function drawSyncLine() {

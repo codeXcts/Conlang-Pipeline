@@ -63,19 +63,24 @@
             : `<a class="todo" href="sheet.html#w${nx.w.n}-l${nx.ls.n}"><span class="ic">${nx.ic}</span><span class="grow"><b>${esc(nx.t)}</b><small>${esc(nx.sub)}</small></span><span>›</span></a>`) : ''}
         <a class="todo off" href="flashcards.html#lesson-${w.n}"><span class="ic">🃏</span><span class="grow"><b>Study this week's words</b></span><span>›</span></a></div>` : ''}
       ${toGrade ? `<a class="todo" href="grading.html" style="margin-bottom:8px"><span class="ic">📝</span><span class="grow"><b>${toGrade} sheet${toGrade === 1 ? '' : 's'} to grade</b><small>Sent by the family</small></span><span>›</span></a>` : ''}
+      ${(() => { const last = WL.store.get('wl.backup.last', 0), snooze = WL.store.get('wl.backup.snooze', 0), wk = 7 * 864e5;
+        if (Date.now() - last < wk || Date.now() < snooze) return '';
+        const ago = last ? `Last one ${Math.round((Date.now() - last) / 864e5)} days ago.` : 'No backup saved on this phone yet.';
+        return `<div class="card"><b>💾 Time for a backup</b><div class="muted" style="font-size:13px; margin:2px 0 8px">${ago} A backup file keeps everyone's progress safe even if a phone is lost.</div>
+          <div class="row"><a href="settings.html#backup"><button class="primary">Save a backup</button></a><button id="bkLater">Next week</button></div></div>`; })()}
       ${wod ? `<div class="card wod"><div class="kick">Word of the day</div><div class="w"><span class="tw" data-w="${esc(wod.word)}">${esc(wod.word)}</span></div><div class="muted">${esc(WL.shortMeaning(wod.meaning))}</div></div>` : ''}
       <div class="go">
         <a href="lessons.html"><span>📘</span>Lessons</a><a href="flashcards.html"><span>🃏</span>Cards</a><a href="quiz.html"><span>🔤</span>Quiz</a>
         <a href="index.html"><span>🔎</span>Lookup</a><a href="progress.html"><span>👪</span>Family</a><a href="games.html"><span>🎈</span>Kids</a>
       </div>`;
   }
-  $('#app').addEventListener('click', e => { const t = e.target.closest('.tw'); if (t && WL.words().length) WL.wordSheet(t.dataset.w); });
-  for (const ev of ['wl:lessons', 'wl:words', 'wl:synced', 'wl:me', 'wl:goal']) document.addEventListener(ev, render);
+  $('#app').addEventListener('click', e => { if (e.target.closest('#bkLater')) { WL.store.set('wl.backup.snooze', Date.now() + 7 * 864e5); render(); return; } const t = e.target.closest('.tw'); if (t && WL.words().length) WL.wordSheet(t.dataset.w); });
+  for (const ev of ['wl:lessons', 'wl:words', 'wl:synced', 'wl:me', 'wl:goal', 'wl:sheets']) document.addEventListener(ev, render);
   render();
   (async () => {
     try { const fresh = await SHEETS.pullReviews(WL.me()); if (fresh.length) { WL.toast('✅ Your sheet was graded! See it in Lessons.'); render(); } } catch {}
     try { const box = await SHEETS.inbox(), mine = SHEETS.slug(WL.me()) + '-';
-      if (box) { let n = 0; for (const f of box.filter(f => !f.name.startsWith(mine))) { const d = await SYNC.readJSON(f.path); if (d && !d.review) n++; } toGrade = n; render(); } } catch {}
+      if (box) { let n = 0; for (const f of box.filter(f => !f.name.startsWith(mine))) { const d = await SYNC.readJSON(f.path); if (d && !d.review) n++; SHEETS.markSeen(f.path, f.sha, !!d?.review); } toGrade = n; render(); SYNC.badge(); } } catch {}
   })();
 })();
 </script>

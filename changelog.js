@@ -2,8 +2,22 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-11-30', version: 'v22',
+    day: '2026-11-30', version: 'v23',
     groups: [
+      ['🛡️ Safer deleting', [
+        'Deleting a person or kids player, clearing stickers, removing a synced device or replacing a phone from a backup now asks for the 🔑 secret answer (the times table if none is set). Changing or removing the secret answer needs the old one.',
+        '🗑️ Recently deleted (Settings → People): bring a deleted person or player back, with their progress, for 30 days. Works from any synced phone.',
+      ]],
+      ['📝 Lesson sheets', [
+        '🔁 Redo the wrong ones: after grading, redo only the ❌ questions; the right ones stay right. Every graded try is kept.',
+        'No signal? Tap Send anyway: it waits (⏳) and sends by itself when the phone is back online.',
+        'A red number on the Lessons tab: sheets waiting for you to grade, and your sheets that just got graded.',
+        '👪 Family shows each person\'s sheet scores, week by week, with their tries.',
+      ]],
+      ['✨ Smaller things', [
+        'Fixed: tapping a button right after typing could miss (the tab bar popped up under your finger).',
+        '🏠 Home reminds you once a week to save a backup.',
+      ]],
       ['🔑 Grown-up lock', [
         'Settings → 🔑 Secret answer: type your secret number in the times-table box to unlock every grown-up page until the app is closed. It syncs to every family phone.',
         '☰ More → 🔒 Lock grown-up pages locks it again early.',

@@ -75,7 +75,8 @@
       ${fileBtn}`;
     $('#app').querySelectorAll('[data-p]').forEach(r => r.onclick = () => { location.hash = r.dataset.p; });
     $('#openFile').onclick = openFile;
-    for (const { f } of rows) SHEETS.markSeen(f.path, f.sha);
+    for (const { f, d } of rows) SHEETS.markSeen(f.path, f.sha, !!d.review);
+    SYNC.badge();
   }
   function openFile() {
     WL.importDialog({ title: 'Open a sheet file', modes: false, accept: '.json',
@@ -104,6 +105,7 @@
     const draw = () => {
       const n = qn(d), ok = Object.values(r.marks).filter(m => m === 'ok').length, left = n - Object.keys(r.marks).length;
       $('#app').innerHTML = `<div class="card"><b style="font-size:17px">${esc(d.title)}</b><div class="muted">${av(d.person)} ${esc(d.person)} · sent ${new Date(d.sent).toLocaleString()}</div>
+          ${(d.history || []).length ? `<div class="muted" style="font-size:13px; margin-top:4px">Earlier tries: ${d.history.map(h => `${h.ok}/${h.n}`).join(' → ')}. The ones right last time are already ticked.</div>` : ''}
           ${own ? `<div class="banner sent" style="margin:8px 0 0">This is your own sheet, so someone else grades it.${d.review ? ` Graded by ${esc(d.review.by)}.` : ''}</div>` : ''}
           <div class="sum"><div><b>${ok}</b>✅ right</div><div><b>${n - ok - left}</b>❌ wrong</div><div><b>${left}</b>to mark</div></div>
           ${canMark ? `<div class="muted" style="font-size:13px">The app ticked exact matches with the answer key. 🟡 = only special letters or capitals differ. Tap ✅ or ❌ on each, add a note if you like.</div>` : ''}</div>
@@ -137,8 +139,9 @@
           if (cur.sent !== d.sent) { toast(`${d.person} sent a newer version. Opening it…`); one(p); return; }
           for (const k of Object.keys(r.notes)) if (!r.notes[k]?.trim()) delete r.notes[k];
           cur.review = { ...r, note: (r.note || '').trim(), by: me, at: Date.now() };
-          await SYNC.writeJSON(p, cur, `grade ${d.person} w${d.week} l${d.lesson}`);
-          try { const f = (await SYNC.listDir('sheets')).find(x => x.path === p); if (f) SHEETS.markSeen(f.path, f.sha); } catch {}
+          const sha = await SYNC.writeJSON(p, cur, `grade ${d.person} w${d.week} l${d.lesson}`);
+          if (typeof sha === 'string') SHEETS.markSeen(p, sha, true);
+          SYNC.badge();
           toast(`✅ Sent to ${d.person}`); location.hash = '';
         } catch (e) { toast('Couldn’t send: ' + (e.message || 'are you online?')); b.disabled = false; b.textContent = '✅ Send the grade'; }
       };

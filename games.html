@@ -325,11 +325,12 @@
       if (!n || n === p.name) return;
       if (players.some(x => x.name === n)) return toast('That name is taken');
       WL.renamePersonData(p.name, n); if (me === p.name) setKid(n); p.name = n; savePlayers(p); managePlayers(); });
-    $('#app').querySelectorAll('[data-clr]').forEach(b => b.onclick = () => {
-      const p = pick(b.dataset.clr); if (confirm(`Clear all of ${p.name}'s stickers?`)) { p.stickers = []; savePlayers(p); managePlayers(); } });
-    $('#app').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
-      const p = pick(b.dataset.del); if (!confirm(`Delete ${p.name} and their stickers?`)) return;
-      players.splice(+b.dataset.del, 1); WL.deletePersonData(p.name); if (me === p.name) setKid(players[0]?.name || null); savePlayers(); managePlayers(); });
+    $('#app').querySelectorAll('[data-clr]').forEach(b => b.onclick = async () => {
+      const p = pick(b.dataset.clr); if (confirm(`Clear all of ${p.name}'s stickers?`) && await WL.master(`Clear ${p.name}'s stickers`)) { p.stickers = []; savePlayers(p); managePlayers(); } });
+    $('#app').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+      const p = pick(b.dataset.del); if (!confirm(`Delete ${p.name} and their stickers?\n\nA grown-up can bring them back from ⚙️ Settings → 🗑️ Recently deleted for 30 days.`)) return;
+      if (!await WL.master(`Delete ${p.name}`)) return;
+      WL.trashPerson(p.name); players.splice(+b.dataset.del, 1); if (!WL.people().includes(p.name)) WL.deletePersonData(p.name); if (me === p.name) setKid(players[0]?.name || null); savePlayers(); managePlayers(); });
   }
   function newPlayer() {
     kidLook(null);
