@@ -41,6 +41,9 @@
   .ph .jo { font-size: 18px; font-weight: 600; }
   .ph .jo .tw { cursor: pointer; }
   .ph .en { color: var(--muted); font-size: 14px; }
+  .sheetbtn { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; margin: 4px 0 6px; font-size: 15px; text-decoration: none; color: inherit; border: 1px solid var(--accent); background: var(--accent-soft); }
+  .sheetbtn small { display: block; color: var(--muted); font-size: 12px; }
+  .inboxln { display: block; text-align: center; margin: 6px 0 16px; }
   .kidsbox { background: #fff6dd; border-radius: var(--radius); padding: 12px; }
   @media (prefers-color-scheme: dark) { .kidsbox { background: #2d2716; } }
   h3.sub { font-size: 13px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); margin: 12px 0 6px; }
@@ -53,6 +56,7 @@
 <script src="sync.js"></script>
 <script src="audio.js"></script>
 <script src="lessons.js"></script>
+<script src="sheets.js"></script>
 <script>
 (() => {
   const { $, esc, store, toast } = WL;
@@ -71,6 +75,27 @@
   async function pdfExists(f) {
     if (!f || !/^https?:$/.test(location.protocol)) return false;
     try { const r = await fetch(f, { method: 'HEAD', cache: 'no-store' }); return r.ok; } catch { return false; }
+  }
+
+  // ---------- 📝 lesson sheets ----------
+  let inboxN = 0;
+  function sheetState(w, ls) {
+    const s = SHEETS.get(WL.me(), w.n, ls.n), n = SHEETS.count(ls);
+    if (s.review) { const sc = SHEETS.score(s, ls); return { ic: '✅', t: `Graded: ${sc.ok} of ${sc.n} right` }; }
+    if (s.sent) return { ic: '📬', t: 'Sent, waiting to be graded' };
+    if (s.done) return { ic: '☑️', t: 'Done: send it to be checked' };
+    if (Object.values(s.ans || {}).some(v => String(v).trim())) return { ic: '✏️', t: 'Started: keep going' };
+    const u = SHEETS.unlock(WL.me(), w.n, ls.n); if (!u.open) return { ic: '🔒', t: u.why, locked: true };
+    return { ic: '📝', t: `${n} questions from the PDF` };
+  }
+  const sheetIcon = (w, ls) => SHEETS.count(ls) ? sheetState(w, ls).ic + ' ' : '';
+  const sheetBtn = (w, ls) => { if (!SHEETS.count(ls)) return ''; const st = sheetState(w, ls);
+    if (st.locked) return `<div class="sheetbtn" style="opacity:.6; border-color:var(--line); background:var(--bg)"><span style="font-size:24px">🔒</span><span class="grow"><b>Exercises</b><small>${esc(st.t)}</small></span></div>`;
+    return `<a class="sheetbtn" href="sheet.html#w${w.n}-l${ls.n}"><span style="font-size:24px">${st.ic}</span><span class="grow"><b>Do the exercises</b><small>${esc(st.t)}</small></span><span>›</span></a>`; };
+  async function checkSheets() {
+    try { const fresh = await SHEETS.pullReviews(WL.me()); if (fresh.length) { toast(`✅ ${fresh.length === 1 ? 'Your sheet was' : fresh.length + ' sheets were'} graded!`); render(); } } catch {}
+    try { const box = await SHEETS.inbox(); const mine = SHEETS.slug(WL.me()) + '-';
+      const n = (box || []).filter(f => f.isNew && !f.name.startsWith(mine)).length; if (n !== inboxN) { inboxN = n; render(); } } catch {}
   }
 
   function render() {
@@ -103,13 +128,15 @@
       ${w.can.length ? `<h3 class="sub">By Sunday you can…</h3><div class="card can">${w.can.map((c, i) => `<label><input type="checkbox" data-t="${i}" ${ticks.includes(i) ? 'checked' : ''}> <span>${WL.tappable(c)}</span></label>`).join('')}</div>` : ''}
       <div class="row" style="margin:14px 0 6px"><h3 class="sub grow" style="margin:0">The lessons</h3>
         <button class="chip" id="recBtn" aria-pressed="${recMode}">🎙 ${recMode ? 'Recording on' : 'Record'}</button></div>
-      ${w.lessons.map(ls => `<details class="ls" ${w.n === cur ? '' : ''}><summary>${ls.day ? `<span class="day">${esc(ls.day)}</span>` : ''}<span class="grow">${ls.n ? `Lesson ${ls.n} · ` : ''}${esc(ls.title)}</span><span class="muted" style="font-weight:400; font-size:13px">${ls.words.length} words · ${ls.phrases.length} phrases</span></summary>
+      ${w.lessons.map(ls => `<details class="ls" ${w.n === cur ? '' : ''}><summary>${ls.day ? `<span class="day">${esc(ls.day)}</span>` : ''}<span class="grow">${ls.n ? `Lesson ${ls.n} · ` : ''}${esc(ls.title)}</span><span class="muted" style="font-weight:400; font-size:13px">${sheetIcon(w, ls)}${ls.words.length} words · ${ls.phrases.length} phrases</span></summary>
         <div class="in">
+          ${sheetBtn(w, ls)}
           ${ls.words.length ? `<h3 class="sub">Words</h3><div class="wgrid">${ls.words.map(sp => { const e = WL.find(sp)[0]; const s = e ? status(me, e.id) : 'n';
             return `<div class="w ${s === 'm' ? 'm' : s === 'l' ? 'l' : ''}" data-w="${esc(sp)}"><b>${esc(e ? e.word : sp)} ${e && window.AUDIO ? AUDIO.html('w:' + e.id, recMode) : ''}</b><span>${esc(e ? WL.shortMeaning(e.meaning) : 'not in the word list')}</span></div>`; }).join('')}</div>` : ''}
           ${ls.phrases.length ? `<h3 class="sub">Read these</h3>${ls.phrases.map(p => `<div class="ph"><div class="jo">${WL.tappable(p.jo)} ${window.AUDIO ? AUDIO.html(AUDIO.phraseKey(p.jo), recMode) : ''}</div><div class="en">${esc(p.en)}</div></div>`).join('')}` : ''}
         </div></details>`).join('')}
       ${w.kids.length ? `<h3 class="sub">With the kids this week</h3><div class="kidsbox">${w.kids.map(p => `<div class="ph"><div class="jo">${WL.tappable(p.jo)} ${window.AUDIO ? AUDIO.html(AUDIO.phraseKey(p.jo), recMode) : ''}</div><div class="en">${esc(p.en)}</div></div>`).join('')}</div>` : ''}
+      <a href="grading.html" class="inboxln" id="inbox">📝 Grading: sent sheets${inboxN ? ` <b class="bad">(${inboxN} new)</b>` : ''}</a>
       <p class="muted">Green border = mastered, yellow = learning. Tap any word for its meaning. ${recMode ? 'Tap 🎙 to record a word or phrase; recordings play everywhere in the app and in 👂 Listen.' : ''}</p>`;
     // open the lesson for today's weekday on the current week
     if (w.n === cur) { const d = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()]; const order = { Mon: 0, Tue: 0, Wed: 1, Thu: 1, Fri: 2, Sat: 2, Sun: 2 }[d];
@@ -133,6 +160,7 @@
   document.addEventListener('wl:words', render);
   document.addEventListener('wl:synced', render);
   render();
+  checkSheets();
 })();
 </script>
 </body>

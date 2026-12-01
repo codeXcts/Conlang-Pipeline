@@ -71,6 +71,24 @@
   .games { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 6px; }
   .games .kidbtn { flex-direction: column; text-align: center; gap: 4px; margin: 0; font-size: 19px; padding: 14px 8px; }
   .games .kidbtn .ic { font-size: 40px; }
+  .kidbtn.g7 { border-color: #e76f51; } .kidbtn.g8 { border-color: #9b5de5; } .kidbtn.g9 { border-color: #2a9d8f; }
+  .feedme { position: relative; padding: 14px 10px; }
+  .feedme .eater { font-size: 110px; line-height: 1.1; display: inline-block; }
+  .feedme .eater.munch { animation: munch .6s 2; } .feedme .eater.shake { animation: wobble .4s 2; }
+  @keyframes munch { 30% { transform: scale(1.2, .85); } 60% { transform: scale(.9, 1.1); } }
+  .bubble { display: inline-block; background: var(--panel); border: 3px solid var(--line); border-radius: 22px; padding: 8px 16px; font-size: 28px; font-weight: 900; position: relative; margin-bottom: 8px; }
+  .bubble::after { content: ''; position: absolute; left: 50%; bottom: -14px; border: 8px solid transparent; border-top-color: var(--line); transform: translateX(-50%); }
+  .pic.flying { position: fixed; z-index: 50; font-size: 64px; line-height: 1; transition: transform .6s ease-in, opacity .6s; pointer-events: none; width: 64px; height: 64px; }
+  .paintpic { width: 100%; max-width: 300px; display: block; margin: 4px auto 0; }
+  .paintpic .now { animation: blink 1s infinite; stroke: var(--pop, #fb8500); stroke-width: 6; }
+  @keyframes blink { 50% { stroke-opacity: .25; } }
+  .pots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .pot { aspect-ratio: 1; border-radius: 50%; border: 5px solid var(--line); box-shadow: inset 0 -8px 0 rgba(0,0,0,.15); }
+  .pot.right { border-color: #2a9d8f; animation: bounce .5s; } .pot.wrong { opacity: .35; animation: wobble .4s; }
+  .yn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .yn .kidbtn { flex-direction: column; text-align: center; gap: 2px; font-size: 26px; margin: 0; }
+  .yn .pick-ok { background: #d8f3dc; border-color: #2a9d8f; animation: bounce .5s; } .yn .pick-no { opacity: .5; animation: wobble .4s; }
+  @media (prefers-color-scheme: dark) { .yn .pick-ok { background: #1b4332; } }
   .kidbtn.g4 { border-color: #cdb4db; } .kidbtn.g5 { border-color: #ffafcc; } .kidbtn.g6 { border-color: #ffd166; }
   /* spelling tiles */
   .slots { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 4px 0 16px; }
@@ -200,7 +218,7 @@
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const CHEERS = ['Yay! 🎉', 'Great! ⭐', 'You got it! 🙌', 'Super! 🌟', 'Wow! 🤩'];
   // ---------- badges (kept on the player, so they sync with the stickers) ----------
-  const GAME_IDS = ['find', 'name', 'mem', 'spell', 'first', 'pop'];
+  const GAME_IDS = ['find', 'name', 'mem', 'spell', 'first', 'pop', 'feed', 'paint', 'yn'];
   const stats = p => { p.stats ||= {}; p.stats.games ||= {}; p.stats.perfect ||= 0; p.stats.spelled ||= 0; return p.stats; };
   const BADGES = [
     ['st1', '🌟', 'First sticker', 'Win your first sticker', p => p.stickers.length >= 1],
@@ -260,6 +278,9 @@
       <button class="kidbtn g4" data-g="spell"><span class="ic">✏️</span><span>Spell it!<small>Tap the letters</small></span></button>
       <button class="kidbtn g5" data-g="pop"><span class="ic">🎈</span><span>Balloon pop<small>Pop the right one</small></span></button>
       <button class="kidbtn g6" data-g="first"><span class="ic">🔠</span><span>First letter<small>How does it start?</small></span></button>
+      <button class="kidbtn g7" data-g="feed"><span class="ic">🍽️</span><span>Feed me!<small>Give them what they ask for</small></span></button>
+      <button class="kidbtn g8" data-g="paint"><span class="ic">🎨</span><span>Paint it!<small>Use the right color</small></span></button>
+      <button class="kidbtn g9" data-g="yn"><span class="ic">🤔</span><span>Wi or nie?<small>Is it right?</small></span></button>
       </div>
       <button class="kidbtn" id="raceBtn" style="justify-content:center; border-color:#e0a400; margin-top:10px"><span class="ic">🏆</span><span>Family race<small>Who practised most this week?</small></span></button>
       ${player() ? `<div class="row" style="align-items:center; gap:10px; margin-top:14px">${WL.ringHTML(me, 64)}<div><b style="font-size:18px">${player().avatar} ${esc(me)}'s goal today</b>
@@ -276,7 +297,7 @@
       if (!player()) { newPlayer(); return; }
       if (pool.length < 4) { toast('Need at least 4 words with pictures'); return; }
       ac = ac || (!muted && new (window.AudioContext || window.webkitAudioContext)()); // unlock sound on iPhone
-      ({ find: () => quiz('find'), name: () => quiz('name'), mem: memory, spell, first: firstLetter, pop: balloons })[b.dataset.g]();
+      ({ find: () => quiz('find'), name: () => quiz('name'), mem: memory, spell, first: firstLetter, pop: balloons, feed, paint, yn: wiNie })[b.dataset.g]();
     });
     $('#app').querySelectorAll('.badge').forEach(b => b.onclick = () => { const x = BADGES.find(y => y.id === b.dataset.b), when = player()?.badges?.[x.id];
       toast(`${x.ic} ${x.name}: ${when ? 'won on ' + when : x.how.toLowerCase()}`); });
@@ -515,6 +536,133 @@
           $('#say').innerHTML = cheer() + (firstTry ? '' : `<div class="muted" style="font-size:18px">${esc(q.w.word)} = ${esc(PICS.firstGloss(q.w.meaning))}</div>`);
           i++; setTimeout(ask, 1500);
         } else { el.classList.remove('wrong'); void el.offsetWidth; el.classList.add('wrong'); sfx.no(); firstTry = false; $('#say').innerHTML = '<span>Not that one! 💪</span>'; }
+      });
+    }
+    ask();
+  }
+
+  // ---------- 🍽️ Feed me! your animal shows the food it wants, tap it to feed them ----------
+  function feed() {
+    kidLook(null);
+    const foods = pool.filter(x => /noun/i.test(x.w.pos) && PICS.isFood(x.w));
+    if (!enough(foods, 3)) return;
+    const qs = shuffle([...foods]).slice(0, Math.min(ROUND, foods.length)), marks = [], av = player()?.avatar || '🐻';
+    let i = 0, score = 0;
+    function ask() {
+      if (i >= qs.length) return reward(score, qs.length, 'feed');
+      const q = qs[i]; let firstTry = true;
+      const opts = shuffle([q, ...shuffle(foods.filter(x => x !== q)).slice(0, 2)]);
+      $('#app').innerHTML = `${hud(qs, marks, score)}
+        <div class="prompt feedme"><div class="bubble" id="bub">${esc(q.w.word)}</div><div class="eater" id="eater">${av}</div>${hearBtn(q)}</div>
+        <div class="opts plate">${opts.map(o => `<div class="opt" data-id="${esc(o.w.id)}">${PICS.picHTML(o.p)}</div>`).join('')}</div>
+        <div class="say" id="say"></div>`;
+      $('#quit').onclick = home;
+      const hear = () => window.AUDIO && AUDIO.play('w:' + q.w.id);
+      if ($('#hear')) { $('#hear').onclick = hear; setTimeout(hear, 350); }
+      $('#app').querySelectorAll('.opt').forEach(el => el.onclick = () => {
+        if (el.classList.contains('wrong') || $('.opt.right')) return;
+        if (el.dataset.id === q.w.id) {
+          el.classList.add('right'); sfx.yes();
+          // the food flies into the animal's mouth
+          const from = el.getBoundingClientRect(), to = $('#eater').getBoundingClientRect(), fly = el.querySelector('.pic').cloneNode(true);
+          fly.className = 'pic flying'; Object.assign(fly.style, { left: from.left + from.width / 2 - 32 + 'px', top: from.top + from.height / 2 - 32 + 'px' });
+          document.body.appendChild(fly);
+          requestAnimationFrame(() => requestAnimationFrame(() => { fly.style.transform = `translate(${to.left + to.width / 2 - from.left - from.width / 2}px, ${to.top + to.height / 2 - from.top - from.height / 2}px) scale(.2)`; fly.style.opacity = '.3'; }));
+          setTimeout(() => { fly.remove(); $('#eater')?.classList.add('munch'); sfx.pop(); confetti(25); if ($('#bub')) $('#bub').textContent = 'wa, frūtsu!'; }, 650);
+          setTimeout(() => { if ($('#bub')) $('#bub').textContent = 'tēne to!'; }, 1500);
+          if (firstTry) { score++; marks[i] = true; }
+          WL.wordResult(me, q.w.id, firstTry, 'kids'); WL.log(me, 'kids');
+          if (window.AUDIO) setTimeout(() => AUDIO.play('w:' + q.w.id), 300);
+          $('#say').innerHTML = cheer() + `<div class="muted" style="font-size:18px">${esc(q.w.word)} = ${esc(PICS.firstGloss(q.w.meaning))}</div>`;
+          i++; setTimeout(ask, 2300);
+        } else {
+          el.classList.add('wrong'); sfx.no(); firstTry = false;
+          $('#eater').classList.remove('shake'); void $('#eater').offsetWidth; $('#eater').classList.add('shake');
+          $('#bub').textContent = 'nie!'; clearTimeout(feed.t); feed.t = setTimeout(() => { if ($('#bub') && !$('.opt.right')) $('#bub').textContent = q.w.word; }, 1000);
+          $('#say').innerHTML = '<span>Try again! 💪</span>';
+        }
+      });
+    }
+    ask();
+  }
+
+  // ---------- 🎨 Paint it! paint each part of a picture the color the word says ----------
+  const COLORS = [['red', '#e63946'], ['blue', '#3a86ff'], ['green', '#38b000'], ['yellow', '#ffd60a'], ['orange (color)', '#fb8500'],
+    ['pink', '#ff8fab'], ['purple', '#9b5de5'], ['brown', '#8d5524'], ['black', '#222222'], ['white', '#ffffff'], ['gray', '#9e9e9e']];
+  const S = 'stroke="#333" stroke-width="3" stroke-linejoin="round"';
+  const DRAWINGS = [
+    { name: '🏠', parts: [`<path d="M40 110 L120 45 L200 110 Z" ${S}/>`, `<rect x="55" y="110" width="130" height="95" ${S}/>`, `<rect x="105" y="145" width="34" height="60" rx="4" ${S}/>`, `<circle cx="205" cy="35" r="20" ${S}/>`] },
+    { name: '🌷', parts: [`<path d="M120 120 C 95 70, 70 75, 70 45 C 90 50, 105 60, 120 75 C 135 60, 150 50, 170 45 C 170 75, 145 70, 120 120 Z" ${S}/>`, `<path d="M117 120 L117 205 L123 205 L123 120 Z M120 175 C 95 165, 80 150, 75 135 C 100 140, 115 155, 120 170 Z" ${S}/>`, `<rect x="70" y="200" width="100" height="22" rx="6" ${S}/>`] },
+    { name: '🐟', parts: [`<ellipse cx="110" cy="115" rx="70" ry="45" ${S}/>`, `<path d="M175 115 L220 80 L220 150 Z" ${S}/>`, `<path d="M95 72 C 110 45, 140 50, 150 78 Z" ${S}/>`, `<circle cx="75" cy="105" r="9" ${S}/>`] },
+    { name: '🎈', deco: `<path d="M70 130 L118 210 M125 115 L120 210 M180 135 L122 210" ${S} fill="none"/>`, parts: [`<ellipse cx="70" cy="85" rx="36" ry="45" ${S}/>`, `<ellipse cx="125" cy="70" rx="36" ry="45" ${S}/>`, `<ellipse cx="180" cy="90" rx="36" ry="45" ${S}/>`] },
+    { name: '🦋', parts: [`<path d="M118 110 C 80 40, 30 50, 40 95 C 45 120, 80 125, 118 115 Z M118 120 C 80 120, 50 140, 60 175 C 75 200, 105 170, 118 130 Z" ${S}/>`, `<path d="M122 110 C 160 40, 210 50, 200 95 C 195 120, 160 125, 122 115 Z M122 120 C 160 120, 190 140, 180 175 C 165 200, 135 170, 122 130 Z" ${S}/>`, `<rect x="113" y="70" width="14" height="110" rx="7" ${S}/>`] },
+    { name: '🚗', parts: [`<path d="M30 150 L40 115 L80 110 L105 80 L165 80 L190 110 L215 118 L215 150 Z" ${S}/>`, `<path d="M90 110 L110 88 L135 88 L135 110 Z M145 110 L145 88 L162 88 L180 110 Z" ${S}/>`, `<circle cx="75" cy="155" r="20" ${S}/>`, `<circle cx="170" cy="155" r="20" ${S}/>`] },
+  ];
+  function paint() {
+    kidLook(null);
+    const colors = COLORS.map(([g, hex]) => { const w = WL.defined().find(x => /adjective/i.test(x.pos) && x.meaning.toLowerCase().split(/\s*[;,]\s*/).includes(g)); return w && { w, hex }; }).filter(Boolean);
+    if (colors.length < 4) { toast('Need 4 color words in the word list'); home(); return; }
+    const pics = shuffle([...DRAWINGS]).slice(0, 2), qs = [];
+    for (const [k, d] of pics.entries()) { const cs = shuffle([...colors]); d.parts.forEach((_, j) => qs.push({ d: k, j, c: cs[j % cs.length] })); }
+    const marks = [], filled = pics.map(d => d.parts.map(() => null));
+    let i = 0, score = 0;
+    const svg = (k, cur) => `<svg viewBox="0 0 240 230" class="paintpic"><defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#f4f4f4"/><line x1="0" y1="0" x2="0" y2="8" stroke="#d8d8d8" stroke-width="3"/></pattern></defs>
+      ${pics[k].deco || ''}${pics[k].parts.map((p, j) => p.replace(/^<(\w+)/, `<$1 class="${j === cur ? 'now' : ''}" fill="${filled[k][j] || 'url(#hatch)'}"`)).join('')}</svg>`;
+    function ask() {
+      if (i >= qs.length) return reward(score, qs.length, 'paint');
+      const q = qs[i]; let firstTry = true;
+      const pots = shuffle([q.c, ...shuffle(colors.filter(c => c !== q.c)).slice(0, 3)]);
+      $('#app').innerHTML = `${hud(qs, marks, score)}
+        <div class="prompt" style="padding:10px"><div class="word">${esc(q.c.w.word)}</div>${hearBtn({ w: q.c.w })}${svg(q.d, q.j)}</div>
+        <div class="pots">${pots.map(c => `<button class="pot" data-id="${esc(c.w.id)}" style="background:${c.hex}" aria-label="paint"></button>`).join('')}</div>
+        <div class="say" id="say"></div>`;
+      $('#quit').onclick = home;
+      const hear = () => window.AUDIO && AUDIO.play('w:' + q.c.w.id);
+      if ($('#hear')) { $('#hear').onclick = hear; setTimeout(hear, 350); }
+      $('#app').querySelectorAll('.pot').forEach(b => b.onclick = () => {
+        if ($('#say').dataset.done) return;
+        if (b.dataset.id === q.c.w.id) {
+          $('#say').dataset.done = 1; filled[q.d][q.j] = q.c.hex;
+          $('.paintpic').outerHTML = svg(q.d, -1); sfx.yes(); b.classList.add('right');
+          if (firstTry) { score++; marks[i] = true; }
+          WL.wordResult(me, q.c.w.id, firstTry, 'kids'); WL.log(me, 'kids');
+          const last = !qs[i + 1] || qs[i + 1].d !== q.d;
+          if (last) { confetti(70); sfx.win(); }
+          $('#say').innerHTML = (last ? '<span>Beautiful! 🖼️</span>' : cheer()) + `<div class="muted" style="font-size:18px">${esc(q.c.w.word)} = ${esc(PICS.firstGloss(q.c.w.meaning))}</div>`;
+          i++; setTimeout(ask, last ? 2400 : 1300);
+        } else { b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); sfx.no(); firstTry = false; $('#say').innerHTML = '<span>Try another color! 🎨</span>'; }
+      });
+    }
+    ask();
+  }
+
+  // ---------- ✅ Wi or nie? does the word match the picture? ----------
+  function wiNie() {
+    kidLook(null);
+    if (!enough(pool, 4)) return;
+    const qs = shuffle([...pool]).slice(0, Math.min(ROUND, pool.length)).map(x => ({ ...x, show: Math.random() < .5 ? x : shuffle(pool.filter(y => y !== x))[0] }));
+    const marks = [];
+    let i = 0, score = 0;
+    function ask() {
+      if (i >= qs.length) return reward(score, qs.length, 'yn');
+      const q = qs[i], same = q.show === q || q.show.w.id === q.w.id;
+      $('#app').innerHTML = `${hud(qs, marks, score)}
+        <div class="prompt">${PICS.picHTML(q.p)}<div class="word" id="ynw">${esc(q.show.w.word)}?</div>${hearBtn(q.show)}</div>
+        <div class="yn"><button class="kidbtn g3" data-a="1"><span class="ic">✅</span><span>wi</span></button><button class="kidbtn g5" data-a="0"><span class="ic">❌</span><span>nie</span></button></div>
+        <div class="say" id="say"></div>`;
+      $('#quit').onclick = home;
+      const hear = () => window.AUDIO && AUDIO.play('w:' + q.show.w.id);
+      if ($('#hear')) { $('#hear').onclick = hear; setTimeout(hear, 350); }
+      $('#app').querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+        if ($('#say').dataset.done) return; $('#say').dataset.done = 1;
+        const right = (b.dataset.a === '1') === same;
+        b.classList.add(right ? 'pick-ok' : 'pick-no');
+        if (right) { sfx.yes(); confetti(30); score++; marks[i] = true; } else sfx.no();
+        WL.wordResult(me, q.w.id, right, 'kids'); WL.log(me, 'kids');
+        if (!same) $('#ynw').innerHTML = `<s class="muted">${esc(q.show.w.word)}</s> ${esc(q.w.word)}`;
+        if (window.AUDIO) setTimeout(() => AUDIO.play('w:' + q.w.id), 500);
+        $('#say').innerHTML = (right ? cheer() : `<span>${same ? 'wi, it is!' : 'nie, it isn’t!'} 💪</span>`) + `<div class="muted" style="font-size:18px">${esc(q.w.word)} = ${esc(PICS.firstGloss(q.w.meaning))}</div>`;
+        i++; setTimeout(ask, right ? 1500 : 2400);
       });
     }
     ask();

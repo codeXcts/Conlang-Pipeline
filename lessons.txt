@@ -10,6 +10,10 @@
 #   words: spellings from the word list, separated by commas
 #   jotsom = English             (a phrase or sentence; repeat for each)
 #   kids: jotsom = English       (for the "With the kids this week" box)
+#   ex: A · Instruction from the lesson [flags]   (an exercise; the 📝 sheet in the app)
+#     flags (optional): say = record your voice · case = capitals count (stress) · order = tap the words in order
+#                       edit = start from the question's words · pick: x, y = tap one of these
+#   q: question | answer from the PDF's answer key   (one per question, under its ex: line)
 # Lines starting with # are notes and are skipped.
 
 ## Week 1 · Hello at the pause
@@ -31,6 +35,30 @@ a to nëtsu! = welcome home ("you're here!")
 anmūci = goodnight
 nōvinši ğal = sweet dreams
 
+ex: A · Read aloud, then write where the stress falls. [say case]
+q: hifo (wash) | HI-fo
+q: tudzas (help) | tu-DZAS
+q: dagu (tooth) | DA-gu
+q: wulto (door) | WUL-to
+q: čames (cup) | ča-MES
+q: dedza (friend) | DE-dza
+q: ēto (wait) | Ē-to
+q: frūtsu (delicious) | FRŪ-tsu
+ex: B · Which English sound?
+q: š | sh (ship)
+q: ğ | j (jam)
+q: j | y (yes)
+q: c | th (thin)
+q: ž | s in measure
+q: ë | uh (sofa)
+ex: C · What do you say?
+q: You walk into the kitchen and see Chilly for the first time today. | miroto
+q: You see him again at noon. | tijente
+q: Someone leaves the house. | adzer
+q: Someone comes home. | a to nëtsu!
+q: You tuck the 6-year-old into bed. (two things) | anmūci and nōvinši ğal
+q: You'll see someone at the midday pause. | miroši to an jōva
+
 ### Lesson 2 · The verb comes first (Wed)
 words: maği, pųwan, lëdel, ūfo, miro, čavi, amu, baši, dol, vuno, sa, to, ža, tsa, hi, ro, tros, dzu
 maği pųwan. = (I) eat bread.
@@ -44,6 +72,27 @@ dol čavi ža. = She likes lemons.
 miro vuno baši. = Dad sees Mom.
 maği pųwan hi. = We eat bread. (you and I)
 maği pųwan ro. = We eat bread. (not you)
+
+ex: A · Read, then write the English.
+q: lëdel ūfo baši. | Dad drinks water.
+q: miro to vuno. | Mom sees you.
+q: dol pųwan dzu. | They like bread.
+q: amu sa ža. | She loves me. — or: He loves me.
+q: maği čavi. | (I) eat a lemon.
+ex: B · Who does it? Write the English.
+q: miro baši sa. | I see Dad.
+q: miro sa baši. | Dad sees me.
+q: amu vuno to. | You love Mom.
+ex: C · Put the words in order. [order]
+q: Mom eats bread: vuno · maği · pųwan | maği pųwan vuno
+q: Dad loves me: sa · amu · baši | amu sa baši
+q: We (not you) drink water: ūfo · lëdel · ro | lëdel ūfo ro
+ex: D · Write in the language.
+q: (I) like bread. | dol pųwan
+q: Mom loves you. | amu to vuno
+q: You see Dad. | miro baši to
+q: We (you and I) eat bread. | maği pųwan hi
+q: They drink water. | lëdel ūfo dzu
 
 ### Lesson 3 · At the table (Fri)
 words: i, u, tse, an, klubi, tēne, rišen, wi, nie, hem, pelda, rulke, frūtsu, zan
@@ -63,6 +112,24 @@ hem! = OK! deal!
 ğa rulke? = (are you) thirsty?
 wa, frūtsu! = wow, delicious!
 zan, klubi! = more, please!
+ex: A · Add the linking sound if one is needed. [edit]
+q: pųwan i ūfo | pųwan i n'ūfo
+q: tse abu | tse l'abu
+q: čavi u uliva | čavi u m'uliva
+q: baši i vuno | no change
+q: vo pa ekol | vo pa l'ekol
+ex: B · Say it in the language. [say]
+q: please | klubi
+q: thank you | tēne to
+q: sorry | rišen
+q: OK! | hem!
+q: more, please! | zan, klubi!
+ex: C · Write in the language.
+q: (I) eat bread with Mom. | maği pųwan tse vuno
+q: Dad drinks water at home. | lëdel ūfo baši an dzom
+q: We (you and I) eat bread and olives. | maği pųwan i n'uliva hi
+q: (I) eat with the children. | maği tse l'abu
+
 kids: miroto = good morning (the first time you see someone that day)
 kids: tijente = hello (any later time)
 kids: anmūci = goodnight
@@ -95,6 +162,32 @@ mağiši hi tju. = We'll eat soon.
 venka baši zūti. = Dad came yesterday.
 venši baši mūju. = Dad will come tomorrow.
 
+ex: A · Read, then write the English.
+q: mağika pųwan baši. | Dad ate bread.
+q: lëdelši ūfo vuno. | Mom will drink water.
+q: miroka sa to. | You saw me.
+q: venši baši. | Dad will come.
+q: durka dzu. | They slept.
+q: amuši to. | (I) will love you.
+ex: B · Make each one past. [edit]
+q: maği pųwan. | mağika pųwan
+q: lëdel ūfo baši. | lëdelka ūfo baši
+q: miro to sa. | miroka to sa
+q: ven vuno. | venka vuno
+q: dur. | durka
+ex: C · Make each one future. [edit]
+q: maği pųwan hi. | mağiši pųwan hi
+q: lëdel ūfo. | lëdelši ūfo
+q: amu to. | amuši to
+q: miro sa baši. | miroši sa baši
+ex: D · Write in the language.
+q: (I) ate bread. | mağika pųwan
+q: Dad will drink water. | lëdelši ūfo baši
+q: Mom saw you. | miroka to vuno
+q: We (you and I) will eat bread. | mağiši pųwan hi
+q: They slept. | durka dzu
+q: Dad will come tomorrow. | venši baši mūju
+
 ### Lesson 2 · Orders, let's and don't (Wed)
 words: hifo, ēto, fazom, mun, blo, ven, nie, klubi
 mirošta! = Look!
@@ -107,6 +200,30 @@ fazomšta pųwan pa sa, klubi. = Pass me the bread, please.
 nie mağišta tsa! = Don't eat it!
 nie munšta! = Don't talk!
 ëbjašta! = Be quiet!
+
+ex: A · Make each one a command. [edit]
+q: maği | mağišta
+q: hifo | hifošta
+q: ven | venšta
+q: ēto | ētošta
+q: miro | mirošta
+ex: B · Write "let's".
+q: Let's eat. | šta maği hi
+q: Let's drink water. | šta lëdel ūfo hi
+q: Let's play. | šta blo hi
+q: Let's go. | šta vo hi
+ex: C · Make each one "don't". [edit]
+q: mirošta! | nie mirošta!
+q: ētošta! | nie ētošta!
+q: venšta! | nie venšta!
+q: lëdelšta ūfo! | nie lëdelšta ūfo!
+ex: D · Write in the language.
+q: Come eat! | venšta maği!
+q: Wash (your) hands! | hifošta ze cimu!
+q: Let's go! | šta vo hi!
+q: Don't eat it! | nie mağišta tsa!
+q: Pass me the bread, please. | fazomšta pųwan pa sa, klubi.
+q: Do it! (dze = do) | dzešta tsa!
 
 ### Lesson 3 · Would, already, right now (Fri)
 words: vam, fe, fegu, fube, ona, uce, hūtsu
@@ -122,6 +239,30 @@ hūtsu! = Not yet!
 abu, venšta maği! = Kids, come eat!
 nie hifoka. = No, (I) haven't.
 hem! šta maği hi. = OK! Let's eat.
+ex: A · Read, then write the English.
+q: ona lëdel ūfo. | (I'm) drinking water.
+q: uce hifoka ze cimu. | (I've) already washed (my) hands.
+q: vamkaši fe pųwan. | (I)'d like some bread.
+q: ona dur fube. | The child is sleeping.
+q: ğa uce mağika? | Have (you) already eaten?
+ex: B · ona or uce? [pick: ona, uce]
+q: (I'm) playing. — blo | ona
+q: (I've) already eaten. — mağika | uce
+q: (I'm) drinking water. — lëdel ūfo | ona
+q: (I've) already washed (my) hands. — hifoka ze cimu | uce
+ex: C · Write in the language.
+q: (I'm) eating. | ona maği
+q: (I've) already eaten. | uce mağika
+q: Dad's sleeping. | ona dur baši
+q: (I)'d like some water. | vamkaši fe ūfo
+q: Mom has already come. (ven = come) | uce venka vuno
+q: Not yet! | hūtsu!
+ex: D · At the pause. What do you say?
+q: You want to ask for bread politely. | fazomšta pųwan, klubi (or vamkaši fe pųwan)
+q: Chilly asks if you've eaten, and you haven't. | hūtsu!
+q: You tell the kids to come to the table. | abu, venšta maği!
+q: You tell a child to wash their hands. | hifošta ze cimu!
+
 kids: venšta! = Come!
 kids: hifošta ze cimu! = Wash (your) hands!
 kids: ğa hifoka ze cimu? = Washed (your) hands?

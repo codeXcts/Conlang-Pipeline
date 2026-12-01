@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Words">
+<title>Lesson sheet</title>
+<link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="sheets.css">
+</head>
+<body>
+<header class="top"><div class="row"><a href="lessons.html" class="chip" style="text-decoration:none">← Lessons</a><h1 class="grow" id="ttl" style="font-size:18px; margin-left:8px">📝 Lesson sheet</h1></div></header>
+<main id="app"></main>
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="audio.js"></script>
+<script src="lessons.js"></script>
+<script src="sheets.js"></script>
+<script>
+(() => {
+  const { $, esc, toast } = WL;
+  const KEYS = ['ë', 'č', 'ğ', 'š', 'ž', 'ā', 'ē', 'ī', 'ō', 'ū', 'ą', 'ę', 'į', 'ų', 'ç', 'ş', "'"];
+  const MARK = { ok: '✅', almost: '🟡', check: '❔', blank: '⬜', no: '❌' };
+  const syncOn = () => window.SYNC && SYNC.on();
+
+  function route() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    let m;
+    if ((m = h.match(/^w(\d+)-l(\d+)$/))) return sheet(+m[1], +m[2]);
+    if (h === 'review' || h.startsWith('review/')) { location.replace('grading.html' + (h.length > 6 ? '#' + h.slice(7) : '')); return; }
+    $('#app').innerHTML = '<div class="empty-state">Open a lesson sheet from 📘 Lessons.</div>';
+  }
+
+  // ================= the learner's sheet =================
+  function sheet(w, l) {
+    const L = SHEETS.lesson(w, l), me = WL.me();
+    if (!L || !L.ls.ex?.length) { $('#app').innerHTML = `<div class="empty-state">Week ${w}, Lesson ${l} has no exercises in the app yet.</div>`; return; }
+    const { ls } = L;
+    const u = SHEETS.unlock(me, w, l);
+    if (!u.open) { $('#ttl').textContent = `📝 Week ${w} · Lesson ${l}`; $('#app').innerHTML = `<div class="empty-state"><div style="font-size:48px">🔒</div><p><b>${esc(ls.title)}</b></p><p>${esc(u.why)}.</p><p><a href="lessons.html">← Lessons</a></p></div>`; return; }
+    $('#ttl').textContent = `📝 Week ${w} · Lesson ${l}`;
+    let s = SHEETS.get(me, w, l);
+    s.ans ||= {};
+    const locked = !!s.done;
+    const save = () => SHEETS.put(me, w, l, s);
+    const total = SHEETS.count(ls);
+
+    const qRow = (ex, q) => {
+      const id = SHEETS.qid(ex, q), v = s.ans[id] ?? (ex.flags.edit ? q.q : '');
+      const fm = locked ? SHEETS.finalMark(s, id) : null, auto = s.marks?.[id];
+      const cls = fm === 'ok' ? 'ok' : fm === 'no' ? 'no' : '';
+      const voice = ex.flags.say && window.AUDIO ? AUDIO.html(SHEETS.voiceKey(me, w, l, id), !locked) : '';
+      let input;
+      if (ex.flags.pick) input = `<div class="picks">${ex.flags.pick.map(o => `<button data-pick="${esc(id)}" data-v="${esc(o)}" aria-pressed="${v === o}" ${locked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
+      else if (ex.flags.order) input = `<div class="built" data-built="${esc(id)}">${v ? v.split(' ').map((t, i) => `<button data-un="${i}" ${locked ? 'disabled' : ''}>${esc(t)}</button>`).join('') : '<span class="muted" style="font-size:13px; padding:4px">Tap the words in order</span>'}</div>`;
+      else input = `<input type="text" data-id="${esc(id)}" value="${esc(v)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ${locked ? 'disabled' : ''}>`;
+      const prompt = ex.flags.order ? q.q.slice(0, q.q.lastIndexOf(':') + 1 || undefined) : q.q;
+      const tiles = ex.flags.order && !locked ? (() => { const all = q.q.slice(q.q.lastIndexOf(':') + 1).split('·').map(x => x.trim()).filter(Boolean), used = (v ? v.split(' ') : []).slice();
+        return `<div class="tiles">${all.map((t, i) => { const k = used.indexOf(t); if (k >= 0) { used.splice(k, 1); return `<button class="used">${esc(t)}</button>`; } return `<button data-tile="${esc(id)}" data-t="${esc(t)}">${esc(t)}</button>`; }).join('')}</div>`; })() : '';
+      const rnote = locked && s.review?.notes?.[id] ? `<div class="rn">💬 ${esc(s.review.notes[id])}</div>` : '';
+      return `<div class="q ${cls}" data-q="${esc(id)}"><div class="pr"><span class="n">${q.n}.</span><span class="t">${esc(prompt)}</span></div>
+        <div class="in">${input}${voice}${locked ? `<span class="mark" title="${auto || ''}">${MARK[s.review?.marks?.[id] || auto] || ''}</span>` : ''}</div>${tiles}
+        ${locked && q.a ? `<div class="key muted">Answer key: <b>${esc(q.a)}</b>${auto === 'almost' && !s.review?.marks?.[id] ? ` · <span style="color:#b8860b">almost: check ${ex.flags.case ? 'the capitals' : 'the special letters'}</span>` : ''}</div>` : ''}${rnote}</div>`;
+    };
+
+    const counts = () => { const c = { ok: 0, almost: 0, check: 0, blank: 0 }; for (const ex of ls.ex) for (const q of ex.qs) c[s.marks?.[SHEETS.qid(ex, q)] || 'blank']++; return c; };
+    let banner = '';
+    if (locked) {
+      const c = counts();
+      if (s.review) { const sc = SHEETS.score(s, ls);
+        banner = `<div class="banner done"><b>✅ Graded by ${esc(s.review.by || 'someone')}: ${sc.ok} of ${sc.n} right</b>${s.review.note ? `<div style="margin-top:4px">💬 ${esc(s.review.note)}</div>` : ''}</div>`; }
+      else if (s.sent) banner = `<div class="banner sent"><b>📬 Sent ${new Date(s.sent).toLocaleDateString()}.</b> Waiting for someone to grade it in 📝 Grading.</div>`;
+      banner += `<div class="sum"><div><b>${c.ok}</b>✅ right</div><div><b>${c.almost}</b>🟡 almost</div><div><b>${c.check + c.blank}</b>❔ to check</div></div>`;
+    }
+    $('#app').innerHTML = `
+      <div class="card"><b style="font-size:18px">${esc(ls.title)}</b><div class="muted">${esc(me)}'s sheet · ${total} questions${ls.ex.some(e => e.flags.say) ? ' · 🎙 = record yourself saying it' : ''}</div></div>
+      ${banner}
+      ${ls.ex.map(ex => `<div class="card ex"><h3>${esc(ex.id)}. ${esc(ex.title)}</h3>
+        ${!locked ? `<div class="how">${ex.flags.order ? 'Tap the words in the right order. Tap a word in the box to take it back.' : ex.flags.pick ? 'Tap one.' : ex.flags.edit ? 'Change the words in the box.' : ''}${ex.flags.say ? ' Tap 🎙 and say it, tap again to stop.' : ''}</div>` : ''}
+        ${ex.qs.map(q => qRow(ex, q)).join('')}</div>`).join('')}
+      <div class="foot">${!locked ? `<button class="primary" id="check">✅ Check my answers</button><div class="muted" style="font-size:13px; text-align:center">Your answers are saved as you go.</div>`
+        : `${!s.sent ? (syncOn() ? `<button class="primary" id="send">📬 Send to be graded</button>` : `<button class="primary" id="file">💾 Save the sheet to send</button><div class="muted" style="font-size:13px">Sync is off, so send the saved file to whoever checks it (message or email). With sync on in ⚙️ Settings, it goes by itself.</div>`) : ''}
+          ${s.sent && !s.review && syncOn() ? `<button id="send">📬 Send again</button>` : ''}
+          <button id="redo">🔁 Start over</button>`}</div>`;
+
+    // ----- typing, with a row of special letters under the box you're in -----
+    let kbar = null, lastInput = null;
+    const showBar = inp => { lastInput = inp; if (!kbar) { kbar = document.createElement('div'); kbar.className = 'kbar'; kbar.innerHTML = KEYS.map(k => `<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('');
+      kbar.addEventListener('pointerdown', e => e.preventDefault());
+      kbar.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b || !lastInput) return; const i = lastInput, a = i.selectionStart ?? i.value.length, z = i.selectionEnd ?? a;
+        i.value = i.value.slice(0, a) + b.dataset.k + i.value.slice(z); i.setSelectionRange(a + 1, a + 1); i.focus(); i.dispatchEvent(new Event('input')); }); }
+      inp.closest('.q').appendChild(kbar); };
+    $('#app').querySelectorAll('input[data-id]').forEach(i => {
+      i.addEventListener('focus', () => showBar(i));
+      i.addEventListener('input', () => { s.ans[i.dataset.id] = i.value; save(); });
+      i.addEventListener('keydown', e => { if (e.key === 'Enter') { const all = [...$('#app').querySelectorAll('input[data-id]')], n = all[all.indexOf(i) + 1]; n ? n.focus() : i.blur(); } });
+    });
+    $('#app').querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { s.ans[b.dataset.pick] = b.dataset.v; save(); sheet(w, l); });
+    $('#app').querySelectorAll('[data-tile]').forEach(b => b.onclick = () => { const id = b.dataset.tile; s.ans[id] = ((s.ans[id] || '') + ' ' + b.dataset.t).trim(); save(); sheet(w, l); });
+    $('#app').querySelectorAll('[data-built] [data-un]').forEach(b => b.onclick = () => { const id = b.closest('[data-built]').dataset.built, t = (s.ans[id] || '').split(' '); t.splice(+b.dataset.un, 1); s.ans[id] = t.join(' '); save(); sheet(w, l); });
+
+    if ($('#check')) $('#check').onclick = () => {
+      let blanks = 0; const marks = {};
+      for (const ex of ls.ex) for (const q of ex.qs) { const id = SHEETS.qid(ex, q), v = s.ans[id] ?? (ex.flags.edit ? q.q : '');
+        if (ex.flags.edit && s.ans[id] == null) s.ans[id] = v;
+        // in "change the words" exercises, leaving the question as it was only counts if the key says "no change"
+        marks[id] = ex.flags.edit && v.trim() === q.q.trim() && !/^no change/i.test(q.a) ? 'blank' : SHEETS.grade(v, q, ex);
+        if (marks[id] === 'blank') blanks++; }
+      if (blanks && !confirm(`${blanks} question${blanks === 1 ? ' is' : 's are'} still empty. Check anyway?`)) return;
+      s.marks = marks; s.done = Date.now(); s.review = null; s.sent = null; save();
+      const answered = total - blanks; if (answered) WL.log(me, 'sheet', answered);
+      const c = counts(); toast(`✅ ${c.ok} right${c.almost ? ` · 🟡 ${c.almost} almost` : ''}`);
+      scrollTo(0, 0); sheet(w, l);
+    };
+    const doSend = async () => { const b = $('#send'); b.disabled = true; b.textContent = 'Sending…';
+      try { await SHEETS.send(me, w, l); toast('📬 Sent!'); sheet(w, l); }
+      catch (e) { toast('Couldn’t send: ' + (e.message || 'are you online?')); b.disabled = false; b.textContent = '📬 Send to be graded'; } };
+    if ($('#send')) $('#send').onclick = doSend;
+    if ($('#file')) $('#file').onclick = () => { SHEETS.saveFile(me, w, l); sheet(w, l); };
+    if ($('#redo')) $('#redo').onclick = () => {
+      if (!confirm('Start this sheet over? Your answers are cleared (recordings stay until you record again).')) return;
+      SHEETS.put(me, w, l, { ans: {} }); scrollTo(0, 0); sheet(w, l);
+    };
+    // a grown-up may have checked it since
+    if (s.sent && !s.review && !pulled) { pulled = true; SHEETS.pullReviews(me).then(f => { if (f.some(x => x.w === w && x.l === l)) { toast('✅ Your sheet was graded!'); sheet(w, l); } }); }
+  }
+  let pulled = false;
+
+  window.addEventListener('hashchange', route);
+  document.addEventListener('wl:lessons', () => { if (/^#w\d+-l\d+$/.test(location.hash) && !document.activeElement?.matches('input')) route(); });
+  route();
+})();
+</script>
+</body>
+</html>

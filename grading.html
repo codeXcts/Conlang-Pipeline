@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Words">
+<title>Grading</title>
+<link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="sheets.css">
+<style>
+  .who { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; }
+  .who .av { font-size: 26px; }
+  .who b { font-size: 18px; }
+  .pill { font-size: 12px; border-radius: 999px; padding: 2px 8px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .pill.none { background: var(--bg); color: var(--muted); font-weight: 400; }
+  .item.mine { cursor: default; }
+</style>
+</head>
+<body>
+<header class="top"><div class="row"><h1 class="grow" id="ttl">📝 Grading</h1></div></header>
+<main id="app"></main>
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="audio.js"></script>
+<script src="lessons.js"></script>
+<script src="sheets.js"></script>
+<script>
+(() => {
+  const { $, esc, toast } = WL;
+  const MARK = { ok: '✅', almost: '🟡', check: '❔', blank: '⬜', no: '❌' };
+  const syncOn = () => window.SYNC && SYNC.on();
+  const av = n => (WL.personAvatar ? WL.personAvatar(n) : '🧑') || '🧑';
+  const qn = d => d.exs.reduce((k, e) => k + e.qs.length, 0);
+  let gateOK = false, loose = null;
+
+  async function gate() { if (gateOK) return true; gateOK = await WL.grownUp('Grading'); if (!gateOK) location.href = 'lessons.html'; return gateOK; }
+  function route() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (!h) return list();
+    return one(h);
+  }
+
+  // ---------- everyone's sent sheets, by person ----------
+  async function list() {
+    $('#ttl').textContent = '📝 Grading';
+    if (!await gate()) return;
+    const fileBtn = `<button id="openFile">📂 Open a sheet file</button>`;
+    if (!syncOn()) {
+      $('#app').innerHTML = `<div class="card"><p>Sync is off on this phone, so sent sheets don't arrive here by themselves.</p><p class="muted">Open a sheet file someone sent you, or turn on sync in ⚙️ Settings.</p>${fileBtn}</div>`;
+      $('#openFile').onclick = openFile; return;
+    }
+    $('#app').innerHTML = '<div class="empty-state">Loading…</div>';
+    let items;
+    try { items = await SHEETS.inbox(); } catch (e) { $('#app').innerHTML = `<div class="empty-state">Couldn’t load: ${esc(e.message)}</div>`; return; }
+    const rows = [];
+    for (const f of items || []) { try { const d = await SYNC.readJSON(f.path); if (d?.app === 'family-language-sheet') rows.push({ f, d }); } catch {} }
+    const me = WL.me(), byP = {};
+    for (const r of rows) (byP[r.d.person] ||= []).push(r);
+    const people = Object.keys(byP).sort((a, b) => (a === me) - (b === me) || byP[b].filter(r => !r.d.review).length - byP[a].filter(r => !r.d.review).length || a.localeCompare(b));
+    const todo = rows.filter(r => !r.d.review && r.d.person !== me).length;
+    $('#app').innerHTML = `<div class="card"><b>${todo ? `${todo} sheet${todo === 1 ? '' : 's'} to grade` : 'Nothing to grade right now 🎉'}</b>
+        <div class="muted" style="font-size:13px">Sheets arrive here when someone taps 📬 Send on a lesson sheet. You grade as <b>${esc(me)}</b>; your own sheets are for someone else to grade.</div></div>
+      ${people.map(p => { const rs = byP[p].sort((a, b) => (!!a.d.review - !!b.d.review) || (b.d.sent || 0) - (a.d.sent || 0)), w = rs.filter(r => !r.d.review).length, mine = p === me;
+        return `<div class="who"><span class="av">${av(p)}</span><b class="grow">${esc(p)}${mine ? ' (you)' : ''}</b><span class="pill ${w && !mine ? '' : 'none'}">${w ? `${w} waiting` : 'all graded'}</span></div>
+        <div class="card">${rs.map(({ f, d }) => { const ok = d.review ? Object.values(d.review.marks || {}).filter(m => m === 'ok').length : 0;
+          return `<div class="item ${mine ? 'mine' : ''}" data-p="${esc(f.path)}"><span class="dot ${d.review || mine ? 'off' : ''}"></span><div class="grow">${esc(d.title)}
+            <div class="muted" style="font-size:13px">Sent ${new Date(d.sent).toLocaleDateString()}${d.review ? ` · ✅ graded by ${esc(d.review.by)}, ${ok}/${qn(d)}` : mine ? ' · waiting for someone else' : ' · waiting'}</div></div><span>›</span></div>`; }).join('')}</div>`; }).join('')
+        || '<p class="muted">No sheets sent yet.</p>'}
+      ${fileBtn}`;
+    $('#app').querySelectorAll('[data-p]').forEach(r => r.onclick = () => { location.hash = r.dataset.p; });
+    $('#openFile').onclick = openFile;
+    for (const { f } of rows) SHEETS.markSeen(f.path, f.sha);
+  }
+  function openFile() {
+    WL.importDialog({ title: 'Open a sheet file', modes: false, accept: '.json',
+      help: 'Pick a <code>sheet-….json</code> file someone sent you.',
+      onText(t) { const d = JSON.parse(t); if (d.app !== 'family-language-sheet') throw new Error('That isn’t a lesson sheet'); loose = d; location.hash = 'file'; } });
+  }
+
+  // ---------- one sheet ----------
+  async function one(p) {
+    if (!await gate()) return;
+    let d, voices = {};
+    if (p === 'file') { if (!loose) { location.hash = ''; return; } d = loose; voices = d.voices || {}; }
+    else {
+      $('#app').innerHTML = '<div class="empty-state">Loading…</div>';
+      try { d = await SYNC.readJSON(p); } catch (e) { $('#app').innerHTML = `<div class="empty-state">Couldn’t load: ${esc(e.message)}</div>`; return; }
+      if (!d) { $('#app').innerHTML = '<div class="empty-state">That sheet is gone.</div>'; return; }
+    }
+    const me = WL.me(), own = d.person === me;   // nobody grades their own sheet
+    $('#ttl').textContent = `📝 ${d.person}`;
+    const r = d.review ? JSON.parse(JSON.stringify(d.review)) : { marks: {}, notes: {}, note: '' };
+    r.marks ||= {}; r.notes ||= {};
+    // start from the app's marks: right answers are already ticked, blanks are wrong
+    if (!d.review) for (const ex of d.exs) for (const q of ex.qs) if (q.auto === 'ok') r.marks[q.id] = 'ok'; else if (q.auto === 'blank') r.marks[q.id] = 'no';
+    const hasVoice = d.exs.some(e => e.qs.some(q => q.voice));
+    const canMark = !own;
+    const draw = () => {
+      const n = qn(d), ok = Object.values(r.marks).filter(m => m === 'ok').length, left = n - Object.keys(r.marks).length;
+      $('#app').innerHTML = `<div class="card"><b style="font-size:17px">${esc(d.title)}</b><div class="muted">${av(d.person)} ${esc(d.person)} · sent ${new Date(d.sent).toLocaleString()}</div>
+          ${own ? `<div class="banner sent" style="margin:8px 0 0">This is your own sheet, so someone else grades it.${d.review ? ` Graded by ${esc(d.review.by)}.` : ''}</div>` : ''}
+          <div class="sum"><div><b>${ok}</b>✅ right</div><div><b>${n - ok - left}</b>❌ wrong</div><div><b>${left}</b>to mark</div></div>
+          ${canMark ? `<div class="muted" style="font-size:13px">The app ticked exact matches with the answer key. 🟡 = only special letters or capitals differ. Tap ✅ or ❌ on each, add a note if you like.</div>` : ''}</div>
+        ${d.exs.map(ex => `<div class="card ex"><h3>${esc(ex.id)}. ${esc(ex.title)}</h3>${ex.qs.map(q => `<div class="q ${r.marks[q.id] || ''}">
+          <div class="pr"><span class="n">${q.n}.</span><span class="t">${esc(q.q)}</span></div>
+          <div class="in"><span class="ans grow ${q.ans ? '' : 'empty'}">${esc(q.ans || '(blank)')}</span>${q.voice ? `<button class="chip" data-play="${esc(q.id)}">🔊</button>` : ''}<span class="mark">${MARK[q.auto] || ''}</span></div>
+          ${q.a ? `<div class="key muted">Answer key: <b>${esc(q.a)}</b></div>` : ''}
+          ${canMark ? `<div class="in"><span class="rv"><button data-m="ok" data-id="${esc(q.id)}" aria-pressed="${r.marks[q.id] === 'ok'}">✅</button><button data-m="no" data-id="${esc(q.id)}" aria-pressed="${r.marks[q.id] === 'no'}">❌</button></span>
+            <input type="text" data-note="${esc(q.id)}" placeholder="Note (optional)" value="${esc(r.notes[q.id] || '')}" style="font-size:14px; padding:5px 8px"></div>`
+            : r.notes[q.id] ? `<div class="rn">💬 ${esc(r.notes[q.id])}</div>` : ''}</div>`).join('')}</div>`).join('')}
+        ${canMark ? `<div class="card"><b>Note for ${esc(d.person)}</b><textarea id="note" rows="3" style="width:100%; margin-top:6px" placeholder="e.g. Great work on the endings!">${esc(r.note || '')}</textarea></div>`
+          : r.note ? `<div class="card">💬 ${esc(r.note)}</div>` : ''}
+        <div class="foot">${!canMark ? '' : p === 'file' ? `<div class="muted">Opened from a file: the marks stay on this phone. With sync on, they go back to ${esc(d.person)} by themselves.</div>`
+          : `<button class="primary" id="back">${d.review ? '💾 Update the grade' : `✅ Send the grade to ${esc(d.person)}`}</button>`}
+          <button id="list">← All sheets</button></div>`;
+      $('#app').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const id = b.dataset.id; if (r.marks[id] === b.dataset.m) delete r.marks[id]; else r.marks[id] = b.dataset.m; draw(); });
+      $('#app').querySelectorAll('[data-note]').forEach(i => i.oninput = () => { r.notes[i.dataset.note] = i.value; });
+      if ($('#note')) $('#note').oninput = e => { r.note = e.target.value; };
+      $('#app').querySelectorAll('[data-play]').forEach(b => b.onclick = async () => {
+        if (!voices[b.dataset.play] && p !== 'file') { b.textContent = '…';
+          try { voices = (await SYNC.readJSON(p.replace(/^sheets\//, 'sheets/audio/')))?.voices || {}; } catch {} b.textContent = '🔊'; }
+        if (voices[b.dataset.play]) AUDIO.playURL(voices[b.dataset.play]); else toast('No recording found');
+      });
+      $('#list').onclick = () => { location.hash = ''; };
+      if ($('#back')) $('#back').onclick = async () => {
+        const left = qn(d) - Object.keys(r.marks).length;
+        if (left && !confirm(`${left} not marked yet. Send anyway?`)) return;
+        const b = $('#back'); b.disabled = true; b.textContent = 'Sending…';
+        try {
+          const cur = await SYNC.readJSON(p) || d;
+          if (cur.sent !== d.sent) { toast(`${d.person} sent a newer version. Opening it…`); one(p); return; }
+          for (const k of Object.keys(r.notes)) if (!r.notes[k]?.trim()) delete r.notes[k];
+          cur.review = { ...r, note: (r.note || '').trim(), by: me, at: Date.now() };
+          await SYNC.writeJSON(p, cur, `grade ${d.person} w${d.week} l${d.lesson}`);
+          try { const f = (await SYNC.listDir('sheets')).find(x => x.path === p); if (f) SHEETS.markSeen(f.path, f.sha); } catch {}
+          toast(`✅ Sent to ${d.person}`); location.hash = '';
+        } catch (e) { toast('Couldn’t send: ' + (e.message || 'are you online?')); b.disabled = false; b.textContent = '✅ Send the grade'; }
+      };
+    };
+    draw();
+    if (hasVoice && p !== 'file') SYNC.readJSON(p.replace(/^sheets\//, 'sheets/audio/')).then(v => { voices = v?.voices || {}; }).catch(() => {});
+  }
+
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>

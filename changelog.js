@@ -2,8 +2,24 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-11-30', version: 'v16',
+    day: '2026-11-30', version: 'v19',
     groups: [
+      ['📝 Grading', [
+        'This week\'s lesson sheets open on their day (Lesson 1 Monday, 2 Wednesday, 3 Friday), or earlier once the sheet before is sent. Earlier weeks are always open.',
+        'New 📝 Grading in ☰ More → Grown-ups: everyone\'s sent lesson sheets, grouped by person, waiting ones first.',
+        'Anyone can grade anyone else\'s sheet from their own profile; your own sheets wait for someone else.',
+      ]],
+      ['📝 Lesson sheets', [
+        'Each lesson has a "Do the exercises" sheet: the PDF\'s exercises to fill in on the phone, with a row of special letters under the box you\'re typing in.',
+        'Put-in-order exercises use word tiles; "ona or uce?" style ones are a tap; read-aloud ones let you record yourself.',
+        '✅ Check my answers marks each one against the PDF\'s answer key: ✅ right, 🟡 almost (only special letters or capitals), ❔ for a grown-up to check.',
+        '📬 Send it to be graded (with sync on): someone else opens it in 📝 Grading, listen to the recordings, tick ✅/❌, add notes and send it back.',
+        'Without sync: save the sheet as a file and send it; a grown-up opens it from the same 📬 page.',
+        'Sheet answers count as practice for streaks and rings.',
+      ]],
+      ['🎈 Kids', [
+        '3 new games: 🍽️ Feed me! (your animal shows the food it wants and you feed it), 🎨 Paint it! (paint the picture the color the word says) and 🤔 Wi or nie? (does the word match the picture?).',
+      ]],
       ['🧭 Layout', [
         'New bottom bar: Lookup, Lessons, Cards, Quiz and ☰ More (Read, Phrases, Forms, Build, Gloss, Family, Kids, Insights, Settings).',
         'The bar hides while you type.',

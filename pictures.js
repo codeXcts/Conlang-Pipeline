@@ -79,6 +79,10 @@
   };
   const gloss = m => (m || '').toLowerCase().replace(/^to /, '').trim();
   const firstGloss = m => gloss(m).split(/[;,]/)[0].replace(/\s*\(.*?\)\s*/g, '').trim();
+  // the food & drink group above (it ends where the animals start): for 🍽️ Feed me! in the kids games
+  const FOODS = new Set(Object.keys(EMOJI).slice(0, Object.keys(EMOJI).indexOf('dog'))
+    .filter(k => !['beer', 'wine', 'coffee', 'salt', 'olive oil', 'baby bottle', 'meal', 'the pause meal'].includes(k)));
+  function isFood(w) { if (!w?.meaning) return false; const m = gloss(w.meaning); return FOODS.has(m) || FOODS.has(m.split(/[;,]/)[0].trim()) || FOODS.has(firstGloss(w.meaning)); }
   function emojiFor(w) {
     if (!w?.meaning) return '';
     const m = gloss(w.meaning);
@@ -156,5 +160,5 @@
     return p.kind === 'img' ? `<img class="pic ${cls}" src="${p.src}" alt="">` : `<span class="pic ${cls}">${p.src}</span>`;
   }
 
-  window.PICS = { EMOJI, emojiFor, loadAll, setPic, delPic, shrink, loadPack, picFor, picHTML, firstGloss };
+  window.PICS = { EMOJI, FOODS, isFood, emojiFor, loadAll, setPic, delPic, shrink, loadPack, picFor, picHTML, firstGloss };
 })();

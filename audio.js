@@ -145,8 +145,10 @@
     } catch { return 0; }
   }
   function exportPack() {
-    if (!Object.keys(clips).length) { WL.toast('No recordings yet'); return; }
-    WL.download('audio.json', JSON.stringify(clips), 'application/json');
+    // "s:" keys are 📝 lesson-sheet answers: they travel with the sheet, not in voice packs
+    const pack = Object.fromEntries(Object.entries(clips).filter(([k]) => !k.startsWith('s:')));
+    if (!Object.keys(pack).length) { WL.toast('No recordings yet'); return; }
+    WL.download('audio.json', JSON.stringify(pack), 'application/json');
   }
   function importPackDialog() {
     WL.importDialog({ title: 'Load voice pack', modes: false, accept: '.json',
@@ -155,7 +157,10 @@
         for (const [k, url] of Object.entries(pack)) if (/^data:audio\//.test(url)) { await put(k, url); n++; }
         WL.toast(`Added ${n} recordings`); } });
   }
-  const count = () => Object.keys(clips).length;
+  const count = () => Object.keys(clips).filter(k => !k.startsWith('s:')).length;
+  const get = key => clips[key] || null;
+  // play a clip that isn't saved on this phone (e.g. a recording inside a lesson sheet)
+  function playURL(url) { try { current && current.pause(); } catch {} current = new Audio(url); return current.play().then(() => true, () => false); }
 
-  window.AUDIO = { ready, has, play, playWait, stopPlaying, keys, toggleRecord, del, html, wordKey, phraseKey, exportPack, importPackDialog, count, paint };
+  window.AUDIO = { ready, has, play, playWait, stopPlaying, keys, toggleRecord, del, html, wordKey, phraseKey, exportPack, importPackDialog, count, paint, get, playURL };
 })();

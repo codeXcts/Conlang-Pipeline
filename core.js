@@ -407,7 +407,7 @@
     ['Learn', [['reader.html', '📖', 'Read'], ['phrasebook.html', '💬', 'Phrases']]],
     ['Tools', [['forms.html', '📐', 'Forms'], ['builder.html', '🔧', 'Build'], ['glosser.html', '🧩', 'Gloss']]],
     ['Family', [['progress.html', '👪', 'Family'], ['games.html', '🎈', 'Kids']]],
-    ['Grown-ups', [['insights.html', '🔒', 'Insights'], ['settings.html', '⚙️', 'Settings']]],
+    ['Grown-ups', [['grading.html', '📝', 'Grading'], ['insights.html', '🔒', 'Insights'], ['settings.html', '⚙️', 'Settings']]],
   ];
   const here = () => location.pathname.split('/').pop() || 'index.html';
   function nav() {
@@ -1017,7 +1017,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v16 · 2026-11-30';
+  const VERSION = 'v19 · 2026-11-30';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,

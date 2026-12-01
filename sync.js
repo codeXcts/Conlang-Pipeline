@@ -217,5 +217,29 @@
   }
   function forget() { store.set(REM, null); setCfg(null); }
 
-  window.SYNC = { cfg, setCfg, on, test, syncNow, status, devices, device, forget };
+  // ---------- other shared files (📝 lesson sheets live in sheets/) ----------
+  const enc = path => path.split('/').map(encodeURIComponent).join('/');
+  async function listDir(dir) {
+    const r = await gh('/contents/' + enc(dir));
+    if (r.status === 404) return [];
+    if (!r.ok) throw new Error(explain(r));
+    const j = await r.json(); return Array.isArray(j) ? j.map(f => ({ name: f.name, path: f.path, sha: f.sha })) : [];
+  }
+  async function readJSON(path) {
+    const r = await gh('/contents/' + enc(path), { headers: { Accept: 'application/vnd.github.raw+json' } });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error(explain(r));
+    return r.json();
+  }
+  async function writeJSON(path, obj, msg = 'update') {
+    const dir = path.split('/').slice(0, -1).join('/'), name = path.split('/').pop();
+    const shaOf = async () => (await listDir(dir)).find(f => f.name === name)?.sha;
+    const put = sha => gh('/contents/' + enc(path), { method: 'PUT', body: JSON.stringify({ message: msg, content: b64(JSON.stringify(obj)), ...(sha ? { sha } : {}) }) });
+    let r = await put(await shaOf());
+    if (r.status === 409 || r.status === 422) r = await put(await shaOf());
+    if (!r.ok) throw new Error(explain(r));
+    return true;
+  }
+
+  window.SYNC = { cfg, setCfg, on, test, syncNow, status, devices, device, forget, listDir, readJSON, writeJSON };
 })();
