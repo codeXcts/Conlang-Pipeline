@@ -58,10 +58,10 @@
 
   function everyone() {
     const kids = store.get('wl.kids.players', []);
-    const list = WL.people().map(n => ({ name: n, av: '🧑', kind: 'learner' }));
+    const list = WL.people().map(n => ({ name: n, av: WL.personAvatar(n), kind: 'learner' }));
     for (const k of kids) {
       const hit = list.find(x => x.name === k.name);
-      if (hit) { hit.av = k.avatar; hit.stickers = k.stickers.length; }
+      if (hit) { hit.stickers = k.stickers.length; }
       else list.push({ name: k.name, av: k.avatar, kind: 'kid', stickers: k.stickers.length });
     }
     // anyone with activity but no profile any more is left out on purpose
@@ -126,7 +126,7 @@
         ${top ? `<div class="muted" style="margin-top:6px"><span class="crown">👑</span> Most practice this week: <b>${esc(top.name)}</b> (${top.weekTotal})</div>` : ''}</div>
       ${recapOnTop ? recap : ''}
       ${ppl.length ? ppl.map(p => `<div class="card person">
-        <div class="av">${p.av}</div>
+        <div class="av">${p.kind === 'learner' ? `<button data-avatar="${esc(p.name)}" title="Change emoji" style="font-size:34px; border:0; background:none; padding:0">${p.av}</button>` : p.av}</div>
         <div><div class="nm">${esc(p.name)}</div><div class="muted" style="font-size:13px">${p.st.today ? 'practised today ✓' : p.st.days ? 'not yet today' : 'no streak yet'} · best ${p.best} day${p.best === 1 ? '' : 's'}</div></div>
         <div class="fire" style="display:flex; gap:8px; align-items:center">${WL.ringHTML(p.name, 46)}<div>🔥 ${p.st.days}<small>day streak${p.st.freezes ? ` · 🧊 ${p.st.freezes}` : ''}</small></div></div>
         <div class="week">${p.week.map((n, i) => { const dk = WL.day(days(7)[i]), fz = p.st.frozen.includes(dk);
@@ -157,6 +157,7 @@
   document.addEventListener('wl:sync', drawSyncLine);
   document.addEventListener('wl:synced', () => render());
   document.addEventListener('wl:goal', () => render());
+  document.addEventListener('wl:avatar', () => render());
   render();
 })();
 </script>

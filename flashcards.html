@@ -183,13 +183,28 @@
     $('#reset').onclick = () => { if (confirm(`Erase all flashcard progress for ${cfg.who}?`)) { store.set(SKEY(cfg.who), null); home(); } };
   }
 
+  // ↩ undo the last rating (one step): restores the card, the queue, the practice pile and today's count
+  let undo = null;
+  function rate(g) {
+    undo = { item: cur, prev: state.cards[cur.k] ? JSON.parse(JSON.stringify(state.cards[cur.k])) : null, newCount: state.newCount,
+      queue: queue.slice(), inPile: !!WL.pile(cfg.who).words[cur.w.id], done: sessionDone };
+    schedule(cur, g); sessionDone++; next();
+  }
+  function doUndo() {
+    if (!undo) return; const u = undo; undo = null;
+    if (u.prev) state.cards[u.item.k] = u.prev; else delete state.cards[u.item.k];
+    state.newCount = u.newCount; save(); queue = u.queue; sessionDone = u.done;
+    WL.log(cfg.who, 'cards', -1);
+    if (u.inPile) WL.pileAdd(cfg.who, 'words', u.item.w.id);
+    cur = u.item; shown = true; card(); toast('↩ Undone. Rate it again');
+  }
   function next() {
     cur = queue.shift(); shown = false;
     if (!cur) {
       $('#app').innerHTML = `<div class="empty-state"><p style="font-size:44px">✅</p>
         <p><b>All done${sessionDone ? ` — ${sessionDone} cards` : ''}!</b></p>
-        <p>Come back tomorrow for the next ones.</p><p><button id="back" class="primary">Back</button></p></div>`;
-      $('#back').onclick = home; return;
+        <p>Come back tomorrow for the next ones.</p><p>${undo ? '<button id="undo" class="chip">↩ Undo last</button> ' : ''}<button id="back" class="primary">Back</button></p></div>`;
+      $('#back').onclick = home; if ($('#undo')) $('#undo').onclick = doUndo; return;
     }
     card();
   }
@@ -206,7 +221,7 @@
     $('#app').innerHTML = `
       <div class="row muted" style="justify-content:space-between; margin-bottom:6px">
         <span>${cur.pile ? '📌 practice pile' : cur.isNew ? '🆕 new' : 'review'}</span><span>${queue.length} left</span>
-        <button id="stop" class="chip">Stop</button></div>
+        ${undo ? '<button id="undo" class="chip" title="Undo the last rating">↩ Undo</button>' : ''}<button id="stop" class="chip">Stop</button></div>
       <div class="card flash" id="flash">${front}
         ${shown ? `<hr style="width:60%; border:0; border-top:1px solid var(--line); margin:16px 0">${back}` : `<div class="hint muted">tap to show</div>`}</div>
       ${shown ? `<div class="rate">
@@ -219,13 +234,15 @@
     const reveal = () => { if (!shown) { shown = true; card(); } };
     $('#flash').onclick = reveal;
     if (!shown) $('#show').onclick = reveal;
-    else $('#app').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { schedule(cur, +b.dataset.g); sessionDone++; next(); });
+    else $('#app').querySelectorAll('[data-g]').forEach(b => b.onclick = () => rate(+b.dataset.g));
+    if ($('#undo')) $('#undo').onclick = doUndo;
   }
 
   document.addEventListener('keydown', e => {
     if (!cur || e.target.tagName === 'INPUT') return;
     if (e.key === ' ' && !shown) { e.preventDefault(); shown = true; card(); }
-    else if (shown && '1234'.includes(e.key)) { schedule(cur, +e.key - 1); sessionDone++; next(); }
+    else if (shown && '1234'.includes(e.key)) rate(+e.key - 1);
+    else if (e.key === 'u' || (e.key === 'z' && (e.ctrlKey || e.metaKey))) doUndo();
   });
 
   function renderWho() {

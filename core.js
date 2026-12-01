@@ -337,6 +337,26 @@
   function setTextSize(z) { store.set(TS, z); applyTextSize(); }
   applyTextSize();
 
+  // ---------- light / dark (per device): auto follows the phone; light or dark overrides every page's dark-mode rules ----------
+  const THEME = 'wl.theme';
+  const theme = () => store.get(THEME, 'auto') || 'auto';
+  const darkRules = [], scanned = new Set();
+  function applyTheme() {
+    const t = theme();
+    for (const sh of document.styleSheets) {
+      if (scanned.has(sh)) continue;
+      let rules; try { rules = sh.cssRules; } catch { continue; }   // not loaded yet: try again on load
+      scanned.add(sh);
+      for (const r of rules || []) if (r instanceof CSSMediaRule && /prefers-color-scheme:\s*dark/.test(r.media.mediaText)) darkRules.push([r, r.media.mediaText]);
+    }
+    for (const [r, orig] of darkRules) r.media.mediaText = t === 'light' ? 'not all' : t === 'dark' ? 'all' : orig;
+    document.documentElement.style.colorScheme = t === 'auto' ? '' : t;
+  }
+  function setTheme(t) { store.set(THEME, t); applyTheme(); }
+  applyTheme();
+  document.addEventListener('DOMContentLoaded', applyTheme);
+  window.addEventListener('load', applyTheme);
+
   // ---------- word forms (paradigm), built only from the grammar rules ----------
   // tenses and "whose" forms are made by build(); words built from it are shown only if they're already in the list
   const isVerb = e => /verb/i.test(e?.pos || '') && !/adverb/i.test(e?.pos || '');
@@ -381,29 +401,48 @@
     a.download = name; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
-  const TOOLS = [
-    ['index.html', 'Lookup'], ['forms.html', '📐 Forms'], ['lessons.html', '📘 Lessons'], ['flashcards.html', 'Cards'], ['quiz.html', 'Quiz'],
-    ['glosser.html', 'Gloss'], ['builder.html', 'Build'], ['phrasebook.html', 'Phrases'], ['reader.html', 'Read'], ['progress.html', '👪 Family'], ['games.html', '🎈 Kids'], ['insights.html', '🔒'], ['settings.html', '⚙️'],
+  // ---------- bottom tab bar + ☰ More ----------
+  const TABS = [['index.html', '🔎', 'Lookup'], ['lessons.html', '📘', 'Lessons'], ['flashcards.html', '🃏', 'Cards'], ['quiz.html', '🔤', 'Quiz']];
+  const MORE = [
+    ['Learn', [['reader.html', '📖', 'Read'], ['phrasebook.html', '💬', 'Phrases']]],
+    ['Tools', [['forms.html', '📐', 'Forms'], ['builder.html', '🔧', 'Build'], ['glosser.html', '🧩', 'Gloss']]],
+    ['Family', [['progress.html', '👪', 'Family'], ['games.html', '🎈', 'Kids']]],
+    ['Grown-ups', [['insights.html', '🔒', 'Insights'], ['settings.html', '⚙️', 'Settings']]],
   ];
+  const here = () => location.pathname.split('/').pop() || 'index.html';
   function nav() {
-    const here = location.pathname.split('/').pop() || 'index.html';
-    if (kidsLocked()) return `<nav class="tools"><a href="games.html" class="${location.hash !== '#family' ? 'on' : ''}">🎈 Games</a><a href="games.html#family" class="${location.hash === '#family' ? 'on' : ''}">🏆 Family</a><a href="#" data-grownup style="margin-left:auto">🔒 Grown-ups</a></nav>`;
-    return `<nav class="tools">${TOOLS.map(([h, n]) => `<a href="${h}" class="${h === here ? 'on' : ''}">${n}</a>`).join('')}${kidsMode() ? '<a href="#" data-relock>🔒 Back to kids mode</a>' : ''}</nav>`;
+    const h = here();
+    if (kidsLocked()) {
+      const fam = location.hash === '#family';
+      return `<nav class="tabbar"><a href="games.html" class="${fam ? '' : 'on'}"><span class="ic">🎈</span>Games</a><a href="games.html#family" class="${fam ? 'on' : ''}"><span class="ic">🏆</span>Family</a><a href="#" data-grownup><span class="ic">🔒</span>Grown-ups</a></nav>`;
+    }
+    const inMore = MORE.flatMap(([, xs]) => xs).find(([f]) => f === h);
+    return `<nav class="tabbar">${TABS.map(([f, ic, l]) => `<a href="${f}" class="${f === h ? 'on' : ''}"><span class="ic">${ic}</span>${l}</a>`).join('')}
+      <button data-more class="${inMore ? 'on' : ''}"><span class="ic">${inMore ? inMore[1] : '☰'}</span>${inMore ? inMore[2] : 'More'}</button></nav>`;
   }
-  document.addEventListener('click', async e => {
-    const g = e.target.closest('[data-grownup]'), r = e.target.closest('[data-relock]');
-    if (g) { e.preventDefault(); if (await grownUp('Grown-ups only')) { sessionStorage.setItem(KM_UNTIL, Date.now() + GROWN_MIN * 60000); sessionStorage.setItem('wl.grownup.unlocked', '1'); toast(`Unlocked for ${GROWN_MIN} minutes`); location.href = 'index.html'; } }
-    if (r) { e.preventDefault(); sessionStorage.removeItem(KM_UNTIL); sessionStorage.removeItem('wl.grownup.unlocked'); location.href = 'games.html'; }
-  });
+  function moreSheet() {
+    let m = $('#moreSheet');
+    if (!m) { m = document.createElement('div'); m.id = 'moreSheet'; m.className = 'more'; document.body.appendChild(m);
+      m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('open'); }); }
+    const h = here();
+    m.innerHTML = `<div class="panel"><div class="row"><b class="grow" style="font-size:17px">☰ More</b><button class="chip" data-close>✕</button></div>
+      ${MORE.map(([g, xs]) => `<div class="mg">${g}</div><div class="mt">${xs.map(([f, ic, l]) => `<a href="${f}" class="${f === h ? 'on' : ''}"><span class="ic">${ic}</span>${l}</a>`).join('')}</div>`).join('')}
+      ${kidsMode() ? '<div class="mg">Kids mode</div><div class="mt"><a href="#" data-relock><span class="ic">🔒</span>Back to kids mode</a></div>' : ''}
+      <div class="muted" style="text-align:center; margin-top:10px">Family Words · ${esc(VERSION)}</div></div>`;
+    m.classList.add('open');
+  }
+  document.addEventListener('click', e => { if (e.target.closest('[data-more]')) { e.preventDefault(); moreSheet(); } });
+  // hide the bar while typing so it doesn't sit on top of the keyboard
+  document.addEventListener('focusin', e => { if (e.target.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea')) document.body.classList.add('kb'); });
+  document.addEventListener('focusout', () => document.body.classList.remove('kb'));
   function mountNav() {
-    const h = $('header.top') || $('header'), old = h && h.querySelector('nav.tools');
-    if (old) { if (kidsMode()) old.outerHTML = nav(); }
-    else if (h) h.insertAdjacentHTML('afterbegin', nav());
+    document.querySelectorAll('nav.tools, nav.tabbar').forEach(n => n.remove());
+    document.body.insertAdjacentHTML('beforeend', nav());
     newDot();
   }
   function newDot() {
-    const a = document.querySelector('nav.tools a[href="index.html"]');
-    if (a && changes() && !a.querySelector('.newdot')) a.insertAdjacentHTML('beforeend', '<span class="newdot" title="New words"> 🆕</span>');
+    const a = document.querySelector('nav.tabbar a[href="index.html"]');
+    if (a && changes() && !a.querySelector('.newdot')) a.insertAdjacentHTML('afterbegin', '<span class="newdot" title="New words">🆕</span>');
   }
 
   // Generic file/paste import dialog. opts: { title, help, accept, onText(text, name, mode), modes }
@@ -454,7 +493,9 @@
     if (!person) return;
     const a = store.get(ACT, {}), P = a[person] || (a[person] = {}), d = P[day()] || (P[day()] = {});
     const before = todayCount(person), wBefore = weekCount(person);
-    d[kind] = (d[kind] || 0) + n; store.set(ACT, a);
+    d[kind] = (d[kind] || 0) + n;
+    if (d[kind] <= 0) { delete d[kind]; if (!Object.keys(d).length) delete P[day()]; }   // an undo can take a count back to nothing
+    store.set(ACT, a);
     if (!NOT_PRACTICE.includes(kind)) {
       const g = goal(person), wg = weekGoal(person);
       const dayDone = before < g && before + n >= g, weekDone = wBefore < wg && wBefore + n >= wg;
@@ -625,6 +666,7 @@
     for (const k of PERSON_KEYS) { const v = store.get(k + old, null); if (v != null) { store.set(k + n, v); store.set(k + old, null); } }
     const a = store.get(ACT, {}); if (a[old]) { a[n] = a[old]; delete a[old]; store.set(ACT, a); }
     { const g = store.get(GOALS, {}); if (g[old]) { g[n] = g[old]; delete g[old]; store.set(GOALS, g); } }
+    { const v = store.get(AVS, {}); if (v[old]) { v[n] = v[old]; delete v[old]; store.set(AVS, v); } }
     if (store.get(ME, null) === old) setMe(n);
     markGone(old); unGone(n);
   }
@@ -638,6 +680,41 @@
     const pool = defined().filter(w => !/^(ending|prefix|particle|preposition|pronoun|conjunction)$/i.test(w.pos));
     if (!pool.length) return null;
     let h = 0; for (const c of day()) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return pool[h % pool.length];
+  }
+  // ---------- everyone's emoji: a Kids player's animal, or a grown-up's own pick (synced) ----------
+  const AVS = 'wl.avatars';   // { name: { e, t } } for grown-ups without a Kids player
+  const ADULT_EMOJI = ['🧑', '👩', '👨', '🧔', '👱‍♀️', '👱', '🧕', '👩‍🦱', '👨‍🦱', '👩‍🦰', '👨‍🦰', '👵', '👴', '🦸', '🦸‍♀️', '🧙', '🧑‍🍳', '🧑‍🔧', '🧑‍🏫', '🧑‍💻',
+    '🦊', '🐻', '🐺', '🦁', '🐯', '🐼', '🦉', '🐢', '🐙', '🦈', '🦅', '🐉', '🌻', '🌵', '🍄', '⭐', '🌙', '🔥', '⚡', '🎸', '🚂', '🏎️', '⚽', '☕'];
+  function personAvatar(n) {
+    const k = (store.get('wl.kids.players', []) || []).find(x => x.name === n);
+    return k?.avatar || store.get(AVS, {})[n]?.e || '🧑';
+  }
+  function setPersonAvatar(n, e) {
+    const kids = store.get('wl.kids.players', []) || [], k = kids.find(x => x.name === n);
+    if (k) { k.avatar = e; k.t = Date.now(); store.set('wl.kids.players', kids); }   // same person on both sides: one emoji
+    const a = store.get(AVS, {}); a[n] = { e, t: Date.now() }; store.set(AVS, a);
+    document.dispatchEvent(new CustomEvent('wl:avatar', { detail: n }));
+  }
+  function avatarDialog(n) {
+    const d = document.createElement('dialog'), cur = personAvatar(n);
+    d.innerHTML = `<h3 style="margin-top:0">Pick ${esc(n)}'s emoji</h3>
+      <div style="display:grid; grid-template-columns:repeat(6,1fr); gap:6px">${ADULT_EMOJI.map(e => `<button data-e="${e}" style="font-size:26px; padding:6px 0; ${e === cur ? 'border-color:var(--accent); background:var(--accent-soft)' : ''}">${e}</button>`).join('')}</div>
+      <div class="row" style="justify-content:flex-end; margin-top:12px"><button data-x>Close</button></div>`;
+    document.body.appendChild(d);
+    const end = () => { d.close(); d.remove(); };
+    d.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { setPersonAvatar(n, b.dataset.e); end(); toast(`${b.dataset.e} ${n}`); });
+    $('[data-x]', d).onclick = end; d.addEventListener('cancel', end); d.showModal();
+  }
+  document.addEventListener('click', e => { const a = e.target.closest('[data-avatar]'); if (a) { e.preventDefault(); avatarDialog(a.dataset.avatar); } });
+
+  // phrase of the day: this week's lesson phrases and the phrasebook (same for everyone each day)
+  function phraseOfDay() {
+    const cur = window.LESSONS && LESSONS.current();
+    const lesson = cur ? LESSONS.phrases(cur) : [];
+    const book = window.PHRASES ? PHRASES.load().filter(p => p.cat !== 'Pet names' && p.phrase && p.meaning) : [];
+    const pool = [...lesson, ...book]; if (!pool.length) return null;
+    let h = 7; for (const c of day() + 'phrase') h = (h * 33 + c.charCodeAt(0)) >>> 0;
     return pool[h % pool.length];
   }
 
@@ -917,7 +994,7 @@
   function showUpdateBanner() {
     if (document.getElementById('updBanner')) return;
     const b = document.createElement('div'); b.id = 'updBanner';
-    b.style.cssText = 'position:fixed;left:10px;right:10px;bottom:12px;z-index:70;background:var(--accent);color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:15px';
+    b.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:70;background:var(--accent);color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:15px';
     b.innerHTML = '<span style="flex:1">✨ A new version of the app is ready.</span><button style="background:#fff;color:var(--accent);border:0;font-weight:700">Refresh</button><button aria-label="Later" style="background:none;border:0;color:#fff;font-size:18px">×</button>';
     b.children[1].onclick = () => location.reload();
     b.children[2].onclick = () => b.remove();
@@ -940,7 +1017,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = '2026-11-30';
+  const VERSION = 'v15 · 2026-11-30';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -949,9 +1026,9 @@
     toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp, askWho, claimName, familyNames,
     recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
     wordResult, wordStats, drillResult, drillStats,
-    people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay,
+    people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,
     wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
   };
   document.addEventListener('DOMContentLoaded', mountNav);
-  window.addEventListener('hashchange', () => { const n = document.querySelector('nav.tools'); if (n && kidsLocked()) n.outerHTML = nav(); });
+  window.addEventListener('hashchange', () => { const n = document.querySelector('nav.tabbar'); if (n && kidsLocked()) n.outerHTML = nav(); });
 })();

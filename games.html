@@ -135,7 +135,30 @@
 (() => {
   const { $, esc, store, toast } = WL;
   const PKEY = 'wl.kids.players', MKEY = 'wl.kids.mute';
-  const AVATARS = ['🦊', '🐻', '🐰', '🐸', '🦁', '🐼', '🐯', '🦄', '🐙', '🐢', '🐧', '🐨'];
+  const AVATARS = ['🦊', '🐻', '🐰', '🐸', '🦁', '🐼', '🐯', '🦄', '🐙', '🐢', '🐧', '🐨', '🐶', '🐱', '🐵', '🦉', '🐳', '🦋', '🐝', '🦖', '🐲', '🦩', '🐹', '🐮'];
+  // ---------- 🎨 each kid's own look for the Kids home (kept on the player, so it syncs) ----------
+  const LOOKS = {
+    orange: ['Sunny', '#fff8e7', '#1f1c16', '#fb8500'], pink: ['Bubblegum', '#ffe4ef', '#2a1a22', '#ff5fa2'], blue: ['Sky', '#e3f2ff', '#16202b', '#3a86ff'],
+    green: ['Mint', '#e3f7ec', '#15241c', '#2a9d8f'], purple: ['Lavender', '#efe7ff', '#1f1a2b', '#8e6bff'], yellow: ['Lemon', '#fff9cc', '#262312', '#d4a000'],
+    coral: ['Coral', '#ffe7e0', '#2a1a16', '#ff6b4a'], teal: ['Ocean', '#dcf5f5', '#132527', '#129a9a'],
+  };
+  const PATTERNS = { none: 'Plain', dots: 'Dots', stars: 'Stars', hearts: 'Hearts', stripes: 'Stripes' };
+  const isDark = () => WL.theme() === 'dark' || (WL.theme() === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  function patternCSS(p, col) {
+    const c = encodeURIComponent(col);
+    if (p === 'dots') return `radial-gradient(${col}33 2.5px, transparent 3px) 0 0 / 22px 22px`;
+    if (p === 'stripes') return `repeating-linear-gradient(135deg, ${col}1f 0 12px, transparent 12px 28px)`;
+    if (p === 'stars' || p === 'hearts') return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Ctext x='8' y='24' font-size='16' fill='${c}' fill-opacity='.22'%3E${p === 'stars' ? '★' : '♥'}%3C/text%3E%3Ctext x='36' y='50' font-size='12' fill='${c}' fill-opacity='.18'%3E${p === 'stars' ? '★' : '♥'}%3C/text%3E%3C/svg%3E") 0 0 / 56px 56px`;
+    return 'none';
+  }
+  function kidLook(look) {
+    let st = document.getElementById('kidLook');
+    if (!st) { st = document.createElement('style'); st.id = 'kidLook'; document.head.appendChild(st); }
+    if (!look) { st.textContent = ''; return; }
+    const [, light, dark, pop] = LOOKS[look.c] || LOOKS.orange, bg = isDark() ? dark : light;
+    st.textContent = `html, body, header.top { background: ${bg} !important; } body { background: ${patternCSS(look.p, pop)}, ${bg} !important; background-attachment: fixed !important; }
+      :root { --pop: ${pop}; } .kidbtn, .player, .badge, .race { background: var(--panel); }`;
+  }
   const STICKERS = ['🌟', '🚀', '🦋', '🌈', '🍭', '🎈', '🦖', '🏆', '🐳', '🌻', '🍉', '🎨', '🦄', '🐞', '🍩', '🎉', '🐬', '🌙', '⚽', '🧁'];
   // which kids' profile this device used last (kept on this device only, never synced)
   const MEKEY = 'wl.kids.me';
@@ -223,6 +246,7 @@
 
   // ---------- home ----------
   function home() {
+    kidLook(player()?.look || null);
     if (!WL.words().length) { $('#app').innerHTML = WL.noWordsHTML(); return; }
     $('#app').innerHTML = `
       <div class="muted" style="font-weight:700">Who's playing?</div>
@@ -240,12 +264,14 @@
       <button class="kidbtn" id="raceBtn" style="justify-content:center; border-color:#e0a400; margin-top:10px"><span class="ic">🏆</span><span>Family race<small>Who practised most this week?</small></span></button>
       ${player() ? `<div class="row" style="align-items:center; gap:10px; margin-top:14px">${WL.ringHTML(me, 64)}<div><b style="font-size:18px">${player().avatar} ${esc(me)}'s goal today</b>
         <div class="muted" style="font-size:14px">${WL.todayCount(me) >= WL.goal(me) ? '🎯 Done! Amazing!' : `${Math.max(0, WL.goal(me) - WL.todayCount(me))} more right answers to fill the ring`}</div></div></div>
+      <button class="kidbtn" id="myPage" style="justify-content:center; margin-top:10px; font-size:19px; padding:12px"><span class="ic" style="font-size:30px">🎨</span><span>My page<small>Pick your animal and colors</small></span></button>
       <h2>${player().avatar} ${esc(me)}'s stickers</h2><div class="book">${player().stickers.join('') || '<span class="muted" style="font-size:15px">Play a game to win your first sticker!</span>'}</div>${shelfHTML(player())}` : ''}
       <p class="muted" style="margin-top:24px">${pool.length} words have pictures.<br>
         Grown-ups: <a href="#" id="grown">pictures &amp; voices</a> · <a href="#" id="manage">players</a> · <a href="settings.html">⚙️ settings</a></p>`;
     $('#app').querySelectorAll('.player[data-n]').forEach(b => b.onclick = () => { setKid(b.dataset.n); home(); });
     $('#newP').onclick = async () => { if (!WL.kidsMode() || await WL.grownUp('New player')) newPlayer(); };
     $('#raceBtn').onclick = () => { location.hash = 'family'; };
+    if ($('#myPage')) $('#myPage').onclick = myPage;
     $('#app').querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
       if (!player()) { newPlayer(); return; }
       if (pool.length < 4) { toast('Need at least 4 words with pictures'); return; }
@@ -260,6 +286,7 @@
 
   // ---------- grown-ups: rename / delete players ----------
   function managePlayers() {
+    kidLook(null);
     $('#app').innerHTML = `<div class="row" style="margin-bottom:8px"><button class="chip" id="back">← Games</button></div>
       <h2>Players</h2>
       ${players.length ? players.map((p, i) => `<div class="prow" style="grid-template-columns:52px 1fr auto">
@@ -284,6 +311,7 @@
       players.splice(+b.dataset.del, 1); WL.deletePersonData(p.name); if (me === p.name) setKid(players[0]?.name || null); savePlayers(); managePlayers(); });
   }
   function newPlayer() {
+    kidLook(null);
     $('#app').innerHTML = `<h2>What's your name?</h2>
       <input id="pn" type="text" placeholder="Name" style="width:100%; font-size:22px">
       <h2>Pick your animal</h2>
@@ -304,6 +332,7 @@
 
   // ---------- Find it! / What is it? ----------
   function quiz(mode) {
+    kidLook(null);
     const qs = shuffle([...pool]).slice(0, Math.min(ROUND, pool.length));
     let i = 0, score = 0, firstTry = true;
     const marks = [];
@@ -341,6 +370,7 @@
 
   // ---------- Memory ----------
   function memory() {
+    kidLook(null);
     const pairs = shuffle([...pool]).slice(0, Math.min(4, pool.length));
     const cards = shuffle(pairs.flatMap(x => [{ x, side: 'pic' }, { x, side: 'word' }]));
     let open = [], done = 0, tries = 0, lock = false; const mixed = new Set();
@@ -380,6 +410,7 @@
 
   // ---------- ✏️ Spell it! ----------
   function spell() {
+    kidLook(null);
     const ok = pool.filter(x => !/[\s'’\-.]/.test(x.w.word) && letters(x.w.word).length >= 2 && letters(x.w.word).length <= 7);
     if (!enough(ok, 3)) return;
     const qs = shuffle([...ok]).slice(0, Math.min(5, ok.length)), marks = [], alpha = ALPHA();
@@ -424,6 +455,7 @@
 
   // ---------- 🔠 First letter ----------
   function firstLetter() {
+    kidLook(null);
     const ok = pool.filter(x => /\p{L}/u.test(letters(x.w.word)[0] || ''));
     if (!enough(ok, 4)) return;
     const qs = shuffle([...ok]).slice(0, Math.min(ROUND, ok.length)), marks = [], alpha = ALPHA();
@@ -456,6 +488,7 @@
 
   // ---------- 🎈 Balloon pop ----------
   function balloons() {
+    kidLook(null);
     if (!enough(pool, 3)) return;
     const qs = shuffle([...pool]).slice(0, Math.min(ROUND, pool.length)), marks = [];
     const COLORS = ['#ffafcc', '#a2d2ff', '#ffd166', '#b5e48c', '#cdb4db', '#ffb4a2'];
@@ -487,12 +520,34 @@
     ask();
   }
 
+  // ---------- 🎨 My page: a kid changes their own animal, color and pattern (no grown-up needed) ----------
+  function myPage() {
+    const p = player(); if (!p) return;
+    let look = { c: 'orange', p: 'none', ...(p.look || {}) }, av = p.avatar;
+    const draw = () => {
+      kidLook(look);
+      $('#app').innerHTML = `<div class="hud"><button class="chip" id="back">← Back</button><span>🎨 ${esc(p.name)}'s page</span><span></span></div>
+        <div class="prompt" style="padding:14px"><div style="font-size:80px; line-height:1">${av}</div><div style="font-size:24px; font-weight:900">${esc(p.name)}</div></div>
+        <h2>My animal</h2><div class="players" style="flex-wrap:wrap">${AVATARS.map(a => `<button class="player" data-a="${a}" aria-pressed="${a === av}" style="min-width:58px; padding:4px"><span class="av">${a}</span></button>`).join('')}</div>
+        <h2>My color</h2><div class="opts" style="grid-template-columns:repeat(4,1fr)">${Object.entries(LOOKS).map(([k, [n, l, d, pop]]) => `<button class="opt" data-c="${k}" style="min-height:70px; flex-direction:column; font-size:14px; background:${isDark() ? d : l}; border-color:${look.c === k ? pop : 'var(--line)'}; border-width:${look.c === k ? 5 : 3}px"><span style="width:30px; height:30px; border-radius:50%; background:${pop}; display:block; margin-bottom:4px"></span>${n}</button>`).join('')}</div>
+        <h2>My pattern</h2><div class="opts" style="grid-template-columns:repeat(5,1fr)">${Object.entries(PATTERNS).map(([k, n]) => `<button class="opt" data-p="${k}" style="min-height:64px; font-size:13px; flex-direction:column; border-color:${look.p === k ? LOOKS[look.c][3] : 'var(--line)'}; border-width:${look.p === k ? 5 : 3}px; background:${patternCSS(k, LOOKS[look.c][3])}, var(--panel)">${{ none: '⬜', dots: '⚪', stars: '⭐', hearts: '💗', stripes: '〰️' }[k]}<br>${n}</button>`).join('')}</div>
+        <button class="kidbtn g3" id="save" style="justify-content:center; margin-top:16px">Done! 🎉</button>`;
+      $('#back').onclick = home;
+      $('#app').querySelectorAll('[data-a]').forEach(b => b.onclick = () => { av = b.dataset.a; sfx.flip(); draw(); });
+      $('#app').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { look.c = b.dataset.c; sfx.flip(); draw(); });
+      $('#app').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { look.p = b.dataset.p; sfx.flip(); draw(); });
+      $('#save').onclick = () => { p.avatar = av; p.look = look; savePlayers(p); sfx.yes(); confetti(40); home(); };
+    };
+    draw();
+  }
+
   // ---------- 🏆 Family race: everyone's practice this week, kid-sized ----------
   function familyRace() {
+    kidLook(null);
     const kids = store.get(PKEY, []) || [];
     const names = [...new Set([...WL.people(), ...kids.map(k => k.name)])].filter(n => n && n !== 'Me' && !WL.isGone(n));
     const all = names.map(n => { const k = kids.find(x => x.name === n);
-      return { n, av: k?.avatar || '🧑', week: WL.weekCount(n), today: WL.todayCount(n), streak: WL.streak(n).days, stickers: k?.stickers.length || 0, badges: Object.keys(k?.badges || {}).length }; })
+      return { n, av: WL.personAvatar(n), week: WL.weekCount(n), today: WL.todayCount(n), streak: WL.streak(n).days, stickers: k?.stickers.length || 0, badges: Object.keys(k?.badges || {}).length }; })
       .sort((a, b) => b.week - a.week || b.streak - a.streak);
     const max = Math.max(1, ...all.map(x => x.week)), medals = ['🥇', '🥈', '🥉'];
     const mi = all.findIndex(x => x.n === me), mine = all[mi];
@@ -522,6 +577,7 @@
 
   // ---------- reward ----------
   function reward(score, max, game) {
+    kidLook(null);
     const p = player(); const s = STICKERS[Math.floor(Math.random() * STICKERS.length)];
     let fresh = [];
     if (p) { p.stickers.push(s); const st = stats(p); st.games[game] = (st.games[game] || 0) + 1; if (score >= max) st.perfect++;
@@ -542,6 +598,7 @@
   // ---------- grown-ups: pictures ----------
   let pending = null;
   async function pictures(filter = 'things', q = '') {
+    kidLook(null);
     const all = await PICS.loadAll();
     const ws = WL.defined().filter(w => (filter === 'all' ? !/^(ending|prefix)$/i.test(w.pos) : filter === 'missing' ? !all[w.id] && !PICS.emojiFor(w) && /^noun/i.test(w.pos) : /^noun/i.test(w.pos))
       && (!q || WL.fold(w.word + ' ' + w.meaning).includes(WL.fold(q))));
