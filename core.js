@@ -507,7 +507,7 @@
   function log(person, kind, n = 1) {
     if (!person) return;
     const a = store.get(ACT, {}), P = a[person] || (a[person] = {}), d = P[day()] || (P[day()] = {});
-    const before = todayCount(person), wBefore = weekCount(person);
+    const before = todayCount(person, true), wBefore = weekCount(person, true);
     d[kind] = (d[kind] || 0) + n;
     if (d[kind] <= 0) { delete d[kind]; if (!Object.keys(d).length) delete P[day()]; }   // an undo can take a count back to nothing
     store.set(ACT, a);
@@ -526,11 +526,12 @@
   const goal = p => isKid(p) ? KID_DAY : (store.get(GOALS, {})[p]?.n) || 20;
   const weekGoal = p => isKid(p) ? KID_WEEK : (store.get(GOALS, {})[p]?.w) || goal(p) * 5;
   function setGoal(p, n, w) { const g = store.get(GOALS, {}), o = g[p] || {}; g[p] = { n: n ?? o.n ?? 20, w: w ?? o.w ?? null, t: Date.now() }; if (g[p].w == null) delete g[p].w; store.set(GOALS, g); }
-  const todayCount = p => Object.values(activity(p)[day()] || {}).reduce((x, y) => x + y, 0);
+  // ring = true: what fills the rings (practice + 🎙 recordings); without it: practice only (streaks, race, family totals)
+  const todayCount = (p, ring) => Object.values(activity(p, ring)[day()] || {}).reduce((x, y) => x + y, 0);
   function weekDays(t = new Date()) { const dow = (t.getDay() + 6) % 7, out = []; for (let i = 0; i <= dow; i++) { const d = new Date(t); d.setDate(t.getDate() - dow + i); out.push(day(d)); } return out; }
-  const weekCount = p => { const a = activity(p); return weekDays().reduce((s, k) => s + Object.values(a[k] || {}).reduce((x, y) => x + y, 0), 0); };
+  const weekCount = (p, ring) => { const a = activity(p, ring); return weekDays().reduce((s, k) => s + Object.values(a[k] || {}).reduce((x, y) => x + y, 0), 0); };
   function ringHTML(p, size = 54) {
-    const g = goal(p), n = todayCount(p), wg = weekGoal(p), wn = weekCount(p), c = size / 2;
+    const g = goal(p), n = todayCount(p, true), wg = weekGoal(p), wn = weekCount(p, true), c = size / 2;
     const arc = (r, f, col, w) => { const C = 2 * Math.PI * r; return `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${w}"/>
       <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C * Math.min(1, f)} ${C}" transform="rotate(-90 ${c} ${c})"/>`; };
     const ow = Math.max(4, size / 12), iw = Math.max(4, size / 11);
@@ -543,8 +544,8 @@
     const d = document.createElement('dialog'), kid = isKid(p), cur = goal(p), wcur = weekGoal(p);
     const pick = (vals, now, attr) => `<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px">${vals.map(n => `<button ${attr}="${n}" class="${n === now ? 'primary' : ''}" style="padding:10px; font-size:17px">${n}</button>`).join('')}</div>`;
     d.innerHTML = `<h3 style="margin-top:0">🎯 ${esc(p)}'s goals</h3>
-      <p style="margin-top:0">Today <b>${todayCount(p)}</b> of ${cur} · this week <b>${weekCount(p)}</b> of ${wcur}</p>
-      <p class="muted" style="margin-top:0; font-size:14px">Inner ring = today, outer ring = this week (Monday to Sunday). Every card, quiz answer, typed phrase and kids' game answer counts 1. Any practice keeps the streak; the rings are just targets.</p>
+      <p style="margin-top:0">Today <b>${todayCount(p, true)}</b> of ${cur} · this week <b>${weekCount(p, true)}</b> of ${wcur}</p>
+      <p class="muted" style="margin-top:0; font-size:14px">Inner ring = today, outer ring = this week (Monday to Sunday). Every card, quiz answer, typed phrase and kids' game answer counts 1. Any practice keeps the streak; the rings are just targets. 🎙 Each recording also counts 1, for the rings only: not for streaks or the family race.</p>
       ${kid ? `<p>🎈 Kids' goals are set: <b>${KID_DAY} a day</b> (about 2 games) and <b>${KID_WEEK} a week</b>. Just have fun!</p>`
         : `<b>Each day</b>${pick([10, 20, 30, 50, 75, 100], cur, 'data-g')}<div style="margin-top:12px"><b>Each week</b></div>${pick([50, 100, 150, 250, 400, 600], wcur, 'data-w')}`}
       <div class="row" style="justify-content:flex-end; margin-top:12px"><button data-x>Close</button></div>`;
@@ -563,9 +564,11 @@
   }
   // reading stories is not tracked as practice (there's no way to know it was read), so it never counts
   const NOT_PRACTICE = ['read'];
-  function activity(person) {
+  // 🎙 recordings fill the rings but don't keep a streak or count in the family race / totals
+  const RING_ONLY = ['record'];
+  function activity(person, ring) {
     const out = activityRaw(person);
-    for (const [d, kinds] of Object.entries(out)) { for (const k of NOT_PRACTICE) delete kinds[k]; if (!Object.keys(kinds).length) delete out[d]; }
+    for (const [d, kinds] of Object.entries(out)) { for (const k of NOT_PRACTICE) delete kinds[k]; if (!ring) for (const k of RING_ONLY) delete kinds[k]; if (!Object.keys(kinds).length) delete out[d]; }
     return out;
   }
   function activityRaw(person) {
@@ -1097,7 +1100,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v26 · 2026-12-01';
+  const VERSION = 'v27 · 2026-12-01';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,

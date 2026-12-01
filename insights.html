@@ -180,7 +180,7 @@
 
       <h2>Last 14 days</h2>
       <div class="card"><div class="days">${days.map(n => `<i class="${n ? '' : 'zero'}" style="height:${Math.max(3, n / maxDay * 100)}%" title="${n}"></i>`).join('')}</div>
-        <div class="muted" style="margin-top:8px; font-size:13px">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${({ cards: '🃏 cards', quiz: '🔤 quiz', phrases: '✍️ phrases', listen: '👂 listening', read: '📖 stories', drills: '🔧 endings', kids: '🎈 games', sheet: '📝 lesson sheets' })[k] || k} ${n}`).join(' · ') || 'Nothing yet.'}</div></div>
+        <div class="muted" style="margin-top:8px; font-size:13px">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${({ cards: '🃏 cards', quiz: '🔤 quiz', phrases: '✍️ phrases', listen: '👂 listening', read: '📖 stories', drills: '🔧 endings', kids: '🎈 games', sheet: '📝 lesson sheets', record: '🎙 recordings (rings only)' })[k] || k} ${n}`).join(' · ') || 'Nothing yet.'}</div></div>
 
       ${next.length ? `<h2>Not practised yet</h2><div class="card wl"><p class="muted" style="margin-top:0">Ideas for the next lesson: words with meanings ${esc(p)} hasn't met in the app.</p>
         ${next.map(w => `<div class="it"><div><b>${esc(w.word)}</b> <span class="muted">${esc(short(w.meaning))}</span></div><div class="sc"><span class="pos">${esc(w.pos)}</span></div></div>`).join('')}</div>` : ''}

@@ -52,7 +52,7 @@
     return { w, done: true };
   }
   function render() {
-    const me = WL.me(), h = new Date().getHours(), st = WL.streak(me), n = WL.todayCount(me), g = WL.goal(me);
+    const me = WL.me(), h = new Date().getHours(), st = WL.streak(me), n = WL.todayCount(me, true), g = WL.goal(me);
     const hello = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
     const nx = nextSheet(me), w = LESSONS.current(), wod = WL.words().length && WL.wordOfDay ? WL.wordOfDay() : null;
     $('#app').innerHTML = `

@@ -43,11 +43,13 @@
     paint();
   })();
   // remote = it came from another phone (already uploaded, keep its time)
-  async function put(key, url, remote) {
+  async function put(key, url, remote, noLog) {
     const d = await db();
     await new Promise((res, rej) => { const t = d.transaction('clips', 'readwrite'); t.objectStore('clips').put(url, key); t.oncomplete = res; t.onerror = () => rej(t.error); });
     clips[key] = url;
     if (tracked(key)) { meta[key] = remote ? { t: remote.t || 1, up: 1 } : { t: Date.now(), up: 0 }; saveMeta(); }
+    // a new recording counts 1 toward the recorder's rings (not their streak)
+    if (!remote && !noLog && tracked(key) && WL.me()) WL.log(WL.me(), 'record');
     changed(key);
   }
   async function del(key, remote) {
@@ -199,7 +201,7 @@
     WL.importDialog({ title: 'Load voice pack', modes: false, accept: '.json',
       help: 'Pick an <code>audio.json</code> saved from another phone.',
       async onText(t) { const pack = JSON.parse(t); let n = 0;
-        for (const [k, url] of Object.entries(pack)) if (/^data:audio\//.test(url)) { await put(k, url); n++; }
+        for (const [k, url] of Object.entries(pack)) if (/^data:audio\//.test(url)) { await put(k, url, null, true); n++; }
         WL.toast(`Added ${n} recordings`); } });
   }
   const count = () => Object.keys(clips).filter(k => !k.startsWith('s:')).length;

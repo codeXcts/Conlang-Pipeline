@@ -2,9 +2,10 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-01', version: 'v26',
+    day: '2026-12-01', version: 'v27',
     groups: [
       ['🎙 Recording', [
+        'Each new recording (a word or a story line) counts 1 toward your 🎯 rings. It doesn\'t keep a streak or count in the family race or family totals.',
         'New 🎙 Record words (☰ More → Grown-ups): one word at a time with its meaning and pronunciation. Tap, say it, tap again, and it moves on. This week\'s lesson words first, then all lessons, then every word; it only shows the ones not recorded yet, so you can stop any time.',
         'Recordings are about a quarter of the size now (clear for speech), and the mic stays ready between words.',
         'With sync on, recordings are shared with the family automatically, in batches, through the private sync repo. No voice pack to upload. Re-recording a word replaces it everywhere.',
