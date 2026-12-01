@@ -42,6 +42,20 @@
       }
       if ((m = l.match(/^[-*•]\s+(.+?)\s+=\s+(.+)$/))) { lines.push({ jo: unstar(m[1]), en: unstar(m[2]), who: '', section }); structured = true; continue; }
     }
+    // plain text in two halves: the story, a line of dashes, then the English, paragraph by paragraph
+    if (!structured) {
+      const all = text.split(/\r?\n/), cut = all.findIndex(l => /^\s*[-=_*—]{3,}\s*$/.test(l));
+      if (cut > 0) {
+        const paras = ls => ls.map(l => l.trim()).filter(l => l && !l.startsWith('#') && !META.test(l));
+        let jo = paras(all.slice(0, cut)), en = paras(all.slice(cut + 1)), ttl = null;
+        // a short first line with no English to match is the title
+        if (jo.length === en.length + 1 && jo[0].split(/\s+/).length <= 6 && !/[.!?]$/.test(jo[0])) ttl = jo.shift();
+        if (en.length && jo.length === en.length)
+          return { title: (text.match(/^#\s+(.+)$/m) ? title : ttl ? unstar(ttl) : title.replace(/\.(txt|md)$/i, '')), lines: jo.map((j, i) => ({ jo: unstar(j), en: unstar(en[i]), who: '', section: '' })) };
+        // the halves don't line up: keep the story, leave the English out
+        if (en.length) return { title: ttl ? unstar(ttl) : title.replace(/\.(txt|md)$/i, ''), lines: jo.map(j => ({ jo: unstar(j), en: '', who: '', section: '' })) };
+      }
+    }
     if (!structured) {
       section = '';
       for (const raw of text.split(/\r?\n/)) {

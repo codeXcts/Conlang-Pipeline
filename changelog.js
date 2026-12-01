@@ -2,8 +2,11 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-11-30', version: 'v23',
+    day: '2026-11-30', version: 'v24',
     groups: [
+      ['📖 Read', [
+        'Fixed: a plain-text story with the English after a line of dashes (----------) now pairs each paragraph with its English, and a short first line becomes the title. Before, the English was read as story lines, so its words showed as "not in the word list".',
+      ]],
       ['🛡️ Safer deleting', [
         'Deleting a person or kids player, clearing stickers, removing a synced device or replacing a phone from a backup now asks for the 🔑 secret answer (the times table if none is set). Changing or removing the secret answer needs the old one.',
         '🗑️ Recently deleted (Settings → People): bring a deleted person or player back, with their progress, for 30 days. Works from any synced phone.',
