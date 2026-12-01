@@ -241,5 +241,39 @@
     return true;
   }
 
-  window.SYNC = { cfg, setCfg, on, test, syncNow, status, devices, device, forget, listDir, readJSON, writeJSON };
+  // ---------- remove an old device (e.g. a deleted Home Screen app) ----------
+  // Its practice history (activity, word and ending stats) is moved onto this device first,
+  // so streaks and totals stay the same; then its file is deleted from GitHub.
+  async function removeDevice(id) {
+    if (id === device().id) throw new Error('That’s this device');
+    const rem = store.get(REM, null) || { devices: {}, shas: {} }, dev = rem.devices[id];
+    if (dev) {
+      const act = store.get('wl.activity', {}) || {};
+      for (const [n, p] of Object.entries(dev.people || {})) {
+        const A = act[n] || (act[n] = {});
+        for (const [d, kinds] of Object.entries(p.activity || {})) { const t = A[d] || (A[d] = {}); for (const [k, c] of Object.entries(kinds)) t[k] = (t[k] || 0) + c; }
+        if (p.wstats) { const ws = store.get('wl.wstats.' + n, {}) || {};
+          for (const [w, e] of Object.entries(p.wstats)) { const o = ws[w] || (ws[w] = { r: 0, w: 0, src: {} }); o.r = (o.r || 0) + (e.r || 0); o.w = (o.w || 0) + (e.w || 0); o.src ||= {};
+            for (const [k, c] of Object.entries(e.src || {})) o.src[k] = (o.src[k] || 0) + c;
+            if ((e.last || 0) > (o.last || 0)) { o.last = e.last; o.lastOk = e.lastOk; } }
+          store.set('wl.wstats.' + n, ws); }
+        if (p.drills) { const ds = store.get('wl.drill.stats.' + n, {}) || {};
+          for (const [k, e] of Object.entries(p.drills)) { const o = ds[k] || (ds[k] = { r: 0, w: 0 }); o.r += e.r || 0; o.w += e.w || 0; if ((e.last || 0) > (o.last || 0)) o.last = e.last; }
+          store.set('wl.drill.stats.' + n, ds); }
+      }
+      store.set('wl.activity', act);
+    }
+    // delete its file, then forget it here (other devices forget it on their next sync)
+    const f = (await listDir('devices')).find(x => x.name === id + '.json');
+    if (f) {
+      const r = await gh('/contents/' + enc(f.path), { method: 'DELETE', body: JSON.stringify({ message: 'remove device ' + (dev?.label || id), sha: f.sha }) });
+      if (!r.ok && r.status !== 404) throw new Error(explain(r));
+    }
+    delete rem.devices[id]; delete rem.shas[id]; store.set(REM, rem);
+    lastPushed = null;
+    await syncNow();
+    return true;
+  }
+
+  window.SYNC = { cfg, setCfg, on, test, syncNow, status, devices, device, forget, listDir, readJSON, writeJSON, removeDevice };
 })();

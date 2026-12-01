@@ -2,8 +2,11 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-11-30', version: 'v20',
+    day: '2026-11-30', version: 'v21',
     groups: [
+      ['🔄 Sync', [
+        'Settings → Sync: a 🗑️ button removes an old device (like a deleted Home Screen app). Its practice history moves onto this device first, so streaks stay the same.',
+      ]],
       ['🏠 Home', [
         'New 🏠 Home start page: your ring and streak, the next lesson sheet to do, sheets waiting for you to grade, the word of the day and quick links. Also in ☰ More.',
         'The Home Screen app now always opens on 🏠 Home (kids-only devices still open on 🎈 Kids). Delete the old Home Screen icon and add it again once.',

@@ -149,7 +149,15 @@
       el.innerHTML = `<div class="row"><b class="grow">${st.state === 'error' ? '⚠️ Not syncing' : st.state === 'syncing' ? '🔄 Syncing…' : '✅ Syncing'}</b>
           <button class="chip" id="syNow">Sync now</button><button class="chip" id="syEdit">✏️ Change</button></div>
         <div class="muted" style="margin:4px 0 8px">${st.state === 'error' ? esc(st.error) : `Last synced ${ago(st.at)} · ${st.devices || 1} device${(st.devices || 1) === 1 ? '' : 's'}`}</div>
-        ${SYNC.devices().map(d => `<div class="row" style="font-size:14px; padding:3px 0"><span class="grow">📱 ${esc(d.label)}${d.people?.length ? ` <span class="muted">· ${esc(d.people.join(', '))}</span>` : ''}</span><span class="muted">${ago(d.updated)}</span></div>`).join('')}`;
+        ${SYNC.devices().map(d => `<div class="row" style="font-size:14px; padding:3px 0"><span class="grow">📱 ${esc(d.label)}${d.people?.length ? ` <span class="muted">· ${esc(d.people.join(', '))}</span>` : ''}</span><span class="muted">${ago(d.updated)}</span>${d.me ? '' : `<button class="chip" data-rmdev="${esc(d.id)}" title="Remove this device" style="margin-left:6px">🗑️</button>`}</div>`).join('')}
+        <div class="muted" style="font-size:12px; margin-top:4px">🗑️ removes an old device, like a Home Screen app you deleted. Its practice history moves onto this device first, so streaks stay the same.</div>`;
+      el.querySelectorAll('[data-rmdev]').forEach(b => b.onclick = async () => {
+        const d = SYNC.devices().find(x => x.id === b.dataset.rmdev);
+        if (!confirm(`Remove “${d?.label || 'this device'}” from sync?\n\nIts practice history moves onto this device first. If it's still in use, it will add itself back the next time it syncs.`)) return;
+        b.disabled = true; b.textContent = '…';
+        try { await SYNC.removeDevice(b.dataset.rmdev); toast('Removed 🗑️'); } catch (e) { toast('Couldn’t remove: ' + e.message); }
+        drawSync();
+      });
       $('#syNow').onclick = () => SYNC.syncNow();
       $('#syEdit').onclick = () => drawSync(true);
       return;
