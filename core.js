@@ -404,7 +404,7 @@
   // ---------- bottom tab bar + ☰ More ----------
   const TABS = [['index.html', '🔎', 'Lookup'], ['lessons.html', '📘', 'Lessons'], ['flashcards.html', '🃏', 'Cards'], ['quiz.html', '🔤', 'Quiz']];
   const MORE = [
-    ['Learn', [['reader.html', '📖', 'Read'], ['phrasebook.html', '💬', 'Phrases']]],
+    ['Learn', [['home.html', '🏠', 'Home'], ['reader.html', '📖', 'Read'], ['phrasebook.html', '💬', 'Phrases']]],
     ['Tools', [['forms.html', '📐', 'Forms'], ['builder.html', '🔧', 'Build'], ['glosser.html', '🧩', 'Gloss']]],
     ['Family', [['progress.html', '👪', 'Family'], ['games.html', '🎈', 'Kids']]],
     ['Grown-ups', [['grading.html', '📝', 'Grading'], ['insights.html', '🔒', 'Insights'], ['settings.html', '⚙️', 'Settings']]],
@@ -883,7 +883,7 @@
       d.showModal();
     });
   }
-  const ADULT = /\/(index\.html)?$|\/(lessons|flashcards|quiz|phrasebook|reader|glosser|builder|forms)\.html$/;
+  const ADULT = /\/(index\.html)?$|\/(home|lessons|flashcards|quiz|phrasebook|reader|glosser|builder|forms)\.html$/;
   document.addEventListener('DOMContentLoaded', () => {
     if (ADULT.test(location.pathname) && !store.get(ME_OK, null) && !sessionStorage.getItem('wl.who.later'))
       setTimeout(() => { if (!document.querySelector('dialog[open]')) askWho().then(n => { if (n) location.reload(); }); }, 900);
@@ -1017,7 +1017,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v19 · 2026-11-30';
+  const VERSION = 'v20 · 2026-11-30';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,

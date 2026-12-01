@@ -2,8 +2,12 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-11-30', version: 'v19',
+    day: '2026-11-30', version: 'v20',
     groups: [
+      ['🏠 Home', [
+        'New 🏠 Home start page: your ring and streak, the next lesson sheet to do, sheets waiting for you to grade, the word of the day and quick links. Also in ☰ More.',
+        'The Home Screen app now always opens on 🏠 Home (kids-only devices still open on 🎈 Kids). Delete the old Home Screen icon and add it again once.',
+      ]],
       ['📝 Grading', [
         'This week\'s lesson sheets open on their day (Lesson 1 Monday, 2 Wednesday, 3 Friday), or earlier once the sheet before is sent. Earlier weeks are always open.',
         'New 📝 Grading in ☰ More → Grown-ups: everyone\'s sent lesson sheets, grouped by person, waiting ones first.',
