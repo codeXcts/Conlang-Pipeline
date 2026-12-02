@@ -23,6 +23,9 @@
   .todo.off { border-color: var(--line); background: var(--bg); }
   .kick { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--accent); font-weight: 700; }
   .wod .w { font-size: 26px; font-weight: 700; }
+  .mixsteps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
+  .mixstep { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; border-radius: 10px; text-decoration: none; color: inherit; font-weight: 600; }
+  .mixstep.done { color: var(--good); }
   .go { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .go a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px; border: 1px solid var(--line); border-radius: 12px;
     background: var(--panel); text-decoration: none; color: inherit; font-size: 13px; }
@@ -58,6 +61,15 @@
     $('#app').innerHTML = `
       <div class="card hi">${WL.ringHTML(me, 64)}<div class="grow"><h2>${hello}, ${esc(me)} ${WL.personAvatar ? WL.personAvatar(me) : ''}</h2>
         <div class="muted">${st.days ? `🔥 ${st.days}-day streak${st.today ? '' : ' · practise today to keep it'}` : 'Practise today to start a streak'}<br>${n >= g ? '🎯 Today\'s goal done!' : `${g - n} more to fill today's ring`}</div></div></div>
+      ${(() => { const st = WL.mix.state(), nx = WL.mix.next();
+        return `<div class="card"><div class="row"><div class="grow"><div class="kick">Daily mix · about 10 minutes</div>
+          <div class="mixsteps">${WL.mix.steps.map(s => `<a href="${s.href}" class="mixstep ${st.done.includes(s.id) ? 'done' : ''}">${st.done.includes(s.id) ? '✅' : s.ic} ${esc(s.label)}</a>`).join('<span class="muted">›</span>')}</div></div></div>
+          ${nx ? `<a href="${nx.href}"><button class="primary" style="width:100%; padding:14px; font-size:17px; margin-top:8px">▶ ${st.done.length ? 'Keep going' : 'Start'}: ${nx.ic} ${esc(nx.label)}</button></a>
+            <div class="muted" style="font-size:13px; margin-top:4px">${esc(nx.what)}</div>`
+          : '<div style="margin-top:8px"><b>🎉 Done for today.</b> <span class="muted">A new mix tomorrow.</span></div>'}</div>`; })()}
+      <div class="card row" style="gap:12px">${WL.famRingHTML(58)}<div class="grow"><div class="kick">Family goal this week</div>
+        <b>${WL.famCount()} of ${WL.famGoal()}</b> <span class="muted">together</span>
+        <div class="muted" style="font-size:13px">${WL.famCount() >= WL.famGoal() ? '🏆 Done! Everyone helped.' : 'Every card, quiz answer, sheet answer and kids\' game answer counts, from everyone.'}</div></div></div>
       ${w ? `<div class="card"><div class="kick">This week · Week ${w.n}</div><b style="font-size:18px">${esc(w.title)}</b>
         ${nx?.done ? `<div class="todo off"><span class="ic">🎉</span><span class="grow"><b>All this week's sheets are sent</b><small>Review the words in Cards</small></span></div>`
           : nx ? (nx.off ? `<div class="todo off"><span class="ic">${nx.ic}</span><span class="grow"><b>${esc(nx.t)}</b><small>${esc(nx.sub)}</small></span></div>`
@@ -65,7 +77,7 @@
         <a class="todo off" href="flashcards.html#lesson-${w.n}"><span class="ic">🃏</span><span class="grow"><b>Study this week's words</b></span><span>›</span></a></div>` : ''}
       ${toGrade ? `<a class="todo" href="grading.html" style="margin-bottom:8px"><span class="ic">📝</span><span class="grow"><b>${toGrade} sheet${toGrade === 1 ? '' : 's'} to grade</b><small>Sent by the family</small></span><span>›</span></a>` : ''}
       ${(() => { const last = WL.store.get('wl.backup.last', 0), snooze = WL.store.get('wl.backup.snooze', 0), wk = 7 * 864e5;
-        if (Date.now() - last < wk || Date.now() < snooze) return '';
+        if (window.SYNC?.on() || Date.now() - last < wk || Date.now() < snooze) return '';   // with sync on, backups are automatic
         const ago = last ? `Last one ${Math.round((Date.now() - last) / 864e5)} days ago.` : 'No backup saved on this phone yet.';
         return `<div class="card"><b>💾 Time for a backup</b><div class="muted" style="font-size:13px; margin:2px 0 8px">${ago} A backup file keeps everyone's progress safe even if a phone is lost.</div>
           <div class="row"><a href="settings.html#backup"><button class="primary">Save a backup</button></a><button id="bkLater">Next week</button></div></div>`; })()}
@@ -79,7 +91,7 @@
   for (const ev of ['wl:lessons', 'wl:words', 'wl:synced', 'wl:me', 'wl:goal', 'wl:sheets']) document.addEventListener(ev, render);
   render();
   (async () => {
-    try { const fresh = await SHEETS.pullReviews(WL.me()); if (fresh.length) { WL.toast('✅ Your sheet was graded! See it in Lessons.'); render(); } } catch {}
+    try { const fresh = await SHEETS.pullReviews(WL.me()); if (fresh.length) { const np = fresh.reduce((s, f) => s + (f.piled || 0), 0); WL.toast(`✅ Your sheet was graded! See it in Lessons.${np ? ` 📌 ${np} missed word${np === 1 ? '' : 's'} come first in Cards.` : ''}`); render(); } } catch {}
     try { const box = await SHEETS.inbox(), mine = SHEETS.slug(WL.me()) + '-';
       if (box) { let n = 0; for (const f of box.filter(f => !f.name.startsWith(mine))) { const d = await SYNC.readJSON(f.path); if (d && !d.review) n++; SHEETS.markSeen(f.path, f.sha, !!d?.review); } toGrade = n; render(); SYNC.badge(); } } catch {}
   })();

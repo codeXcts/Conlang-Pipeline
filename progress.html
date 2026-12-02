@@ -128,6 +128,10 @@
       <div class="card fam"><div class="big">🔥 ${fam}</div>
         <div>day${fam === 1 ? '' : 's'} in a row someone in the family practised</div>
         ${top ? `<div class="muted" style="margin-top:6px"><span class="crown">👑</span> Most practice this week: <b>${esc(top.name)}</b> (${top.weekTotal})</div>` : ''}</div>
+      <div class="card row" style="gap:12px">${WL.famRingHTML(64)}<div class="grow"><b>👪 Family goal this week</b>
+        <div><b>${WL.famCount()}</b> of ${WL.famGoal()} together${WL.famCount() >= WL.famGoal() ? ' · 🏆 done!' : ''}</div>
+        <div class="muted" style="font-size:13px">Everyone's practice adds up, kids included. Recordings don't count here.</div></div>
+        <button class="chip" id="famSet">Change</button></div>
       ${recapOnTop ? recap : ''}
       ${ppl.length ? ppl.map(p => `<div class="card person">
         <div class="av">${p.kind === 'learner' ? `<button data-avatar="${esc(p.name)}" title="Change emoji" style="font-size:34px; border:0; background:none; padding:0">${p.av}</button>` : p.av}</div>
@@ -149,6 +153,16 @@
       <div id="scores"></div>
       <div class="card row" id="syncLine" style="font-size:14px"></div>`;
     drawSyncLine(); drawScores();
+    $('#famSet').onclick = async () => {
+      if (!await WL.grownUp('Family goal')) return;
+      const d = document.createElement('dialog'), cur = WL.famGoal(), opts = [100, 150, 200, 300, 400, 600];
+      d.innerHTML = `<h3 style="margin-top:0">👪 Family goal for each week</h3><p class="muted">How many answers the whole family aims for together, Monday to Sunday. Now: ${WL.famCount()}.</p>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px">${opts.map(n => `<button data-n="${n}" class="${n === cur ? 'primary' : ''}">${n}</button>`).join('')}</div>
+        <div class="row" style="justify-content:flex-end; margin-top:12px"><button data-x>Close</button></div>`;
+      document.body.appendChild(d); d.showModal();
+      d.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { WL.setFamGoal(+b.dataset.n); WL.toast(`Family goal: ${b.dataset.n} a week`); d.close(); d.remove(); render(); });
+      d.querySelector('[data-x]').onclick = () => { d.close(); d.remove(); };
+    };
     $('#copyRecap').onclick = () => navigator.clipboard?.writeText(recapText).then(() => WL.toast('Copied. Paste it in the family chat.'), () => WL.download('family-week.txt', recapText, 'text/plain'));
   }
   // ---------- 📈 lesson sheet scores, week by week ----------

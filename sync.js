@@ -86,7 +86,7 @@
         kid: kids.find(k => k.name === n) || null,
       };
     }
-    return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), shared: { lessons: store.get('wl.lessons.current', null), secret: store.get('wl.gate.secret', null), trash: store.get('wl.trash', null) }, people };
+    return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), shared: { lessons: store.get('wl.lessons.current', null), secret: store.get('wl.gate.secret', null), trash: store.get('wl.trash', null), famgoal: store.get('wl.famgoal', null) }, people };
   }
   const fingerprint = s => JSON.stringify({ ...s, updated: 0 });
 
@@ -108,6 +108,8 @@
     if (theirL && (!myL || (theirL.t || 0) > (myL.t || 0))) store.set('wl.lessons.current', theirL);
     const theirS = d.shared?.secret, myS = store.get('wl.gate.secret', null);
     if (theirS && (!myS || (theirS.t || 0) > (myS.t || 0))) store.set('wl.gate.secret', theirS);
+    const theirF = d.shared?.famgoal, myF = store.get('wl.famgoal', null);
+    if (theirF && (!myF || (theirF.t || 0) > (myF.t || 0))) store.set('wl.famgoal', theirF);
     // 🗑️ recently deleted: the newest delete or bring-back of each name wins
     if (d.shared?.trash) { const mine = store.get('wl.trash', {}) || {}, last = e => Math.max(e?.t || 0, e?.restored || 0); let ch = false;
       for (const [n, e] of Object.entries(d.shared.trash)) if (last(e) > last(mine[n])) { mine[n] = e; ch = true; }
@@ -186,7 +188,7 @@
           lastPushed = fp;
         }
         setStatus({ state: 'ok', at: Date.now(), devices: Object.keys(rem.devices).length + 1, error: '' });
-        await flushOutbox(); badge(); voices();
+        await flushOutbox(); badge(); voices().then(() => autoBackup());
         document.dispatchEvent(new CustomEvent('wl:synced'));
       } catch (e) {
         setStatus({ state: 'error', error: e.message || 'Sync failed', errAt: Date.now() });
@@ -358,5 +360,35 @@
   window.addEventListener('pagehide', () => { if (on() && window.AUDIO?.pending().length) voices(); });
   const voiceState = () => ({ ...vstate, busy: !!voicing });
 
-  window.SYNC = { cfg, setCfg, on, test, syncNow, status, devices, device, forget, listDir, readJSON, writeJSON, removeDevice, sendItem, queue, flushOutbox, badge, voices, voiceState };
+  // ---------- 💾 automatic weekly backup into the private sync repo ----------
+  // backups/<device id>-<date>.json: everything on this phone (pictures too; voices are shared separately).
+  // The newest 4 of each phone are kept. Restore from ⚙️ Settings → Backup.
+  const AUTO = 'wl.backup.auto', KEEP = 4, WEEK = 7 * 864e5;
+  async function deleteFile(path, sha) {
+    const r = await gh('/contents/' + enc(path), { method: 'DELETE', body: JSON.stringify({ message: 'remove ' + path, sha }) });
+    if (!r.ok && r.status !== 404) throw new Error(explain(r));
+  }
+  async function backupNow() {
+    const me = device().id, b = await WL.backupExport({ pictures: true, voices: false });
+    b.device = me; b.label = cfg()?.label || device().label;
+    await writeJSON(`backups/${me}-${WL.day()}.json`, b, `backup ${b.label}`);
+    store.set(AUTO, Date.now());
+    try { const mine = (await listDir('backups')).filter(f => f.name.startsWith(me + '-')).sort((a, b) => b.name.localeCompare(a.name));
+      for (const f of mine.slice(KEEP)) await deleteFile(f.path, f.sha); } catch {}
+    return true;
+  }
+  let backing = false;
+  async function autoBackup() {
+    if (backing || !on() || !navigator.onLine || Date.now() - (store.get(AUTO, 0) || 0) < WEEK) return;
+    backing = true; try { await backupNow(); } catch {} finally { backing = false; }
+  }
+  // every phone's backups, newest first: [{ path, name, device, date }]
+  async function backups() {
+    const devs = Object.fromEntries((devices() || []).map(d => [d.id, d.label]));
+    return (await listDir('backups')).filter(f => f.name.endsWith('.json')).map(f => { const m = f.name.match(/^(.+)-(\d{4}-\d{2}-\d{2})\.json$/);
+      return { path: f.path, name: f.name, device: m?.[1], label: devs[m?.[1]] || (m?.[1] === device().id ? 'this phone' : 'a removed phone'), date: m?.[2] || '' }; })
+      .sort((a, b) => b.date.localeCompare(a.date));
+  }
+
+  window.SYNC = { cfg, setCfg, on, test, syncNow, backupNow, backups, status, devices, device, forget, listDir, readJSON, writeJSON, removeDevice, sendItem, queue, flushOutbox, badge, voices, voiceState };
 })();

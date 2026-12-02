@@ -220,8 +220,9 @@
       ${r.bestStreak >= 3 ? `<p>🔥 Longest streak: ${r.bestStreak}</p>` : ''}
       ${missed.length ? `<div class="card" style="text-align:left"><b>Words to practice</b>${missed.map(w => `<div>${esc(w.word)} = ${esc(clean(w.meaning))}</div>`).join('')}${addAllHTML(missed.length)}</div>` : ''}
       <div class="row" style="justify-content:center; margin-top:14px">
-        <button class="primary" id="again" style="padding:14px 22px; font-size:18px">Play again</button>
-        <button id="menu" style="padding:14px 22px; font-size:18px">Menu</button></div></div>`;
+        <button class="${location.hash === '#mix-words' ? '' : 'primary'}" id="again" style="padding:14px 22px; font-size:18px">Play again</button>
+        <button id="menu" style="padding:14px 22px; font-size:18px">Menu</button></div>
+      ${location.hash === '#mix-words' ? WL.mix.nextHTML('words') : ''}</div>`;
     bindAddAll(missed.map(w => ({ id: w.id })));
     $('#again').onclick = start; $('#menu').onclick = setup;
   }
@@ -455,7 +456,8 @@
       <div class="row" style="justify-content:center; margin-top:14px">
         ${missed.length ? `<button class="primary" id="redo" style="padding:14px 18px; font-size:17px">Retry missed (${missed.length})</button>` : ''}
         <button class="${missed.length ? '' : 'primary'}" id="again" style="padding:14px 18px; font-size:17px">New round</button>
-        <button id="menu" style="padding:14px 18px; font-size:17px">Menu</button></div></div>`;
+        <button id="menu" style="padding:14px 18px; font-size:17px">Menu</button></div>
+      ${location.hash === '#mix-phrases' ? WL.mix.nextHTML('phrases') : ''}</div>`;
     bindAddAll(missed.map(r => ({ word: r.p.phrase, meaning: r.p.meaning, note: r.p.cat || '' })));
     if ($('#redo')) $('#redo').onclick = () => phraseRound(shuffle(missed.map(r => r.p)));
     $('#again').onclick = () => phraseRound(pickRound(phrasePool()));
@@ -765,8 +767,30 @@
     $('#dmenu').onclick = drillSetup;
   }
 
-  document.addEventListener('wl:words', () => { if (!inPhrase) setup(); });
-  const byHash = () => { const lm = location.hash.match(/^#lesson-(\d+)/); if (lm) { pcfg.cats = ['📘 Week ' + lm[1]]; store.set(PCKEY, pcfg); return phraseSetup(); }
+  document.addEventListener('wl:words', () => { if (location.hash === '#mix-words') { if (!round?.qs?.length) mixWords(); } else if (!inPhrase) setup(); });
+  // ---------- ▶ daily mix steps ----------
+  function mixPhrases() {
+    inPhrase = true;
+    const all = allPhrases(), n = window.LESSONS && LESSONS.currentN(), wk = n != null ? all.filter(p => p.cat === '📘 Week ' + n) : [];
+    const pileKeys = Object.keys(WL.pile(WL.me()).phrases), piled = all.filter(p => pileKeys.includes(p.phrase));
+    const seen = new Set(), qs = [];
+    for (const p of [...shuffle([...piled]), ...shuffle([...(wk.length ? wk : all)])]) { if (seen.has(p.phrase)) continue; seen.add(p.phrase); qs.push(p); if (qs.length === 5) break; }
+    if (!qs.length) { $('#app').innerHTML = `<div class="empty-state"><p>No phrases for this week yet.</p>${WL.mix.nextHTML('phrases')}</div>`; return; }
+    phraseRound(qs);
+  }
+  function mixWords() {
+    inPhrase = false;
+    if (!WL.words().length) { $('#app').innerHTML = WL.noWordsHTML(); return; }
+    const ids = new Set((window.LESSONS ? LESSONS.words(LESSONS.current()) : []).map(x => x.e?.id).filter(Boolean));
+    let pool = poolFor('all').filter(w => ids.has(w.id));
+    if (pool.length < 6) pool = poolFor('all');
+    // choices come from the whole list so there are always 4 to pick from
+    const picks = shuffle([...pool]).slice(0, Math.min(10, pool.length));
+    round = { pool: poolFor('all'), qs: picks, i: 0, score: 0, streak: 0, bestStreak: 0, marks: [] };
+    ask();
+  }
+  const byHash = () => { if (location.hash === '#mix-phrases') return mixPhrases(); if (location.hash === '#mix-words') return mixWords();
+    const lm = location.hash.match(/^#lesson-(\d+)/); if (lm) { pcfg.cats = ['📘 Week ' + lm[1]]; store.set(PCKEY, pcfg); return phraseSetup(); }
     return location.hash === '#phrases' ? phraseSetup() : location.hash === '#listen' ? listenSetup() : location.hash === '#drills' ? drillSetup() : setup(); };
   byHash();
   window.addEventListener('hashchange', byHash);

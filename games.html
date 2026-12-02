@@ -285,6 +285,8 @@
       <button class="kidbtn" id="raceBtn" style="justify-content:center; border-color:#e0a400; margin-top:10px"><span class="ic">🏆</span><span>Family race<small>Who practised most this week?</small></span></button>
       ${player() ? `<div class="row" style="align-items:center; gap:10px; margin-top:14px">${WL.ringHTML(me, 64)}<div><b style="font-size:18px">${player().avatar} ${esc(me)}'s goal today</b>
         <div class="muted" style="font-size:14px">${WL.todayCount(me) >= WL.goal(me) ? '🎯 Done! Amazing!' : `${Math.max(0, WL.goal(me) - WL.todayCount(me))} more right answers to fill the ring`}</div></div></div>
+      <div class="row" style="align-items:center; gap:10px; margin-top:14px">${WL.famRingHTML(64)}<div><b style="font-size:18px">👪 Our family goal</b>
+        <div class="muted" style="font-size:14px">${WL.famCount() >= WL.famGoal() ? '🏆 We did it together!' : `Every right answer helps the whole family: ${WL.famCount()} of ${WL.famGoal()}`}</div></div></div>
       <button class="kidbtn" id="myPage" style="justify-content:center; margin-top:10px; font-size:19px; padding:12px"><span class="ic" style="font-size:30px">🎨</span><span>My page<small>Pick your animal and colors</small></span></button>
       <h2>${player().avatar} ${esc(me)}'s stickers</h2><div class="book">${player().stickers.join('') || '<span class="muted" style="font-size:15px">Play a game to win your first sticker!</span>'}</div>${shelfHTML(player())}` : ''}
       <p class="muted" style="margin-top:24px">${pool.length} words have pictures.<br>

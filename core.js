@@ -511,6 +511,7 @@
     d[kind] = (d[kind] || 0) + n;
     if (d[kind] <= 0) { delete d[kind]; if (!Object.keys(d).length) delete P[day()]; }   // an undo can take a count back to nothing
     store.set(ACT, a);
+    if (!NOT_PRACTICE.includes(kind) && !RING_ONLY.includes(kind)) setTimeout(famCheck, 0);
     if (!NOT_PRACTICE.includes(kind)) {
       const g = goal(person), wg = weekGoal(person);
       const dayDone = before < g && before + n >= g, weekDone = wBefore < wg && wBefore + n >= wg;
@@ -540,6 +541,57 @@
       <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${arc(ro, wn / wg, wn >= wg ? '#e0a400' : '#8ecae6', ow)}${arc(ri, n / g, n >= g ? '#e0a400' : 'var(--accent)', iw)}</svg>
       <span>${n >= g ? '🎯' : `${n}<small>/${g}</small>`}</span></button>`;
   }
+  // ---------- ▶ daily mix: Cards → this week's phrases → a word quiz, one after the other ----------
+  // State per device and day: wl.mix = { day, who, done: [step ids] }. A page in the mix has #mix… in its address.
+  const MIX = 'wl.mix';
+  const MIX_STEPS = [
+    { id: 'cards', href: 'flashcards.html#mix', ic: '🃏', label: 'Cards', what: 'due cards and missed words' },
+    { id: 'phrases', href: 'quiz.html#mix-phrases', ic: '✍️', label: 'Phrases', what: "5 of this week's phrases" },
+    { id: 'words', href: 'quiz.html#mix-words', ic: '🔤', label: 'Word quiz', what: "10 of this week's words" },
+  ];
+  function mixState() { const s = store.get(MIX, null); return s && s.day === day() && s.who === me() ? s : { day: day(), who: me(), done: [] }; }
+  const mix = {
+    steps: MIX_STEPS,
+    state: mixState,
+    next() { const s = mixState(); return MIX_STEPS.find(x => !s.done.includes(x.id)) || null; },
+    done(id) { const s = mixState(); if (!s.done.includes(id)) s.done.push(id); store.set(MIX, s); if (!mix.next()) { toast('🎉 Daily mix done!'); celebrate(); } },
+    active: () => /^#mix/.test(location.hash),
+    // what a step's last screen shows: the next step, or "all done"
+    nextHTML(id) {
+      mix.done(id); const n = mix.next();
+      return `<div class="mixnext">${n ? `<a href="${n.href}"><button class="primary" style="width:100%; padding:14px; font-size:17px">Next in your mix: ${n.ic} ${esc(n.label)} ›</button></a>`
+        : `<p style="font-size:18px; margin:6px 0">🎉 <b>Daily mix done!</b></p><a href="home.html"><button class="primary" style="width:100%; padding:14px">🏠 Back home</button></a>`}</div>`;
+    },
+  };
+  // a slim bar at the top of a page that is a step of the mix
+  function mixBar() {
+    if (!mix.active() || document.getElementById('mixbar')) return;
+    const i = MIX_STEPS.findIndex(x => location.href.endsWith(x.href.split('/').pop())); if (i < 0) return;
+    const b = document.createElement('div'); b.id = 'mixbar'; b.className = 'mixbar';
+    b.innerHTML = `<span class="grow">▶ Daily mix · ${i + 1} of ${MIX_STEPS.length}: ${MIX_STEPS[i].ic} ${esc(MIX_STEPS[i].label)}</span><a href="home.html" class="glink">Stop</a>`;
+    document.body.prepend(b);
+  }
+
+  // ---------- 👪 family goal of the week: one shared ring everyone fills together ----------
+  // wl.famgoal = { n, t } (synced). Counts practice only (like the family totals), kids included.
+  const FAMGOAL = 'wl.famgoal';
+  function familyNames() { return [...new Set([...people(), ...(store.get('wl.kids.players', []) || []).map(k => k.name)])].filter(n => !isGone(n)); }
+  function famGoal() { const g = store.get(FAMGOAL, null); if (g?.n) return g.n; return Math.max(50, Math.round(familyNames().reduce((s, p) => s + goal(p), 0) * 4 / 10) * 10); }
+  const famCount = () => familyNames().reduce((s, p) => s + weekCount(p), 0);
+  function setFamGoal(n) { store.set(FAMGOAL, { n, t: Date.now() }); }
+  function famRingHTML(size = 64) {
+    const g = famGoal(), n = famCount(), c = size / 2, w = Math.max(6, size / 9), r = c - w / 2 - 1, C = 2 * Math.PI * r, f = Math.min(1, n / g);
+    return `<span class="famring" style="width:${size}px; height:${size}px" title="Family this week: ${n} of ${g}">
+      <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${w}"/>
+      <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${n >= g ? '#e0a400' : '#2a9d8f'}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C * f} ${C}" transform="rotate(-90 ${c} ${c})"/></svg>
+      <span>${n >= g ? '🏆' : Math.round(f * 100) + '%'}</span></span>`;
+  }
+  // celebrate once per week on each phone when the family gets there
+  function famCheck() {
+    const wk = weekDays()[0], k = 'wl.famgoal.done';
+    if (famCount() >= famGoal() && store.get(k, null) !== wk) { store.set(k, wk); toast('🏆 The family goal for this week is done! Together!'); celebrate(); }
+  }
+
   function goalDialog(p) {
     const d = document.createElement('dialog'), kid = isKid(p), cur = goal(p), wcur = weekGoal(p);
     const pick = (vals, now, attr) => `<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px">${vals.map(n => `<button ${attr}="${n}" class="${n === now ? 'primary' : ''}" style="padding:10px; font-size:17px">${n}</button>`).join('')}</div>`;
@@ -1100,18 +1152,20 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v28 · 2026-12-01';
+  const VERSION = 'v29 · 2026-12-01';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
     parseWordList, setWords, words, defined, find, get lib() { return lib; },
     stars, toggleStar, RULES, analyze, glossOf, rootEntry, shortMeaning, build, variantFor,
-    toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp, master, slug, hasSecret, setSecret, gateOpen, trashPerson, trashList, restorePerson, askWho, claimName, familyNames,
+    toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp, master, slug, mix, mixBar, famGoal, famCount, setFamGoal, famRingHTML, famCheck, familyNames, hasSecret, setSecret, gateOpen, trashPerson, trashList, restorePerson, askWho, claimName, familyNames,
     recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
     wordResult, wordStats, drillResult, drillStats,
     people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,
     wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
   };
   document.addEventListener('DOMContentLoaded', mountNav);
+  document.addEventListener('DOMContentLoaded', () => mixBar());
+  window.addEventListener('hashchange', () => { if (!mix.active()) document.getElementById('mixbar')?.remove(); else mixBar(); });
   window.addEventListener('hashchange', () => { const n = document.querySelector('nav.tabbar'); if (n && kidsLocked()) n.outerHTML = nav(); });
 })();

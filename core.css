@@ -119,3 +119,11 @@ body.kb .tabbar { display: none; }
 summary { cursor: pointer; padding: 11px 0; }
 a.glink { display: inline-block; padding: 12px 4px; }
 .seg[style*="display:flex"] button { flex: 1; }
+
+/* ▶ daily mix and 👪 family goal */
+.mixbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 8px; padding: 4px 14px; background: var(--accent); color: #fff; font-weight: 600; font-size: 14px; }
+.mixbar a { color: #fff; }
+.mixnext { margin: 14px 0; text-align: center; }
+.famring { position: relative; display: inline-block; flex: none; }
+.famring svg { display: block; }
+.famring > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; }

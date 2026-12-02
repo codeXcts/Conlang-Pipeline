@@ -106,12 +106,31 @@
           s.review = f.review; s.reviewSha = shas[pth];
           // keep every graded try for 📈 score history
           const L = lesson(w, l), sc = score(s, L?.ls); (s.history ||= []).push({ at: f.review.at, ok: sc.ok, n: sc.n, by: f.review.by });
-          fresh.push({ w: +w, l: +l, review: f.review });
+          fresh.push({ w: +w, l: +l, review: f.review, piled: toPile(p, L, f.review) });
         }
       } catch {}
     }
     if (fresh.length) store.set(KEY(p), a);
     return fresh;
+  }
+  // ❌ answers feed the practise pile: their content words come first in Cards, a matching lesson phrase in Phrases
+  const CONTENT = /^(noun|verb|adjective|adverb|number)\b/i;   // not pronouns, particles, prepositions…
+  function toPile(p, L, review) {
+    if (!L) return 0;
+    const phrases = window.LESSONS ? LESSONS.allPhrases() : [], nrm = s => norm(s);
+    let n = 0;
+    for (const ex of L.ls.ex) for (const q of ex.qs) {
+      if (review.marks?.[qid(ex, q)] !== 'no') continue;
+      for (const text of [q.q, q.a]) {
+        const ph = phrases.find(x => nrm(x.phrase) === nrm(text)); if (ph) WL.pileAdd(p, 'phrases', ph.phrase);
+        for (const tok of String(text || '').replace(/\([^)]*\)/g, ' ').split(/[\s.,!?;:"“”·|—]+/)) {
+          if (!tok || tok.length < 2) continue;
+          const e = WL.find ? WL.find(tok)[0] : null;
+          if (e && e.meaning && CONTENT.test(e.pos || '') && !WL.pile(p).words[e.id]) { WL.pileAdd(p, 'words', e.id); n++; }
+        }
+      }
+    }
+    return n;
   }
   // the learner opened a graded sheet: its Lessons badge goes away
   function gradeSeen(p, w, l) {

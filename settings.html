@@ -60,7 +60,8 @@
         <label class="chk" style="margin-left:10px"><input type="checkbox" id="bkVoices" checked> Include voices</label>
         <div class="row" style="margin-top:10px"><button class="primary" id="bkSave">Save backup file</button><button id="bkLoad">Load a backup…</button></div>
         <input type="file" id="bkFile" accept=".json,application/json" hidden>
-        <p class="muted" style="margin-bottom:0"><b>Combine</b> adds another device's progress to this one (nothing here is lost). <b>Replace</b> makes this device an exact copy.</p></div></section>
+        <p class="muted" style="margin-bottom:0"><b>Combine</b> adds another device's progress to this one (nothing here is lost). <b>Replace</b> makes this device an exact copy.</p>
+        <div id="autoBk" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--line)"></div></div></section>
       <section id="media"><h2>🖼️ Pictures &amp; 🎙 voices</h2><div class="card" id="mediaCard"></div></section>
       <section id="words"><h2>📖 Word list</h2><div class="card" id="wordsCard"></div></section>
       <section id="app-info"><h2>ℹ️ App</h2><div class="card" id="appCard"></div></section>
@@ -244,6 +245,32 @@
     $('#bkFile').onchange = async e => {
       const f = e.target.files[0]; e.target.value = ''; if (!f) return;
       let b; try { b = JSON.parse(await f.text()); if (b.app !== 'family-language') throw 0; } catch { return toast('That isn\'t a Family Language backup'); }
+      restoreDialog(b);
+    };
+    drawAutoBackup();
+  }
+  // ☁️ weekly backups in the sync repo
+  function drawAutoBackup() {
+    const el = $('#autoBk'); if (!el) return;
+    if (!window.SYNC || !SYNC.on()) { el.innerHTML = '<p class="muted" style="margin:0">☁️ With Family sync on, this phone also backs itself up once a week, automatically.</p>'; return; }
+    const last = store.get('wl.backup.auto', 0);
+    el.innerHTML = `<b>☁️ Automatic weekly backup</b>
+      <p class="muted" style="margin:4px 0 8px">This phone saves a backup to your private sync repo once a week (the newest 4 are kept). Last: ${last ? new Date(last).toLocaleDateString() : 'not yet'}.</p>
+      <div class="row"><button id="abNow">Back up now</button><button id="abList">Restore from a sync backup…</button></div><div id="abBox"></div>`;
+    $('#abNow').onclick = async () => { const b = $('#abNow'); b.disabled = true; b.textContent = 'Backing up…';
+      try { await SYNC.backupNow(); toast('☁️ Backed up'); } catch (e) { toast('Couldn’t back up: ' + e.message); } drawAutoBackup(); };
+    $('#abList').onclick = async () => {
+      $('#abBox').innerHTML = '<p class="muted">Loading…</p>';
+      let list; try { list = await SYNC.backups(); } catch (e) { $('#abBox').innerHTML = `<p class="bad">${esc(e.message)}</p>`; return; }
+      $('#abBox').innerHTML = list.length ? list.map(x => `<div class="row" style="padding:4px 0"><span class="grow">📱 ${esc(x.label)} <span class="muted">· ${esc(x.date)}</span></span><button data-bk="${esc(x.path)}">Open</button></div>`).join('')
+        : '<p class="muted">No backups in the sync repo yet.</p>';
+      $('#abBox').querySelectorAll('[data-bk]').forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = '…';
+        try { const d = await SYNC.readJSON(b.dataset.bk); if (d?.app !== 'family-language') throw new Error('Not a backup'); restoreDialog(d); } catch (e) { toast('Couldn’t open: ' + e.message); }
+        b.disabled = false; b.textContent = 'Open'; });
+    };
+  }
+  function restoreDialog(b) {
+    {
       const d = document.createElement('dialog');
       d.innerHTML = `<h3 style="margin-top:0">Load backup</h3>
         <p>From ${esc(new Date(b.made).toLocaleString())}${b.pictures ? ` · ${Object.keys(b.pictures).length} pictures` : ''}${b.voices ? ` · ${Object.keys(b.voices).length} voices` : ''}</p>
@@ -261,7 +288,7 @@
           setTimeout(() => location.reload(), 900);
         } catch (err) { toast('Could not load: ' + err.message); }
       });
-    };
+    }
   }
 
   // ---------- pictures & voices ----------

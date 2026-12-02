@@ -203,7 +203,8 @@
     if (!cur) {
       $('#app').innerHTML = `<div class="empty-state"><p style="font-size:44px">✅</p>
         <p><b>All done${sessionDone ? ` — ${sessionDone} cards` : ''}!</b></p>
-        <p>Come back tomorrow for the next ones.</p><p>${undo ? '<button id="undo" class="chip">↩ Undo last</button> ' : ''}<button id="back" class="primary">Back</button></p></div>`;
+        <p>Come back tomorrow for the next ones.</p><p>${undo ? '<button id="undo" class="chip">↩ Undo last</button> ' : ''}<button id="back" class="${WL.mix.active() ? '' : 'primary'}">Back</button></p></div>
+        ${WL.mix.active() ? WL.mix.nextHTML('cards') : ''}`;
       $('#back').onclick = home; if ($('#undo')) $('#undo').onclick = doUndo; return;
     }
     card();
@@ -298,9 +299,16 @@
     };
     document.body.appendChild(d); draw(); d.showModal();
   }
-  window.addEventListener('hashchange', () => { readHash(); home(); });
+  window.addEventListener('hashchange', () => { readHash(); home(); mixStart(); });
   document.addEventListener('wl:goal', () => { if (!cur) home(); });
-  renderWho(); home();
+  // ▶ daily mix: start the session at once, up to 20 cards (missed words first)
+  let mixStarted = false;
+  function mixStart() {
+    if (!WL.mix.active() || mixStarted || !WL.words().length) return;
+    mixStarted = true; buildQueue(); queue = queue.slice(0, 20); sessionDone = 0; next();
+  }
+  document.addEventListener('wl:words', () => { if (WL.mix.active() && !mixStarted) { home(); mixStart(); } });
+  renderWho(); home(); mixStart();
 })();
 </script>
 </body>

@@ -2,8 +2,20 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-01', version: 'v28',
+    day: '2026-12-01', version: 'v29',
     groups: [
+      ['▶ Daily mix', [
+        '🏠 Home has a Daily mix: Cards (due cards and missed words, up to 20), then 5 of this week\'s phrases, then a 10-word quiz. One tap starts it; each step ends with “Next in your mix”.',
+      ]],
+      ['👪 Family goal', [
+        'A shared ring for the whole family each week, kids included: on Home, 👪 Family and 🎈 Kids. Grown-ups can change the goal on the Family page. Practice counts; recordings don\'t.',
+      ]],
+      ['📝 Lesson sheets', [
+        'When a sheet comes back graded, the words in the ❌ questions go into your 📌 practise pile, so they come first in Cards (and a matching lesson phrase comes first in Phrases).',
+      ]],
+      ['💾 Backups', [
+        'With sync on, each phone backs itself up once a week to your private sync repo (the newest 4 are kept). Back up now or restore from ⚙️ Settings → Backup. The backup reminder on Home only shows when sync is off.',
+      ]],
       ['✨ Easier to use', [
         '🏠 Home is the first tab: Home · Lessons · Cards · Quiz · More. 🔎 Lookup is in ☰ More and on Home.',
         'Every button, chip, menu and checkbox is now at least 44 px tall, so they\'re easier to tap.',

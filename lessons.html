@@ -95,7 +95,7 @@
     if (st.locked) return `<div class="sheetbtn" style="opacity:.6; border-color:var(--line); background:var(--bg)"><span style="font-size:24px">🔒</span><span class="grow"><b>Exercises</b><small>${esc(st.t)}</small></span></div>`;
     return `<a class="sheetbtn" href="sheet.html#w${w.n}-l${ls.n}"><span style="font-size:24px">${st.ic}</span><span class="grow"><b>Do the exercises</b><small>${esc(st.t)}</small></span><span>›</span></a>`; };
   async function checkSheets() {
-    try { const fresh = await SHEETS.pullReviews(WL.me()); if (fresh.length) { toast(`✅ ${fresh.length === 1 ? 'Your sheet was' : fresh.length + ' sheets were'} graded!`); render(); } } catch {}
+    try { const fresh = await SHEETS.pullReviews(WL.me()); if (fresh.length) { const np = fresh.reduce((s, f) => s + (f.piled || 0), 0); toast(`✅ ${fresh.length === 1 ? 'Your sheet was' : fresh.length + ' sheets were'} graded!${np ? ` 📌 ${np} word${np === 1 ? '' : 's'} you missed come first in Cards.` : ''}`); render(); } } catch {}
     try { await SYNC.badge(); const n = store.get('wl.sheets.badge', null)?.grade || 0; if (n !== inboxN) { inboxN = n; render(); } } catch {}
   }
 
