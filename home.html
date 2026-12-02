@@ -71,8 +71,8 @@
           <div class="row"><a href="settings.html#backup"><button class="primary">Save a backup</button></a><button id="bkLater">Next week</button></div></div>`; })()}
       ${wod ? `<div class="card wod"><div class="kick">Word of the day</div><div class="w"><span class="tw" data-w="${esc(wod.word)}">${esc(wod.word)}</span></div><div class="muted">${esc(WL.shortMeaning(wod.meaning))}</div></div>` : ''}
       <div class="go">
-        <a href="lessons.html"><span>📘</span>Lessons</a><a href="flashcards.html"><span>🃏</span>Cards</a><a href="quiz.html"><span>🔤</span>Quiz</a>
-        <a href="index.html"><span>🔎</span>Lookup</a><a href="progress.html"><span>👪</span>Family</a><a href="games.html"><span>🎈</span>Kids</a>
+        <a href="index.html"><span>🔎</span>Lookup</a><a href="reader.html"><span>📖</span>Read</a><a href="phrasebook.html"><span>💬</span>Phrases</a>
+        <a href="progress.html"><span>👪</span>Family</a><a href="games.html"><span>🎈</span>Kids</a><a href="record.html"><span>🎙</span>Record</a>
       </div>`;
   }
   $('#app').addEventListener('click', e => { if (e.target.closest('#bkLater')) { WL.store.set('wl.backup.snooze', Date.now() + 7 * 864e5); render(); return; } const t = e.target.closest('.tw'); if (t && WL.words().length) WL.wordSheet(t.dataset.w); });

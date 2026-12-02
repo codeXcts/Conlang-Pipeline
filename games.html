@@ -288,7 +288,7 @@
       <button class="kidbtn" id="myPage" style="justify-content:center; margin-top:10px; font-size:19px; padding:12px"><span class="ic" style="font-size:30px">🎨</span><span>My page<small>Pick your animal and colors</small></span></button>
       <h2>${player().avatar} ${esc(me)}'s stickers</h2><div class="book">${player().stickers.join('') || '<span class="muted" style="font-size:15px">Play a game to win your first sticker!</span>'}</div>${shelfHTML(player())}` : ''}
       <p class="muted" style="margin-top:24px">${pool.length} words have pictures.<br>
-        Grown-ups: <a href="#" id="grown">pictures &amp; voices</a> · <a href="#" id="manage">players</a> · <a href="settings.html">⚙️ settings</a></p>`;
+        Grown-ups: <a class="glink" href="#" id="grown">pictures &amp; voices</a> · <a class="glink" href="#" id="manage">players</a> · <a class="glink" href="settings.html">⚙️ settings</a></p>`;
     $('#app').querySelectorAll('.player[data-n]').forEach(b => b.onclick = () => { setKid(b.dataset.n); home(); });
     $('#newP').onclick = async () => { if (!WL.kidsMode() || await WL.grownUp('New player')) newPlayer(); };
     $('#raceBtn').onclick = () => { location.hash = 'family'; };

@@ -20,7 +20,7 @@
   .flash .hint { margin-top: 16px; }
   .rate { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .rate button { padding: 12px 4px; font-weight: 600; }
-  .rate small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+  .rate small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
   .r-again { border-color: var(--bad) !important; color: var(--bad) !important; }
   .r-easy { border-color: var(--good) !important; color: var(--good) !important; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; margin: 10px 0; }
@@ -156,8 +156,8 @@
       <div style="text-align:center; margin-top:10px"><button class="chip" id="myCards">🃏 My cards (${WL.myCards(cfg.who).length})</button></div>
       <h2>Deck</h2>
       <div class="card">
-        <div class="row" style="margin-bottom:8px"><span class="muted grow">Show me</span>
-          <div class="seg" id="dir">
+        <div style="margin-bottom:8px"><div class="muted" style="margin-bottom:4px">Show me</div>
+          <div class="seg" id="dir" style="display:flex">
             <button data-v="w2m">Word → meaning</button><button data-v="m2w">Meaning → word</button><button data-v="both">Both</button></div></div>
         <div class="row" style="margin-bottom:8px"><span class="muted grow">Words</span>
           <select id="pos"><option value="">All kinds</option>${posList.map(p => `<option ${p === cfg.pos ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></div>

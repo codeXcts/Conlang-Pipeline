@@ -402,9 +402,9 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   // ---------- bottom tab bar + ☰ More ----------
-  const TABS = [['index.html', '🔎', 'Lookup'], ['lessons.html', '📘', 'Lessons'], ['flashcards.html', '🃏', 'Cards'], ['quiz.html', '🔤', 'Quiz']];
+  const TABS = [['home.html', '🏠', 'Home'], ['lessons.html', '📘', 'Lessons'], ['flashcards.html', '🃏', 'Cards'], ['quiz.html', '🔤', 'Quiz']];
   const MORE = [
-    ['Learn', [['home.html', '🏠', 'Home'], ['reader.html', '📖', 'Read'], ['phrasebook.html', '💬', 'Phrases']]],
+    ['Learn', [['index.html', '🔎', 'Lookup'], ['reader.html', '📖', 'Read'], ['phrasebook.html', '💬', 'Phrases']]],
     ['Tools', [['forms.html', '📐', 'Forms'], ['builder.html', '🔧', 'Build'], ['glosser.html', '🧩', 'Gloss']]],
     ['Family', [['progress.html', '👪', 'Family'], ['games.html', '🎈', 'Kids']]],
     ['Grown-ups', [['grading.html', '📝', 'Grading'], ['record.html', '🎙', 'Record words'], ['insights.html', '🔒', 'Insights'], ['settings.html', '⚙️', 'Settings']]],
@@ -1100,7 +1100,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v27 · 2026-12-01';
+  const VERSION = 'v28 · 2026-12-01';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,

@@ -87,7 +87,7 @@
   #more { display: block; margin: 10px auto; }
   .newbar { display: flex; gap: 8px; align-items: center; background: var(--hl); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 10px; font-size: 15px; }
   .newbar button { margin-left: auto; white-space: nowrap; }
-  .newtag { font-size: 11px; font-weight: 800; color: #b45309; margin-left: 6px; vertical-align: middle; }
+  .newtag { font-size: 12px; font-weight: 800; color: #b45309; margin-left: 6px; vertical-align: middle; }
   .chg { font-size: 14px; } .chg s { color: var(--muted); }
   .today { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; }
   .today .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--accent); font-weight: 700; }
@@ -100,11 +100,9 @@
 </head>
 <body>
 <header>
-  <div class="row" style="margin-bottom:8px">
-    <h1 id="title">Word Lookup</h1>
-    <span id="count"></span>
-    <button id="randomBtn" title="Random word">🎲</button>
-    <button id="menuBtn" class="primary">Import</button>
+  <div class="row" style="margin-bottom:8px; flex-wrap:nowrap">
+    <h1 id="title" class="grow" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis">🔎 Lookup</h1>
+    <button id="randomBtn" title="Random word" aria-label="Random word">🎲</button>
   </div>
   <div class="row" style="margin-bottom:8px">
     <input id="q" type="search" placeholder="Search a word or meaning…" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -121,6 +119,7 @@
     <label class="chk"><input id="hideBlank" type="checkbox" checked> Hide blank</label>
     <label class="chk"><input id="starOnly" type="checkbox"> ★ only</label>
   </div>
+  <div id="count" style="margin-top:4px"></div>
 </header>
 
 <main id="list"></main>
@@ -422,7 +421,8 @@
     const list = $('#list');
     if (!lib.words.length) {
       list.innerHTML = `<div class="empty-state"><p style="font-size:40px">📖</p>
-        <p><b>No words loaded yet.</b></p><p>Tap <b>Import</b> to load your word list.</p></div>`;
+        <p><b>No words loaded yet.</b></p><p><button id="menuBtn" class="primary">Import a word list</button></p><p class="muted">(Also in ⚙️ Settings → Word list.)</p></div>`;
+      $('#menuBtn').onclick = () => { buildPos(); dlg.showModal(); };
       $('#count').textContent = '';
       return;
     }
@@ -446,7 +446,7 @@
     sel.innerHTML = '<option value="">All parts of speech</option>' +
       set.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
     if (set.includes(cur)) sel.value = cur;
-    $('#title').textContent = lib.name || 'Word Lookup';
+    $('#title').textContent = '🔎 Lookup';
     $('#libInfo').textContent = lib.words.length
       ? `Loaded: ${lib.words.length} words${lib.importedAt ? ' · imported ' + new Date(lib.importedAt).toLocaleString() : ''}`
       : 'Nothing loaded.';
@@ -520,7 +520,7 @@
   });
 
   const dlg = $('#dlg');
-  $('#menuBtn').addEventListener('click', () => { buildPos(); dlg.showModal(); });
+  // Import lives in ⚙️ Settings → Word list now; the button only shows here when nothing is loaded
   $('#cancel').addEventListener('click', () => dlg.close());
 
   let pendingName = '';

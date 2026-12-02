@@ -2,8 +2,15 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-01', version: 'v27',
+    day: '2026-12-01', version: 'v28',
     groups: [
+      ['✨ Easier to use', [
+        '🏠 Home is the first tab: Home · Lessons · Cards · Quiz · More. 🔎 Lookup is in ☰ More and on Home.',
+        'Every button, chip, menu and checkbox is now at least 44 px tall, so they\'re easier to tap.',
+        'No text smaller than 12 px: bigger tab labels, ring numbers and small notes.',
+        'Lookup has a one-line title; importing a word list is in ⚙️ Settings → Word list.',
+        '👪 Family: the long explanation is folded under ⓘ How this works.',
+      ]],
       ['🎙 Recording', [
         'Each new recording (a word or a story line) counts 1 toward your 🎯 rings. It doesn\'t keep a streak or count in the family race or family totals.',
         'New 🎙 Record words (☰ More → Grown-ups): one word at a time with its meaning and pronunciation. Tap, say it, tap again, and it moves on. This week\'s lesson words first, then all lessons, then every word; it only shows the ones not recorded yet, so you can stop any time.',
