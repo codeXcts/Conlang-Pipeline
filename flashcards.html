@@ -132,7 +132,7 @@
     c.seen = Date.now();
     state.cards[item.k] = c;
     save();
-    WL.log(cfg.who, 'cards');
+    WL.log(cfg.who, 'cards'); WL.answer(cfg.who, { k: item.w.id, m: 'cards', d: item.d, h: 'rate', ok: grade > 0, x: ['again', 'hard', 'good', 'easy'][grade] });
     if (grade >= 2) WL.pileRemove(cfg.who, 'words', item.w.id);
   }
   const ivlLabel = (item, g) => {
@@ -203,7 +203,7 @@
     if (!undo) return; const u = undo; undo = null;
     if (u.prev) state.cards[u.item.k] = u.prev; else delete state.cards[u.item.k];
     state.newCount = u.newCount; save(); queue = u.queue; sessionDone = u.done;
-    WL.log(cfg.who, 'cards', -1);
+    WL.log(cfg.who, 'cards', -1); WL.unanswer(cfg.who);
     if (u.inPile) WL.pileAdd(cfg.who, 'words', u.item.w.id);
     cur = u.item; shown = true; card(); toast('↩ Undone. Rate it again');
   }
@@ -219,6 +219,7 @@
     card();
   }
   function card() {
+    if (!shown) WL.asked();
     const { w, d } = cur;
     const voice = window.AUDIO ? AUDIO.html('w:' + w.id) : '';
     const front = d === 'w2m'

@@ -12,199 +12,203 @@
 <meta name="apple-mobile-web-app-title" content="Family Words">
 <title>Insights</title>
 <link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="v2.css">
 <style>
-  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
-  .tiles div { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 4px; text-align: center; }
-  .tiles b { display: block; font-size: 24px; }
-  .tiles .g { color: var(--good); } .tiles .r { color: var(--bad); } .tiles .y { color: #c48a00; }
+  .sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+  .sum div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 4px; text-align: center; font-size: 12px; color: var(--muted); }
+  .sum b { display: block; font-size: 21px; color: var(--ink); }
+  .lv { display: flex; height: 22px; border-radius: 8px; overflow: hidden; margin: 8px 0 6px; background: var(--line); } .lv i { display: block; height: 100%; }
+  .leg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 14px; }
+  .leg span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; background: var(--c); }
+  .wk { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; align-items: end; height: 90px; position: relative; margin-top: 6px; }
+  .wk i { display: block; background: var(--accent); border-radius: 4px 4px 0 0; opacity: .75; min-height: 2px; } .wk i.zero { background: var(--line); }
+  .wk svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  .wkl { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; font-size: 11px; color: var(--muted); text-align: center; margin-top: 3px; }
+  .b2 { display: grid; grid-template-columns: 132px 1fr 46px; gap: 8px; align-items: center; font-size: 14px; margin: 6px 0; }
+  .b2 .t { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; } .b2 .t i { display: block; height: 100%; }
+  .mx { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; } .mx:first-of-type { border-top: 0; }
+  .mx small { grid-column: 1 / -1; color: var(--muted); font-size: 12.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .chips span { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 14px; background: var(--panel); }
+  .st { padding: 9px 0; border-top: 1px solid var(--line); } .st:first-of-type { border-top: 0; }
+  .note { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+  .fade { color: #b06a00; } @media (prefers-color-scheme: dark) { .fade { color: #f0b85b; } }
   .wl { font-size: 15px; }
   .wl .it { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
-  .wl .it b { font-size: 16px; }
-  .wl .sc { text-align: right; font-size: 13px; white-space: nowrap; }
-  .wl .why { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
+  .wl .sc { text-align: right; font-size: 13px; white-space: nowrap; } .wl .why { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
   .acc { display: inline-block; min-width: 38px; text-align: center; border-radius: 999px; padding: 1px 6px; font-weight: 700; font-size: 12px; }
   .acc.lo { background: var(--bad-soft); color: var(--bad); } .acc.mid { background: #fff3c4; color: #8a6100; } .acc.hi { background: var(--good-soft); color: var(--good); }
   @media (prefers-color-scheme: dark) { .acc.mid { background: #3d3412; color: #f0c84b; } }
-  .bars .b { display: grid; grid-template-columns: 110px 1fr 46px; gap: 8px; align-items: center; font-size: 14px; margin: 4px 0; }
-  .bars .track { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; }
-  .bars .fill { height: 100%; background: var(--accent); }
-  details > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
-  .days { display: grid; grid-template-columns: repeat(14, 1fr); gap: 3px; align-items: end; height: 70px; margin-top: 8px; }
-  .days i { display: block; background: var(--accent); border-radius: 3px 3px 0 0; min-height: 2px; }
-  .days i.zero { background: var(--line); }
+  details.card > summary { cursor: pointer; font-weight: 700; padding: 4px 0; } details h4 { margin: 12px 0 2px; }
   .lock { text-align: center; padding: 50px 10px; }
 </style>
 </head>
 <body>
-<header class="top"><div class="row"><h1 class="grow">🔒 Insights</h1><select id="who" hidden></select></div></header>
+<div class="hdr" style="padding:12px 12px 0"><a class="back" href="workshop.html" aria-label="Back to the Workshop">←</a><h1 class="grow">🔒 Insights</h1><select id="who" hidden style="font-size:15px; padding:6px 8px; border-radius:10px"></select></div>
 <main id="app"></main>
 <script src="core.js"></script>
 <script src="sync.js"></script>
 <script src="audio.js"></script>
 <script src="lessons.js"></script>
+<script src="stories.js"></script>
+<script src="family.js"></script>
+<script src="grammar.js"></script>
 <script>
 (() => {
+  // 📊 Insights: the detailed view (grown-ups only). Tracking A (answer log) and B (word strength) live in core.js.
   const { $, esc, store, toast } = WL;
-  const SRC = { cards: '🃏', kids: '🎈', quiz: '🔤', listen: '👂' };
   const UNLOCK = 'wl.grownup.unlocked';   // stays unlocked while this tab is open
+  const LC = { met: '#c9c6bf', learning: '#e0a400', known: '#7aa6d8', solid: 'var(--good)' };
+  const RANK = { met: 0, learning: 1, known: 2, solid: 3 };
+  const MODE = { cards: 'Cards', quiz: 'Quiz', listen: 'Listening', gap: 'Fill the gap', kids: 'Kids games', mission: 'Missions', drills: 'Endings drill', phrases: 'Typed phrases', grammar: 'Grammar' };
+  const KIND = { cards: '🃏 cards', quiz: '🔤 quiz', phrases: '✍️ phrases', listen: '👂 listening', read: '📖 stories', drills: '🔧 endings', kids: '🎈 games', sheet: '📝 lesson sheets', grammar: '🧠 grammar', record: '🎙 recordings (rings only)' };
+  const ENAME = { past: 'past -ka', fut: 'future -ši', cmd: 'command -šta', would: 'would -kaši', noun: 'noun -al/-la', desc: 'describer -on/-na', doer: 'doer -il/-li', dim: 'little -be',
+    opp: 'opposite ul-', again: 'again mo-/om-', my: 'my -sa', your: 'your -to', his: 'his/her -ža', ourI: 'our -hi', ourX: 'our -ro', yall: "you all's -tros", their: 'their -dzu' };
+  const short = m => (m || '').split(/[;(]/)[0].trim();
+  const pct = (r, n) => n ? Math.round(r / n * 100) : null;
+  const colr = p => p < 60 ? 'var(--bad)' : p < 85 ? '#e0a400' : 'var(--good)';
+  const bar = (label, r, n, note) => { const p = pct(r, n); return `<div class="b2"><span>${label}</span><div class="t"><i style="width:${p}%; background:${colr(p)}"></i></div><span>${p}%</span></div>${note ? `` : ''}`; };
+  const ago = t => { const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`; };
 
   function everyone() {
     const kids = store.get('wl.kids.players', []) || [];
     return [...new Set([...WL.people(), ...kids.map(k => k.name)])].filter(n => !WL.isGone?.(n));
   }
-
-  // ---------- classify words ----------
-  function wordReport(p) {
-    const byId = new Map(WL.words().map(w => [w.id, w]));
-    const cards = store.get('wl.cards.state.' + p, null)?.cards || {};
-    const ws = WL.wordStats(p);
-    const pile = WL.pile(p).words;
-    const ids = new Set([...Object.keys(ws), ...Object.keys(cards).map(k => k.split('|')[0]), ...Object.keys(pile)]);
-    const rows = [];
-    for (const id of ids) {
-      const w = byId.get(id); if (!w) continue;
-      const cs = ['w2m', 'm2w'].map(d => cards[id + '|' + d]).filter(Boolean);
-      const e = ws[id] || { r: 0, w: 0, src: {} };
-      const ivl = Math.max(0, ...cs.map(c => c.ivl || 0)), lapses = cs.reduce((a, c) => a + (c.lapses || 0), 0), reps = cs.reduce((a, c) => a + (c.reps || 0), 0);
-      const n = e.r + e.w, acc = n ? e.r / n : null;
-      const src = { ...e.src }; if (cs.length) src.cards = reps + lapses;
-      let level, why = [];
-      if (pile[id]) why.push('in practice pile');
-      if (lapses >= 2) why.push(`forgot ${lapses}× in Cards`);
-      if (n >= 2 && acc < .6) why.push(`${e.r}/${n} right in games & quiz`);
-      if (e.lastOk === false && n >= 1) why.push('missed last time');
-      const struggling = lapses >= 2 || (n >= 2 && acc < .6) || (pile[id] && (e.lastOk === false || lapses >= 1));
-      const mastered = !struggling && (ivl >= 21 || (e.r >= 4 && acc >= .85 && e.lastOk !== false));
-      level = struggling ? 'struggling' : mastered ? 'mastered' : 'learning';
-      if (mastered) why = [ivl >= 21 ? `Cards: ${ivl}-day interval` : `${e.r}/${n} right`];
-      // worst first: low accuracy, many lapses
-      const badness = (acc == null ? .5 : 1 - acc) * 2 + lapses * .5 + (pile[id] ? .5 : 0) + (e.lastOk === false ? .3 : 0);
-      rows.push({ w, level, acc, n, r: e.r, ivl, lapses, src, why, badness, last: Math.max(e.last || 0, ...cs.map(c => c.seen || 0)) });
-    }
-    return rows;
-  }
   function phraseReport(p) {
-    const stats = store.get('wl.quiz.phr.stats.' + p, null) || {};
-    const pile = WL.pile(p).phrases;
+    const stats = store.get('wl.quiz.phr.stats.' + p, null) || {}, pile = WL.pile(p).phrases;
     return Object.entries(stats).map(([ph, s]) => {
-      const acc = s.seen ? s.right / s.seen : 0;
-      const struggling = (s.seen >= 2 && acc < .5) || (pile[ph] && s.streak === 0);
-      const level = struggling ? 'struggling' : s.streak >= 3 ? 'mastered' : 'learning';
-      return { ph, s, acc, level, pile: !!pile[ph] };
+      const acc = s.seen ? s.right / s.seen : 0, struggling = (s.seen >= 2 && acc < .5) || (pile[ph] && s.streak === 0);
+      return { ph, s, acc, level: struggling ? 'struggling' : s.streak >= 3 ? 'mastered' : 'learning', pile: !!pile[ph] };
     });
   }
-
-  const accTag = (acc, n) => acc == null || !n ? '<span class="acc">–</span>' : `<span class="acc ${acc < .6 ? 'lo' : acc < .85 ? 'mid' : 'hi'}">${Math.round(acc * 100)}%</span>`;
-  const srcIcons = src => Object.entries(src).filter(([, n]) => n).map(([k]) => SRC[k] || '').join('');
-  const short = m => (m || '').split(/[;(]/)[0].trim();
+  const mondays = n => { const out = [], d = new Date(); for (let i = n - 1; i >= 0; i--) { const x = new Date(d); x.setDate(d.getDate() - 7 * i); out.push(WL.monday(x)); } return out; };
 
   function render() {
     const ppl = everyone();
     if (!ppl.length) { $('#app').innerHTML = '<div class="empty-state">No one has practised yet.</div>'; return; }
-    let p = sessionStorage.getItem('wl.insights.who'); if (!ppl.includes(p)) p = ppl[0];
+    let p = sessionStorage.getItem('wl.insights.who'); if (!ppl.includes(p)) p = ppl.includes(WL.me()) ? WL.me() : ppl[0];
     const sel = $('#who'); sel.hidden = false;
     sel.innerHTML = ppl.map(n => `<option ${n === p ? 'selected' : ''}>${esc(n)}</option>`).join('');
     sel.onchange = e => { sessionStorage.setItem('wl.insights.who', e.target.value); render(); };
 
-    const words = wordReport(p), phrases = phraseReport(p);
-    let lessonLine = '', kidsLine = '';
+    const words = WL.words(), byId = new Map(words.map(w => [w.id, w]));
+    const str = [...WL.strength(p).values()], LOG = WL.answerLog(p), R = LOG.recent;
+    const lvl = k => str.filter(x => x.level === k);
+    const st = WL.streak(p);
+    // ---- summary + 8 weeks
+    const wks = mondays(8), W = wks.map(m => { const x = LOG.weeks[m] || {}; let r = 0, w = 0, ms = 0, n = 0; for (const v of Object.values(x)) { r += v.r; w += v.w; ms += v.ms; n += v.n; } return { m, r, w, a: r + w, ms, n }; });
+    const now = W[7], prev = W[6], accNow = pct(now.r, now.a), accPrev = pct(prev.r, prev.a);
+    const firstSec = W.find(x => x.n >= 5), secNow = now.n ? (now.ms / now.n / 1000).toFixed(1) : null;
+    const maxA = Math.max(1, ...W.map(x => x.a));
+    const line = W.map((x, i) => x.a ? `${(i + .5) / 8 * 100},${100 - Math.max(0, (pct(x.r, x.a) - 40)) / 60 * 100}` : null).filter(Boolean).join(' ');
+    // ---- seeing vs saying (answers since tracking began)
+    const grp = f => { const a = R.filter(f); return { r: a.filter(x => x.ok).length, n: a.length }; };
+    const see = grp(x => x.d === 'w2m'), say = grp(x => x.d === 'm2w'), hear = grp(x => x.d === 'hear'), picked = grp(x => x.h === 'pick'), typed = grp(x => x.h === 'type');
+    const svs = [['Word → meaning', see], ['Meaning → word', say], ['Hearing it', hear], ['Picked from 4', picked], ['Typed it', typed]].filter(([, g]) => g.n >= 5);
+    // ---- mix-ups: what was picked or typed instead of the right word
+    const mx = new Map();
+    for (const e of R) { if (e.ok || !e.a || !byId.has(e.k)) continue; const k = e.k + '|' + WL.fold(String(e.a)); const o = mx.get(k) || { k: e.k, a: e.a, n: 0, t: 0, m: e.m, d: e.d, h: e.h }; o.n++; o.t = Math.max(o.t, e.t); mx.set(k, o); }
+    const mixups = [...mx.values()].sort((a, b) => b.n - a.n || b.t - a.t).slice(0, 8);
+    const said = a => { const w = byId.get(a); return w ? `<b>${esc(w.word)}</b> <span class="muted">${esc(short(w.meaning))}</span>` : `<b>${esc(a)}</b>`; };
+    // ---- endings & grammar
+    const rows = [];
+    for (const [k, o] of Object.entries(WL.drillStats(p))) if (o.r + o.w) rows.push([ENAME[k] || k, o.r, o.r + o.w]);
+    for (const g of GRAMMAR.report(p)) if (g.n) rows.push([`${g.P.ic} ${g.P.name}`, Math.round(g.acc * g.n), g.n]);
+    rows.sort((a, b) => a[1] / a[2] - b[1] / b[2]);
+    const gMissed = GRAMMAR.report(p).flatMap(g => g.missed.slice(0, 2).map(m => ({ ...m, P: g.P }))).sort((a, b) => b.w - a.w).slice(0, 4);
+    // ---- slipping: words whose level has dropped since they were last practised, or that keep being forgotten
+    const slipping = str.filter(x => RANK[x.peak] > RANK[x.level] || (x.shaky && x.level !== 'met')).sort((a, b) => (RANK[b.peak] - RANK[b.level]) - (RANK[a.peak] - RANK[a.level]) || b.days - a.days);
+    const slipWhy = x => [RANK[x.peak] > RANK[x.level] ? `not practised for ${Math.round(x.days)} days` : '', x.lapses >= 2 ? `forgot ${x.lapses}× in Cards` : '', x.n >= 2 && x.r / x.n < .6 ? `${x.r}/${x.n} right` : ''].filter(Boolean).join(' · ');
+    // ---- story readiness: the fewest new words that take each story to 90%
+    const set = WL.known(p);
+    const stories = (window.FAM ? FAM.stories() : []).map(s => {
+      const k = WL.storyKnown(s, p, set); if (!k.total) return null;
+      const freq = new Map();
+      for (const l of s.lines) for (const t of WL.tokensOf(l.jo)) { const r = WL.rootOf(t); if (!r && /^\p{Lu}/u.test(t)) continue; const id = r && !/ending|prefix/i.test(r.pos) ? r.id : null; if (id && !set.has(id)) freq.set(id, (freq.get(id) || 0) + 1); }
+      const need = [], target = Math.ceil(k.total * .9); let ok = k.ok;
+      for (const [id] of [...freq.entries()].sort((a, b) => b[1] - a[1])) { if (ok >= target) break; ok += freq.get(id); need.push(byId.get(id)); }
+      return { s, k, need: ok >= target ? need.filter(Boolean) : null };
+    }).filter(Boolean).sort((a, b) => b.k.pct - a.k.pct);
+    // ---- this week's lesson by level
+    const L = window.LESSONS?.current(), sm = WL.strength(p);
+    const lw = L ? LESSONS.words(L).filter(x => x.e) : [], lwl = k => lw.filter(x => (sm.get(x.e.id)?.level || 'met') === k);
+    const lvBar = (get, total) => `<div class="lv">${WL.LEVELS.map(k => `<i style="width:${total ? get(k).length / total * 100 : 0}%; background:${LC[k]}"></i>`).join('')}</div>`;
+    // ---- kids
     const kid = (store.get('wl.kids.players', []) || []).find(k => k.name === p);
-    const kidWords = words.filter(r => r.src.kids);
-    const W = lvl => words.filter(r => r.level === lvl), P = lvl => phrases.filter(r => r.level === lvl);
-    const ws = W('struggling').sort((a, b) => b.badness - a.badness), wm = W('mastered').sort((a, b) => b.last - a.last), wl = W('learning').sort((a, b) => b.last - a.last);
-    const ps = P('struggling').sort((a, b) => a.acc - b.acc), pm = P('mastered'), pl = P('learning');
-    const answered = words.reduce((a, r) => a + r.n, 0), right = words.reduce((a, r) => a + r.r, 0);
-    const st = WL.streak(p), act = WL.activity(p);
-    const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const v = act[WL.day(d)] || {}; days.push(Object.values(v).reduce((a, b) => a + b, 0)); }
-    const maxDay = Math.max(1, ...days);
-    const kinds = {}; for (const v of Object.values(act)) for (const [k, n] of Object.entries(v)) kinds[k] = (kinds[k] || 0) + n;
-    // accuracy by kind of word
-    const byPos = {}; for (const r of words) if (r.n) { const k = (r.w.pos || 'other').toLowerCase().replace(/\s*\(.*\)/, ''); const o = byPos[k] || (byPos[k] = { r: 0, n: 0 }); o.r += r.r; o.n += r.n; }
-    const posRows = Object.entries(byPos).filter(([, o]) => o.n >= 3).sort((a, b) => a[1].r / a[1].n - b[1].r / b[1].n);
-    // ending drills, weakest first
-    const ENAME = { past: 'past -ka', fut: 'future -ši', cmd: 'command -šta', would: 'would -kaši', noun: 'noun -al/-la', desc: 'describer -on/-na', doer: 'doer -il/-li', dim: 'little -be',
-      opp: 'opposite ul-', again: 'again mo-/om-', my: 'my -sa', your: 'your -to', his: 'his/her -ža', ourI: 'our -hi', ourX: 'our -ro', yall: "you all's -tros", their: 'their -dzu' };
-    const drills = Object.entries(WL.drillStats ? WL.drillStats(p) : {}).map(([k, o]) => [ENAME[k] || k, { r: o.r, n: o.r + o.w }]).filter(([, o]) => o.n).sort((a, b) => a[1].r / a[1].n - b[1].r / b[1].n);
-    // next words to teach: defined, everyday kinds, never practised (list order = app order)
-    const seen = new Set(words.map(r => r.w.id));
-    const next = WL.defined().filter(w => !seen.has(w.id) && !/^(ending|prefix|particle|preposition|conjunction)$/i.test(w.pos)).slice(0, 15);
+    const act = WL.activity(p), kinds = {}; for (const v of Object.values(act)) for (const [k, n] of Object.entries(v)) kinds[k] = (kinds[k] || 0) + n;
+    const phrases = phraseReport(p);
 
-    const item = (r, kind) => `<div class="it"><div><b>${esc(r.w.word)}</b> <span class="muted">${esc(short(r.w.meaning))}</span></div>
-      <div class="sc">${r.n ? `${r.r}/${r.n} ` : ''}${accTag(r.acc, r.n)} ${srcIcons(r.src)}</div>${r.why.length ? `<div class="why">${esc(r.why.join(' · '))}</div>` : ''}</div>`;
-    const pitem = r => `<div class="it"><div><b>${esc(r.ph)}</b></div><div class="sc">${r.s.right}/${r.s.seen} ${accTag(r.acc, r.s.seen)}</div>
-      <div class="why">${r.pile ? 'in practice pile · ' : ''}${r.s.streak ? `${r.s.streak} right in a row` : 'missed last time'}</div></div>`;
-    const list = (title, arr, fn, open, more = 40) => `<details ${open ? 'open' : ''}><summary>${title} (${arr.length})</summary><div class="wl">
-      ${arr.slice(0, more).map(fn).join('') || '<p class="muted">None yet.</p>'}${arr.length > more ? `<p class="muted">…and ${arr.length - more} more</p>` : ''}</div></details>`;
+    const item = x => `<div class="it"><div><b>${esc(x.e.word)}</b> <span class="muted">${esc(short(x.e.meaning))}</span></div><div class="sc">${x.n ? `${x.r}/${x.n}` : ''}${x.ivl ? ` · 🃏 ${x.ivl}d` : ''}</div>${x.shaky ? `<div class="why">${esc(slipWhy(x))}</div>` : ''}</div>`;
+    const sorted = k => lvl(k).sort((a, b) => a.s - b.s);
 
     $('#app').innerHTML = `
-      <div class="row muted" style="font-size:14px">🔥 ${st.days}-day streak · ${days.filter(Boolean).length} of the last 14 days · ${answered ? `${Math.round(right / answered * 100)}% right overall` : 'no game/quiz answers yet'}</div>
-      <div class="tiles"><div><b class="g">${wm.length}</b>words mastered</div><div><b class="y">${wl.length}</b>learning</div><div><b class="r">${ws.length}</b>struggling</div></div>
-      <div class="tiles"><div><b class="g">${pm.length}</b>phrases mastered</div><div><b class="y">${pl.length}</b>learning</div><div><b class="r">${ps.length}</b>struggling</div></div>
-      <button class="primary" id="copy" style="width:100%; padding:12px; margin:4px 0 10px">📋 Copy report for lesson planning</button>
+      <div class="sum"><div><b>🔥 ${st.days}</b>day streak</div><div><b>${now.a}</b>answers this week</div>
+        <div><b>${accNow == null ? '–' : accNow + '%'}</b>right${accNow != null && accPrev != null && accNow !== accPrev ? ` · <span class="${accNow > accPrev ? 'good' : 'bad'}">${accNow > accPrev ? '▲' : '▼'}${Math.abs(accNow - accPrev)}</span>` : ''}</div></div>
 
-      ${(() => { const w = window.LESSONS && LESSONS.current(); if (!w) return '';
-        const byId = new Map(words.map(r => [r.w.id, r])); const lw = LESSONS.words(w).filter(x => x.e);
-        const lvl = x => byId.get(x.e.id)?.level || 'new';
-        const g = k => lw.filter(x => lvl(x) === k);
-        lessonLine = `This week (Week ${w.n}, ${w.title}): ${g('mastered').length} mastered, ${g('learning').length} learning, ${g('struggling').length} struggling, ${g('new').length} not practised yet` + (g('new').length ? ` (${g('new').map(x => x.e.word).join(', ')})` : '');
-        return `<h2>📘 This week: Week ${w.n}</h2><div class="card"><div style="font-weight:700">${esc(w.title)}</div>
-          <div class="muted" style="font-size:14px; margin:4px 0">${lw.length} words: 🟢 ${g('mastered').length} · 🟡 ${g('learning').length} · 🔴 ${g('struggling').length} · ⚪ ${g('new').length} not practised</div>
-          ${g('struggling').length ? `<div style="font-size:14px">🔴 ${g('struggling').map(x => esc(x.e.word)).join(', ')}</div>` : ''}
-          ${g('new').length ? `<div style="font-size:14px">⚪ ${g('new').map(x => esc(x.e.word)).join(', ')}</div>` : ''}</div>`; })()}
-      ${(() => { if (!kid && !kidWords.length && !kinds.kids) return '';
-        const GN = { find: '🔍 Find it', name: '🖼️ What is it', mem: '🃏 Memory', spell: '✏️ Spell it', first: '🔠 First letter', pop: '🎈 Balloon pop' };
-        const BI = { st1: '🌟', st10: '🥉', st25: '🥈', st50: '🥇', st100: '👑', d3: '🔥', d7: '🌈', d14: '🚀', d30: '🏰', all: '🎪', pf1: '💯', pf10: '🏅', sp10: '✏️', sp50: '📝', g25: '🎮' };
-        const games = Object.entries(kid?.stats?.games || {}).sort((a, b) => b[1] - a[1]);
-        const kr = kidWords.reduce((a, r) => a + (r.src.kids || 0), 0), kOk = kidWords.filter(r => r.level === 'mastered').length, kBad = kidWords.filter(r => r.level === 'struggling');
-        kidsLine = `Kids games: ${kid ? kid.stickers.length + ' stickers, ' + Object.keys(kid.badges || {}).length + ' badges, ' : ''}${games.map(([g, c]) => `${(GN[g] || g).slice(3)} ${c}`).join(', ') || 'rounds not counted yet'}; ${kidWords.length} words met in games${kBad.length ? ` (struggling: ${kBad.map(r => r.w.word).join(', ')})` : ''}`;
-        return `<h2>🎈 Kids games</h2><div class="card">
-          ${kid ? `<div style="font-size:15px">${kid.avatar || ''} ${kid.stickers.length} stickers · ${Object.keys(kid.badges || {}).length} badges ${Object.keys(kid.badges || {}).map(b => BI[b] || '').join('')}</div>` : ''}
-          <div class="muted" style="font-size:14px; margin:6px 0">${games.length ? 'Games finished: ' + games.map(([g, c]) => `${GN[g] || g} ${c}`).join(' · ') : 'Finished games are counted from this update on.'}</div>
-          <div style="font-size:14px">${kidWords.length} words met in the games (${kr} answers) · 🟢 ${kOk} mastered${kBad.length ? ` · 🔴 ${kBad.map(r => esc(r.w.word)).join(', ')}` : ''}</div>
-          <p class="muted" style="margin:6px 0 0; font-size:13px">Words from the games are also in the lists below, marked 🎈.</p></div>`; })()}
-      <h2>Needs work</h2>
-      ${list('🔴 Struggling words', ws, item, true)}
-      ${list('🔴 Struggling phrases', ps, pitem, ps.length > 0)}
+      <div class="card"><div class="kick">Words · ${str.length} met</div>${lvBar(lvl, str.length)}
+        <div class="leg">${WL.LEVELS.map(k => `<span style="--c:${LC[k]}">${WL.LEVEL_LABEL[k]} <b>${lvl(k).length}</b></span>`).join('')}</div>
+        <p class="note">${WL.info('Met = seen in a lesson, story, game or card, not practised yet. Learning → Known → Solid come from how long a word stays: the Cards interval or right answers in games, quiz and listening. Forgetting in Cards lowers it, and it fades when a word isn\'t practised.', 'About word levels')} One score per word from every source. It fades when a word isn't practised.</p></div>
 
-      <h2>Progress</h2>
-      ${list('🟡 Learning words', wl, item, false)}
-      ${list('🟢 Mastered words', wm, item, false, 80)}
-      ${list('🟡 Learning phrases', pl, pitem, false)}
-      ${list('🟢 Mastered phrases', pm, pitem, false)}
+      <div class="card"><div class="kick">Last 8 weeks</div>
+        <div class="wk">${W.map(x => `<i class="${x.a ? '' : 'zero'}" style="height:${x.a / maxA * 100}%" title="${x.a}"></i>`).join('')}
+          ${line ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${line}" fill="none" stroke="var(--ink)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>` : ''}</div>
+        <div class="wkl">${W.map((x, i) => `<span>${i === 7 ? 'now' : i % 3 === 0 ? new Date(x.m + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : ''}</span>`).join('')}</div>
+        <p class="note">Bars = answers · line = % right${secNow ? ` · ${secNow} s per answer${firstSec && firstSec !== now ? ` (was ${(firstSec.ms / firstSec.n / 1000).toFixed(1)} s)` : ''}` : ''}. Counted from v2.0.2 on.</p></div>
 
-      ${posRows.length ? `<h2>By kind of word</h2><div class="card bars">${posRows.map(([k, o]) => `<div class="b"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:${Math.round(o.r / o.n * 100)}%"></div></div><span>${Math.round(o.r / o.n * 100)}%</span></div>`).join('')}
-        <p class="muted" style="margin-bottom:0">Right answers in games, quiz and listening, weakest first.</p></div>` : ''}
+      <div class="card"><div class="kick">Seeing vs saying</div>
+        ${svs.length ? svs.map(([l, g]) => bar(l, g.r, g.n)).join('') + (see.n >= 5 && say.n >= 5 && pct(see.r, see.n) - pct(say.r, say.n) >= 10 ? `<p class="note">${esc(p)} recognises words better than producing them.</p>` : '') : '<p class="note">Not enough answers yet (5 of a kind needed).</p>'}</div>
 
-      ${drills.length ? `<h2>🔧 Endings</h2><div class="card bars">${drills.map(([k, o]) => `<div class="b"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:${Math.round(o.r / o.n * 100)}%; background:${o.r / o.n < .6 ? 'var(--bad)' : o.r / o.n < .85 ? '#e0a400' : 'var(--accent)'}"></div></div><span>${o.r}/${o.n}</span></div>`).join('')}
-        <p class="muted" style="margin-bottom:0">From the Quiz's 🔧 Endings drills, weakest first.</p></div>` : ''}
+      <div class="card"><div class="kick">Mix-ups</div>
+        ${mixups.length ? mixups.map(x => { const w = byId.get(x.k); return `<div class="mx"><span><b>${esc(w.word)}</b> ${esc(short(w.meaning))} → ${x.h === 'type' ? 'typed' : 'said'} ${said(x.a)}</span><span>×${x.n}</span>
+          <small>${MODE[x.m] || x.m}${x.d === 'w2m' ? ', word → meaning' : x.d === 'm2w' ? ', meaning → word' : ''}${x.h === 'pick' ? ', picked' : x.h === 'type' ? ', typed' : ''} · last: ${ago(x.t)}</small></div>`; }).join('') : '<p class="note">No mix-ups yet.</p>'}</div>
 
-      <h2>Last 14 days</h2>
-      <div class="card"><div class="days">${days.map(n => `<i class="${n ? '' : 'zero'}" style="height:${Math.max(3, n / maxDay * 100)}%" title="${n}"></i>`).join('')}</div>
-        <div class="muted" style="margin-top:8px; font-size:13px">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${({ cards: '🃏 cards', quiz: '🔤 quiz', phrases: '✍️ phrases', listen: '👂 listening', read: '📖 stories', drills: '🔧 endings', kids: '🎈 games', sheet: '📝 lesson sheets', record: '🎙 recordings (rings only)' })[k] || k} ${n}`).join(' · ') || 'Nothing yet.'}</div></div>
+      <div class="card"><div class="kick">Endings & grammar</div>
+        ${rows.length ? rows.map(([l, r, n]) => bar(esc(l), r, n)).join('') + '<p class="note">Ending drills and the grammar track, weakest first.</p>' : '<p class="note">No ending drills or grammar practice yet.</p>'}
+        ${gMissed.length ? `<div style="margin-top:8px">${gMissed.map(m => `<div class="mx"><span>${m.P.ic} ${esc(m.jo)}</span><span>✗${m.w}</span>${m.miss ? `<small>last answer: ${esc(m.miss)}</small>` : ''}</div>`).join('')}</div>` : ''}</div>
 
-      ${next.length ? `<h2>Not practised yet</h2><div class="card wl"><p class="muted" style="margin-top:0">Ideas for the next lesson: words with meanings ${esc(p)} hasn't met in the app.</p>
-        ${next.map(w => `<div class="it"><div><b>${esc(w.word)}</b> <span class="muted">${esc(short(w.meaning))}</span></div><div class="sc"><span class="pos">${esc(w.pos)}</span></div></div>`).join('')}</div>` : ''}
-      <p class="muted">🃏 Cards · 🎈 Kids games · 🔤 Quiz · 👂 Listen. Mastered = 21+ day interval in Cards, or 4+ right at 85%+. Struggling = forgotten twice in Cards, under 60% right, or stuck in the practice pile.${window.SYNC && SYNC.on() ? ' Includes every synced device.' : ''}</p>`;
+      <div class="card"><div class="kick">Slipping</div>
+        ${slipping.length ? slipping.slice(0, 8).map(x => `<div class="mx"><span><b class="fade">${esc(x.e.word)}</b> ${esc(short(x.e.meaning))}</span><span class="fade">${RANK[x.peak] > RANK[x.level] ? `${x.peak} → ${x.level}` : 'shaky'}</span><small>${esc(slipWhy(x))}</small></div>`).join('')
+          + `<button style="width:100%; margin-top:8px" id="slip">🃏 Review ${Math.min(20, slipping.length)} in ${esc(p)}'s Cards</button>` : '<p class="note">Nothing slipping. 👍</p>'}</div>
 
+      ${stories.length ? `<div class="card"><div class="kick">Story readiness</div>${stories.map(x => `<div class="st"><b>${esc(x.s.title)}</b> <span class="muted">· ${x.k.pct}% of words${x.k.pct >= 90 ? ' ✓' : ''}</span>
+        ${x.k.pct < 90 && x.need ? `<div class="chips">${x.need.slice(0, 3).map(w => `<span>+ ${esc(w.word)}</span>`).join('')}${x.need.length > 3 ? `<span>+ ${x.need.length - 3} more</span>` : ''}</div><p class="note">${x.need.length === 1 ? 'This word takes' : `These ${x.need.length} words take`} it to 90%.</p>` : ''}</div>`).join('')}</div>` : ''}
+
+      ${L ? `<div class="card"><div class="kick">This week's lesson · Week ${L.n}</div>${lvBar(lwl, lw.length)}
+        <p class="note" style="margin-top:0">${lw.length} words: ${WL.LEVELS.map(k => `${lwl(k).length} ${k}`).join(' · ')}</p>
+        ${lwl('met').length ? `<p class="note">Not practised yet: ${lwl('met').map(x => esc(x.e.word)).join(', ')}</p>` : ''}</div>` : ''}
+
+      <details class="card"><summary>Every word by level (${str.length})</summary><div class="wl">
+        ${['solid', 'known', 'learning', 'met'].map(k => `<h4>${WL.LEVEL_LABEL[k]} (${lvl(k).length})</h4>${sorted(k).slice(0, 150).map(item).join('') || '<p class="muted">None.</p>'}${lvl(k).length > 150 ? `<p class="muted">…and ${lvl(k).length - 150} more</p>` : ''}`).join('')}</div></details>
+      <details class="card"><summary>Phrases (${phrases.length})</summary><div class="wl">
+        ${phrases.sort((a, b) => a.acc - b.acc).map(r => `<div class="it"><div><b>${esc(r.ph)}</b></div><div class="sc">${r.s.right}/${r.s.seen}</div><div class="why">${r.level}${r.pile ? ' · in practice pile' : ''}</div></div>`).join('') || '<p class="muted">None yet.</p>'}</div></details>
+      ${kid ? `<details class="card"><summary>Kids games</summary><p>${kid.avatar || ''} ${(kid.stickers || []).length} stickers · ${Object.keys(kid.badges || {}).length} badges</p>
+        <p class="muted">${Object.entries(kid.stats?.games || {}).map(([g, c]) => `${esc(g)} ${c}`).join(' · ') || 'No finished games counted yet.'}</p></details>` : ''}
+      <div class="card"><div class="kick">All practice</div><p class="note" style="margin-top:0">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${KIND[k] || k} ${n}`).join(' · ') || 'Nothing yet.'}</p></div>
+
+      <button class="primary" id="copy" style="width:100%; padding:13px; font-size:16px">📋 Copy report for the Learning chat</button>
+      <p class="note">${window.SYNC && SYNC.on() ? 'Includes every synced device.' : ''}</p>`;
+
+    if ($('#slip')) $('#slip').onclick = () => { for (const x of slipping.slice(0, 20)) WL.pileAdd(p, 'words', x.id); if (WL.people().includes(p)) WL.setMe(p); location.href = 'flashcards.html#pile'; };
     $('#copy').onclick = () => {
-      const fmt = r => `- ${r.w.word} = ${short(r.w.meaning)}${r.n ? ` (${r.r}/${r.n} right)` : ''}${r.why.length && r.level === 'struggling' ? ` [${r.why.join('; ')}]` : ''}`;
       const txt = [`# ${p}: Family Language progress (${new Date().toLocaleDateString()})`,
-        `Streak ${st.days} days · active ${days.filter(Boolean).length}/14 days · ${answered ? Math.round(right / answered * 100) + '% right overall' : 'no answers yet'}`,
-        `Words: ${wm.length} mastered, ${wl.length} learning, ${ws.length} struggling. Phrases: ${pm.length} mastered, ${pl.length} learning, ${ps.length} struggling.`,
-        posRows.length ? `By kind of word (weakest first): ${posRows.map(([k, o]) => `${k} ${Math.round(o.r / o.n * 100)}%`).join(', ')}` : '',
-        drills.length ? `Endings (weakest first): ${drills.map(([k, o]) => `${k} ${o.r}/${o.n}`).join(', ')}` : '',
-        lessonLine,
-        kidsLine,
-        '', '## Struggling words', ...ws.map(fmt), '', '## Struggling phrases', ...ps.map(r => `- ${r.ph} (${r.s.right}/${r.s.seen} right)`),
-        '', '## Learning words', ...wl.slice(0, 60).map(fmt), '', '## Mastered words', wm.map(r => r.w.word).join(', '),
-        '', '## Mastered phrases', ...pm.map(r => `- ${r.ph}`), '', '## Not practised yet (ideas)', next.map(w => `${w.word} (${short(w.meaning)})`).join(', ')]
-        .filter(l => l !== null).join('\n');
+        `Streak ${st.days} days · ${now.a} answers this week${accNow != null ? `, ${accNow}% right` : ''}${accPrev != null ? ` (last week ${accPrev}%)` : ''}${secNow ? ` · ${secNow} s per answer` : ''}`,
+        `Words: ${WL.LEVELS.map(k => `${lvl(k).length} ${k}`).join(', ')} (${str.length} met in all).`,
+        svs.length ? `Seeing vs saying: ${svs.map(([l, g]) => `${l} ${pct(g.r, g.n)}% (${g.n})`).join(', ')}` : '',
+        rows.length ? `Endings & grammar (weakest first): ${rows.map(([l, r, n]) => `${l.replace(/^\S+ (?=[A-Z])/u, '')} ${r}/${n}`).join(', ')}` : '',
+        L ? `This week (Week ${L.n}, ${L.title}): ${WL.LEVELS.map(k => `${lwl(k).length} ${k}`).join(', ')}${lwl('met').length ? `; not practised: ${lwl('met').map(x => x.e.word).join(', ')}` : ''}` : '',
+        '', '## Mix-ups', ...mixups.map(x => { const w = byId.get(x.k), a = byId.get(x.a); return `- ${w.word} (${short(w.meaning)}) → ${a ? `${a.word} (${short(a.meaning)})` : x.a} ×${x.n} [${MODE[x.m] || x.m}]`; }),
+        '', '## Slipping', ...slipping.slice(0, 20).map(x => `- ${x.e.word} = ${short(x.e.meaning)}: ${RANK[x.peak] > RANK[x.level] ? `${x.peak} → ${x.level}; ` : ''}${slipWhy(x)}`),
+        '', '## Grammar missed most', ...gMissed.map(m => `- ${m.P.name}: ${m.jo} (missed ${m.w}×)`),
+        '', '## Story readiness', ...stories.map(x => `- ${x.s.title}: ${x.k.pct}%${x.k.pct < 90 && x.need ? `; to reach 90%: ${x.need.map(w => w.word).join(', ')}` : ''}`),
+        '', '## Learning (weakest first)', sorted('learning').slice(0, 60).map(x => `${x.e.word} (${short(x.e.meaning)})`).join(', '),
+        '', '## Solid', sorted('solid').map(x => x.e.word).join(', '),
+        '', '## Struggling phrases', ...phrases.filter(r => r.level === 'struggling').map(r => `- ${r.ph} (${r.s.right}/${r.s.seen} right)`)]
+        .filter(l => l !== null).join('\n').replace(/\n{3,}/g, '\n\n');
       navigator.clipboard?.writeText(txt).then(() => toast('Report copied. Paste it into the Learning chat.'),
         () => WL.download(`insights-${p}-${WL.day()}.md`, txt, 'text/markdown'));
     };
   }
 
-  async function start() {
+  function start() {
     if (!sessionStorage.getItem(UNLOCK)) {
       $('#app').innerHTML = `<div class="lock"><p style="font-size:44px">🔒</p><p>Grown-ups only.</p><p><button class="primary" id="unlock">Unlock</button></p></div>`;
       $('#unlock').onclick = async () => { if (await WL.grownUp('Insights')) { sessionStorage.setItem(UNLOCK, '1'); render(); } };

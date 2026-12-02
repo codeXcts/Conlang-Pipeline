@@ -2,8 +2,18 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-02', version: 'v2.0.1',
+    day: '2026-12-02', version: 'v2.0.2',
     groups: [
+      ['🧠 Grammar track (v2.0.2, 🛠 Workshop)', [
+        'A short daily grammar practice: Who does what, Helper verbs, Liaisons and Da clauses. Each point has its rule card with canon examples.',
+        'Five kinds of exercise: Spot it, Why, Fix the gap, Order and Write it. Every sentence is canon: lessons, sheet keys, stories, the rapid tests and grammar.md.',
+        'Points you miss come back sooner; points you get right wait longer. Answers count for your streak, rings and the family race.',
+      ]],
+      ['📊 Tracking and Insights (v2.0.2)', [
+        'Every answer is now logged: what was asked, right or wrong, what was picked or typed, and how long it took. Synced across phones.',
+        'Each word has one level from every source: Met, Learning, Known or Solid. It fades when a word isn\'t practised.',
+        'Insights is new: word levels, the last 8 weeks, seeing vs saying, mix-ups, endings & grammar, slipping words (with a button to review them), story readiness and a fuller report for the Learning chat.',
+      ]],
       ['🔧 Fixes (v2.0.1)', [
         'Stickers won before v2.0 count again: the ones that are word stickers fill the album, and the rest show in 🏆 Trophies under 🌟 My first stickers. Nothing was lost.',
         '🖼️ Pictures & voices on the kids side now needs a grown-up, like ✏️ Players.',

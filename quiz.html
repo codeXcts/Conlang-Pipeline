@@ -179,7 +179,7 @@
       <div class="cheer" id="cheer"></div>
       <div class="row" style="justify-content:center; margin-top:8px"><button id="quit" class="chip">Stop</button></div>`;
     $('#quit').onclick = setup;
-    $('#app').querySelectorAll('.choices button').forEach(b => b.onclick = () => answer(b, w));
+    $('#app').querySelectorAll('.choices button').forEach(b => b.onclick = () => answer(b, w)); WL.asked();
   }
 
   function answer(btn, w) {
@@ -192,7 +192,7 @@
     r.marks[r.i] = ok;
     WL.log(WL.me(), 'quiz');
     if (!ok) WL.pileAdd(WL.me(), 'words', w.id);
-    WL.wordResult(WL.me(), w.id, ok, 'quiz');
+    WL.wordResult(WL.me(), w.id, ok, 'quiz', { d: cfg.mode, h: 'pick', a: btn.dataset.id });
     if (ok) { r.score++; r.streak++; r.bestStreak = Math.max(r.bestStreak, r.streak); }
     else r.streak = 0;
     const msg = ok ? CHEERS[Math.floor(Math.random() * CHEERS.length)]
@@ -387,7 +387,7 @@
           <span class="grow"></span><button class="primary" id="check" style="padding:12px 22px">Check</button></div>
         <div id="verdict"></div>`;
       const inp = $('#typed');
-      inp.focus();
+      inp.focus(); WL.asked();
       $('#pquit').onclick = phraseSetup;
       $('#keys').onclick = e => {
         const k = e.target.closest('[data-k]'); if (!k) return;
@@ -416,7 +416,7 @@
         if (good) { s.right++; s.streak = hinted ? Math.max(1, s.streak) : s.streak + 1; score += hinted ? 0.5 : 1; }
         else s.streak = 0;
         pstats[p.phrase] = s; store.set(PSK(), pstats);
-        WL.log(WL.me(), 'phrases');
+        WL.log(WL.me(), 'phrases'); WL.answer(WL.me(), { k: 'ph:' + p.phrase, m: 'phrases', d: 'm2w', h: 'type', ok: good, a: gaveUp ? '' : inp.value.trim(), x: p.phrase });
         if (!good) WL.pileAdd(WL.me(), 'phrases', p.phrase); else if (!hinted) WL.pileRemove(WL.me(), 'phrases', p.phrase);
         results.push({ p, good, hinted, level: gaveUp ? 'bad' : v.level });
         inp.disabled = true; inp.className = gaveUp ? 'bad' : v.level;
@@ -550,7 +550,7 @@
       $('#hearIt').onclick = () => AUDIO.play(q.key);
       $('#slow').onclick = () => AUDIO.play(q.key, 0.7);
       setTimeout(() => AUDIO.play(q.key), 300);
-      inp.focus();
+      inp.focus(); WL.asked();
       $('#keys').onclick = e => {
         const k = e.target.closest('[data-k]'); if (!k) return;
         const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? a;
@@ -568,7 +568,8 @@
         results.push({ q, good });
         WL.log(WL.me(), 'listen');
         if (!good) WL.pileAdd(WL.me(), q.kind === 'word' ? 'words' : 'phrases', q.kind === 'word' ? q.w.id : q.phrase);
-        if (q.kind === 'word') WL.wordResult(WL.me(), q.w.id, good, 'listen');
+        const said = { d: 'hear', h: 'type', a: gaveUp ? '' : inp.value.trim(), x: q.phrase };
+        if (q.kind === 'word') WL.wordResult(WL.me(), q.w.id, good, 'listen', said); else WL.answer(WL.me(), { k: 'ph:' + q.phrase, m: 'listen', ok: good, ...said });
         inp.disabled = true; inp.className = gaveUp ? 'bad' : v.level;
         const msg = gaveUp ? 'It was:' : v.level === 'ok' ? (hinted ? '✔ Right (with a hint)' : '🎉 Perfect!')
           : v.level === 'near' ? '👍 Right, but check the spelling' : v.order ? '🔀 Right words, wrong order' : '✗ Not quite';
@@ -702,7 +703,7 @@
           <div class="row" id="btns"><button id="hintBtn">💡 Hint</button><button id="giveup" class="chip">Show answer</button>
             <span class="grow"></span><button class="primary" id="check" style="padding:12px 22px">Check</button></div>
           <div id="verdict"></div>`;
-        const inp = $('#typed'); inp.focus();
+        const inp = $('#typed'); inp.focus(); WL.asked();
         $('#keys').onclick = e => { const k = e.target.closest('[data-k]'); if (!k) return;
           const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? a;
           inp.value = inp.value.slice(0, a) + k.dataset.k + inp.value.slice(b); inp.focus(); inp.setSelectionRange(a + 1, a + 1); };
@@ -715,7 +716,7 @@
           const near = !gaveUp && !exact && WL.soundKey(plain(typed)) === WL.soundKey(plain(it.form));
           const pts = exact ? (hinted ? .5 : 1) : near ? .5 : 0; score += pts;
           results.push({ it, ok: exact });
-          WL.drillResult(WL.me(), it.rule, exact); WL.log(WL.me(), 'drills');
+          WL.drillResult(WL.me(), it.rule, exact, { a: gaveUp ? '' : typed, x: it.form }); WL.log(WL.me(), 'drills');
           inp.disabled = true; inp.className = gaveUp ? 'bad' : exact ? 'ok' : near ? 'near' : 'bad';
           verdict(it, gaveUp ? 'It is:' : exact ? (hinted ? '✔ Right (with a hint)' : '🎉 Perfect!') : near ? '👍 Almost: check the letters' : '✗ Not quite', gaveUp ? 'bad' : exact ? 'ok' : near ? 'near' : 'bad', typed);
         };
@@ -734,12 +735,13 @@
           <div class="card pq" style="text-align:center"><div class="cat">Which word and ending make…</div><div class="en" style="font-size:36px">${esc(it.form)}</div></div>
           <div class="choices" style="grid-template-columns:1fr">${sh.map((o, k) => `<button data-k="${k}" style="min-height:64px; font-size:18px">${esc(label({ ...o }))}</button>`).join('')}</div>
           <div id="verdict"></div>`;
+        WL.asked();
         $('#app').querySelectorAll('.choices button').forEach(b => b.onclick = () => {
           const o = sh[+b.dataset.k], ok = o.w.id === it.w.id && o.rule === it.rule;
           $('#app').querySelectorAll('.choices button').forEach(x => { x.disabled = true; const oo = sh[+x.dataset.k]; if (oo.w.id === it.w.id && oo.rule === it.rule) x.classList.add('right'); });
           if (!ok) b.classList.add('wrong');
           if (ok) score++;
-          results.push({ it, ok }); WL.drillResult(WL.me(), it.rule, ok); WL.log(WL.me(), 'drills');
+          results.push({ it, ok }); WL.drillResult(WL.me(), it.rule, ok, { h: 'pick', a: label(o), x: it.form }); WL.log(WL.me(), 'drills');
           verdict(it, ok ? '🎉 Right!' : '✗ Not quite', ok ? 'ok' : 'bad');
         });
       }
@@ -809,7 +811,7 @@
     let i = 0, score = 0, typing = false; const results = [];
     function ask() {
       if (i >= qs.length) return gapEnd();
-      const q = qs[i], b = q.blank; let tries = 0;
+      const q = qs[i], b = q.blank; let tries = 0, firstA = null;
       let sent = '', last = 0, k = 0;
       for (const m of q.p.jo.matchAll(WL.tokenRe)) { sent += esc(q.p.jo.slice(last, m.index)) + (k === b.i ? '<span class="gapblank" id="gap">&nbsp;</span>' : esc(m[0])); last = m.index + m[0].length; k++; }
       sent += esc(q.p.jo.slice(last));
@@ -822,12 +824,13 @@
           : `<div class="choices" style="margin-top:16px">${q.opts.map(o => `<button data-id="${esc(o.id)}">${esc(o.word)}</button>`).join('')}</div>`}
         <div id="gverdict"></div>
         <div class="row" style="justify-content:center; margin-top:10px"><button class="chip" id="gtype">${typing ? '👆 Pick from four' : '⌨️ Type it instead'}</button><button class="chip" id="gstop">Stop</button></div>`;
+      WL.asked();
       $('#gstop').onclick = () => { location.href = 'home.html'; };
       $('#gtype').onclick = () => { typing = !typing; ask(); };
       const done = ok => {
         if (ok && !tries) score++;
         results.push({ q, ok: ok && !tries });
-        WL.log(WL.me(), 'phrases'); WL.wordResult(WL.me(), b.e.id, ok && !tries, 'gap');
+        WL.log(WL.me(), 'phrases'); WL.wordResult(WL.me(), b.e.id, ok && !tries, 'gap', { d: 'm2w', h: typing ? 'type' : 'pick', a: firstA, x: b.t });
         if (!(ok && !tries)) { WL.pileAdd(WL.me(), 'words', b.e.id); }
         $('#gap').textContent = b.t; $('#gap').classList.add('filled');
         $('#app').querySelectorAll('.choices button').forEach(x => x.disabled = true);
@@ -838,11 +841,11 @@
       };
       $('#app').querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
         if (btn.dataset.id === b.e.id) { btn.classList.add('right'); done(true); }
-        else { btn.classList.add('wrong'); btn.disabled = true; tries++; }
+        else { btn.classList.add('wrong'); btn.disabled = true; if (!tries) firstA = btn.dataset.id; tries++; }
       });
       if ($('#gcheck')) { const go = () => { const v = $('#gtyped').value.trim(); if (!v) return;
           const exact = v.normalize('NFC').toLowerCase() === b.t.normalize('NFC').toLowerCase(), close = WL.fold(v) === WL.fold(b.t);
-          if (exact || close) { if (!exact) toast(`Almost: it's ${b.t}`); done(true); } else { tries++; $('#gtyped').value = ''; $('#gtyped').placeholder = 'Not quite. Try again'; } };
+          if (exact || close) { if (!exact) toast(`Almost: it's ${b.t}`); done(true); } else { if (!tries) firstA = v; tries++; $('#gtyped').value = ''; $('#gtyped').placeholder = 'Not quite. Try again'; } };
         $('#gcheck').onclick = go; $('#gtyped').onkeydown = e => { if (e.key === 'Enter') go(); }; }
     }
     function gapEnd() {

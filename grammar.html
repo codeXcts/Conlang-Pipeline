@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Words">
+<title>Grammar</title>
+<link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="v2.css">
+<style>
+  :root { --gr: #5b3f8f; }
+  @media (prefers-color-scheme: dark) { :root { --gr: #a58ad6; } }
+  .gp { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .gp:first-of-type { border-top: 0; }
+  .gp .ic { font-size: 26px; width: 34px; text-align: center; } .gp small { display: block; color: var(--muted); font-size: 13px; }
+  .str { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 6px; width: 100%; } .str i { display: block; height: 100%; border-radius: 4px; }
+  .gbtn, .primary.gbtn, a.gbtn { background: var(--gr); border-color: var(--gr); color: #fff; }
+  .sent { font-size: 26px; font-weight: 700; line-height: 1.6; text-align: center; }
+  .tok { display: inline-block; padding: 2px 8px; margin: 3px 2px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel); font: inherit; color: inherit; cursor: pointer; }
+  .tok.ok { border-color: var(--good); background: var(--good-soft); color: var(--good); } .tok.no { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+  .mk { text-decoration: underline; text-decoration-color: var(--gr); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .choices button { min-height: 70px; font-size: 18px; font-weight: 700; border-radius: 16px; border-width: 2px; }
+  .choices .right { background: var(--good-soft); border-color: var(--good); color: var(--good); } .choices .wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+  .gb { display: inline-block; min-width: 54px; border-bottom: 3px solid var(--gr); } .gb.filled { min-width: 0; color: var(--gr); }
+  .slots { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 56px; padding: 8px; border: 2px dashed var(--line); border-radius: 14px; margin: 12px 0; }
+  .tiles { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; } .tiles button { font-size: 20px; font-weight: 700; border-radius: 14px; padding: 8px 14px; }
+  .rule { font-size: 16px; line-height: 1.55; } .rule b { color: var(--gr); }
+  .ex { padding: 8px 0; border-top: 1px solid var(--line); } .ex:first-of-type { border-top: 0; } .ex .jo { font-size: 19px; font-weight: 700; } .ex .en { color: var(--muted); font-size: 14px; }
+  .mark { font-family: ui-monospace, monospace; font-size: 12px; color: var(--gr); }
+  .bar2 { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 10px 14px; margin: -12px -12px 10px; background: #5b3f8f; color: #fff; font-weight: 600; font-size: 14px; }
+  .bar2 button { background: none; border: 0; color: #fff; text-decoration: underline; font: inherit; padding: 6px; min-height: 0; }
+  .fb { margin-top: 12px; } .fb.fok { border-color: var(--good); } .fb.fno { border-color: var(--bad); } .nw { white-space: nowrap; }
+  input.wr { width: 100%; font-size: 20px; }
+  .kick.gr { color: var(--gr); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="audio.js"></script>
+<script src="lessons.js"></script>
+<script src="stories.js"></script>
+<script src="grammar.js"></script>
+<script>
+(() => {
+  const { $, esc } = WL, G = GRAMMAR;
+  const UNLOCK = 'wl.grownup.unlocked';
+  const me = () => WL.me();
+  const col = s => s < .4 ? 'var(--bad)' : s < .7 ? '#e0a400' : 'var(--good)';
+  const strBar = s => `<div class="str"><i style="width:${Math.max(4, Math.round(s * 100))}%; background:${col(s)}"></i></div>`;
+  const srcOf = it => it.srcs.slice(0, 2).join(' · ');
+  const whenTxt = d => { const n = G.daysUntil(d); return n <= 0 ? 'due now' : n === 1 ? 'next tomorrow' : `next in ${n} days`; };
+
+  // ---------- 🧠 Grammar home (G2) ----------
+  function hub() {
+    const st = G.state(me()), plan = G.plan(me()), due = plan.reduce((a, x) => a + x.n, 0);
+    const total = G.corpus().filter(it => it.pts.length).length, sk = WL.streak(me());
+    $('#app').innerHTML = `
+      <div class="hdr"><a class="back" href="workshop.html" aria-label="Back to the Workshop">←</a><h1>🧠 Grammar</h1>${WL.info('Short daily practice of the grammar points you find hardest. Every sentence is canon: lessons, sheet keys, stories, the rapid tests and grammar.md. Points you miss come back sooner; points you get right wait longer.\nAnswers count for your streak, rings and the family race.', 'About the grammar track')}</div>
+      <div class="card row" style="gap:12px"><div class="grow"><b style="font-size:18px">${due ? `${due} due today` : 'All caught up'}</b><div class="muted">${G.POINTS.length} points · ${total} canon sentences · 🔥 ${sk.days} day${sk.days === 1 ? '' : 's'}</div></div>
+        <button class="primary gbtn" id="go" style="padding:14px 18px; font-size:17px">${due ? '▶ Start' : '▶ Practise anyway'}</button></div>
+      <div class="card"><div class="kick gr">Your points</div>
+        ${G.POINTS.map(P => { const x = st.pts[P.id], n = G.pointItems(P.id).length, d = plan.find(p => p.id === P.id);
+          return `<a class="gp" href="#rule-${P.id}"><span class="ic">${P.ic}</span><div class="grow"><b>${esc(P.name)}</b>
+            <small>${esc(P.sub)} · ${n} sentences · ${d ? `${d.n} due` : x?.due ? whenTxt(x.due) : 'new'}</small>${strBar(G.strength(x))}</div><span>›</span></a>`; }).join('')}</div>`;
+    $('#go').onclick = () => start(null, !due);
+  }
+
+  // ---------- rule card (G3) ----------
+  function rule(id) {
+    const P = G.byId[id]; if (!P) return hub();
+    const its = G.pointItems(id), ex = [...its.filter(x => x.en && x.src.startsWith('grammar')), ...its.filter(x => x.en && !x.src.startsWith('grammar'))];
+    const d = G.plan(me(), id)[0];
+    const exHTML = list => list.map(it => `<div class="ex"><div class="jo">${esc(it.jo)}</div><div class="en">${it.en ? esc(it.en) + ' · ' : ''}${esc(srcOf(it))}</div></div>`).join('');
+    $('#app').innerHTML = `
+      <div class="hdr"><a class="back" href="#" aria-label="Back to Grammar">←</a><h1>${P.ic} ${esc(P.name)}</h1></div>
+      <div class="card rule"><div class="kick gr">The rule · grammar ${P.sec}</div>${P.rule}</div>
+      <div class="card"><div class="kick gr">From canon</div><div id="exs">${exHTML(ex.slice(0, 4))}</div>
+        ${its.length > 4 ? `<button class="chip" id="all" style="margin-top:6px">All ${its.length} ›</button>` : ''}</div>
+      <button class="primary gbtn" id="go" style="width:100%; padding:14px; font-size:17px">▶ Practise ${esc(P.name.toLowerCase())}${d ? ` (${d.n} due)` : ''}</button>`;
+    if ($('#all')) $('#all').onclick = () => { $('#exs').innerHTML = exHTML([...ex, ...its.filter(x => !x.en)]); $('#all').remove(); };
+    $('#go').onclick = () => start(id, !d);
+  }
+  function ruleDialog(id) {
+    const P = G.byId[id], d = document.createElement('dialog'); d.className = 'tip';
+    d.innerHTML = `<div class="rule"><div class="kick gr">${P.ic} ${esc(P.name)} · grammar ${P.sec}</div>${P.rule}</div><div class="row" style="justify-content:flex-end; margin-top:12px"><button class="primary" data-x>OK</button></div>`;
+    document.body.appendChild(d); const end = () => { d.close(); d.remove(); };
+    d.querySelector('[data-x]').onclick = end; d.addEventListener('cancel', end); d.showModal();
+  }
+
+  // ---------- a session (G4–G8) ----------
+  let S = null;
+  function start(only, extra) {
+    const qs = G.session(me(), only, extra);
+    if (!qs.length) { WL.toast('No sentences for this point yet'); return hub(); }
+    S = { qs, i: 0, results: [], only };
+    history.replaceState(null, '', '#go'); ask();
+  }
+  const TNAME = { spot: 'Spot it', why: 'Why', gap: 'Fix the gap', order: 'Order', write: 'Write it' };
+  function ask() {
+    if (S.i >= S.qs.length) return done();
+    const q = S.qs[S.i], P = G.byId[q.pt]; let answered = false;
+    const top = `<div class="bar2"><span class="grow">🧠 Grammar · ${S.i + 1} of ${S.qs.length} · ${esc(P.name)}</span><button id="stop">Stop</button></div>
+      <div class="muted" style="text-align:center">${P.ic} ${esc(P.name)} · <b>${TNAME[q.type]}</b></div>`;
+    const tools = `<div class="row" style="justify-content:center; margin-top:10px"><button class="chip" id="rulebtn">💡 Show the rule</button><button class="chip" id="skip">Skip</button></div>`;
+    const sentHTML = (mark) => q.T.map((t, i) => i === mark ? `<span class="mk">${esc(t)}</span>` : esc(t)).join(' ');
+    let body = '';
+    if (q.type === 'spot') body = `<div class="card" style="padding:20px 12px; margin-top:8px; text-align:center"><div class="muted" style="font-size:16px; margin-bottom:10px">${q.ask}</div>
+        <div class="sent">${q.T.map((t, i) => `<button class="tok" data-i="${i}">${esc(t)}</button>`).join('')}</div>${q.it.en ? `<div class="muted" style="margin-top:10px">${esc(q.it.en)}</div>` : ''}</div>`;
+    if (q.type === 'why') body = `<div class="card" style="padding:20px 12px; margin-top:8px; text-align:center"><div class="sent">${sentHTML(q.mark)}</div>
+        ${q.it.en ? `<div class="muted" style="margin-top:6px">${esc(q.it.en)}</div>` : ''}<div class="muted" style="font-size:16px; margin-top:8px">${q.ask}</div></div>
+        <div class="choices">${q.opts.map((o, k) => `<button data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
+    if (q.type === 'gap') body = `<div class="card" style="padding:22px 12px; margin-top:8px; text-align:center">${q.it.en ? `<div class="muted" style="font-size:16px">${esc(q.it.en)}</div>` : `<div class="muted" style="font-size:16px">Liaison or not?</div>`}
+        <div class="sent" style="margin-top:10px">${q.T.map((t, i) => i === q.gap ? `<span class="nw"><span class="gb" id="gap">&nbsp;</span>${q.show ? esc(q.show) : ''}</span>` : esc(t)).join(' ')}</div></div>
+        <div class="choices">${q.opts.map((o, k) => `<button data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
+    if (q.type === 'order') body = `<div class="card" style="padding:18px 12px; margin-top:8px; text-align:center"><div style="font-size:18px; font-weight:600">${esc(q.it.en)}</div>
+        <div class="slots" id="slots"></div><div class="tiles" id="tiles">${q.tiles.map((t, k) => `<button data-k="${k}">${esc(t)}</button>`).join('')}</div></div>`;
+    if (q.type === 'write') body = `<div class="card" style="padding:18px 12px; margin-top:8px; text-align:center"><div style="font-size:22px; font-weight:700">${esc(q.it.en)}</div></div>
+        <input class="wr" id="wr" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type it in the Family Language">
+        <div class="row" style="margin-top:8px"><span class="grow"></span><button class="primary gbtn" id="check" style="padding:12px 22px">Check</button></div>`;
+    $('#app').innerHTML = top + body + '<div id="fb"></div>' + tools;
+    WL.asked();
+    $('#stop').onclick = () => { S.results.length ? done() : (location.hash = ''); };
+    $('#rulebtn').onclick = () => ruleDialog(q.pt);
+    $('#skip').onclick = () => { if (!answered) { S.i++; ask(); } };
+    const finish = (ok, picked, extraNote) => {
+      if (answered) return; answered = true;
+      G.record(me(), q, ok, picked); S.results.push({ q, ok, picked });
+      $('#app').querySelectorAll('.choices button, .tok, .tiles button, #check').forEach(b => b.disabled = true);
+      if ($('#skip')) $('#skip').remove();
+      const gl = q.T.map(t => G.gloss(t)).join(' · ');
+      $('#fb').innerHTML = `<div class="card fb ${ok ? 'fok' : 'fno'}"><b class="${ok ? 'good' : 'bad'}">${ok ? '✅ Right!' : '✗ Not quite'}</b>${extraNote ? ` <span class="muted">${extraNote}</span>` : ''}
+        <div style="font-size:19px; margin-top:4px"><b>${esc(q.it.jo)}</b> ${WL.ipaHTML(q.it.jo)} ${window.AUDIO ? AUDIO.html(AUDIO.phraseKey(q.it.jo)) : ''}</div>
+        <div class="mark">${esc(gl)}</div>${q.it.en ? `<div style="margin-top:4px">${esc(q.it.en)}</div>` : ''}
+        ${q.why ? `<div style="margin-top:6px; font-size:15px">${q.why}</div>` : ''}<div class="muted" style="font-size:13px; margin-top:4px">${esc(srcOf(q.it))}</div></div>
+        <div class="row" style="justify-content:flex-end"><button class="primary gbtn" id="next" style="padding:12px 26px">Next →</button></div>`;
+      $('#next').onclick = () => { S.i++; ask(); }; $('#next').focus();
+    };
+    if (q.type === 'spot') $('#app').querySelectorAll('.tok').forEach(b => b.onclick = () => {
+      const i = +b.dataset.i, ok = i === q.ans; b.classList.add(ok ? 'ok' : 'no'); if (!ok) $(`.tok[data-i="${q.ans}"]`).classList.add('ok');
+      finish(ok, q.T[i]); });
+    if (q.type === 'why' || q.type === 'gap') $('#app').querySelectorAll('.choices button').forEach(b => b.onclick = () => {
+      const o = q.opts[+b.dataset.k], ok = o === q.right;
+      $('#app').querySelectorAll('.choices button').forEach(x => { if (q.opts[+x.dataset.k] === q.right) x.classList.add('right'); });
+      if (!ok) b.classList.add('wrong');
+      if (q.type === 'gap') { const g = $('#gap'); g.textContent = q.right === 'no change' ? '' : q.pt === 'liai' ? q.right : q.right; g.classList.add('filled'); }
+      finish(ok, o); });
+    if (q.type === 'order') {
+      const placed = [];
+      const draw = () => {
+        $('#slots').innerHTML = placed.map((k, j) => `<button class="tok" data-j="${j}">${esc(q.tiles[k])}</button>`).join('');
+        $('#tiles').querySelectorAll('button').forEach(b => b.style.visibility = placed.includes(+b.dataset.k) ? 'hidden' : '');
+        $('#slots').querySelectorAll('.tok').forEach(b => b.onclick = () => { if (answered) return; placed.splice(+b.dataset.j, 1); draw(); });
+        if (placed.length === q.tiles.length) {
+          const got = placed.map(k => G.low(q.tiles[k])), want = q.T.map(G.low), ok = got.join(' ') === want.join(' ');
+          $('#slots').querySelectorAll('.tok').forEach((b, j) => b.classList.add(got[j] === want[j] ? 'ok' : 'no'));
+          finish(ok, placed.map(k => q.tiles[k]).join(' '));
+        }
+      };
+      $('#tiles').querySelectorAll('button').forEach(b => b.onclick = () => { if (answered || placed.includes(+b.dataset.k)) return; placed.push(+b.dataset.k); draw(); });
+    }
+    if (q.type === 'write') {
+      const norm = t => t.normalize('NFC').toLowerCase().replace(/[’`]/g, "'").replace(/[.,!?¿:;"“”«»—–]/g, ' ').replace(/\s+/g, ' ').trim();
+      const go = () => { const v = $('#wr').value; if (!v.trim()) return $('#wr').focus();
+        const ok = norm(v) === norm(q.it.jo), near = !ok && WL.fold(norm(v)) === WL.fold(norm(q.it.jo));
+        $('#wr').disabled = true;
+        finish(ok, v.trim(), ok ? '' : near ? 'Almost: check the letters.' : `You wrote: ${esc(v.trim())}`);
+        if (!ok) { const c = document.createElement('button'); c.className = 'chip'; c.textContent = '✓ Count it, I was right';
+          c.onclick = () => { const r = S.results[S.results.length - 1]; r.ok = true; G.fix(me(), q, v.trim()); c.remove(); WL.toast('Counted as right'); };
+          $('#fb').querySelector('.row').prepend(c); } };
+      $('#check').onclick = go; $('#wr').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; $('#wr').focus();
+    }
+  }
+
+  // ---------- done (G9) ----------
+  function done() {
+    const res = S.results, r = res.filter(x => x.ok).length, per = G.finish(me(), res), sk = WL.streak(me());
+    const missed = res.filter(x => !x.ok);
+    const ans = x => x.q.type === 'write' || x.q.type === 'order' ? `you wrote: ${x.picked}` : `you picked: ${x.picked}`;
+    $('#app').innerHTML = `
+      <div class="empty-state" style="padding:20px 10px 10px"><p style="font-size:44px">🧠</p><p style="font-size:20px"><b>${r} of ${res.length} right</b></p><p>+${res.length} to your ring · 🔥 ${sk.days} day${sk.days === 1 ? '' : 's'}</p></div>
+      ${per.length ? `<div class="card"><div class="kick gr">Today</div>${per.map(x => `<div class="gp"><span class="ic">${x.P.ic}</span><div class="grow"><b>${esc(x.P.name)}</b>
+        <small>${x.r}/${x.n} · ${x.ivl <= 1 ? 'again tomorrow' : `next in ${x.ivl} days`}</small>${strBar(x.s)}</div></div>`).join('')}</div>` : ''}
+      ${missed.length ? `<div class="card"><div class="kick gr">Missed</div>${missed.map(x => `<div class="ex"><div class="jo">${esc(x.q.it.jo)}</div>
+        <div class="en">${esc(ans(x))}${x.q.right && x.q.type !== 'order' ? ` · right: ${esc(x.q.right)}` : ''}</div></div>`).join('')}</div>` : ''}
+      <a class="primary gbtn" href="workshop.html" style="display:block; text-align:center; padding:14px; border-radius:12px; text-decoration:none">🏠 Back to the Workshop</a>
+      <div style="text-align:center; margin-top:10px"><a href="#" class="chip">🧠 Grammar home</a></div>`;
+    S = null; history.replaceState(null, '', '#done');
+    WL.pageDetail = '';
+  }
+
+  function route() {
+    const h = location.hash.slice(1);
+    if (h.startsWith('rule-')) return rule(h.slice(5));
+    if (h === 'go' && S) return ask();
+    if (h === 'done') return;
+    S = null; hub();
+  }
+  function render() { WL.pageDetail = ''; route(); }
+  window.addEventListener('hashchange', () => { if (location.hash === '#go' || location.hash === '#done') return; route(); });
+  async function gate() {
+    if (sessionStorage.getItem(UNLOCK) || WL.gateOpen()) return render();
+    $('#app').innerHTML = `<div class="empty-state"><p style="font-size:44px">🔒</p><p>The grammar track is in the Workshop, for grown-ups.</p><p><button class="primary" id="unlock">Unlock</button></p></div>`;
+    $('#unlock').onclick = async () => { if (await WL.grownUp('The Workshop')) { sessionStorage.setItem(UNLOCK, '1'); render(); } };
+    $('#unlock').click();
+  }
+  document.addEventListener('wl:words', () => { if (!S && (sessionStorage.getItem(UNLOCK) || WL.gateOpen())) route(); });
+  gate();
+})();
+</script>
+</body>
+</html>

@@ -157,7 +157,7 @@
     recordChanges(before, lib.words);
     const clean = { ...lib, words: lib.words.map(({ id, word, ipa, pos, meaning }) => ({ id, word, ipa, pos, meaning })) };
     if (!store.set(KEY, clean)) toast('Could not save. The list will reset on reload.');
-    reindex(); rootCache.clear(); ipaCache.clear(); knownMemo.clear();
+    reindex(); rootCache.clear(); ipaCache.clear(); knownMemo.clear(); strengthMemo.clear();
     document.dispatchEvent(new CustomEvent('wl:words'));
   }
   const words = () => lib.words;
@@ -407,7 +407,7 @@
     ['reader.html', '📖', 'Read & Listen', []], ['progress.html', '👪', 'Family', []]];
   const MORE_STUDY = [['index.html', '🔎', 'Lookup'], ['phrasebook.html', '💬', 'Phrases'], ['pile.html', '📌', 'My pile'],
     ['record.html', '🎙', 'Record'], ['grading.html', '📝', 'Grading'], ['games.html', '🎈', 'Kids games']];
-  const WORKSHOP_PAGES = ['workshop.html', 'forms.html', 'builder.html', 'glosser.html', 'insights.html', 'storywords.html', 'reports.html'];
+  const WORKSHOP_PAGES = ['workshop.html', 'forms.html', 'builder.html', 'glosser.html', 'insights.html', 'storywords.html', 'reports.html', 'grammar.html'];
   // the kids app (games.html) has its own five tabs
   const KTABS = [['games', '🎮', 'Games'], ['trophies', '🏆', 'Trophies'], ['home', '🏠', 'Home'], ['decorate', '🎨', 'Decorate'], ['missions', '🎯', 'Missions']];
   const here = () => location.pathname.split('/').pop() || 'index.html';
@@ -814,8 +814,9 @@
   // per-word results from the games, quiz and listening: { id: { r, w, last, lastOk, src: {kids, quiz, listen} } }
   // kept per device and added up across synced devices (like activity), so nothing is counted twice
   const WS = p => 'wl.wstats.' + p;
-  function wordResult(p, id, ok, src) {
+  function wordResult(p, id, ok, src, more) {
     if (!p || !id) return;
+    answer(p, { k: id, m: src, ok, ...(more || {}) });
     const s = store.get(WS(p), {}), e = s[id] || (s[id] = { r: 0, w: 0, src: {} });
     ok ? e.r++ : e.w++; e.last = Date.now(); e.lastOk = !!ok; e.src[src] = (e.src[src] || 0) + 1;
     store.set(WS(p), s);
@@ -837,8 +838,9 @@
 
   // per-ending drill results: { ruleId: { r, w, last } }, per device and summed across synced devices
   const DS = p => 'wl.drill.stats.' + p;
-  function drillResult(p, rule, ok) {
+  function drillResult(p, rule, ok, more) {
     if (!p || !rule) return;
+    answer(p, { k: 'e:' + rule, m: 'drills', ok, h: 'type', ...(more || {}) });
     const s = store.get(DS(p), {}), e = s[rule] || (s[rule] = { r: 0, w: 0 });
     ok ? e.r++ : e.w++; e.last = Date.now(); store.set(DS(p), s);
   }
@@ -849,6 +851,89 @@
     }
     return out;
   }
+
+  // ---------- 📒 answer log (tracking A): every answer, who / what / how / right or wrong / time taken ----------
+  // wl.alog.<person> = { recent: [ { t, k, m, d, h, ok, a, x, ms } ], weeks: { <monday>: { <mode>: { r, w, ms, n } } } }
+  //   k = word id, 'ph:' + phrase, or 'g:' + grammar point · m = mode (cards, quiz, listen, gap, kids, mission, drills, phrases, grammar)
+  //   d = 'w2m' (see the word, give the meaning) / 'm2w' (meaning → word) / 'hear' · h = 'pick' | 'type' | 'rate' | 'tap'
+  //   a = what was picked or typed, x = the right answer (both short) · ms = time from question to answer (null if unknown)
+  // Kept per device; synced like activity and added up across devices. The newest 500 answers stay in detail; the weekly totals keep everything.
+  const ALOG = p => 'wl.alog.' + p, ALOG_KEEP = 500;
+  let askedAt = 0;
+  const asked = () => { askedAt = Date.now(); };
+  const monday = (t = new Date()) => { const d = new Date(t); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return day(d); };
+  const cut = s => s == null ? undefined : String(s).slice(0, 40);
+  function answer(p, o) {
+    if (!p || !o || !o.m) return;
+    const now = Date.now(), ms = o.ms ?? (askedAt && now - askedAt < 120e3 ? now - askedAt : null); askedAt = 0;
+    const L = store.get(ALOG(p), null) || { recent: [], weeks: {} };
+    const e = { t: now, k: o.k || '', m: o.m, ok: !!o.ok };
+    for (const f of ['d', 'h']) if (o[f]) e[f] = o[f];
+    if (o.a != null && !o.ok) e.a = cut(o.a);
+    if (o.x != null) e.x = cut(o.x);
+    if (ms != null) e.ms = Math.round(ms);
+    L.recent.push(e); if (L.recent.length > ALOG_KEEP) L.recent.splice(0, L.recent.length - ALOG_KEEP);
+    const w = L.weeks[monday()] ||= {}, x = w[o.m] ||= { r: 0, w: 0, ms: 0, n: 0 };
+    o.ok ? x.r++ : x.w++; if (ms != null && ms < 60e3) { x.ms += Math.round(ms); x.n++; }
+    store.set(ALOG(p), L);
+  }
+  // undo the last answer (Cards ↩)
+  function unanswer(p) {
+    const L = store.get(ALOG(p), null), e = L?.recent?.pop(); if (!e) return;
+    const x = L.weeks[monday(new Date(e.t))]?.[e.m]; if (x) { e.ok ? x.r-- : x.w--; if (e.ms != null && e.ms < 60e3) { x.ms -= e.ms; x.n--; } }
+    store.set(ALOG(p), L);
+  }
+  // every device's log for one person: recent answers merged by time, weekly totals added up
+  function answerLog(p) {
+    const own = store.get(ALOG(p), null) || { recent: [], weeks: {} };
+    const out = { recent: [...own.recent], weeks: JSON.parse(JSON.stringify(own.weeks || {})) };
+    for (const dev of Object.values(store.get('wl.sync.remote', null)?.devices || {})) {
+      const L = dev.people?.[p]?.alog; if (!L) continue;
+      out.recent.push(...(L.recent || []));
+      for (const [wk, modes] of Object.entries(L.weeks || {})) { const W = out.weeks[wk] ||= {};
+        for (const [m, v] of Object.entries(modes)) { const o = W[m] ||= { r: 0, w: 0, ms: 0, n: 0 }; for (const f of ['r', 'w', 'ms', 'n']) o[f] += v[f] || 0; } }
+    }
+    out.recent.sort((a, b) => a.t - b.t);
+    return out;
+  }
+
+  // ---------- 💪 word strength (tracking B): one score per word, from every source, fading over time ----------
+  // met = seen in a lesson, story, game or card but not practised yet; then learning → known → solid.
+  // How long a word stays (S, in days) comes from Cards (interval) or right answers; lapses cut it; it fades with time since last practice.
+  const LEVELS = ['met', 'learning', 'known', 'solid'];
+  const LEVEL_LABEL = { met: 'Met', learning: 'Learning', known: 'Known', solid: 'Solid' };
+  const strengthMemo = new Map();
+  function levelOf(s, practised) { return !practised ? 'met' : s < .35 ? 'learning' : s < .7 ? 'known' : 'solid'; }
+  function strength(p = me()) {
+    const cardsState = store.get('wl.cards.state.' + p, null)?.cards || {}, ws = wordStats(p), met = knownList(p);
+    const sig = [day(), lib.words.length, met.length, JSON.stringify(ws).length, JSON.stringify(cardsState).length].join('|');
+    const hit = strengthMemo.get(p); if (hit && hit.sig === sig) return hit.map;
+    const byId = new Map(lib.words.map(w => [w.id, w]));
+    const ids = new Set([...met.map(x => x.e.id), ...Object.keys(ws), ...Object.keys(cardsState).map(k => k.split('|')[0])]);
+    const metT = new Map(met.map(x => [x.e.id, x]));
+    const now = Date.now(), map = new Map();
+    for (const id of ids) {
+      const e = byId.get(id); if (!e) continue;
+      const cs = ['w2m', 'm2w'].map(d => cardsState[id + '|' + d]).filter(Boolean);
+      const st = ws[id] || { r: 0, w: 0, src: {} };
+      const lapses = cs.reduce((a, c) => a + (c.lapses || 0), 0), reps = cs.reduce((a, c) => a + (c.reps || 0), 0);
+      const ivl = Math.max(0, ...cs.map(c => c.ivl || 0)), easy = cs.some(c => c.easy);
+      const n = st.r + st.w, acc = (st.r + 1) / (n + 2);
+      const Sc = Math.max(ivl, easy ? 10 : 0), Sa = st.r ? Math.pow(1.6, Math.min(st.r, 10)) * acc * acc : 0;
+      const S = Math.max(Sc, Sa) / (1 + .3 * lapses);
+      const last = Math.max(st.last || 0, ...cs.map(c => c.seen || 0), metT.get(id)?.t || 0);
+      const days = last ? (now - last) / 864e5 : 0;
+      const R = S > 0 ? Math.pow(2, -days / Math.max(S, 1)) : 1;
+      const dur = Math.min(1, Math.log2(1 + S) / Math.log2(61));
+      const practised = n > 0 || cs.length > 0;
+      const s = dur * (.5 + .5 * R), peak = levelOf(dur, practised), level = levelOf(s, practised);
+      const shaky = (n >= 2 && st.r / n < .6) || lapses >= 2;
+      map.set(id, { id, e, s, S, R, level, peak, shaky, last, days, n, r: st.r, w: st.w, lapses, reps, ivl, src: { ...st.src, ...(cs.length ? { cards: reps + lapses } : {}) }, met: metT.get(id)?.src || null });
+    }
+    strengthMemo.set(p, { sig, map });
+    return map;
+  }
+  const wordLevel = (p, id) => strength(p).get(id)?.level || null;
 
   // practice pile: things someone missed, practised first next time
   const PILE = p => 'wl.pile.' + p;
@@ -892,7 +977,7 @@
   }, true);
 
   // move or drop everything stored under a person's name
-  const PERSON_KEYS = ['wl.cards.state.', 'wl.pile.', 'wl.quiz.phr.stats.', 'wl.wstats.', 'wl.drill.stats.', 'wl.mycards.', 'wl.known.'];
+  const PERSON_KEYS = ['wl.cards.state.', 'wl.pile.', 'wl.quiz.phr.stats.', 'wl.wstats.', 'wl.drill.stats.', 'wl.mycards.', 'wl.known.', 'wl.alog.', 'wl.grammar.'];
   function renamePersonData(old, n) {
     for (const k of PERSON_KEYS) { const v = store.get(k + old, null); if (v != null) { store.set(k + n, v); store.set(k + old, null); } }
     const a = store.get(ACT, {}); if (a[old]) { a[n] = a[old]; delete a[old]; store.set(ACT, a); }
@@ -1019,6 +1104,20 @@
     if (mine == null) return theirs;
     if (theirs == null) return mine;
     const uniq = a => [...new Set(a)];
+    if (k.startsWith('wl.alog.')) {   // answers: union by time + key; weekly totals: keep the larger (safe to repeat)
+      const seen = new Set(), recent = [];
+      for (const e of [...(mine.recent || []), ...(theirs.recent || [])].sort((a, b) => a.t - b.t)) { const id = e.t + '|' + e.k + '|' + e.m; if (!seen.has(id)) { seen.add(id); recent.push(e); } }
+      const weeks = JSON.parse(JSON.stringify(mine.weeks || {}));
+      for (const [wk, modes] of Object.entries(theirs.weeks || {})) { const W = weeks[wk] ||= {};
+        for (const [m, v] of Object.entries(modes)) { const o = W[m]; if (!o) W[m] = { ...v }; else for (const f of ['r', 'w', 'ms', 'n']) o[f] = Math.max(o[f] || 0, v[f] || 0); } }
+      return { recent: recent.slice(-ALOG_KEEP), weeks };
+    }
+    if (k.startsWith('wl.grammar.')) {   // grammar track: the newest practice of each point and item wins
+      const out = { pts: { ...(mine.pts || {}) }, items: { ...(mine.items || {}) }, _t: Math.max(mine._t || 0, theirs._t || 0) };
+      for (const [id, x] of Object.entries(theirs.pts || {})) if (!out.pts[id] || (x.last || 0) > (out.pts[id].last || 0)) out.pts[id] = x;
+      for (const [id, x] of Object.entries(theirs.items || {})) if (!out.items[id] || (x.last || 0) > (out.items[id].last || 0)) out.items[id] = x;
+      return out;
+    }
     if (k === 'wl.activity') {
       const out = JSON.parse(JSON.stringify(mine));
       for (const [p, days] of Object.entries(theirs)) for (const [d, kinds] of Object.entries(days)) {
@@ -1257,7 +1356,7 @@
   const PAGE_NAMES = { 'home.html': 'Home', 'learn.html': 'Learn', 'reader.html': 'Read & Listen', 'progress.html': 'Family', 'index.html': 'Lookup',
     'lessons.html': 'Lessons', 'sheet.html': 'Lesson sheet', 'flashcards.html': 'Cards', 'quiz.html': 'Quiz', 'phrasebook.html': 'Phrases', 'pile.html': 'My pile',
     'games.html': 'Kids', 'record.html': 'Record', 'grading.html': 'Grading', 'settings.html': 'Settings', 'workshop.html': 'Workshop', 'forms.html': 'Forms',
-    'builder.html': 'Build', 'glosser.html': 'Gloss', 'insights.html': 'Insights', 'storywords.html': 'Story word list', 'reports.html': 'Reports' };
+    'builder.html': 'Build', 'glosser.html': 'Gloss', 'insights.html': 'Insights', 'storywords.html': 'Story word list', 'reports.html': 'Reports', 'grammar.html': 'Grammar' };
   const SHAKE = 'wl.shake';
   const shakeNeedsPermission = () => typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
   const shakeOn = () => { const v = store.get(SHAKE, null); return v === 'on' || (v == null && typeof DeviceMotionEvent !== 'undefined' && !shakeNeedsPermission()); };
@@ -1386,7 +1485,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.0.1 · 2026-12-02';
+  const VERSION = 'v2.0.2 · 2026-12-02';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1394,7 +1493,7 @@
     stars, toggleStar, RULES, analyze, glossOf, rootEntry, shortMeaning, build, variantFor,
     toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp, master, slug, mix, mixBar, famGoal, famCount, setFamGoal, famRingHTML, famCheck, familyNames, hasSecret, setSecret, gateOpen, trashPerson, trashList, restorePerson, askWho, claimName, familyNames,
     recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
-    wordResult, wordStats, drillResult, drillStats,
+    wordResult, wordStats, drillResult, drillStats, answer, unanswer, asked, answerLog, monday, strength, wordLevel, LEVELS, LEVEL_LABEL,
     people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,
     wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
     pace, setPace, PACES, known, knownList, storyKnown, markStoryRead, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,

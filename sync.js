@@ -5,7 +5,7 @@
  * Each device reads every other device's file:
  *   - flashcards, phrases, piles, players and people are merged into this device (newest wins),
  *     so a person can switch between phone and laptop;
- *   - activity is kept per device and added up for streaks, so nothing is counted twice.
+ *   - activity (and the answer log) is kept per device and added up for streaks, so nothing is counted twice.
  * Pictures and voices are not synced (use picture / voice packs).
  *
  * Settings (GitHub username, repo, token, device name) live only on this device under wl.sync.*,
@@ -85,6 +85,8 @@
         avatar: (store.get('wl.avatars', {}) || {})[n] || null,
         pace: (store.get('wl.pace', {}) || {})[n] || null,
         known: store.get('wl.known.' + n, null),
+        alog: store.get('wl.alog.' + n, null),
+        grammar: store.get('wl.grammar.' + n, null),
         kid: kids.find(k => k.name === n) || null,
       };
     }
@@ -133,6 +135,7 @@
       if (p.avatar) { const v = store.get('wl.avatars', {}) || {}; if (!v[n] || (p.avatar.t || 0) > (v[n].t || 0)) { v[n] = p.avatar; store.set('wl.avatars', v); } }
       if (p.pace) { const g = store.get('wl.pace', {}) || {}; if (!g[n] || (p.pace.t || 0) > (g[n].t || 0)) { g[n] = p.pace; store.set('wl.pace', g); } }
       if (p.known) store.set('wl.known.' + n, WL.combineValue('wl.known.x', store.get('wl.known.' + n, null), p.known));
+      if (p.grammar) store.set('wl.grammar.' + n, WL.combineValue('wl.grammar.x', store.get('wl.grammar.' + n, null), p.grammar));
       if (p.goal) { const g = store.get('wl.goals', {}) || {}; if (!g[n] || (p.goal.t || 0) > (g[n].t || 0)) { g[n] = p.goal; store.set('wl.goals', g); } }
       if (p.mycards) store.set('wl.mycards.' + n, WL.combineValue('wl.mycards.x', store.get('wl.mycards.' + n, null), p.mycards));
       if (p.phrases) store.set('wl.quiz.phr.stats.' + n, WL.combineValue('wl.quiz.phr.stats.x', store.get('wl.quiz.phr.stats.' + n, null), p.phrases));
@@ -182,7 +185,7 @@
           mergeDevice(d);
           // keep only what's needed for streaks and the device list
           rem.devices[id] = { label: d.device?.label || id, updated: d.updated,
-            people: Object.fromEntries(Object.entries(d.people || {}).map(([n, p]) => [n, { activity: p.activity || {}, wstats: p.wstats || null, drills: p.drills || null }])) };
+            people: Object.fromEntries(Object.entries(d.people || {}).map(([n, p]) => [n, { activity: p.activity || {}, wstats: p.wstats || null, drills: p.drills || null, alog: p.alog || null }])) };
           rem.shas[id] = f.sha;
         }
         // forget devices whose files were deleted on GitHub
