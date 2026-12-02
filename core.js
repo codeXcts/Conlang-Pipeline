@@ -458,6 +458,10 @@
   let kbT = null;
   document.addEventListener('focusin', () => clearTimeout(kbT));
   document.addEventListener('focusout', () => { clearTimeout(kbT); kbT = setTimeout(() => { if (!document.activeElement?.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea')) document.body.classList.remove('kb'); }, 350); });
+  // a dialog closed (or was removed) while its box had focus: no focusout fires, so bring the bar back here (v2.0.4: Settings lost its tabs after the grown-up gate)
+  const kbCheck = () => { clearTimeout(kbT); kbT = setTimeout(() => { if (!document.activeElement?.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea')) document.body.classList.remove('kb'); }, 350); };
+  document.addEventListener('close', kbCheck, true);
+  document.addEventListener('cancel', kbCheck, true);
   // update the Lessons badge when sync or a page changes it
   document.addEventListener('wl:badge', () => { if (document.querySelector('nav.tabbar')) { const kb = document.body.classList.contains('kb'); mountNav(); if (kb) document.body.classList.add('kb'); } });
   function mountNav() {
@@ -1495,7 +1499,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.0.3 · 2026-12-02';
+  const VERSION = 'v2.0.4 · 2026-12-02';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,

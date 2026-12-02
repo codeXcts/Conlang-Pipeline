@@ -2,8 +2,12 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-02', version: 'v2.0.3',
+    day: '2026-12-02', version: 'v2.0.4',
     groups: [
+      ['🔧 Fixes (v2.0.4)', [
+        'Settings: the tab bar came back. It stayed hidden after the grown-up question was closed, so you could only leave with the browser\'s back button.',
+        'Kids side: the 🏁 Family race shows its progress bars again.',
+      ]],
       ['📏 Level check (v2.0.3, 📘 Learn)', [
         'Find your level in about 20 minutes: words (tap “know it” or not, with quick checks), grammar (the 4 points) and reading (quiz sentences, levels 1–4).',
         'Levels A1 to C2 on our own scale: about 650, 1,200, 2,000, 2,525, 3,035 and 3,600 words. Your level is the lowest of the three parts. Tap ⓘ to see the scale.',
