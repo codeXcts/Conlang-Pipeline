@@ -321,6 +321,7 @@ w4532 | aloę /alo/ | interjection | hello (on the phone)
 w4563 | ale /ale/ | interjection | come on!
 w4725 | šta /ʃta/ | ending | command ending; let's (at sentence start)
 w4825 | sen /sen/ | Noun | stage (a platform to perform on)
+w5857 | tan /tan/ | Noun | time (in general)
 w0006 | žlum /ʒlum/ | Verb | agree
 w0007 | olër /oləʁ/ | Number | eleven
 w0012 | lofa /lofa/ | noun (family) | husband
@@ -837,6 +838,8 @@ w4841 | abon /abon/ | interjection | oh, I see
 w4844 | nisa /nisa/ | proper noun | Nice (the city)
 w4845 | gras /ɡʁas/ | proper noun | Grasse (the perfume town)
 w4850 | klip /klip/ | Noun | clip (short piece of audio or video)
+w5583 | talo /talo/ | proper noun | Talo (the name of our language)
+w5858 | ēkuz /ēkuz/ | Noun | excuse
 w0001 | wišul /wiʃul/ | Noun | snow
 w0002 | romis /ʁomis/ | Adjective | cheerful
 w0020 | kalra /kalʁa/ | question word | why
@@ -1570,6 +1573,9 @@ w4843 | frans /fʁans/ | proper noun | France (the country)
 w4852 | komsi /komsi/ | conjunction | as if, like (clause joiner)
 w4853 | marše /maʁʃe/ | Verb | work, run (a machine or system)
 w4854 | ileso /ileso/ | Noun | gap (the space between two things)
+w5856 | dëvre /dəvʁe/ | Verb | should, ought to, be supposed to
+w5860 | turne /tuʁne/ | Noun | round (of drinks)
+w5861 | ğibal /dʒibal/ | Noun | burden, heavy load
 w0021 | tulčer /tultʃeʁ/ | Noun | wolf
 w0036 | prunda /pʁunda/ | Noun | sack
 w0052 | guwewa /ɡuwewa/ | Noun | life
@@ -2079,6 +2085,7 @@ w4840 | sanble /sanble/ | Verb | seem, sound like
 w4849 | direkt /diʁekt/ | Adverb | live (broadcast, as it happens)
 w4851 | podkāt /podkāt/ | Noun | podcast
 w4855 | vowula /vowula/ | Noun | space, room (free room for things)
+w5863 | posede /posede/ | Verb | own, possess
 w0005 | monfumo /monfumo/ | proper noun | the town's name (the ridge)
 w0341 | tijente /tijente/ | interjection | hello, hi
 w0418 | duwesro /duwesʁo/ | Noun | forest
@@ -2271,6 +2278,12 @@ w4835 | antrëpo /antʁəpo/ | Noun | warehouse
 w4836 | materjo /mateʁjo/ | Noun | materials (raw or packaging)
 w4837 | varjete /vaʁjete/ | Noun | variety, cultivar (of a crop)
 w4846 | rivjera /ʁivjeʁa/ | proper noun | the French Riviera, Côte d'Azur
+w5859 | dzēvosal /dzēvosal/ | Noun | apology
+w5862 | batiman /batiman/ | Noun | building
+w5864 | posesër /posesəʁ/ | Noun | owner
+w5866 | pagaman /paɡaman/ | Noun | payment
+w5868 | pasaltso /pasaltso/ | Adverb | to the right
+w5869 | pablatsa /pablatsa/ | Adverb | to the left
 w2123 | dulorğëmį /duloʁdʒəm/ | Noun | toad
 w2161 | vohižųwus /voçiʒwus/ | Noun | radish
 w2342 | žųwasulžiç /ʒwasulʒi/ | Noun | raisin
@@ -2430,6 +2443,7 @@ w4814 | forullase /foʁullase/ | Noun | skull
 w4818 | bleruliva /bleʁuliva/ | Noun | olive tree
 w4828 | tadilofra /tadilofʁa/ | Noun | night shift (evening-night work)
 w4847 | lilšeludu /lilʃeludu/ | Noun | sign (omen, a good or bad sign)
+w5865 | engredjan /enɡʁedjan/ | Noun | ingredient
 w2333 | trirhunįtol /tʁiʁçuntol/ | Noun | neighborhood
 w3153 | guvernëman /ɡuveʁnəman/ | Noun | government
 w3186 | supermarše /supeʁmaʁʃe/ | Noun | supermarket
@@ -2478,3 +2492,4 @@ w4699 | jōsinlōfihi /jōsinlōfiçi/ | Noun | special-day kin (who join only o
 w4807 | flağoswulto /fladʒoswulto/ | Noun | doorstep
 w4670 | bjonkodāboun /bjonkodāboun/ | Noun | wedding ring
 w4705 | tësnurētanka /təsnuʁētanka/ | Noun | terrace wall (dry-stone)
+w5867 | konversasjon /konveʁsasjon/ | Noun | conversation
