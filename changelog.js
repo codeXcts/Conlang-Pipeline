@@ -2,9 +2,10 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-02', version: 'v2.0.4',
+    day: '2026-12-02', version: 'v2.0.5',
     groups: [
-      ['🔧 Fixes (v2.0.4)', [
+      ['🔧 Fixes (v2.0.4–v2.0.5)', [
+        'v2.0.5: the Settings tab bar fix now works on iPhone too (after answering or closing the grown-up question).',
         'Settings: the tab bar came back. It stayed hidden after the grown-up question was closed, so you could only leave with the browser\'s back button.',
         'Kids side: the 🏁 Family race shows its progress bars again.',
       ]],

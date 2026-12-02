@@ -462,6 +462,9 @@
   const kbCheck = () => { clearTimeout(kbT); kbT = setTimeout(() => { if (!document.activeElement?.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea')) document.body.classList.remove('kb'); }, 350); };
   document.addEventListener('close', kbCheck, true);
   document.addEventListener('cancel', kbCheck, true);
+  // iPhone Safari sends no focusout when a focused box is removed with its dialog: watch for removals too
+  const kbWatch = () => new MutationObserver(ms => { if (document.body.classList.contains('kb') && ms.some(m => m.removedNodes.length)) kbCheck(); }).observe(document.body, { childList: true });
+  document.body ? kbWatch() : document.addEventListener('DOMContentLoaded', kbWatch);
   // update the Lessons badge when sync or a page changes it
   document.addEventListener('wl:badge', () => { if (document.querySelector('nav.tabbar')) { const kb = document.body.classList.contains('kb'); mountNav(); if (kb) document.body.classList.add('kb'); } });
   function mountNav() {
@@ -1214,7 +1217,7 @@
         <div class="row" style="margin-top:12px; justify-content:flex-end"><button data-x>Cancel</button><button class="primary" data-go>OK</button></div>`;
       document.body.appendChild(d);
       const inp = $('input', d);
-      const end = ok => { d.close(); d.remove(); res(ok); };
+      const end = ok => { document.activeElement?.blur?.(); d.close(); d.remove(); res(ok); };
       $('[data-x]', d).onclick = () => end(false);
       $('[data-go]', d).onclick = async () => { if (await isSecret(inp.value)) end(true); else { inp.value = ''; inp.placeholder = 'That isn’t the secret answer'; inp.focus(); } };
       inp.onkeydown = e => { if (e.key === 'Enter') $('[data-go]', d).click(); };
@@ -1233,7 +1236,7 @@
         <div class="row" style="margin-top:12px; justify-content:flex-end"><button data-x>Cancel</button><button class="primary" data-go>OK</button></div>`;
       document.body.appendChild(d);
       const inp = $('input', d);
-      const end = ok => { d.close(); d.remove(); res(ok); };
+      const end = ok => { document.activeElement?.blur?.(); d.close(); d.remove(); res(ok); };
       $('[data-x]', d).onclick = () => end(false);
       $('[data-go]', d).onclick = async () => {
         if (+inp.value === a * b) return end(true);
@@ -1499,7 +1502,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.0.4 · 2026-12-02';
+  const VERSION = 'v2.0.5 · 2026-12-02';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
