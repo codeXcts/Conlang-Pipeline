@@ -110,5 +110,17 @@
       <tr class="fam"><td style="font-weight:700">👪</td>${fam}</tr></table>`;
   }
 
-  window.FAM = { stories, storyId, ranked, tonightStory, recorded, readBy, phraseSheet, race, raceHTML, weekGridHTML, weekDates, dayName, label, kidNames, lineKey };
+  // ---------- 🌟 the kids' 75 word stickers (5 sets of 15): [emoji, word id, spelling] ----------
+  const SETS = [
+    { id: 'pets', name: 'Pets and farm', ic: '🐶', items: [['🐶', 'w3135', 'kabo'], ['🐱', 'w3136', 'minu'], ['🐰', 'w1400', 'pumfe'], ['🐮', 'w1134', 'goco'], ['🐷', 'w1231', 'sëbu'], ['🐴', 'w1488', 'rawu'], ['🐑', 'w3050', 'feda'], ['🐐', 'w3049', 'kabra'], ['🐔', 'w1316', 'iber'], ['🐤', 'w4786', 'iberbe'], ['🦆', 'w1546', 'mëltsa'], ['🐭', 'w1437', 'muwaga'], ['🐝', 'w1291', 'zuza'], ['🦋', 'w0073', 'šųwadzer'], ['🐞', 'w2834', 'ğësąturço']] },
+    { id: 'wild', name: 'Wild animals', ic: '🦁', items: [['🦁', 'w0828', 'vamčas'], ['🐯', 'w3393', 'tigr'], ['🐻', 'w0924', 'žinguwa'], ['🦒', 'w3392', 'žiraf'], ['🦓', 'w3391', 'zebr'], ['🐘', 'w0815', 'šarvac'], ['🐵', 'w0849', 'luržël'], ['🦊', 'w1325', 'nocu'], ['🐺', 'w0021', 'tulčer'], ['🦔', 'w0677', 'togužu'], ['🐿️', 'w0775', 'foilnu'], ['🦉', 'w1664', 'tjowa'], ['🦘', 'w3397', 'kanguru'], ['🐧', 'w3396', 'pengųwen'], ['🦕', 'w4480', 'dinozor']] },
+    { id: 'sea', name: 'Sea and water', ic: '🐳', items: [['🐳', 'w1903', 'clunci'], ['🐬', 'w0792', 'glafjë'], ['🐙', 'w3398', 'pjëvr'], ['🦀', 'w1097', 'krurko'], ['🐟', 'w0296', 'slil'], ['🦈', 'w1866', 'blužum'], ['🐢', 'w1383', 'wulkam'], ['🐸', 'w0948', 'brunza'], ['🦭', 'w4483', 'fok'], ['🦦', 'w0823', 'këlël'], ['🐚', 'w1868', 'šācuwor'], ['🪼', 'w4482', 'meduz'], ['🐊', 'w4481', 'krokodil'], ['🦐', 'w3720', 'pjijulço'], ['🌊', 'w0539', 'wadzu']] },
+    { id: 'food', name: 'Food and treats', ic: '🍎', items: [['🍎', 'w0829', 'šenmo'], ['🍌', 'w3380', 'banan'], ['🍓', 'w2346', 'glūlimųwe'], ['🍋', 'w0459', 'čavi'], ['🍇', 'w3054', 'razin'], ['🍒', 'w0689', 'žolko'], ['🍞', 'w0179', 'pųwan'], ['🧀', 'w0562', 'tsufe'], ['🥚', 'w0451', 'ğëco'], ['🍕', 'w3296', 'pidza'], ['🍦', 'w3119', 'glas'], ['🍰', 'w3011', 'gato'], ['🍪', 'w2215', 'ğënği'], ['🍫', 'w3005', 'šokola'], ['🎂', 'w4669', 'gatolenpur']] },
+    { id: 'sky', name: 'Sky, nature and fun', ic: '🌈', items: [['🌈', 'w1582', 'clūlu'], ['☀️', 'w3133', 'solej'], ['🌙', 'w3134', 'lun'], ['⭐', 'w0523', 'ēgu'], ['❄️', 'w0001', 'wišul'], ['🌸', 'w0310', 'šëmmi'], ['🌷', 'w3404', 'tulip'], ['🌳', 'w0332', 'bler'], ['🍄', 'w1574', 'hindan'], ['⚡', 'w1911', 'ğuwačur'], ['🧸', 'w3314', 'žųwe'], ['⚽', 'w3117', 'balon'], ['🎁', 'w3118', 'kado'], ['👑', 'w2931', 'rēzirço'], ['🏰', 'w3407', 'šato']] },
+  ];
+  const STICKER_EMOJI = new Set(SETS.flatMap(s => s.items.map(x => x[0])));
+  // how many of the 75 a kid has (every sticker ever won is kept in p.stickers)
+  const stickerCount = k => new Set((k?.stickers || []).filter(e => STICKER_EMOJI.has(e))).size;
+
+  window.FAM = { SETS, stickerCount, stories, storyId, ranked, tonightStory, recorded, readBy, phraseSheet, race, raceHTML, weekGridHTML, weekDates, dayName, label, kidNames, lineKey };
 })();

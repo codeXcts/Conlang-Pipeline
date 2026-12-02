@@ -42,7 +42,7 @@
   const GAME_NAMES = { find: '🔍 Find it!', name: '🖼️ What is it?', mem: '🃏 Memory', spell: '✏️ Spell it!', first: '🔠 First letter', pop: '🎈 Balloon pop', feed: '🍽️ Feed me!', paint: '🎨 Paint it!', yn: '🤔 Wi or nie?', sent: '🧩 Make a sentence' };
   const thisWeekDays = () => FAM.weekDates().map(d => WL.day(d));
   const missionsThisWeek = k => { const wk = thisWeekDays(); return Object.values(k?.missions || {}).filter(d => wk.includes(d)).length; };
-  const stickersOf = k => Object.keys(k?.album || {}).length;
+  const stickersOf = k => FAM.stickerCount(k);
   function everyone() {
     const grown = WL.people().filter(n => n !== 'Me' && !WL.isGone(n));
     const ks = kids().map(k => k.name).filter(n => !grown.includes(n) && !WL.isGone(n));

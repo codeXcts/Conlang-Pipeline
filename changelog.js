@@ -2,8 +2,13 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-02', version: 'v2.0',
+    day: '2026-12-02', version: 'v2.0.1',
     groups: [
+      ['🔧 Fixes (v2.0.1)', [
+        'Stickers won before v2.0 count again: the ones that are word stickers fill the album, and the rest show in 🏆 Trophies under 🌟 My first stickers. Nothing was lost.',
+        '🖼️ Pictures & voices on the kids side now needs a grown-up, like ✏️ Players.',
+        'A phone still on the old version can no longer wipe a kid\'s page or missions when it syncs.',
+      ]],
       ['🌙 A new shape: one nightly loop', [
         'New tabs: 🏠 Home · 📘 Learn · 📖 Read & Listen · 👪 Family · ☰ More.',
         '🏠 Home is now Tonight: 1. Review, 2. Story time, 3. Tonight\'s phrase, about 15 minutes. “Keep going” takes you to the next step. Story time can be skipped without breaking your streak.',

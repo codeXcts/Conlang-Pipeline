@@ -250,17 +250,15 @@
   }
   // ---------- 🌟 75 collectable stickers: every sticker is a word from the word list (5 sets of 15) ----------
   // [emoji, word id, spelling]. The id finds the word even if it's respelled later.
-  const SETS = [
-    { id: 'pets', name: 'Pets and farm', ic: '🐶', items: [['🐶', 'w3135', 'kabo'], ['🐱', 'w3136', 'minu'], ['🐰', 'w1400', 'pumfe'], ['🐮', 'w1134', 'goco'], ['🐷', 'w1231', 'sëbu'], ['🐴', 'w1488', 'rawu'], ['🐑', 'w3050', 'feda'], ['🐐', 'w3049', 'kabra'], ['🐔', 'w1316', 'iber'], ['🐤', 'w4786', 'iberbe'], ['🦆', 'w1546', 'mëltsa'], ['🐭', 'w1437', 'muwaga'], ['🐝', 'w1291', 'zuza'], ['🦋', 'w0073', 'šųwadzer'], ['🐞', 'w2834', 'ğësąturço']] },
-    { id: 'wild', name: 'Wild animals', ic: '🦁', items: [['🦁', 'w0828', 'vamčas'], ['🐯', 'w3393', 'tigr'], ['🐻', 'w0924', 'žinguwa'], ['🦒', 'w3392', 'žiraf'], ['🦓', 'w3391', 'zebr'], ['🐘', 'w0815', 'šarvac'], ['🐵', 'w0849', 'luržël'], ['🦊', 'w1325', 'nocu'], ['🐺', 'w0021', 'tulčer'], ['🦔', 'w0677', 'togužu'], ['🐿️', 'w0775', 'foilnu'], ['🦉', 'w1664', 'tjowa'], ['🦘', 'w3397', 'kanguru'], ['🐧', 'w3396', 'pengųwen'], ['🦕', 'w4480', 'dinozor']] },
-    { id: 'sea', name: 'Sea and water', ic: '🐳', items: [['🐳', 'w1903', 'clunci'], ['🐬', 'w0792', 'glafjë'], ['🐙', 'w3398', 'pjëvr'], ['🦀', 'w1097', 'krurko'], ['🐟', 'w0296', 'slil'], ['🦈', 'w1866', 'blužum'], ['🐢', 'w1383', 'wulkam'], ['🐸', 'w0948', 'brunza'], ['🦭', 'w4483', 'fok'], ['🦦', 'w0823', 'këlël'], ['🐚', 'w1868', 'šācuwor'], ['🪼', 'w4482', 'meduz'], ['🐊', 'w4481', 'krokodil'], ['🦐', 'w3720', 'pjijulço'], ['🌊', 'w0539', 'wadzu']] },
-    { id: 'food', name: 'Food and treats', ic: '🍎', items: [['🍎', 'w0829', 'šenmo'], ['🍌', 'w3380', 'banan'], ['🍓', 'w2346', 'glūlimųwe'], ['🍋', 'w0459', 'čavi'], ['🍇', 'w3054', 'razin'], ['🍒', 'w0689', 'žolko'], ['🍞', 'w0179', 'pųwan'], ['🧀', 'w0562', 'tsufe'], ['🥚', 'w0451', 'ğëco'], ['🍕', 'w3296', 'pidza'], ['🍦', 'w3119', 'glas'], ['🍰', 'w3011', 'gato'], ['🍪', 'w2215', 'ğënği'], ['🍫', 'w3005', 'šokola'], ['🎂', 'w4669', 'gatolenpur']] },
-    { id: 'sky', name: 'Sky, nature and fun', ic: '🌈', items: [['🌈', 'w1582', 'clūlu'], ['☀️', 'w3133', 'solej'], ['🌙', 'w3134', 'lun'], ['⭐', 'w0523', 'ēgu'], ['❄️', 'w0001', 'wišul'], ['🌸', 'w0310', 'šëmmi'], ['🌷', 'w3404', 'tulip'], ['🌳', 'w0332', 'bler'], ['🍄', 'w1574', 'hindan'], ['⚡', 'w1911', 'ğuwačur'], ['🧸', 'w3314', 'žųwe'], ['⚽', 'w3117', 'balon'], ['🎁', 'w3118', 'kado'], ['👑', 'w2931', 'rēzirço'], ['🏰', 'w3407', 'šato']] },
-  ];
+  const SETS = FAM.SETS;
   const ALL_ST = SETS.flatMap(s => s.items.map(([e, id, w]) => ({ e, id, w, set: s })));
   const stEntry = st => WL.words().find(w => w.id === st.id) || WL.find(st.w)[0] || null;
   const stWord = st => stEntry(st)?.word || st.w;
-  const album = p => (p.album ||= {});
+  // what she owns comes from every sticker she ever won (p.stickers), so stickers won before v2.0 count too
+  const album = p => { const m = {}; for (const e of p.stickers || []) m[e] = (m[e] || 0) + 1; return m; };
+  const SET_EMOJI = new Set(ALL_ST.map(s => s.e));
+  // stickers won before v2.0 that aren't one of the 75 word stickers
+  const olderStickers = p => { const m = {}; for (const e of p.stickers || []) if (!SET_EMOJI.has(e)) m[e] = (m[e] || 0) + 1; return m; };
   const ownedN = p => ALL_ST.filter(s => album(p)[s.e]).length;
   const setN = (p, s) => s.items.filter(([e]) => album(p)[e]).length;
   function hearSticker(st) { const e = stEntry(st); if (e && window.AUDIO) AUDIO.play('w:' + e.id); }
@@ -268,8 +266,9 @@
   function winSticker(p) { const no = ALL_ST.filter(s => !album(p)[s.e]); return no.length && Math.random() < .8 ? no[Math.floor(Math.random() * no.length)] : ALL_ST[Math.floor(Math.random() * ALL_ST.length)]; }
   function giveSticker(p, st) {
     const first = !album(p)[st.e];
-    album(p)[st.e] = (album(p)[st.e] || 0) + 1; p.stickers.push(st.e);
-    return first && st.set.items.every(([e]) => album(p)[e]);   // true = this sticker finished its set
+    p.stickers.push(st.e);
+    const a = album(p);
+    return first && st.set.items.every(([e]) => a[e]);   // true = this sticker finished its set
   }
   // the stickers a kid can place on her page: album stickers + the older ones she already won
   const placeable = p => [...new Set([...ALL_ST.filter(s => album(p)[s.e]).map(s => s.e), ...(p.stickers || [])])];
@@ -789,7 +788,7 @@
       <p style="text-align:center"><a class="glink" href="#" id="manage">✏️ Players (grown-ups)</a> · <a class="glink" href="#" id="grown">🖼️ Pictures &amp; voices</a></p>`;
     bindPlayers();
     $('#manage').onclick = async e => { e.preventDefault(); if (await WL.grownUp('Manage players')) managePlayers(); };
-    $('#grown').onclick = async e => { e.preventDefault(); if (!WL.kidsMode() || await WL.grownUp('Pictures & voices')) pictures(); };
+    $('#grown').onclick = async e => { e.preventDefault(); if (await WL.grownUp('Pictures & voices')) pictures(); };
   }
 
   // ---------- 🏠 Home ----------
@@ -867,6 +866,8 @@
       <div class="setbtns">${SETS.map((x, i) => `<button data-set="${i}" aria-pressed="${i === setIdx}" aria-label="${esc(x.name)}"><span>${x.ic}</span><b>${setN(p, x)}/15</b></button>`).join('')}</div>
       <div class="kh">${s.ic} ${esc(s.name)} · ${setN(p, s)} of 15${full ? ' 🎉' : ''}</div>
       <div class="album ${full ? 'full' : ''}">${s.items.map(([e], i) => album(p)[e] ? `<button data-st="${i}" aria-label="${esc(stWord(ALL_ST.find(x => x.e === e)))}">${e}</button>` : '<button class="no" disabled>?</button>').join('')}</div>
+      ${Object.keys(olderStickers(p)).length ? `<div class="kh" style="margin-top:14px">🌟 My first stickers</div>
+        <div class="album">${Object.entries(olderStickers(p)).map(([e, n]) => `<button disabled style="opacity:1; position:relative">${e}${n > 1 ? `<small style="position:absolute; right:4px; bottom:2px; font-size:12px; font-weight:800">×${n}</small>` : ''}</button>`).join('')}</div>` : ''}
       <div class="kh" style="margin-top:14px">🏅 My badges</div>${shelfHTML(p).replace(/^<h2>.*?<\/h2>/s, '')}`;
     $('#app').querySelectorAll('[data-set]').forEach(b => b.onclick = () => { setIdx = +b.dataset.set; sfx.flip(); kTrophies(); });
     $('#app').querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const st = ALL_ST.find(x => x.e === s.items[+b.dataset.st][0]); hearSticker(st); toast(`${st.e} ${stWord(st)}`); });
@@ -1169,7 +1170,8 @@
     stopStory(); window.onpointermove = window.onpointerup = null;
     const h = decodeURIComponent(location.hash.slice(1));
     WL.pageDetail = h.startsWith('story') ? (FAM.stories().find(s => FAM.storyId(s) === h.slice(6))?.title || '') : '';
-    if (h === 'grown' && !WL.kidsLocked()) return pictures();
+    if (h === 'grown') { if (sessionStorage.getItem('wl.grownup.unlocked')) return pictures();   // opened from the unlocked 🛠 Workshop
+      WL.grownUp('Pictures & voices').then(ok => { if (ok) pictures(); else { history.replaceState(null, '', location.pathname + '#home'); route(); } }); return; }
     if (h.startsWith('story')) return kStory(h.slice(6));
     ({ games: kGames, trophies: kTrophies, decorate: kDecorate, missions: kMissions, family: kFamily, race: kFamily }[h] || kHome)();
     scrollTo(0, 0);

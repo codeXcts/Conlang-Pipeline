@@ -140,7 +140,10 @@
       if (p.kid) {
         const i = kids.findIndex(k => k.name === n);
         if (i < 0) { kids.push(p.kid); kidsChanged = true; }
-        else if ((p.kid.t || 0) > (kids[i].t || 0)) { kids[i] = p.kid; kidsChanged = true; }
+        else if ((p.kid.t || 0) > (kids[i].t || 0)) {
+          // a phone still on an older version doesn't know the v2.0 fields: keep them instead of dropping them
+          const keep = {}; for (const f of ['page', 'missions', 'daily']) if (p.kid[f] == null && kids[i][f] != null) keep[f] = kids[i][f];
+          kids[i] = { ...p.kid, ...keep }; kidsChanged = true; }
       }
     }
     if (kidsChanged) store.set('wl.kids.players', kids);
