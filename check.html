@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Words">
+<title>Level check</title>
+<link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="v2.css">
+<style>
+  .bigw { font-size: 40px; font-weight: 800; text-align: center; margin-top: 6px; overflow-wrap: anywhere; }
+  .sentb { font-size: 26px; font-weight: 700; text-align: center; line-height: 1.5; }
+  .two { display: flex; gap: 10px; margin-top: 18px; } .two button { flex: 1; font-size: 19px; padding: 18px 6px; border-radius: 14px; }
+  .opts4 { display: grid; gap: 8px; margin-top: 14px; } .opts4 button { font-size: 17px; padding: 14px; text-align: left; min-height: 52px; }
+  .opts4 .right { background: var(--good-soft); border-color: var(--good); color: var(--good); } .opts4 .wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+  .part { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); } .part:first-of-type { border-top: 0; }
+  .part .n { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; flex: none; }
+  .part small { display: block; color: var(--muted); font-size: 13px; }
+  .bar3 { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); margin: 8px 0 2px; }
+  .bar3 > span { width: 96px; white-space: nowrap; } .bar3 .meter { flex: 1; margin: 0; } .bar3 b { color: var(--ink); width: 74px; text-align: right; }
+  .chk { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); cursor: pointer; }
+  .chk input { width: 22px; height: 22px; margin-top: 2px; flex: none; } .chk small { display: block; color: var(--muted); font-size: 13px; }
+  .gapb { display: inline-block; min-width: 54px; border-bottom: 3px solid var(--accent); } .mk { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+  .runtop { display: flex; align-items: center; margin-bottom: 6px; } .runtop a { font-size: 14px; color: var(--muted); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; padding-left: 10px; }
+  .scale td { padding: 7px 4px; border-top: 1px solid var(--line); font-size: 14px; vertical-align: top; } .scale td:first-child { font-weight: 800; width: 40px; } .scale tr.me td { background: var(--accent-soft); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="audio.js"></script>
+<script src="lessons.js"></script>
+<script src="stories.js"></script>
+<script src="phrases.js"></script>
+<script src="sentences.js"></script>
+<script src="grammar.js"></script>
+<script src="check.js"></script>
+<script>
+(() => {
+  const { $, esc, toast } = WL, C = CHECK;
+  const me = () => WL.me();
+  const PT_NAMES = { who: 'Who does what', help: 'Helper verbs', liai: 'Liaisons', da: 'Da clauses' };
+  const ipa = e => e.ipa ? `<div class="ipa" style="font-size:17px">/${esc(e.ipa)}/${window.AUDIO?.has?.(AUDIO.wordKey(e)) ? ` <button class="chip" data-play="${esc(AUDIO.wordKey(e))}" aria-label="Play">▶</button>` : ''}</div>` : '';
+  let shown = 0;   // when the current question appeared (for time spent)
+  const took = () => Date.now() - shown;
+
+  function scaleText(cur) {
+    return `<table class="scale" style="width:100%; border-collapse:collapse">${C.LEVELS.map(L => `<tr class="${L.k === cur ? 'me' : ''}"><td>${L.k}</td><td>~${L.w.toLocaleString()} words · ${L.g === 4 ? 'all 4' : L.g + ' of 4'} grammar points · reading level ${L.r}</td></tr>`).join('')}</table>`;
+  }
+  function scaleSheet(cur) {
+    const d = document.createElement('dialog');
+    d.innerHTML = `<div class="row"><b class="grow" style="font-size:19px">How the levels work</b><button class="chip" data-x aria-label="Close">✕</button></div>
+      <div class="muted" style="font-size:14px; margin:4px 0 8px">Our own scale, named after the A1–C2 levels people use for real languages. It's an estimate, not an official grade. Your level is the <b>lowest</b> of the three parts.</div>
+      ${scaleText(cur)}
+      <div class="muted" style="font-size:13px; margin-top:8px">Today the word list has ${WL.words().filter(w => w.meaning).length.toLocaleString()} words with meanings, so the word part tops out below the higher levels until the list grows. Word counts are guessed from the words it asked, not the whole list. Reading levels are the four levels of the quiz sentences.</div>`;
+    document.body.append(d); d.showModal(); d.onclick = e => { if (e.target === d || e.target.closest('[data-x]')) { d.close(); d.remove(); } };
+  }
+  const bar = (label, f, txt) => `<div class="bar3"><span>${label}</span><div class="meter"><i style="width:${Math.max(3, Math.round(Math.min(1, f) * 100))}%"></i></div><b>${txt}</b></div>`;
+  const nextLv = i => C.LEVELS[Math.min(C.LEVELS.length - 1, i + 1)];
+  function partsHTML(c) {
+    const L = C.LEVELS, top = L[L.length - 1];
+    return bar('📚 Words', c.est / top.w, '~' + c.est.toLocaleString()) + bar('🧩 Grammar', c.gram / 4, c.gram + ' of 4') + bar('📖 Reading', c.read / 4, 'level ' + c.read);
+  }
+
+  // ---------- hub ----------
+  function hub() {
+    const p = me();
+    if (WL.isKid(p)) { $('#app').innerHTML = `<div class="hdr"><a class="back" href="learn.html">←</a><h1>📏 Level check</h1></div><div class="card muted">The level check is for grown-ups. Kids' words come from their games.</div>`; return; }
+    const l = C.last(p), run = C.running(p), ev = C.every(p);
+    $('#app').innerHTML = `
+      <div class="hdr"><a class="back" href="learn.html" aria-label="Back to Learn">←</a><h1>📏 Level check</h1><button class="info" id="scale" aria-label="How the levels work">i</button></div>
+      ${l ? `<div class="card row" style="gap:14px">${C.badge(l.level)}<div class="grow"><b style="font-size:18px">${esc(p)}: ${l.level}</b><div class="muted" style="font-size:14px">${C.fmt(l.at)} · ${l.mins} min</div></div></div>
+        <div class="card"><div class="kick">The three parts</div>${partsHTML(l)}</div>
+        <div class="card"><div class="kick">📏 Level checks</div>${C.historyHTML(p, 6)}</div>` : ''}
+      <div class="card"><div class="muted">${l ? 'Three parts' : 'Find your level in three parts'}, about 20 minutes. It starts easy and moves on as soon as it's sure about you.</div>
+        <div style="margin-top:8px">
+        <div class="part"><span class="n">1</span><div class="grow"><b>Words</b><small>Do you know it? Tap yes or no. Now and then it checks with “which one is it?”</small></div><span class="muted">~10 min</span></div>
+        <div class="part"><span class="n">2</span><div class="grow"><b>Grammar</b><small>Word order, helper verbs, liaisons, da clauses</small></div><span class="muted">~5 min</span></div>
+        <div class="part"><span class="n">3</span><div class="grow"><b>Reading</b><small>What does this sentence mean? From easy to hard</small></div><span class="muted">~5 min</span></div></div>
+        <div class="muted" style="font-size:13px; margin-top:6px">Nothing changes on its own: at the end you choose which words to add to your known words.</div></div>
+      ${run ? `<button class="primary" id="go" style="width:100%; padding:14px; font-size:17px">▶ Finish the check you started</button>
+        <div class="row" style="justify-content:center; margin-top:6px"><button class="chip" id="restart">Start over</button></div>`
+        : `<button class="primary" id="go" style="width:100%; padding:14px; font-size:17px">▶ ${l ? 'Take it again' : 'Start'}</button>`}
+      <label class="chk card" style="margin-top:10px; border-top:0"><input type="checkbox" id="every" ${ev ? 'checked' : ''}><span><b>🔁 Remind me every 2 weeks</b><small>A “due today” card on Home for ${esc(p)} only. Others can still take it any time.</small></span></label>`;
+    $('#scale').onclick = () => scaleSheet(l?.level);
+    $('#go').onclick = () => { location.hash = '#go'; };
+    if ($('#restart')) $('#restart').onclick = () => { if (confirm('Start the level check over?')) { C.drop(p); location.hash = '#go'; } };
+    $('#every').onchange = e => { C.setEvery(p, e.target.checked ? C.EVERY : 0); toast(e.target.checked ? '🔁 Every 2 weeks' : 'Reminder off'); hub(); };
+  }
+
+  // ---------- the run ----------
+  function top(part, f) {
+    return `<div class="runtop"><span class="kick grow">📏 Level check · ${part}</span><a href="check.html">⏸ Pause</a></div>
+      <div class="meter" style="margin-bottom:10px"><i style="width:${Math.round(Math.min(1, f) * 100)}%"></i></div>`;
+  }
+  function go() {
+    const p = me(); if (WL.isKid(p)) return hub();
+    let run = C.running(p) || C.start(p);
+    if (run.part === 'words') return words(run);
+    if (run.part === 'gram') return gram(run);
+    if (run.part === 'read') return read(run);
+    location.hash = '#done';
+  }
+  function words(run) {
+    const nx = C.nextWord(run);
+    if (!nx) { run.part = 'gram'; run.gram = { qs: C.gramQs(), i: 0, ans: [] }; C.save(run); return go(); }
+    const gi = C.GROUPS.findIndex(G => G.id === nx.G.id), f = (gi + Math.min(1, nx.i / 14)) / C.GROUPS.length;
+    $('#app').innerHTML = `${top('1 of 3 · Words', f)}
+      <div class="muted" style="text-align:center">${nx.G.ic} ${esc(nx.G.name)} · ${nx.i + 1}</div>
+      <div class="card" style="padding:34px 14px 26px; text-align:center; margin-top:10px">
+        <div class="bigw">${esc(nx.e.word)}</div>${ipa(nx.e)}<div class="muted" style="margin-top:10px">${esc(String(nx.e.pos || '').toLowerCase())}</div></div>
+      <div class="two"><button data-a="n">✗ Don't know</button><button class="primary" data-a="k">✓ Know it</button></div>
+      <div class="row" style="justify-content:center; margin-top:12px"><button class="chip" data-a="u">Not sure</button></div>
+      <div class="muted" style="text-align:center; font-size:13px; margin-top:14px">Be honest: some “know it” taps get a quick check.</div>`;
+    shown = Date.now();
+    $('#app').onclick = e => {
+      const pl = e.target.closest('[data-play]'); if (pl) { window.AUDIO?.play?.(pl.dataset.play); return; }
+      const b = e.target.closest('[data-a]'); if (!b) return;
+      $('#app').onclick = null;
+      const spot = C.answerWord(run, nx.G.id, nx.e.id, b.dataset.a, took());
+      spot ? spotCheck(run, nx.G.id, nx.e.id) : words(run);
+    };
+  }
+  function spotCheck(run, gid, id) {
+    const q = C.spotQ(run, gid, id), gi = C.GROUPS.findIndex(G => G.id === gid);
+    if (q.opts.length < 2) return words(run);
+    $('#app').innerHTML = `${top('1 of 3 · Words', gi / C.GROUPS.length)}
+      <div class="muted" style="text-align:center">Quick check</div>
+      <div class="card" style="padding:24px 14px; text-align:center; margin-top:10px"><div class="muted">You said you know</div><div class="bigw">${esc(q.e.word)}</div>${ipa(q.e)}</div>
+      <div class="opts4">${q.opts.map(o => `<button data-id="${esc(o.id)}">${esc(o.t)}</button>`).join('')}</div>`;
+    shown = Date.now();
+    $('#app').onclick = e => {
+      const b = e.target.closest('[data-id]'); if (!b) return;
+      $('#app').onclick = null;
+      const ok = b.dataset.id === q.e.id;
+      C.answerSpot(run, gid, id, ok, took());
+      b.classList.add(ok ? 'right' : 'wrong'); if (!ok) $(`[data-id="${CSS.escape(q.e.id)}"]`)?.classList.add('right');
+      setTimeout(() => words(run), ok ? 500 : 1200);
+    };
+  }
+  function sentHTML(q) {
+    const T = q.T || q.jo.split(/\s+/);
+    return T.map((t, i) => i === q.gap ? `<span class="gapb">${esc(q.show || '')}&nbsp;</span>` : i === q.mark ? `<span class="mk">${esc(t)}</span>` : esc(t)).join(' ');
+  }
+  function gram(run) {
+    const G = run.gram, q = G.qs[G.i];
+    if (!q) { run.part = 'read'; run.read = { level: 1, qs: C.readQs(1), ans: [] }; C.save(run); return go(); }
+    $('#app').innerHTML = `${top('2 of 3 · Grammar', G.i / G.qs.length)}
+      <div class="muted" style="text-align:center">${esc(PT_NAMES[q.pt] || '')} · ${G.i + 1} of ${G.qs.length}</div>
+      <div class="card" style="padding:22px 14px; text-align:center; margin-top:10px"><div class="sentb">${sentHTML(q)}</div>${q.en ? `<div class="muted" style="margin-top:6px">${esc(q.en)}</div>` : ''}</div>
+      <div style="text-align:center; font-size:17px; margin-top:6px">${q.ask}</div>
+      <div class="opts4">${q.opts.map((o, i) => `<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+    shown = Date.now();
+    $('#app').onclick = e => {
+      const b = e.target.closest('[data-i]'); if (!b) return;
+      $('#app').onclick = null;
+      const ok = q.opts[+b.dataset.i] === q.right;
+      C.answerGram(run, G.i, ok, took());
+      b.classList.add(ok ? 'right' : 'wrong');
+      if (!ok) [...document.querySelectorAll('[data-i]')].find(x => q.opts[+x.dataset.i] === q.right)?.classList.add('right');
+      G.i++; C.save(run); setTimeout(() => gram(run), ok ? 500 : 1300);
+    };
+  }
+  function read(run) {
+    const R = run.read;
+    if (R.done || !R.qs.length) { run.part = 'done'; C.save(run); location.hash = '#done'; return; }
+    const q = R.qs[R.ans.length], n = (R.level - 1) * 3 + R.ans.length;
+    $('#app').innerHTML = `${top('3 of 3 · Reading', n / 12)}
+      <div class="muted" style="text-align:center">Level ${R.level} sentences · ${R.ans.length + 1} of ${R.qs.length}</div>
+      <div class="card" style="padding:26px 14px; text-align:center; margin-top:10px"><div class="sentb">${esc(q.jo)}</div></div>
+      <div style="text-align:center; font-size:17px; margin-top:6px">What does it mean?</div>
+      <div class="opts4">${q.opts.map((o, i) => `<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+    shown = Date.now();
+    $('#app').onclick = e => {
+      const b = e.target.closest('[data-i]'); if (!b) return;
+      $('#app').onclick = null;
+      const ok = q.opts[+b.dataset.i] === q.right;
+      b.classList.add(ok ? 'right' : 'wrong');
+      if (!ok) [...document.querySelectorAll('[data-i]')].find(x => q.opts[+x.dataset.i] === q.right)?.classList.add('right');
+      C.answerRead(run, ok, took()); setTimeout(() => read(run), ok ? 500 : 1300);
+    };
+  }
+
+  // ---------- result + confirm ----------
+  function done() {
+    const p = me(), run = C.running(p);
+    if (!run || run.part !== 'done') { location.hash = run ? '#go' : ''; return; }
+    const r = C.result(run), prev = C.last(p), G = Object.fromEntries(C.GROUPS.map(g => [g.id, g]));
+    const knew = Object.values(r.per).flatMap(x => x.knew), missed = Object.values(r.per).flatMap(x => x.missed);
+    const known = WL.known(p), groupsAll = C.groups();
+    const whole = C.GROUPS.filter(g => r.per[g.id].rate >= .9 && r.per[g.id].asked >= 6).map(g => {
+      const ids = groupsAll[g.id].map(e => e.id).filter(id => !known.has(id));
+      return { g, ids, all: r.per[g.id].asked >= r.per[g.id].n };
+    }).filter(x => x.ids.length);
+    const knewNew = knew.filter(id => !known.has(id));
+    const up = prev ? C.LEVELS.findIndex(L => L.k === r.level) - C.LEVELS.findIndex(L => L.k === prev.level) : 0;
+    const nd = C.every(p) ? new Date(new Date(r.at).setHours(0, 0, 0, 0) + C.every(p) * 864e5) : null;
+    const lowTxt = r.low.length === 3 ? 'all three parts' : r.low.join(' and ');
+    const nl = C.LEVELS[r.li + 1];
+    $('#app').innerHTML = `
+      <div class="hdr"><h1>📏 Your level</h1><button class="info" id="scale" aria-label="How the levels work">i</button></div>
+      <div class="card row" style="gap:14px">${C.badge(r.level)}<div class="grow"><b style="font-size:18px">${prev ? up > 0 ? `Up from ${prev.level}` : up < 0 ? `Down from ${prev.level}` : 'Same as last time' : 'Your first check'}</b>
+        <div class="muted" style="font-size:14px">Today, ${r.mins} min${nd ? ` · next check ${nd.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}` : ''}</div></div></div>
+      <div class="card"><div class="kick">The three parts</div>${partsHTML(r)}
+        <div class="muted" style="font-size:13px; margin-top:6px">Your level comes from ${esc(lowTxt)}.${r.weakPt ? ` Weakest grammar: <b style="color:var(--ink)">${esc(PT_NAMES[r.weakPt])}</b>.` : ''}${nl ? ` ${nl.k} needs ~${nl.w.toLocaleString()} words, ${nl.g === 4 ? 'all 4' : nl.g} grammar points and reading level ${nl.r}.` : ''}</div></div>
+      ${prev ? `<div class="card"><div class="kick">Since last time (${C.fmt(prev.at)})</div><div class="muted" style="font-size:14px; margin-top:4px">
+        Words <b style="color:${r.est >= prev.est ? 'var(--good)' : 'var(--bad)'}">${r.est >= prev.est ? '+' : ''}${(r.est - prev.est).toLocaleString()}</b> (~${prev.est.toLocaleString()} → ~${r.est.toLocaleString()}) · Grammar ${r.gram - prev.gram >= 0 ? '+' : ''}${r.gram - prev.gram} · Reading ${r.read - prev.read >= 0 ? '+' : ''}${r.read - prev.read}</div></div>` : ''}
+      <div class="card"><div class="kick">Add to your known words?</div>
+        ${knewNew.length ? `<label class="chk"><input type="checkbox" data-add="knew" checked><span><b>${knewNew.length} words you knew</b><small>you tapped “know it” (and passed any check)</small></span></label>` : ''}
+        ${whole.map((x, i) => `<label class="chk"><input type="checkbox" data-add="g${i}" ${x.g.id === 'lesson' ? 'checked' : ''}><span><b>All ${x.ids.length} ${esc(x.g.name.toLowerCase())}</b><small>you knew ${Math.round(r.per[x.g.id].rate * 100)}% of the ${r.per[x.g.id].asked} it asked${x.all ? '' : ' · ⚠️ not all were asked'}</small></span></label>`).join('')}
+        ${missed.length ? `<label class="chk"><input type="checkbox" data-add="pile"><span><b>Put the ${missed.length} words you didn't know in 📌 My pile</b><small>so they come up in practice</small></span></label>` : ''}
+        ${!knewNew.length && !whole.length && !missed.length ? '<div class="muted">Nothing new to add.</div>' : ''}
+        <button class="primary" id="save" style="width:100%; padding:14px; font-size:17px; margin-top:8px">✓ Save</button></div>`;
+    $('#scale').onclick = () => scaleSheet(r.level);
+    const picked = () => { const ids = new Set();
+      if ($('[data-add="knew"]')?.checked) knewNew.forEach(id => ids.add(id));
+      whole.forEach((x, i) => { if ($(`[data-add="g${i}"]`)?.checked) x.ids.forEach(id => ids.add(id)); });
+      return ids; };
+    const label = () => { const n = picked().size; $('#save').textContent = n ? `✓ Save and add ${n.toLocaleString()} words` : '✓ Save my level'; };
+    $('#app').onchange = label; label();
+    $('#save').onclick = () => {
+      const ids = [...picked()], n = C.finish(p, r, ids);
+      if ($('[data-add="pile"]')?.checked) missed.forEach(id => WL.pileAdd(p, 'words', id));
+      toast(n ? `📏 ${r.level} · ${n} words added` : `📏 ${r.level} saved`); WL.celebrate?.();
+      location.hash = '';
+    };
+  }
+
+  function route() { $('#app').onclick = $('#app').onchange = null; const h = location.hash; if (h === '#go') go(); else if (h === '#done') done(); else hub(); window.scrollTo(0, 0); }
+  window.addEventListener('hashchange', route);
+  document.addEventListener('wl:synced', () => { if (!location.hash) hub(); });
+  route();
+})();
+</script>
+</body>
+</html>

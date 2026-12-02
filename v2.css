@@ -60,3 +60,7 @@
 .wkbars i.today { background: #8ecae6; }
 .wkbars .now { color: var(--ink); font-weight: 800; }
 .morebtn { display: block; text-align: left; border: 0; background: none; padding: 10px 0 0; color: var(--accent); font-size: 14px; min-height: 44px; }
+
+/* 📏 level check (v2.0.3) */
+.lvlb { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; height: 64px; padding: 0 10px; border-radius: 16px; background: var(--accent); color: #fff; font: 800 28px system-ui, sans-serif; flex: none; }
+.lvlb.sm { min-width: 46px; height: 46px; font-size: 20px; border-radius: 12px; }

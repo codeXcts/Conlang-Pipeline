@@ -31,6 +31,7 @@
 <script src="sheets.js"></script>
 <script src="pictures.js"></script>
 <script src="family.js"></script>
+<script src="check.js"></script>
 <script>
 (() => {
   const { $, esc, store } = WL;
@@ -176,6 +177,7 @@
         ${kl.slice(0, showAllWords ? kl.length : 3).map(x => `<div class="wrow"><b>${esc(x.e.word)}</b>${x.e.ipa ? `<span class="ipa">/${esc(x.e.ipa)}/</span>` : ''}<span class="muted grow">${esc(WL.shortMeaning(x.e.meaning))}</span></div>`).join('') || '<p class="muted">None yet.</p>'}
         ${kl.length > 3 ? `<button class="morebtn" id="allW">${showAllWords ? 'Fewer' : `All ${kl.length} ›`}</button>` : ''}</div>`;
       const rs = (scoreRows || []).filter(r => r.person === n).sort((a, b) => b.week - a.week || b.lesson - a.lesson);
+      if (CHECK.last(n)) words += `<a class="card" href="${n === WL.me() ? 'check.html' : '#p=' + encodeURIComponent(n)}" style="display:block; text-decoration:none; color:inherit"><div class="kick">📏 Level checks</div>${CHECK.historyHTML(n, 3)}</a>`;
       words += `<div class="card"><div class="kick">📝 Lesson sheets</div>
         ${rs.slice(0, showAllSheets ? rs.length : 3).map(r => `<div class="wrow"><span class="grow">Week ${r.week} · Lesson ${r.lesson}${r.tries.length > 1 ? ` <span class="muted" style="font-size:12px">tries ${r.tries.join(' → ')}</span>` : ''}</span><b>${r.graded ? `${r.ok}/${r.n}` : '<span class="muted">waiting</span>'}</b></div>`).join('') || `<p class="muted">${scoreRows ? 'No sheets yet.' : 'Loading…'}</p>`}
         ${rs.length > 3 ? `<button class="morebtn" id="allS">${showAllSheets ? 'Fewer' : 'All sheets ›'}</button>` : ''}</div>`;

@@ -403,7 +403,7 @@
   }
   // ---------- bottom tab bar + ☰ More ----------
   // v2.0: Home · Learn · Read & Listen · Family · More. Each tab also lights up for the pages that belong to it.
-  const TABS = [['home.html', '🏠', 'Home', []], ['learn.html', '📘', 'Learn', ['lessons.html', 'sheet.html', 'flashcards.html', 'quiz.html', 'pile.html']],
+  const TABS = [['home.html', '🏠', 'Home', []], ['learn.html', '📘', 'Learn', ['lessons.html', 'sheet.html', 'flashcards.html', 'quiz.html', 'pile.html', 'check.html']],
     ['reader.html', '📖', 'Read & Listen', []], ['progress.html', '👪', 'Family', []]];
   const MORE_STUDY = [['index.html', '🔎', 'Lookup'], ['phrasebook.html', '💬', 'Phrases'], ['pile.html', '📌', 'My pile'],
     ['record.html', '🎙', 'Record'], ['grading.html', '📝', 'Grading'], ['games.html', '🎈', 'Kids games']];
@@ -606,7 +606,7 @@
   const knownMemo = new Map();
   function knownList(p = me()) {
     const L = window.LESSONS, cards = store.get('wl.cards.state.' + p, null)?.cards || {}, log = readLog(p);
-    const sig = [lib.words.length, L?.currentN?.(), L?.load?.().length, Object.keys(cards).length, Object.keys(log.stories || {}).length, JSON.stringify(wordStats(p)).length, isKid(p)].join('|');
+    const sig = [lib.words.length, L?.currentN?.(), L?.load?.().length, Object.keys(cards).length, Object.keys(log.stories || {}).length, Object.keys(log.placed || {}).length, JSON.stringify(wordStats(p)).length, isKid(p)].join('|');
     const hit = knownMemo.get(p); if (hit && hit.sig === sig) return hit.list;
     const out = new Map();
     const add = (e, src, week, t) => { if (e && e.meaning && !out.has(e.id)) out.set(e.id, { e, src, week, t: t || 0 }); };
@@ -625,6 +625,9 @@
         for (const l of s.lines) for (const tok of tokensOf(l.jo)) add(rootOf(tok), 'story', null, t);
       }
       for (const [k, c] of Object.entries(cards)) if (c.easy || c.ivl >= 21) { const id = k.split('|')[0]; add(lib.words.find(w => w.id === id), 'cards', null, c.seen); }
+      // 📏 words added from a level check (v2.0.3)
+      const byId = new Map(lib.words.map(w => [w.id, w]));
+      for (const [id, t] of Object.entries(log.placed || {}).sort((a, b) => b[1] - a[1])) add(byId.get(id), 'check', null, t);
     }
     const list = [...out.values()];
     knownMemo.set(p, { sig, list });
@@ -1148,7 +1151,14 @@
         if (!o) out[id] = e; else { o.r = Math.max(o.r, e.r); o.w = Math.max(o.w, e.w); if ((e.last || 0) > (o.last || 0)) { o.last = e.last; o.lastOk = e.lastOk; } } }
       return out;
     }
-    if (k.startsWith('wl.known.')) { const st = { ...(theirs.stories || {}) }; for (const [id, t] of Object.entries(mine.stories || {})) st[id] = Math.max(st[id] || 0, t); return { stories: st, _t: Math.max(mine._t || 0, theirs._t || 0) }; }
+    if (k.startsWith('wl.known.')) {   // stories read + 📏 level checks (placed words, history, reminder): union, newest wins
+      const st = { ...(theirs.stories || {}) }; for (const [id, t] of Object.entries(mine.stories || {})) st[id] = Math.max(st[id] || 0, t);
+      const pl = { ...(theirs.placed || {}) }; for (const [id, t] of Object.entries(mine.placed || {})) pl[id] = Math.max(pl[id] || 0, t);
+      const ch = [...(theirs.checks || [])]; for (const c of mine.checks || []) if (!ch.some(x => x.at === c.at)) ch.push(c); ch.sort((a, b) => a.at - b.at);
+      const ev = (mine.everyT || 0) >= (theirs.everyT || 0) ? mine : theirs;
+      const out = { stories: st, _t: Math.max(mine._t || 0, theirs._t || 0) };
+      if (Object.keys(pl).length) out.placed = pl; if (ch.length) out.checks = ch; if (ev.everyT) { out.every = ev.every || 0; out.everyT = ev.everyT; }
+      return out; }
     if (k.startsWith('wl.mycards.')) { const out = { ...mine }; for (const [id, x] of Object.entries(theirs)) if (!out[id] || (x.t || 0) > (out[id].t || 0)) out[id] = x; return out; }
     if (k === 'wl.quiz.best') { const out = { ...mine }; for (const [x, v] of Object.entries(theirs)) out[x] = Math.max(out[x] ?? 0, v); return out; }
     if (k === 'wl.reader.texts') return [...mine, ...theirs.filter(t => !mine.some(m => m.title === t.title))];
@@ -1356,7 +1366,7 @@
   const PAGE_NAMES = { 'home.html': 'Home', 'learn.html': 'Learn', 'reader.html': 'Read & Listen', 'progress.html': 'Family', 'index.html': 'Lookup',
     'lessons.html': 'Lessons', 'sheet.html': 'Lesson sheet', 'flashcards.html': 'Cards', 'quiz.html': 'Quiz', 'phrasebook.html': 'Phrases', 'pile.html': 'My pile',
     'games.html': 'Kids', 'record.html': 'Record', 'grading.html': 'Grading', 'settings.html': 'Settings', 'workshop.html': 'Workshop', 'forms.html': 'Forms',
-    'builder.html': 'Build', 'glosser.html': 'Gloss', 'insights.html': 'Insights', 'storywords.html': 'Story word list', 'reports.html': 'Reports', 'grammar.html': 'Grammar' };
+    'builder.html': 'Build', 'glosser.html': 'Gloss', 'insights.html': 'Insights', 'storywords.html': 'Story word list', 'reports.html': 'Reports', 'grammar.html': 'Grammar', 'check.html': 'Level check' };
   const SHAKE = 'wl.shake';
   const shakeNeedsPermission = () => typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
   const shakeOn = () => { const v = store.get(SHAKE, null); return v === 'on' || (v == null && typeof DeviceMotionEvent !== 'undefined' && !shakeNeedsPermission()); };
@@ -1485,7 +1495,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.0.2 · 2026-12-02';
+  const VERSION = 'v2.0.3 · 2026-12-02';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,

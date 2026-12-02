@@ -26,6 +26,7 @@
 <script src="stories.js"></script>
 <script src="sheets.js"></script>
 <script src="family.js"></script>
+<script src="check.js"></script>
 <script>
 (() => {
   const { $, esc } = WL;
@@ -74,6 +75,7 @@
       <div class="card hi">${WL.ringHTML(me, 64)}<div class="grow"><h2>${hello}, ${esc(me)} ${WL.personAvatar(me)}</h2>
         <div class="muted" style="font-size:14px">${st.days ? `🔥 ${st.days}-day streak${st.today ? '' : ' · practise today to keep it'}` : 'Practise today to start a streak'}<br>${n >= g ? '🎯 Today\'s goal done!' : `${g - n} more to fill today's ring`}</div></div></div>
 
+      ${CHECK.homeCard(me)}
       <div class="card">
         <div class="kick">Tonight · about 15 minutes ${WL.info("Three steps, most nights:\n1. Review: cards, fill-the-gap phrases and a word quiz, only words you've met. Set its length in 📘 Learn → My pace.\n2. Story time: read or listen to the story that suits you best (or skip it).\n3. Tonight's phrase: use it for real at home, then tick your name.\nAny practice keeps your streak.")}</div>
         ${S.map(stepHTML).join('')}
@@ -102,6 +104,7 @@
     if ($('#keep')) $('#keep').onclick = () => { if (next.id === 'phrase') FAM.phraseSheet({ onClose: render }); else location.href = next.href; };
   }
   $('#app').addEventListener('click', e => {
+    if (e.target.closest('#chkSkip')) { CHECK.skip(WL.me()); render(); return; }
     if (e.target.closest('#bkLater')) { WL.store.set('wl.backup.snooze', Date.now() + 7 * 864e5); render(); return; }
     const pl = e.target.closest('[data-play]'); if (pl) { e.preventDefault(); e.stopPropagation(); AUDIO.play(pl.dataset.play); return; }
     if (e.target.closest('[data-skip]')) { e.preventDefault(); WL.setTonight(WL.me(), 'story', 'skip'); WL.toast('Story skipped tonight. Your streak is safe.'); return; }

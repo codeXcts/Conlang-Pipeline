@@ -22,6 +22,7 @@
 <script src="lessons.js"></script>
 <script src="stories.js"></script>
 <script src="sheets.js"></script>
+<script src="check.js"></script>
 <script>
 (() => {
   const { $, esc, store, toast } = WL;
@@ -55,6 +56,10 @@
         <div class="row" style="margin-top:4px; gap:4px"><a class="glink" href="lessons.html">📘 Words and phrases</a><span class="muted">·</span><span id="pdf"></span><a class="glink" href="lessons.html" id="earlier">Earlier weeks ›</a></div></div>`
         : '<div class="card muted">No lessons yet. Put <code>lessons.txt</code> next to the app.</div>'}
       ${toGrade ? `<a class="todo" href="grading.html" style="margin-bottom:8px"><span class="ic">📝</span><span class="grow"><b>${toGrade} sheet${toGrade === 1 ? '' : 's'} to grade</b><small>Sent by the family</small></span><span>›</span></a>` : ''}
+
+      ${WL.isKid(me) ? '' : (() => { const l = CHECK.last(me), run = CHECK.running(me), due = CHECK.isDue(me), nd = CHECK.nextDue(me);
+        const sub = run ? 'Paused · finish it' : due ? 'Due today' : l ? `${CHECK.fmt(l.at)} · ~${l.est.toLocaleString()} words${nd ? ` · next ${CHECK.fmt(nd)}` : ''}` : 'About 20 min · words, grammar, reading';
+        return `<a class="card row" href="check.html" style="gap:12px; text-decoration:none; color:inherit">${l ? CHECK.badge(l.level, 1) : '<span style="font-size:30px">📏</span>'}<div class="grow"><b>${l ? 'Level check' : 'Find your level'}</b><small class="muted" style="display:block">${sub}</small></div>${due || run ? '<span class="pill">Due</span>' : ''}<span>›</span></a>`; })()}
 
       <h2>Practise more</h2>
       <div class="go">

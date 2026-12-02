@@ -2,8 +2,14 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-02', version: 'v2.0.2',
+    day: '2026-12-02', version: 'v2.0.3',
     groups: [
+      ['📏 Level check (v2.0.3, 📘 Learn)', [
+        'Find your level in about 20 minutes: words (tap “know it” or not, with quick checks), grammar (the 4 points) and reading (quiz sentences, levels 1–4).',
+        'Levels A1 to C2 on our own scale: about 650, 1,200, 2,000, 2,525, 3,035 and 3,600 words. Your level is the lowest of the three parts. Tap ⓘ to see the scale.',
+        'At the end you choose what to add to your known words, so Cards, Review and stories fit what you really know. Nothing changes until you save.',
+        'Every grown-up can take it any time. Turn on 🔁 Remind me every 2 weeks to get a “due today” card on Home. Your checks show as a chart on your Family page.',
+      ]],
       ['🧠 Grammar track (v2.0.2, 🛠 Workshop)', [
         'A short daily grammar practice: Who does what, Helper verbs, Liaisons and Da clauses. Each point has its rule card with canon examples.',
         'Five kinds of exercise: Spot it, Why, Fix the gap, Order and Write it. Every sentence is canon: lessons, sheet keys, stories, the rapid tests and grammar.md.',
