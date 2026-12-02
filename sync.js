@@ -90,7 +90,7 @@
         kid: kids.find(k => k.name === n) || null,
       };
     }
-    return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), shared: { lessons: store.get('wl.lessons.current', null), secret: store.get('wl.gate.secret', null), trash: store.get('wl.trash', null), famgoal: store.get('wl.famgoal', null), tonight: { pick: store.get('wl.tonight.pick', null), ticks: store.get('wl.tonight.ticks', null) } }, people };
+    return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), shared: { lessons: store.get('wl.lessons.current', null), secret: store.get('wl.gate.secret', null), trash: store.get('wl.trash', null), famgoal: store.get('wl.famgoal', null), stories: { added: (store.get('wl.reader.texts', []) || []).filter(t => !t.builtin), removed: store.get('wl.reader.removed', {}) || {} }, tonight: { pick: store.get('wl.tonight.pick', null), ticks: store.get('wl.tonight.ticks', null) } }, people };
   }
   const fingerprint = s => JSON.stringify({ ...s, updated: 0 });
 
@@ -114,6 +114,16 @@
     if (theirS && (!myS || (theirS.t || 0) > (myS.t || 0))) store.set('wl.gate.secret', theirS);
     const theirF = d.shared?.famgoal, myF = store.get('wl.famgoal', null);
     if (theirF && (!myF || (theirF.t || 0) > (myF.t || 0))) store.set('wl.famgoal', theirF);
+    // 📖 stories added from a file (v2.0.6): everyone gets them; a removal wins over an older add, a newer add brings it back
+    if (d.shared?.stories) {
+      const sid = t => t.id || t.title, rem = { ...(store.get('wl.reader.removed', {}) || {}) };
+      for (const [id, t] of Object.entries(d.shared.stories.removed || {})) rem[id] = Math.max(rem[id] || 0, t);
+      const mine = store.get('wl.reader.texts', []) || [], before = JSON.stringify(mine.map(sid));
+      for (const t of d.shared.stories.added || []) if (t && t.lines?.length && !mine.some(m => sid(m) === sid(t) || m.title === t.title)) mine.push(t);
+      const keep = mine.filter(t => t.builtin || !(rem[sid(t)] >= (t.t || 0)));
+      store.set('wl.reader.removed', rem);
+      if (JSON.stringify(keep.map(sid)) !== before) store.set('wl.reader.texts', keep);
+    }
     // 🌙 Tonight's phrase: a grown-up's swap (newest time) wins for that day; ticks: the newest change for each name wins
     if (d.shared?.tonight?.pick) { const mine = store.get('wl.tonight.pick', {}) || {}; let ch = false;
       for (const [day, p] of Object.entries(d.shared.tonight.pick)) if (p && (!mine[day] || (p.t || 0) > (mine[day].t || 0))) { mine[day] = p; ch = true; }

@@ -105,7 +105,7 @@
     $('#rec').onclick = () => { recMode = !recMode; read(id); };
     $('#hide').onclick = () => { if (!confirm(`Remove “${s.title}” from the list?`)) return;
       if (s.builtin) { const h = store.get(HIDE, []) || []; h.push(id); store.set(HIDE, h); }
-      else store.set(KEY, (store.get(KEY, []) || []).filter(t => (t.id || t.title) !== id));
+      else { store.set(KEY, (store.get(KEY, []) || []).filter(t => (t.id || t.title) !== id)); const r = store.get('wl.reader.removed', {}) || {}; r[id] = Date.now(); store.set('wl.reader.removed', r); }
       location.hash = ''; };
     if ($('#playAll')) $('#playAll').onclick = () => playing ? stopAll() : playAll(s);
     if ($('#readIt')) $('#readIt').onclick = () => {
@@ -166,7 +166,8 @@
       onText(t, name) {
         const p = window.STORIES ? STORIES.parseStory(t, name) : null;
         if (!p || !p.lines.length) { toast('No lines found'); return false; }
-        const mine = (store.get(KEY, []) || []).filter(x => !x.builtin); mine.unshift(p); store.set(KEY, mine);
+        p.t = Date.now();   // newer than any earlier removal, so sync brings it back everywhere
+        const mine = (store.get(KEY, []) || []).filter(x => !x.builtin && (x.id || x.title) !== (p.id || p.title)); mine.unshift(p); store.set(KEY, mine);
         toast(`Added “${p.title}”`); location.hash = encodeURIComponent(p.title);
       } });
   }
@@ -181,6 +182,7 @@
   const route = () => { const id = decodeURIComponent(location.hash.slice(1)); if (id) read(id); else list(); };
   window.addEventListener('hashchange', route);
   document.addEventListener('wl:words', route);
+  document.addEventListener('wl:synced', () => { if (!open) list(); });
   if (window.AUDIO) AUDIO.ready.then(() => { if (!open) list(); });
   route();
 })();
