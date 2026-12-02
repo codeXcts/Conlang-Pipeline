@@ -45,6 +45,7 @@
 <script src="sync.js"></script>
 <script src="audio.js"></script>
 <script src="lessons.js"></script>
+<script src="stories.js"></script>
 <script>
 (() => {
   const { $, esc, store, toast } = WL;
@@ -60,14 +61,18 @@
   function save() { store.set(SKEY(cfg.who), state); store.set(CKEY, cfg); }
   const today = () => new Date().toISOString().slice(0, 10);
 
-  // 📘 lesson deck: flashcards.html#lesson-2 studies only week 2's words
-  let lessonWeek = null;
+  // decks: default = words you've met (📚 known words) + your own cards; #lesson-2 = week 2's words; #pile = your practice pile;
+  // #all = the whole word list (🛠 Workshop → All words); #mix = Review (known words, your pace)
+  let lessonWeek = null, deck = 'known';
   const lessonIds = n => { const w = window.LESSONS && LESSONS.load().find(x => x.n === n); return new Set(w ? LESSONS.words(w).filter(x => x.e).map(x => x.e.id) : []); };
-  function readHash() { const m = location.hash.match(/lesson-(\d+)/); lessonWeek = m ? +m[1] : null; }
+  function readHash() { const m = location.hash.match(/lesson-(\d+)/); lessonWeek = m ? +m[1] : null;
+    deck = lessonWeek != null ? 'lesson' : location.hash === '#all' ? 'all' : location.hash === '#pile' ? 'pile' : 'known'; }
   readHash();
   function pool() {
     if (lessonWeek != null) { const ids = lessonIds(lessonWeek); return WL.defined().filter(w => ids.has(w.id)); }
-    return [...WL.myCards(cfg.who), ...WL.defined()].filter(w => w.mine || (!cfg.pos || w.pos.toLowerCase() === cfg.pos) && (!cfg.starOnly || WL.stars.has(w.id))
+    if (deck === 'pile') { const ids = new Set(Object.keys(WL.pile(cfg.who).words)); return [...WL.myCards(cfg.who), ...WL.defined()].filter(w => ids.has(w.id)); }
+    const ids = deck === 'all' ? null : WL.known(cfg.who);
+    return [...WL.myCards(cfg.who), ...WL.defined()].filter(w => w.mine || (!ids || ids.has(w.id)) && (!cfg.pos || w.pos.toLowerCase() === cfg.pos) && (!cfg.starOnly || WL.stars.has(w.id))
       && !/^(ending|prefix)$/i.test(w.pos));
   }
   function dirsFor() { return cfg.dir === 'both' ? ['w2m', 'm2w'] : [cfg.dir]; }
@@ -82,11 +87,11 @@
     }
     due.sort((a, b) => a.c.due - b.c.due);
     // new cards: shortest/commonest first (list order), shuffled lightly
-    const room = Math.max(0, cfg.newPerDay - state.newCount);
+    const room = Math.max(0, (WL.mix.active() ? WL.pace(cfg.who).nw : cfg.newPerDay) - state.newCount);
     // this week's lesson words come first among new cards (all of them in lesson mode)
     const cur = window.LESSONS && LESSONS.currentN() != null ? lessonIds(LESSONS.currentN()) : new Set();
     const lessonFresh = fresh.filter(x => cur.has(x.w.id)), otherFresh = fresh.filter(x => !cur.has(x.w.id));
-    const newOnes = lessonWeek != null ? fresh
+    const newOnes = lessonWeek != null || deck === 'pile' ? fresh
       : [...lessonFresh.sort(() => Math.random() - .5), ...otherFresh.slice(0, room * 3).sort(() => Math.random() - .5)].slice(0, room);
     // practice pile (words missed in the Quiz) goes first, whatever the deck filter
     const pileIds = Object.keys(WL.pile(cfg.who).words);
@@ -121,6 +126,7 @@
       else if (c.reps === 2) c.ivl = grade === 1 ? 3 : grade === 2 ? 4 : 7;
       else c.ivl = Math.round(c.ivl * (grade === 1 ? 1.2 : grade === 2 ? c.ef : c.ef * 1.3));
       c.ef = Math.max(1.3, c.ef + (grade === 1 ? -0.15 : grade === 3 ? 0.15 : 0));
+      if (grade === 3) c.easy = 1;   // rated Easy: counts as a word you know (📚)
       c.due = Date.now() + c.ivl * DAY - 3600e3; // an hour of slack so "tomorrow" means tomorrow morning
     }
     c.seen = Date.now();
@@ -151,7 +157,10 @@
       <p class="muted" style="text-align:center">${n.learned} of ${n.total} cards learned (21+ day interval)</p>
       ${(() => { const n = Object.keys(WL.pile(cfg.who).words).length, st = WL.streak(cfg.who);
         return `<div class="row" style="justify-content:center; gap:12px; margin:10px 0">${WL.ringHTML(cfg.who)}<span>${st.days ? `🔥 ${st.days} day${st.days > 1 ? 's' : ''}${st.today ? '' : ' · practise today to keep it'}${st.freezes ? ` · 🧊 ${st.freezes}` : ''}` : ''}${n ? `${st.days ? '<br>' : ''}📌 ${n} from your practice pile first` : ''}</span></div>`; })()}
-      ${lessonWeek != null ? `<div class="card row" style="background:var(--accent-soft)"><span class="grow">📘 Week ${lessonWeek} words only (${pool().length})</span><button class="chip" id="allDeck">Show all words</button></div>` : ''}
+      ${lessonWeek != null ? `<div class="card row" style="background:var(--accent-soft)"><span class="grow">📘 Week ${lessonWeek} words only (${pool().length})</span><button class="chip" id="allDeck">Words I know</button></div>`
+        : deck === 'all' ? `<div class="card row" style="background:var(--accent-soft)"><span class="grow">🛠 The whole word list (${pool().length})</span><button class="chip" id="allDeck">Words I know</button></div>`
+        : deck === 'pile' ? `<div class="card row" style="background:var(--accent-soft)"><span class="grow">📌 ${esc(cfg.who)}'s practice pile (${pool().length})</span><button class="chip" id="allDeck">Words I know</button></div>`
+        : `<div class="card row"><span class="grow">📚 Words ${esc(cfg.who)} has met (${pool().length}) ${WL.info('Cards uses the words you have met: lesson words up to this week, words in stories you finished, and cards you rated Easy. The whole list is in 🛠 Workshop → All words.')}</span></div>`}
       <button class="primary" id="start" style="width:100%; padding:14px; font-size:17px">Study now</button>
       <div style="text-align:center; margin-top:10px"><button class="chip" id="myCards">🃏 My cards (${WL.myCards(cfg.who).length})</button></div>
       <h2>Deck</h2>
@@ -174,7 +183,7 @@
     $('#starOnly').onchange = e => { cfg.starOnly = e.target.checked; save(); home(); };
     $('#start').onclick = () => { buildQueue(); sessionDone = 0; next(); };
     $('#myCards').onclick = myCardsDialog;
-    if ($('#allDeck')) $('#allDeck').onclick = () => { history.replaceState(null, '', location.pathname); lessonWeek = null; home(); };
+    if ($('#allDeck')) $('#allDeck').onclick = () => { history.replaceState(null, '', location.pathname); readHash(); home(); };
     $('#exp').onclick = () => WL.download(`flashcards-${cfg.who}.json`, JSON.stringify({ who: cfg.who, state }), 'application/json');
     $('#imp').onclick = () => WL.importDialog({ title: 'Restore progress', help: 'Pick a flashcards backup (.json).', modes: false, accept: '.json',
       onText(t) { const d = JSON.parse(t); if (!d.state?.cards) { toast('Not a flashcards backup'); return false; }
@@ -204,7 +213,7 @@
       $('#app').innerHTML = `<div class="empty-state"><p style="font-size:44px">✅</p>
         <p><b>All done${sessionDone ? ` — ${sessionDone} cards` : ''}!</b></p>
         <p>Come back tomorrow for the next ones.</p><p>${undo ? '<button id="undo" class="chip">↩ Undo last</button> ' : ''}<button id="back" class="${WL.mix.active() ? '' : 'primary'}">Back</button></p></div>
-        ${WL.mix.active() ? WL.mix.nextHTML('cards') : ''}`;
+        ${WL.mix.active() ? WL.mix.nextHTML('cards', sessionDone) : ''}`;
       $('#back').onclick = home; if ($('#undo')) $('#undo').onclick = doUndo; return;
     }
     card();
@@ -305,7 +314,7 @@
   let mixStarted = false;
   function mixStart() {
     if (!WL.mix.active() || mixStarted || !WL.words().length) return;
-    mixStarted = true; buildQueue(); queue = queue.slice(0, 20); sessionDone = 0; next();
+    mixStarted = true; buildQueue(); queue = queue.slice(0, WL.pace(cfg.who).cards); sessionDone = 0; next();
   }
   document.addEventListener('wl:words', () => { if (WL.mix.active() && !mixStarted) { home(); mixStart(); } });
   renderWho(); home(); mixStart();

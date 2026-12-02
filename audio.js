@@ -47,7 +47,7 @@
     const d = await db();
     await new Promise((res, rej) => { const t = d.transaction('clips', 'readwrite'); t.objectStore('clips').put(url, key); t.oncomplete = res; t.onerror = () => rej(t.error); });
     clips[key] = url;
-    if (tracked(key)) { meta[key] = remote ? { t: remote.t || 1, up: 1 } : { t: Date.now(), up: 0 }; saveMeta(); }
+    if (tracked(key)) { meta[key] = remote ? { t: remote.t || 1, up: 1, ...(remote.by ? { by: remote.by } : {}) } : { t: Date.now(), up: 0, ...(noLog || !WL.me() ? {} : { by: WL.me() }) }; saveMeta(); }
     // a new recording counts 1 toward the recorder's rings (not their streak)
     if (!remote && !noLog && tracked(key) && WL.me()) WL.log(WL.me(), 'record');
     changed(key);
@@ -61,7 +61,7 @@
   }
   // changes this phone hasn't uploaded yet: [{ key, t, url } or { key, t, del: 1 }]
   function pending() {
-    return Object.entries(meta).filter(([k, m]) => !m.up && tracked(k) && (m.del || clips[k])).map(([key, m]) => m.del ? { key, t: m.t, del: 1 } : { key, t: m.t, url: clips[key] });
+    return Object.entries(meta).filter(([k, m]) => !m.up && tracked(k) && (m.del || clips[k])).map(([key, m]) => m.del ? { key, t: m.t, del: 1 } : { key, t: m.t, url: clips[key], by: m.by || '' });
   }
   function markUp(items) { for (const it of items) if (meta[it.key] && meta[it.key].t === it.t) meta[it.key].up = 1; saveMeta(); }
   // recordings from another phone: { key: { t, url } | { t, del: 1 } }; the newest change wins
@@ -210,5 +210,7 @@
   function playURL(url) { try { current && current.pause(); } catch {} current = new Audio(url); return current.play().then(() => true, () => false); }
 
   const recording = () => rec?.key || null;
-  window.AUDIO = { ready, has, play, playWait, stopPlaying, keys, toggleRecord, stop, recording, releaseMic, del, html, wordKey, phraseKey, exportPack, importPackDialog, count, paint, get, playURL, pending, markUp, apply };
+  // who recorded a clip (known for recordings made since v2.0)
+  const by = key => (clips[key] && meta[key]?.by) || '';
+  window.AUDIO = { ready, has, play, playWait, stopPlaying, keys, toggleRecord, stop, recording, releaseMic, del, html, wordKey, phraseKey, exportPack, importPackDialog, count, paint, get, playURL, pending, markUp, apply, by };
 })();

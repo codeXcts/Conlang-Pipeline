@@ -2,6 +2,43 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-02', version: 'v2.0',
+    groups: [
+      ['🌙 A new shape: one nightly loop', [
+        'New tabs: 🏠 Home · 📘 Learn · 📖 Read & Listen · 👪 Family · ☰ More.',
+        '🏠 Home is now Tonight: 1. Review, 2. Story time, 3. Tonight\'s phrase, about 15 minutes. “Keep going” takes you to the next step. Story time can be skipped without breaking your streak.',
+        'Review (the old Daily mix) uses only words you\'ve met: cards, then fill-the-gap lesson phrases, then a short word quiz.',
+        '📚 Known words: lesson words and phrases up to this week, every word in a story you finished, and cards you rated Easy. Cards and the quiz use these; the whole list is in 🛠 Workshop → All words.',
+        '🐢 My pace (📘 Learn): each person picks how long Review is (Short, Normal, Long) and how many new words a night (3, 5 or 10).',
+      ]],
+      ['💬 Tonight\'s phrase', [
+        'One phrase a day from this week\'s lesson and kids lines, everyday ones first. Use it for real at home, then tick your name. When everyone has, the family gets a 👪. A grown-up can swap the phrase.',
+        'Grown-ups see the pronunciation (IPA) next to phrases and words that show their meaning.',
+      ]],
+      ['📖 Read & Listen', [
+        'Stories sorted easiest first, with how much of each one you know. 90% or more = just right.',
+        'In a story, words that are new to you are underlined. Tap one for its meaning, picture and voice, and 📌 add it to your pile. “✅ I read it” adds the story\'s words to your known words.',
+        'Yosami is built in, with its newest spellings. 🎈 opens a story as Story time for the kids.',
+      ]],
+      ['👪 Family', [
+        'Family goal, the 🏁 family race, who said Tonight\'s phrase each day, and a card for each of us. Tap a card for that person\'s page: rings, this week, words known, sheets or games.',
+      ]],
+      ['🎈 The kids\' app', [
+        'Kids get their own app with five tabs: 🎮 Games · 🏆 Trophies · 🏠 Home · 🎨 Decorate · 🎯 Missions. Grown-ups reach it from ☰ More → Kids games.',
+        '75 stickers to collect, each one a word (5 sets of 15). Tap one to hear it. A game win gives a sticker, usually a new one; missions, Story time and “I said it!” let her pick her own.',
+        '🎯 Missions: real things to do with Mom or Dada. A grown-up confirms with the secret answer.',
+        '🎨 Decorate: drag stickers onto her own page, and pick her animal and colors.',
+        '📖 Story time: big text, pictures and the family\'s voice, one line at a time.',
+        'New game 🧩 Make a sentence. Games use this week\'s words first (⭐).',
+      ]],
+      ['🛠 Workshop and 🐞 reports', [
+        '☰ More is now Study tiles (Lookup, Phrases, My pile, Record, Grading, Kids games) plus 🛠 Workshop 🔒 and ⚙️ Settings 🔒.',
+        'The Workshop has All words, Forms, Build, Gloss, the Endings drill, Record, Pictures, Grading, Insights, and a new 📜 Story word list for the Story chat.',
+        '🐞 Shake the phone to report a problem or an idea (iPhone: turn it on once in ⚙️ Settings). Reports show in Workshop → 🐞 Reports with “Copy for the Tools chat”.',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-01', version: 'v29',
     groups: [
       ['▶ Daily mix', [

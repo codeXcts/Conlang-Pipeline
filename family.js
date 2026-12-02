@@ -1,0 +1,114 @@
+/* v2.0 shared pieces for the family screens: Tonight's phrase sheet, the family race, the phrase week grid,
+ * and story helpers (which story to read tonight, how much of it someone knows).
+ * Needs core.js; uses lessons.js, stories.js and audio.js when the page loads them.
+ */
+(function () {
+  'use strict';
+  const { $, esc, store, toast } = WL;
+  const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const dayName = (d = new Date()) => DAYS[d.getDay()];
+  function weekDates() { const t = new Date(), dow = (t.getDay() + 6) % 7, out = []; for (let i = 0; i < 7; i++) { const d = new Date(t); d.setDate(t.getDate() - dow + i); out.push(d); } return out; }
+  const names = () => WL.familyNames();
+  const kidNames = () => (store.get('wl.kids.players', []) || []).map(k => k.name).filter(n => !WL.people().includes(n));
+  const label = n => (kidNames().includes(n) ? WL.personAvatar(n) + ' ' : '') + n;
+
+  // ---------- stories ----------
+  function stories() {
+    const hidden = store.get('wl.reader.hidden', []) || [];
+    const builtin = window.STORIES ? STORIES.builtins().filter(b => !hidden.includes(b.id)) : [];
+    const mine = (store.get('wl.reader.texts', []) || []).filter(t => !t.builtin).map(t => ({ ...t, id: t.id || t.title }));
+    return [...builtin, ...mine];
+  }
+  const storyId = s => s.id || s.title;
+  const lineKey = l => window.AUDIO ? AUDIO.phraseKey(l.jo) : '';
+  const recorded = s => window.AUDIO ? s.lines.filter(l => AUDIO.has(lineKey(l))).length : 0;
+  // who read a story aloud (the person who recorded most of its lines)
+  function readBy(s) {
+    if (!window.AUDIO) return '';
+    const c = {}; for (const l of s.lines) { const b = AUDIO.by(lineKey(l)); if (b) c[b] = (c[b] || 0) + 1; }
+    return Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+  }
+  // the stories sorted easiest first for one person, with their known share
+  function ranked(p = WL.me()) {
+    const set = WL.known(p);
+    return stories().map(s => ({ s, k: WL.storyKnown(s, p, set) })).sort((a, b) => b.k.pct - a.k.pct);
+  }
+  // Tonight's story: the easiest one this person hasn't finished (or the easiest one)
+  function tonightStory(p = WL.me()) {
+    const r = ranked(p), done = WL.readLog(p).stories || {};
+    return r.find(x => !done[storyId(x.s)]) || r[0] || null;
+  }
+
+  // ---------- 🌙 Tonight's phrase sheet ----------
+  function phraseSheet(opts = {}) {
+    const ph = WL.tonightPhrase(); if (!ph) { toast('No lesson phrases for this week yet'); return; }
+    let sh = document.getElementById('phraseSheet');
+    if (!sh) { sh = document.createElement('div'); sh.id = 'phraseSheet'; sh.className = 'more'; document.body.appendChild(sh); }
+    const key = window.AUDIO ? AUDIO.phraseKey(ph.jo) : '', voice = window.AUDIO && AUDIO.has(key);
+    const ticks = WL.ticksFor(), all = names();
+    const week = weekDates().map(d => { const k = WL.day(d), t = WL.ticksFor(k), fam = all.length && all.every(n => t.some(x => x.name === n));
+      return `<span class="pill ${t.length ? 'good' : 'mute'}" style="${k === WL.day() ? 'outline:2px solid var(--accent); outline-offset:1px' : ''}">${DAYS[d.getDay()]}${t.length ? ' ✓' : ''}${fam ? '👪' : ''}</span>`; }).join('');
+    sh.innerHTML = `<div class="panel">
+      <div class="row"><div class="kick grow">Tonight's phrase · ${dayName()}</div><button class="chip" data-x aria-label="Close">✕</button></div>
+      <div class="ph" style="font-size:32px; margin-top:6px">${esc(ph.jo)}</div>
+      <div style="font-size:16px">${WL.ipaHTML(ph.jo)}</div>
+      <div class="muted" style="font-size:16px">${esc(ph.en)}</div>
+      <div class="row" style="margin-top:10px">${voice ? `<button data-play>▶ ${esc(AUDIO.by(key) || 'Play')}</button>` : ''}<button data-card>🃏 Card</button><a href="glosser.html?t=${encodeURIComponent(ph.jo)}"><button>🔎 Break it down</button></a></div>
+      <div class="kick" style="margin-top:16px">Who said it at home? ${WL.info('Tap your name when you used tonight\'s phrase for real: at dinner, at bedtime, anywhere at home. When everyone has, the family gets a 👪 tick. Ticks don\'t count toward goals or streaks.')}</div>
+      <div class="saidby">${all.map(n => { const on = ticks.find(x => x.name === n);
+        return `<button data-tick="${esc(n)}" class="${on ? 'y' : ''}" aria-pressed="${!!on}">${on ? '✓ ' : ''}${esc(label(n))}${on ? ` · ${new Date(on.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}</button>`; }).join('') || '<span class="muted">Add people in ⚙️ Settings</span>'}</div>
+      <div class="kick" style="margin-top:16px">This week</div>
+      <div class="row" style="gap:6px; margin-top:4px">${week}</div>
+      ${opts.kids ? '' : `<div style="border-top:1px solid var(--line); margin-top:14px; padding-top:4px">
+        <button class="morebtn" data-swap style="width:100%">🔒 Swap tonight's phrase ›</button>
+        <div class="muted" style="font-size:13px">Picked from this week's lesson and kids lines, everyday phrases first (meals, bedtime, greetings), ones the family hasn't used yet before repeats. ${WL.info('A grown-up can swap the phrase for the whole family. The app suggests one each day; a swap wins on every synced phone.')}</div></div>`}
+    </div>`;
+    sh.classList.add('open');
+    const close = () => { sh.classList.remove('open'); opts.onClose?.(); };
+    sh.onclick = async e => {
+      if (e.target === sh || e.target.closest('[data-x]')) return close();
+      if (e.target.closest('[data-play]')) AUDIO.play(key);
+      if (e.target.closest('[data-card]')) { WL.addMyCard(WL.me(), ph.jo, ph.en, "Tonight's phrase"); toast(`🃏 Card made for ${WL.me()}`); }
+      const t = e.target.closest('[data-tick]');
+      if (t) { WL.tick(t.dataset.tick, !WL.saidToday(t.dataset.tick)); phraseSheet(opts); }
+      if (e.target.closest('[data-swap]')) { if (await WL.grownUp("Swap tonight's phrase")) swapSheet(opts); }
+    };
+  }
+  function swapSheet(opts) {
+    const sh = document.getElementById('phraseSheet'), cur = WL.tonightPhrase(), c = WL.tonightCandidates();
+    sh.innerHTML = `<div class="panel"><div class="row"><b class="grow" style="font-size:18px">Swap tonight's phrase</b><button class="chip" data-back>← Back</button></div>
+      <div class="muted" style="margin:4px 0 8px">From this week's lesson and kids lines, best picks first.</div>
+      ${c.map((p, i) => `<button class="lrow" data-i="${i}" style="width:100%; text-align:left; border:0; border-top:1px solid var(--line); border-radius:0; background:${p.jo === cur?.jo ? 'var(--accent-soft)' : 'none'}">
+        <div class="grow"><b style="font-size:17px">${esc(p.jo)}</b> ${p.kids ? '<span class="pill">kids</span>' : ''}<small>${esc(p.en)}</small></div>${p.jo === cur?.jo ? '✓' : ''}</button>`).join('')}</div>`;
+    sh.onclick = e => {
+      if (e.target === sh) { sh.classList.remove('open'); return; }
+      if (e.target.closest('[data-back]')) return phraseSheet(opts);
+      const b = e.target.closest('[data-i]'); if (!b) return;
+      WL.swapTonight(c[+b.dataset.i]); toast(`🌙 Tonight: ${c[+b.dataset.i].jo}`); phraseSheet(opts);
+    };
+  }
+
+  // ---------- 🏁 family race (this week, practice only) ----------
+  function race() {
+    return names().map(n => ({ n, av: WL.personAvatar(n), week: WL.weekCount(n) })).sort((a, b) => b.week - a.week);
+  }
+  function raceHTML(big) {
+    const r = race(), max = Math.max(1, ...r.map(x => x.week)), medals = ['🥇', '🥈', '🥉'], fs = big ? 20 : 16;
+    return r.map((x, i) => `<div class="racerow"><span class="md">${x.week ? medals[i] || '' : ''}</span><span class="av" style="font-size:${fs + 10}px">${x.av}</span>
+      <div class="grow"><b style="font-size:${fs}px">${esc(x.n)}</b><div class="meter" style="height:${big ? 12 : 8}px"><i style="width:${Math.round(x.week / max * 100)}%; background:${i === 0 && x.week ? '#e0a400' : 'var(--accent)'}"></i></div></div>
+      <b style="font-size:${fs}px">${x.week}</b></div>`).join('') || '<p class="muted">No one yet.</p>';
+  }
+  // ---------- Tonight's phrase: who said it, Mon–Sun ----------
+  function weekGridHTML() {
+    const ds = weekDates(), all = names(), today = WL.day();
+    const row = n => ds.map(d => { const k = WL.day(d); if (k > today) return '<td></td>';
+      return WL.ticksFor(k).some(x => x.name === n) ? '<td style="color:var(--good); font-weight:800">✓</td>' : '<td style="color:var(--muted)">·</td>'; }).join('');
+    const fam = ds.map(d => { const k = WL.day(d); if (k > today) return '<td></td>'; const t = WL.ticksFor(k);
+      return all.length && all.every(n => t.some(x => x.name === n)) ? '<td>👪</td>' : '<td style="color:var(--muted)">·</td>'; }).join('');
+    return `<table class="wkgrid"><tr class="hd"><td></td>${ds.map(d => `<td class="${WL.day(d) === today ? 'today' : ''}">${'MTWTFSS'[(d.getDay() + 6) % 7]}</td>`).join('')}</tr>
+      ${all.map(n => `<tr><td>${esc(label(n))}</td>${row(n)}</tr>`).join('')}
+      <tr class="fam"><td style="font-weight:700">👪</td>${fam}</tr></table>`;
+  }
+
+  window.FAM = { stories, storyId, ranked, tonightStory, recorded, readBy, phraseSheet, race, raceHTML, weekGridHTML, weekDates, dayName, label, kidNames, lineKey };
+})();

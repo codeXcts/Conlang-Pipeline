@@ -83,10 +83,12 @@
         mycards: store.get('wl.mycards.' + n, null),
         goal: (store.get('wl.goals', {}) || {})[n] || null,
         avatar: (store.get('wl.avatars', {}) || {})[n] || null,
+        pace: (store.get('wl.pace', {}) || {})[n] || null,
+        known: store.get('wl.known.' + n, null),
         kid: kids.find(k => k.name === n) || null,
       };
     }
-    return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), shared: { lessons: store.get('wl.lessons.current', null), secret: store.get('wl.gate.secret', null), trash: store.get('wl.trash', null), famgoal: store.get('wl.famgoal', null) }, people };
+    return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), shared: { lessons: store.get('wl.lessons.current', null), secret: store.get('wl.gate.secret', null), trash: store.get('wl.trash', null), famgoal: store.get('wl.famgoal', null), tonight: { pick: store.get('wl.tonight.pick', null), ticks: store.get('wl.tonight.ticks', null) } }, people };
   }
   const fingerprint = s => JSON.stringify({ ...s, updated: 0 });
 
@@ -110,6 +112,14 @@
     if (theirS && (!myS || (theirS.t || 0) > (myS.t || 0))) store.set('wl.gate.secret', theirS);
     const theirF = d.shared?.famgoal, myF = store.get('wl.famgoal', null);
     if (theirF && (!myF || (theirF.t || 0) > (myF.t || 0))) store.set('wl.famgoal', theirF);
+    // 🌙 Tonight's phrase: a grown-up's swap (newest time) wins for that day; ticks: the newest change for each name wins
+    if (d.shared?.tonight?.pick) { const mine = store.get('wl.tonight.pick', {}) || {}; let ch = false;
+      for (const [day, p] of Object.entries(d.shared.tonight.pick)) if (p && (!mine[day] || (p.t || 0) > (mine[day].t || 0))) { mine[day] = p; ch = true; }
+      if (ch) store.set('wl.tonight.pick', mine); }
+    if (d.shared?.tonight?.ticks) { const mine = store.get('wl.tonight.ticks', {}) || {}; let ch = false;
+      for (const [day, x] of Object.entries(d.shared.tonight.ticks)) { const m = mine[day] || (mine[day] = { jo: x.jo, by: {} });
+        for (const [n, v] of Object.entries(x.by || {})) if (!m.by[n] || (v.t || 0) > (m.by[n].t || 0)) { m.by[n] = v; ch = true; } }
+      if (ch) store.set('wl.tonight.ticks', mine); }
     // 🗑️ recently deleted: the newest delete or bring-back of each name wins
     if (d.shared?.trash) { const mine = store.get('wl.trash', {}) || {}, last = e => Math.max(e?.t || 0, e?.restored || 0); let ch = false;
       for (const [n, e] of Object.entries(d.shared.trash)) if (last(e) > last(mine[n])) { mine[n] = e; ch = true; }
@@ -121,6 +131,8 @@
       if (p.learner) WL.addPerson(n);
       if (p.cards) store.set('wl.cards.state.' + n, WL.combineValue('wl.cards.state.x', store.get('wl.cards.state.' + n, null), p.cards));
       if (p.avatar) { const v = store.get('wl.avatars', {}) || {}; if (!v[n] || (p.avatar.t || 0) > (v[n].t || 0)) { v[n] = p.avatar; store.set('wl.avatars', v); } }
+      if (p.pace) { const g = store.get('wl.pace', {}) || {}; if (!g[n] || (p.pace.t || 0) > (g[n].t || 0)) { g[n] = p.pace; store.set('wl.pace', g); } }
+      if (p.known) store.set('wl.known.' + n, WL.combineValue('wl.known.x', store.get('wl.known.' + n, null), p.known));
       if (p.goal) { const g = store.get('wl.goals', {}) || {}; if (!g[n] || (p.goal.t || 0) > (g[n].t || 0)) { g[n] = p.goal; store.set('wl.goals', g); } }
       if (p.mycards) store.set('wl.mycards.' + n, WL.combineValue('wl.mycards.x', store.get('wl.mycards.' + n, null), p.mycards));
       if (p.phrases) store.set('wl.quiz.phr.stats.' + n, WL.combineValue('wl.quiz.phr.stats.x', store.get('wl.quiz.phr.stats.' + n, null), p.phrases));
@@ -188,7 +200,7 @@
           lastPushed = fp;
         }
         setStatus({ state: 'ok', at: Date.now(), devices: Object.keys(rem.devices).length + 1, error: '' });
-        await flushOutbox(); badge(); voices().then(() => autoBackup());
+        await flushOutbox(); await flushReports(); badge(); voices().then(() => autoBackup());
         document.dispatchEvent(new CustomEvent('wl:synced'));
       } catch (e) {
         setStatus({ state: 'error', error: e.message || 'Sync failed', errAt: Date.now() });
@@ -210,6 +222,7 @@
   WL.log = function (...a) { log0.apply(this, a); if (on()) { clearTimeout(soon); soon = setTimeout(syncNow, AFTER_PRACTICE); } };
   document.addEventListener('visibilitychange', () => { if (on() && navigator.onLine) syncNow(); });
   window.addEventListener('online', () => on() && syncNow());
+  window.addEventListener('online', () => on() && flushReports());
   if (on()) setTimeout(() => navigator.onLine && syncNow(), 1200);
   schedule();
 
@@ -269,7 +282,49 @@
     if (n) { WL.toast(`📬 ${n === 1 ? 'Your lesson sheet was' : n + ' lesson sheets were'} sent`); document.dispatchEvent(new CustomEvent('wl:sheets')); }
     return n;
   }
-  // badge on the Lessons tab: sheets waiting for this person to grade + this person's newly graded sheets
+  // ---------- 🐞 reports (shake to report): reports/<device>-<time>.json, queued like sheets ----------
+  const ROUT = 'wl.reports.outbox', RCACHE = 'wl.reports.cache';
+  function sendReport(r) {
+    const path = `reports/${device().id}-${r.at}.json`;
+    const q = store.get(ROUT, []) || []; q.push({ path, r });
+    if (!store.set(ROUT, q)) { r.shot = null; q[q.length - 1] = { path, r }; store.set(ROUT, q); }
+    flushReports();
+  }
+  async function flushReports() {
+    let q = store.get(ROUT, []) || []; if (!q.length || !on() || !navigator.onLine) return 0;
+    let n = 0;
+    for (const it of [...q]) { try { await writeJSON(it.path, it.r, `report: ${it.r.kind}`); n++; q = q.filter(x => x !== it); store.set(ROUT, q); } catch { break; } }
+    return n;
+  }
+  // every report in the repo (and ones still waiting to send), newest first: [{ path, sha, r }]
+  async function reports() {
+    const cache = store.get(RCACHE, {}) || {}, out = [];
+    if (on() && navigator.onLine) {
+      const files = (await listDir('reports')).filter(f => f.name.endsWith('.json'));
+      const keep = {};
+      for (const f of files) {
+        let c = cache[f.path];
+        if (!c || c.sha !== f.sha) { const d = await readJSON(f.path); if (!d || d.app !== 'family-language-report') continue; c = { sha: f.sha, r: d }; }
+        keep[f.path] = c; out.push({ path: f.path, sha: c.sha, r: c.r });
+      }
+      // screenshots stay out of the saved copy (they're fetched again when needed)
+      const slim = {}; for (const [k, v] of Object.entries(keep)) slim[k] = { sha: v.sha, r: { ...v.r, shot: v.r.shot ? 1 : null } };
+      if (!store.set(RCACHE, slim)) store.set(RCACHE, {});
+    } else for (const [path, c] of Object.entries(cache)) out.push({ path, sha: c.sha, r: c.r });
+    for (const it of store.get(ROUT, []) || []) if (!out.some(x => x.path === it.path)) out.push({ path: it.path, r: it.r, queued: true });
+    return out.sort((a, b) => (b.r.at || 0) - (a.r.at || 0));
+  }
+  async function reportDone(item, done = true) {
+    const d = await readJSON(item.path); if (!d) return false;
+    d.done = done ? { by: WL.me(), at: Date.now() } : null;
+    await writeJSON(item.path, d, done ? 'report done' : 'report reopened');
+    return true;
+  }
+  function setReportBadge(remoteNew) {
+    const local = (store.get('wl.reports.local', []) || []).filter(x => !x.done).length, n = (remoteNew || 0) + local;
+    if (store.get('wl.reports.badge', 0) !== n) { store.set('wl.reports.badge', n); document.dispatchEvent(new CustomEvent('wl:badge')); }
+  }
+  // badge on the Learn tab: sheets waiting for this person to grade + this person's newly graded sheets
   async function badge() {
     if (!on() || !navigator.onLine) return;
     try {
@@ -280,6 +335,7 @@
       const old = store.get('wl.sheets.badge', null);
       if (!old || old.grade !== grade || old.graded !== graded) { store.set('wl.sheets.badge', { grade, graded, t: Date.now() }); document.dispatchEvent(new CustomEvent('wl:badge')); }
     } catch {}
+    try { setReportBadge((await reports()).filter(x => !x.r.done).length); } catch {}
   }
 
   // ---------- remove an old device (e.g. a deleted Home Screen app) ----------
@@ -343,7 +399,7 @@
         vstate.left = pend.length; document.dispatchEvent(new CustomEvent('wl:voices'));
         while (pend.length) {
           const batch = {}, items = []; let size = 0;
-          for (const it of pend) { const s = (it.url || '').length + 80; if (items.length && size + s > VMAX) break; size += s; items.push(it); batch[it.key] = it.del ? { t: it.t, del: 1 } : { t: it.t, url: it.url }; }
+          for (const it of pend) { const s = (it.url || '').length + 80; if (items.length && size + s > VMAX) break; size += s; items.push(it); batch[it.key] = it.del ? { t: it.t, del: 1 } : { t: it.t, url: it.url, ...(it.by ? { by: it.by } : {}) }; }
           const n = (store.get(VSEQ, 0) || 0) + 1;
           await writeJSON(`voices/${me}-${String(n).padStart(4, '0')}.json`, { app: 'family-language-voices', v: 1, device: me, label: cfg()?.label || device().label, at: Date.now(), clips: batch }, `voices ${n} (${items.length})`);
           store.set(VSEQ, n); AUDIO.markUp(items);
@@ -390,5 +446,5 @@
       .sort((a, b) => b.date.localeCompare(a.date));
   }
 
-  window.SYNC = { cfg, setCfg, on, test, syncNow, backupNow, backups, status, devices, device, forget, listDir, readJSON, writeJSON, removeDevice, sendItem, queue, flushOutbox, badge, voices, voiceState };
+  window.SYNC = { cfg, setCfg, on, test, syncNow, backupNow, backups, status, devices, device, forget, listDir, readJSON, writeJSON, removeDevice, sendItem, queue, flushOutbox, badge, voices, voiceState, sendReport, flushReports, reports, reportDone, setReportBadge };
 })();

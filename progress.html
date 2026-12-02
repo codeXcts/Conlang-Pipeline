@@ -12,75 +12,42 @@
 <meta name="apple-mobile-web-app-title" content="Family Words">
 <title>Family progress</title>
 <link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="v2.css">
 <style>
-  .fam { text-align: center; padding: 16px 10px; }
-  .fam .big { font-size: 40px; font-weight: 900; }
-  .person { display: grid; grid-template-columns: 46px 1fr auto; gap: 4px 10px; align-items: center; }
-  .person .av { font-size: 34px; text-align: center; }
-  .person .nm { font-size: 18px; font-weight: 800; }
-  .person .fire { font-size: 22px; font-weight: 900; text-align: right; }
-  .person .fire small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
-  .week { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 6px; }
-  .week div { text-align: center; font-size: 12px; color: var(--muted); }
-  .howto { margin: 8px 0; } .howto summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
-  .week i { display: block; margin: 3px auto 0; width: 26px; height: 26px; border-radius: 8px; background: var(--line); }
-  .week i.l1 { background: #b7e4c7; } .week i.l2 { background: #52b788; } .week i.l3 { background: #2d6a4f; }
-  .week .now { font-weight: 800; color: var(--ink); }
-  .stats { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 13px; }
-  .stats span { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; }
-  .crown { font-size: 14px; }
-  .week i.fz { background: #a8dadc !important; }
   .recap { border: 2px solid #e0a400; }
   .recap table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
   .recap td, .recap th { padding: 5px 4px; border-bottom: 1px solid var(--line); text-align: left; }
   .recap th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .pcard { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; cursor: pointer; }
 </style>
 </head>
 <body>
-<header class="top"><div class="row"><h1 class="grow">👪 Family</h1></div></header>
 <main id="app"></main>
 <script src="core.js"></script>
 <script src="sync.js"></script>
 <script src="audio.js"></script>
 <script src="lessons.js"></script>
+<script src="stories.js"></script>
 <script src="sheets.js"></script>
+<script src="pictures.js"></script>
+<script src="family.js"></script>
 <script>
 (() => {
   const { $, esc, store } = WL;
-  const KINDS = { cards: '🃏 cards', quiz: '🔤 quiz', phrases: '✍️ phrases', listen: '👂 listening', read: '📖 stories', drills: '🔧 endings', kids: '🎈 games' };
-
-  function days(n) { const out = []; const t = new Date(); for (let i = n - 1; i >= 0; i--) { const d = new Date(t); d.setDate(t.getDate() - i); out.push(d); } return out; }
   const total = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
-  function longest(act) {
-    const ds = Object.keys(act).sort(); let best = 0, run = 0, prev = null;
-    for (const k of ds) {
-      const d = new Date(k + 'T12:00');
-      run = prev && (d - prev) / 864e5 < 1.5 ? run + 1 : 1; best = Math.max(best, run); prev = d;
-    }
-    return best;
-  }
-
+  function days(n) { const out = []; const t = new Date(); for (let i = n - 1; i >= 0; i--) { const d = new Date(t); d.setDate(t.getDate() - i); out.push(d); } return out; }
+  const kids = () => store.get('wl.kids.players', []) || [];
+  const kidOf = n => kids().find(k => k.name === n) || null;
+  const isKid = n => WL.isKid(n);
+  const GAME_NAMES = { find: '🔍 Find it!', name: '🖼️ What is it?', mem: '🃏 Memory', spell: '✏️ Spell it!', first: '🔠 First letter', pop: '🎈 Balloon pop', feed: '🍽️ Feed me!', paint: '🎨 Paint it!', yn: '🤔 Wi or nie?', sent: '🧩 Make a sentence' };
+  const thisWeekDays = () => FAM.weekDates().map(d => WL.day(d));
+  const missionsThisWeek = k => { const wk = thisWeekDays(); return Object.values(k?.missions || {}).filter(d => wk.includes(d)).length; };
+  const stickersOf = k => Object.keys(k?.album || {}).length;
   function everyone() {
-    const kids = store.get('wl.kids.players', []);
-    const list = WL.people().map(n => ({ name: n, av: WL.personAvatar(n), kind: 'learner' }));
-    for (const k of kids) {
-      const hit = list.find(x => x.name === k.name);
-      if (hit) { hit.stickers = k.stickers.length; }
-      else list.push({ name: k.name, av: k.avatar, kind: 'kid', stickers: k.stickers.length });
-    }
-    // anyone with activity but no profile any more is left out on purpose
-    return list.map(p => {
-      const act = WL.activity(p.name), st = WL.streak(p.name);
-      const cards = store.get('wl.cards.state.' + p.name, null)?.cards || {};
-      const learned = Object.values(cards).filter(c => c.ivl >= 21).length;
-      const phr = store.get('wl.quiz.phr.stats.' + p.name, null) || {};
-      const mastered = Object.values(phr).filter(s => s.streak >= 3).length;
-      const pile = WL.pile(p.name), nPile = Object.keys(pile.words).length + Object.keys(pile.phrases).length;
-      const week = days(7).map(d => total(act[WL.day(d)]));
-      return { ...p, act, st, learned, mastered, nPile, week, weekTotal: week.reduce((a, b) => a + b, 0), best: Math.max(longest(act), st.days), today: act[WL.day()] || {} };
-    });
+    const grown = WL.people().filter(n => n !== 'Me' && !WL.isGone(n));
+    const ks = kids().map(k => k.name).filter(n => !grown.includes(n) && !WL.isGone(n));
+    return [...grown, ...ks];
   }
-
   // ---------- weekly recap (Mon–Sun): this week on Sundays, last week the rest of the time ----------
   function recapWeek() {
     const t = new Date(), dow = (t.getDay() + 6) % 7;     // Mon = 0 … Sun = 6
@@ -115,56 +82,6 @@
     return dow === 0 || dow === 1 ? `<div id="recapTop">${body}</div>` : `<details><summary style="cursor:pointer; font-weight:700; margin:4px 0">📅 Last week's recap</summary>${body}</details>`;
   }
 
-  function render() {
-    const ppl = everyone().sort((a, b) => b.st.days - a.st.days || b.weekTotal - a.weekTotal);
-    // family streak: days in a row on which anyone practised
-    const allAct = {}; for (const p of ppl) for (const [d, v] of Object.entries(p.act)) if (total(v)) allAct[d] = 1;
-    let fam = 0; const t = new Date(); if (!allAct[WL.day(t)]) t.setDate(t.getDate() - 1);
-    while (allAct[WL.day(t)]) { fam++; t.setDate(t.getDate() - 1); }
-    const top = ppl.filter(p => p.weekTotal).sort((a, b) => b.weekTotal - a.weekTotal)[0];
-    const labels = days(7).map(d => ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][d.getDay()]);
-    const recap = recapHTML(ppl, fam), recapOnTop = recap.startsWith('<div id="recapTop">');
-    $('#app').innerHTML = `
-      <div class="card fam"><div class="big">🔥 ${fam}</div>
-        <div>day${fam === 1 ? '' : 's'} in a row someone in the family practised</div>
-        ${top ? `<div class="muted" style="margin-top:6px"><span class="crown">👑</span> Most practice this week: <b>${esc(top.name)}</b> (${top.weekTotal})</div>` : ''}</div>
-      <div class="card row" style="gap:12px">${WL.famRingHTML(64)}<div class="grow"><b>👪 Family goal this week</b>
-        <div><b>${WL.famCount()}</b> of ${WL.famGoal()} together${WL.famCount() >= WL.famGoal() ? ' · 🏆 done!' : ''}</div>
-        <div class="muted" style="font-size:13px">Everyone's practice adds up, kids included. Recordings don't count here.</div></div>
-        <button class="chip" id="famSet">Change</button></div>
-      ${recapOnTop ? recap : ''}
-      ${ppl.length ? ppl.map(p => `<div class="card person">
-        <div class="av">${p.kind === 'learner' ? `<button data-avatar="${esc(p.name)}" title="Change emoji" style="font-size:34px; border:0; background:none; padding:0">${p.av}</button>` : p.av}</div>
-        <div><div class="nm">${esc(p.name)}</div><div class="muted" style="font-size:13px">${p.st.today ? 'practised today ✓' : p.st.days ? 'not yet today' : 'no streak yet'} · best ${p.best} day${p.best === 1 ? '' : 's'}</div></div>
-        <div class="fire" style="display:flex; gap:8px; align-items:center">${WL.ringHTML(p.name, 46)}<div>🔥 ${p.st.days}<small>day streak${p.st.freezes ? ` · 🧊 ${p.st.freezes}` : ''}</small></div></div>
-        <div class="week">${p.week.map((n, i) => { const dk = WL.day(days(7)[i]), fz = p.st.frozen.includes(dk);
-          return `<div class="${i === 6 ? 'now' : ''}">${labels[i]}<i class="${fz ? 'fz' : n >= 25 ? 'l3' : n >= 8 ? 'l2' : n ? 'l1' : ''}" title="${fz ? '🧊 freeze used' : n}"></i></div>`; }).join('')}</div>
-        <div class="stats">
-          ${Object.entries(KINDS).filter(([k]) => p.today[k]).map(([k, l]) => `<span>today ${l}: ${p.today[k]}</span>`).join('')}
-          ${p.learned ? `<span>🧠 ${p.learned} cards learned</span>` : ''}
-          ${p.mastered ? `<span>✅ ${p.mastered} phrases mastered</span>` : ''}
-          ${p.stickers ? `<span>🌟 ${p.stickers} stickers</span>` : ''}
-          ${p.nPile ? `<span>📌 ${p.nPile} to practise</span>` : ''}
-        </div></div>`).join('') : '<div class="empty-state">No one yet. Add people in Cards or Quiz, and kids in 🎈 Kids.</div>'}
-      ${recapOnTop ? '' : recap}
-      <details class="howto"><summary>ⓘ How this works</summary><p class="muted">Squares show how much each person practised each day (darker = more; light blue = 🧊 freeze used). Every card, quiz answer, phrase and kids' game answer counts; reading doesn't.
-      🎯 Inner ring = today's goal, outer ring = this week's (tap to see or change; kids' goals are fixed). Every 7 days practised earns a 🧊 freeze (up to 2) that saves the streak on a missed day.
-      ${window.SYNC && SYNC.on() ? 'Includes every synced device.' : `Progress lives on each phone, so this shows who practised on <b>this</b> phone. Turn on <b>Family sync</b> in ⚙️ Settings to bring other devices in.`}</p></details>
-      <div id="scores"></div>
-      <div class="card row" id="syncLine" style="font-size:14px"></div>`;
-    drawSyncLine(); drawScores();
-    $('#famSet').onclick = async () => {
-      if (!await WL.grownUp('Family goal')) return;
-      const d = document.createElement('dialog'), cur = WL.famGoal(), opts = [100, 150, 200, 300, 400, 600];
-      d.innerHTML = `<h3 style="margin-top:0">👪 Family goal for each week</h3><p class="muted">How many answers the whole family aims for together, Monday to Sunday. Now: ${WL.famCount()}.</p>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px">${opts.map(n => `<button data-n="${n}" class="${n === cur ? 'primary' : ''}">${n}</button>`).join('')}</div>
-        <div class="row" style="justify-content:flex-end; margin-top:12px"><button data-x>Close</button></div>`;
-      document.body.appendChild(d); d.showModal();
-      d.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { WL.setFamGoal(+b.dataset.n); WL.toast(`Family goal: ${b.dataset.n} a week`); d.close(); d.remove(); render(); });
-      d.querySelector('[data-x]').onclick = () => { d.close(); d.remove(); };
-    };
-    $('#copyRecap').onclick = () => navigator.clipboard?.writeText(recapText).then(() => WL.toast('Copied. Paste it in the family chat.'), () => WL.download('family-week.txt', recapText, 'text/plain'));
-  }
   // ---------- 📈 lesson sheet scores, week by week ----------
   let scoreRows = null;   // [{ person, week, lesson, title, ok, n, graded, tries: [ok/n…] }]
   async function loadScores() {
@@ -184,23 +101,9 @@
       const L = SHEETS.lesson(w, l); if (!L || !s.done) continue;
       const sc = SHEETS.score(s, L.ls); rows.push({ person: p, week: w, lesson: l, title: L.ls.title, n: sc.n, ok: sc.ok, graded: !!s.review, tries: (s.history || []).map(h => h.ok) });
     }
-    scoreRows = rows; drawScores();
+    scoreRows = rows; if (!document.querySelector("#phraseSheet.open")) render();
   }
-  function drawScores() {
-    const el = $('#scores'); if (!el) return;
-    if (!scoreRows) { el.innerHTML = ''; return; }
-    if (!scoreRows.length) { el.innerHTML = ''; return; }
-    const byP = {}; for (const r of scoreRows) (byP[r.person] ||= []).push(r);
-    el.innerHTML = `<h3 style="margin:16px 0 6px">📈 Lesson sheet scores</h3>` + Object.entries(byP).map(([p, rs]) => {
-      rs.sort((a, b) => a.week - b.week || a.lesson - b.lesson);
-      return `<div class="card"><b>${WL.personAvatar(p)} ${esc(p)}</b>${rs.map(r => { const pct = r.n ? Math.round(r.ok / r.n * 100) : 0;
-        return `<div style="display:grid; grid-template-columns:62px 1fr 64px; gap:8px; align-items:center; padding:6px 0; border-top:1px solid var(--line); font-size:14px">
-          <span class="muted">W${r.week} · L${r.lesson}</span>
-          <div><div style="height:10px; background:var(--line); border-radius:5px; overflow:hidden"><i style="display:block; height:100%; width:${r.graded ? pct : 0}%; background:${pct >= 80 ? 'var(--good)' : pct >= 50 ? '#e0a400' : 'var(--bad)'}"></i></div>
-            ${r.tries.length > 1 ? `<div class="muted" style="font-size:12px">tries: ${r.tries.join(' → ')} of ${r.n}</div>` : ''}</div>
-          <span style="text-align:right">${r.graded ? `<b>${r.ok}</b>/${r.n}` : '<span class="muted">waiting</span>'}</span></div>`; }).join('')}</div>`; }).join('');
-  }
-  loadScores();
+  function latestScore(p) { const rs = (scoreRows || []).filter(r => r.person === p && r.graded).sort((a, b) => b.week - a.week || b.lesson - a.lesson); return rs[0] ? `${rs[0].ok}/${rs[0].n}` : ''; }
   const ago = t => { if (!t) return 'never'; const s = (Date.now() - new Date(t)) / 1000;
     return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago'; };
   function drawSyncLine() {
@@ -209,11 +112,89 @@
     el.innerHTML = `<span class="grow">${!on ? '🔄 Family sync is off on this device.' : st.state === 'error' ? `⚠️ Not syncing: ${esc(st.error)}` : `🔄 Synced ${ago(st.at)} · ${st.devices || 1} device${(st.devices || 1) === 1 ? '' : 's'}`}</span>
       <a href="settings.html#sync"><button class="chip">⚙️ Sync &amp; backup</button></a>`;
   }
+
+  // ---------- 👪 the Family tab ----------
+  function render() {
+    if (location.hash.startsWith('#p=')) return person(decodeURIComponent(location.hash.slice(3)));
+    WL.pageDetail = '';
+    const ph = WL.tonightPhrase(), ppl = everyone();
+    const allAct = {}; for (const n of ppl) for (const [d, v] of Object.entries(WL.activity(n))) if (total(v)) allAct[d] = 1;
+    let fam = 0; const t = new Date(); if (!allAct[WL.day(t)]) t.setDate(t.getDate() - 1);
+    while (allAct[WL.day(t)]) { fam++; t.setDate(t.getDate() - 1); }
+    const recap = recapHTML(ppl.map(n => ({ name: n, av: WL.personAvatar(n), act: WL.activity(n), st: WL.streak(n) })), fam);
+    $('#app').innerHTML = `
+      <div class="hdr"><h1>👪 Family</h1><a class="srch" href="index.html" aria-label="Lookup">🔎</a></div>
+      <div class="card row" style="gap:12px">${WL.famRingHTML(64)}<div class="grow"><div class="kick">Family goal this week ${WL.info("Everyone's practice this week adds up, kids included: every card, quiz answer, sheet answer and kids' game answer. Recordings and reading don't count here. 🔥 " + fam + ' day' + (fam === 1 ? '' : 's') + ' in a row someone in the family practised.')}</div>
+        <b style="font-size:18px">${WL.famCount()} of ${WL.famGoal()}</b> <span class="muted">together${WL.famCount() >= WL.famGoal() ? ' · 🏆 done!' : ''}</span></div><button class="chip" id="famSet">Change</button></div>
+      <div class="card"><div class="kick">🏁 Family race · this week</div>${FAM.raceHTML()}</div>
+      ${ph ? `<div class="card" id="tph" style="cursor:pointer"><div class="kick">Tonight's phrase</div>
+        <div style="margin-top:2px"><b style="font-size:18px">${esc(ph.jo)}</b> ${WL.ipaHTML(ph.jo)} <span class="muted">· ${esc(ph.en)}</span></div>${FAM.weekGridHTML()}</div>` : ''}
+      <h2>Each of us</h2>
+      ${ppl.map(n => { const st = WL.streak(n), k = kidOf(n), kid = isKid(n);
+        const sub = kid ? `🔥 ${st.days} day${st.days === 1 ? '' : 's'} · 🌟 ${stickersOf(k)} stickers · 🏅 ${Object.keys(k?.badges || {}).length} badge${Object.keys(k?.badges || {}).length === 1 ? '' : 's'}`
+          : `🔥 ${st.days} day${st.days === 1 ? '' : 's'} · 📚 ${WL.knownList(n).length} words${latestScore(n) ? ' · 📝 ' + latestScore(n) : ''}`;
+        return `<div class="card pcard" data-p="${esc(n)}">${WL.ringHTML(n, 52)}<div class="grow"><b style="font-size:17px">${WL.personAvatar(n)} ${esc(n)}</b><div class="muted">${sub}</div></div><span>›</span></div>`; }).join('') || '<div class="empty-state">No one yet. Add people in ⚙️ Settings, and kids in 🎈 Kids.</div>'}
+      <div style="margin-top:14px">${recap.replace('<div id="recapTop">', '<div>')}</div>
+      <div class="card row" id="syncLine" style="font-size:14px; margin-top:8px"></div>`;
+    drawSyncLine();
+    $('#app').querySelectorAll('[data-p]').forEach(c => c.onclick = e => { if (e.target.closest('.ring')) return; location.hash = 'p=' + encodeURIComponent(c.dataset.p); });
+    if ($('#tph')) $('#tph').onclick = () => FAM.phraseSheet({ onClose: render });
+    $('#famSet').onclick = async () => {
+      if (!await WL.grownUp('Family goal')) return;
+      const d = document.createElement('dialog'), cur = WL.famGoal(), opts = [100, 150, 200, 300, 400, 600];
+      d.innerHTML = `<h3 style="margin-top:0">👪 Family goal for each week</h3><p class="muted">How many answers the whole family aims for together, Monday to Sunday. Now: ${WL.famCount()}.</p>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px">${opts.map(n => `<button data-n="${n}" class="${n === cur ? 'primary' : ''}">${n}</button>`).join('')}</div>
+        <div class="row" style="justify-content:flex-end; margin-top:12px"><button data-x>Close</button></div>`;
+      document.body.appendChild(d); d.showModal();
+      d.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { WL.setFamGoal(+b.dataset.n); WL.toast(`Family goal: ${b.dataset.n} a week`); d.close(); d.remove(); render(); });
+      d.querySelector('[data-x]').onclick = () => { d.close(); d.remove(); };
+    };
+    if ($('#copyRecap')) $('#copyRecap').onclick = () => navigator.clipboard?.writeText(recapText).then(() => WL.toast('Copied. Paste it in the family chat.'), () => WL.download('family-week.txt', recapText, 'text/plain'));
+  }
+
+  // ---------- one person: rings, this week, tiles, words, sheets or games ----------
+  let showAllWords = false, showAllSheets = false;
+  async function person(n) {
+    WL.pageDetail = n;
+    const kid = isKid(n), k = kidOf(n), st = WL.streak(n), g = WL.goal(n), wg = WL.weekGoal(n), td = WL.todayCount(n, true), wk = WL.weekCount(n, true);
+    const act = WL.activity(n, true), wd = FAM.weekDates(), vals = wd.map(d => total(act[WL.day(d)])), mx = Math.max(1, ...vals), today = WL.day();
+    const bars = `<div class="wkbars">${wd.map((d, i) => { const key = WL.day(d), fut = key > today;
+      return `<div class="${key === today ? 'now' : ''}"><i class="${key === today ? 'today' : ''}" style="height:${fut ? 0 : Math.max(3, Math.round(vals[i] / mx * 64))}px"></i>${'MTWTFSS'[i]}</div>`; }).join('')}</div>`;
+    const kl = WL.knownList(n);
+    const tiles = kid ? [['🌟 ' + stickersOf(k), 'of 75 stickers'], ['🏅 ' + Object.keys(k?.badges || {}).length, 'of 15 badges'], ['📚 ' + kl.length, 'words known'], ['🎯 ' + missionsThisWeek(k), 'missions this week']]
+      : [['🔥 ' + st.days, 'days in a row'], ['📚 ' + kl.length, 'words known'], ['📖 ' + Object.keys(WL.readLog(n).stories || {}).length, 'stories finished'], ['💬 ' + WL.saidCount(n), 'phrases said at home']];
+    let words = '';
+    if (kid) {
+      const ws = Object.entries(WL.wordStats(n)).filter(([, s]) => s.r + s.w).sort((a, b) => (b[1].last || 0) - (a[1].last || 0));
+      const ids = new Set(kl.map(x => x.e.id)), rows = [];
+      for (const [id, s] of ws.slice(0, showAllWords ? 60 : 4)) { const e = WL.words().find(w => w.id === id); if (!e) continue; const p = window.PICS ? await PICS.picFor(e) : null;
+        rows.push(`<div class="wrow"><span style="font-size:24px; width:30px">${p ? PICS.picHTML(p) : ''}</span><b>${esc(e.word)}</b>${e.ipa ? `<span class="ipa">/${esc(e.ipa)}/</span>` : ''}<span class="muted grow">${esc(WL.shortMeaning(e.meaning))}</span>${ids.has(id) ? '<span class="pill good">known</span>' : `<span class="pill">${s.r} right</span>`}</div>`); }
+      words = `<div class="card"><div class="kick">Learning now</div>${rows.join('') || '<p class="muted">No games played yet.</p>'}${ws.length > 4 ? `<button class="morebtn" id="allW">${showAllWords ? 'Fewer' : `All ${ws.length} ›`}</button>` : ''}</div>
+        <div class="card"><div class="kick">Favourite games</div><div class="row" style="gap:8px; margin-top:6px">${Object.entries(k?.stats?.games || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([gm, c]) => `<span class="pill">${esc(GAME_NAMES[gm] || gm)} · ${c}</span>`).join('') || '<span class="muted">None yet</span>'}</div></div>`;
+    } else {
+      words = `<div class="card"><div class="kick">Newest words ${WL.info('Lesson words and phrases up to this week (newest week first), then words from stories finished and cards rated Easy.')}</div>
+        ${kl.slice(0, showAllWords ? kl.length : 3).map(x => `<div class="wrow"><b>${esc(x.e.word)}</b>${x.e.ipa ? `<span class="ipa">/${esc(x.e.ipa)}/</span>` : ''}<span class="muted grow">${esc(WL.shortMeaning(x.e.meaning))}</span></div>`).join('') || '<p class="muted">None yet.</p>'}
+        ${kl.length > 3 ? `<button class="morebtn" id="allW">${showAllWords ? 'Fewer' : `All ${kl.length} ›`}</button>` : ''}</div>`;
+      const rs = (scoreRows || []).filter(r => r.person === n).sort((a, b) => b.week - a.week || b.lesson - a.lesson);
+      words += `<div class="card"><div class="kick">📝 Lesson sheets</div>
+        ${rs.slice(0, showAllSheets ? rs.length : 3).map(r => `<div class="wrow"><span class="grow">Week ${r.week} · Lesson ${r.lesson}${r.tries.length > 1 ? ` <span class="muted" style="font-size:12px">tries ${r.tries.join(' → ')}</span>` : ''}</span><b>${r.graded ? `${r.ok}/${r.n}` : '<span class="muted">waiting</span>'}</b></div>`).join('') || `<p class="muted">${scoreRows ? 'No sheets yet.' : 'Loading…'}</p>`}
+        ${rs.length > 3 ? `<button class="morebtn" id="allS">${showAllSheets ? 'Fewer' : 'All sheets ›'}</button>` : ''}</div>`;
+    }
+    $('#app').innerHTML = `
+      <div class="hdr"><a class="back" href="progress.html" aria-label="Back">←</a><h1>${WL.personAvatar(n)} ${esc(n)}</h1></div>
+      <div class="card row" style="gap:14px">${WL.ringHTML(n, 72)}<div class="grow"><b style="font-size:18px">${td} of ${g} today</b><div class="muted">${wk} of ${wg} this week</div></div></div>
+      <div class="card"><div class="kick">This week</div>${bars}</div>
+      <div class="ptiles">${tiles.map(([a, b]) => `<div><b>${a}</b><span class="muted">${b}</span></div>`).join('')}</div>
+      ${words}
+      ${kid ? '' : `<div class="row" style="justify-content:center"><button class="chip" data-avatar="${esc(n)}">Change ${esc(n)}'s emoji</button></div>`}`;
+    if ($('#allW')) $('#allW').onclick = () => { showAllWords = !showAllWords; person(n); };
+    if ($('#allS')) $('#allS').onclick = () => { showAllSheets = !showAllSheets; person(n); };
+  }
   document.addEventListener('wl:sync', drawSyncLine);
-  document.addEventListener('wl:synced', () => render());
-  document.addEventListener('wl:goal', () => render());
-  document.addEventListener('wl:avatar', () => render());
+  for (const ev of ['wl:synced', 'wl:goal', 'wl:avatar', 'wl:tonight']) document.addEventListener(ev, () => { if (!document.querySelector('#phraseSheet.open')) render(); });
+  window.addEventListener('hashchange', () => { showAllWords = showAllSheets = false; render(); window.scrollTo(0, 0); });
   render();
+  loadScores();
 })();
 </script>
 </body>

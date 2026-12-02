@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Words">
+<title>My pile</title>
+<link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="v2.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="audio.js"></script>
+<script src="lessons.js"></script>
+<script src="phrases.js"></script>
+<script>
+(() => {
+  const { $, esc } = WL;
+  // 📌 My pile: words and phrases you missed. They come first in your next Cards / Phrases.
+  function render() {
+    const me = WL.me(), pile = WL.pile(me);
+    const byId = new Map([...WL.defined(), ...WL.myCards(me)].map(w => [w.id, w]));
+    const ws = Object.entries(pile.words).sort((a, b) => b[1] - a[1]).map(([id]) => byId.get(id)).filter(Boolean);
+    const allP = [...(window.LESSONS ? LESSONS.allPhrases() : []), ...(window.PHRASES ? PHRASES.load() : [])];
+    const ps = Object.entries(pile.phrases).sort((a, b) => b[1] - a[1]).map(([k]) => allP.find(p => p.phrase === k) || { phrase: k, meaning: '' });
+    $('#app').innerHTML = `
+      <div class="hdr"><a class="back" href="learn.html">←</a><h1>📌 ${esc(me)}'s pile</h1>${WL.info('Words and phrases you missed in Cards, the quiz, fill the gap or a graded lesson sheet. They come first next time, and leave the pile once you get them right (Good or Easy).')}</div>
+      <div class="row" style="margin-bottom:10px"><a href="flashcards.html#pile" class="grow"><button class="primary" style="width:100%" ${ws.length ? '' : 'disabled'}>🃏 Practise the words (${ws.length})</button></a>
+        <a href="quiz.html#pile" class="grow"><button style="width:100%" ${ps.length ? '' : 'disabled'}>✍️ The phrases (${ps.length})</button></a></div>
+      <div class="card"><div class="kick">Words</div>
+        ${ws.map(w => `<div class="wrow"><b>${esc(w.word)}</b>${w.mine ? '' : WL.ipaHTML(w.word)}<span class="muted grow">${esc(WL.shortMeaning(w.meaning))}</span>${window.AUDIO && !w.mine ? AUDIO.html('w:' + w.id) : ''}<button class="chip" data-dw="${esc(w.id)}" aria-label="Take off the pile">✕</button></div>`).join('') || '<p class="muted">Nothing here. Nice!</p>'}</div>
+      <div class="card"><div class="kick">Phrases</div>
+        ${ps.map(p => `<div class="wrow" style="flex-wrap:wrap"><b>${esc(p.phrase)}</b><span class="muted grow">${esc(p.meaning)}</span><button class="chip" data-dp="${esc(p.phrase)}" aria-label="Take off the pile">✕</button></div>`).join('') || '<p class="muted">Nothing here.</p>'}</div>`;
+    $('#app').querySelectorAll('[data-dw]').forEach(b => b.onclick = () => { WL.pileRemove(me, 'words', b.dataset.dw); render(); });
+    $('#app').querySelectorAll('[data-dp]').forEach(b => b.onclick = () => { WL.pileRemove(me, 'phrases', b.dataset.dp); render(); });
+  }
+  for (const ev of ['wl:words', 'wl:synced', 'wl:me']) document.addEventListener(ev, render);
+  render();
+})();
+</script>
+</body>
+</html>

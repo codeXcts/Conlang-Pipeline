@@ -50,7 +50,7 @@
 </style>
 </head>
 <body>
-<header class="top"><div class="row"><h1 class="grow">📘 Lessons</h1><select id="wk"></select></div></header>
+<header class="top"><div class="row"><a href="learn.html" class="glink" style="text-decoration:none; font-size:20px; padding:8px 6px" aria-label="Back to Learn">←</a><h1 class="grow">📘 Lessons</h1><select id="wk"></select></div></header>
 <main id="app"></main>
 <script src="core.js"></script>
 <script src="sync.js"></script>
@@ -134,9 +134,9 @@
           ${sheetBtn(w, ls)}
           ${ls.words.length ? `<h3 class="sub">Words</h3><div class="wgrid">${ls.words.map(sp => { const e = WL.find(sp)[0]; const s = e ? status(me, e.id) : 'n';
             return `<div class="w ${s === 'm' ? 'm' : s === 'l' ? 'l' : ''}" data-w="${esc(sp)}"><b>${esc(e ? e.word : sp)} ${e && window.AUDIO ? AUDIO.html('w:' + e.id, recMode) : ''}</b><span>${esc(e ? WL.shortMeaning(e.meaning) : 'not in the word list')}</span></div>`; }).join('')}</div>` : ''}
-          ${ls.phrases.length ? `<h3 class="sub">Read these</h3>${ls.phrases.map(p => `<div class="ph"><div class="jo">${WL.tappable(p.jo)} ${window.AUDIO ? AUDIO.html(AUDIO.phraseKey(p.jo), recMode) : ''}</div><div class="en">${esc(p.en)}</div></div>`).join('')}` : ''}
+          ${ls.phrases.length ? `<h3 class="sub">Read these</h3>${ls.phrases.map(p => `<div class="ph"><div class="jo">${WL.tappable(p.jo)} ${window.AUDIO ? AUDIO.html(AUDIO.phraseKey(p.jo), recMode) : ''}</div><div class="en">${WL.ipaHTML(p.jo)} ${esc(p.en)}</div></div>`).join('')}` : ''}
         </div></details>`).join('')}
-      ${w.kids.length ? `<h3 class="sub">With the kids this week</h3><div class="kidsbox">${w.kids.map(p => `<div class="ph"><div class="jo">${WL.tappable(p.jo)} ${window.AUDIO ? AUDIO.html(AUDIO.phraseKey(p.jo), recMode) : ''}</div><div class="en">${esc(p.en)}</div></div>`).join('')}</div>` : ''}
+      ${w.kids.length ? `<h3 class="sub">With the kids this week</h3><div class="kidsbox">${w.kids.map(p => `<div class="ph"><div class="jo">${WL.tappable(p.jo)} ${window.AUDIO ? AUDIO.html(AUDIO.phraseKey(p.jo), recMode) : ''}</div><div class="en">${WL.ipaHTML(p.jo)} ${esc(p.en)}</div></div>`).join('')}</div>` : ''}
       <a href="grading.html" class="inboxln" id="inbox">📝 Grading: sent sheets${inboxN ? ` <b class="bad">(${inboxN} to grade)</b>` : ''}</a>
       <p class="muted">Green border = mastered, yellow = learning. Tap any word for its meaning. ${recMode ? 'Tap 🎙 to record a word or phrase; recordings play everywhere in the app and in 👂 Listen.' : ''}</p>`;
     // open the lesson for today's weekday on the current week

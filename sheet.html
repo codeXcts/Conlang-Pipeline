@@ -34,7 +34,7 @@
     let m;
     if ((m = h.match(/^w(\d+)-l(\d+)$/))) return sheet(+m[1], +m[2]);
     if (h === 'review' || h.startsWith('review/')) { location.replace('grading.html' + (h.length > 6 ? '#' + h.slice(7) : '')); return; }
-    $('#app').innerHTML = '<div class="empty-state">Open a lesson sheet from 📘 Lessons.</div>';
+    $('#app').innerHTML = '<div class="empty-state">Open a lesson sheet from 📘 Learn.</div>';
   }
 
   // ================= the learner's sheet =================

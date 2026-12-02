@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Words">
+<title>Story word list</title>
+<link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="v2.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="lessons.js"></script>
+<script src="stories.js"></script>
+<script>
+(() => {
+  const { $, esc, store, toast } = WL;
+  const UNLOCK = 'wl.grownup.unlocked';   // shared with Settings and Insights: stays unlocked while the app is open
+  async function gate(name, render) {
+    if (sessionStorage.getItem(UNLOCK) || WL.gateOpen()) return render();
+    $('#app').innerHTML = `<div class="empty-state"><p style="font-size:44px">🔒</p><p>${name} is for grown-ups.</p><p><button class="primary" id="unlock">Unlock</button></p></div>`;
+    $('#unlock').onclick = async () => { if (await WL.grownUp(name)) { sessionStorage.setItem(UNLOCK, '1'); render(); } };
+    $('#unlock').click();
+  }
+  // 📜 Story word list (F10): the words a story for the family may use, ready to paste into the Story chat
+  const CFG = 'wl.storywords';
+  let cfg = { who: 'all', size: 100, nw: 3, ...(store.get(CFG, {}) || {}) };
+  const grown = () => WL.people().filter(p => p !== 'Me' && !WL.isGone(p));
+  const kids = () => (store.get('wl.kids.players', []) || []).map(k => k.name).filter(n => WL.isKid(n));
+  function wordSet() {
+    if (cfg.who === 'kids') { const m = new Map(); for (const k of kids()) for (const x of WL.knownList(k)) m.set(x.e.id, x.e); return [...m.values()]; }
+    if (cfg.who !== 'all') return WL.knownList(cfg.who).map(x => x.e);
+    const ppl = grown(); if (!ppl.length) return [];
+    const sets = ppl.map(p => WL.known(p));
+    return WL.knownList(ppl[0]).map(x => x.e).filter(e => sets.every(s => s.has(e.id)));
+  }
+  const GROUPS = [['nouns', e => /^noun/i.test(e.pos)], ['verbs', e => /verb/i.test(e.pos) && !/adverb/i.test(e.pos)], ['describers', e => /adjective/i.test(e.pos)], ['other words', () => true]];
+  function text(ws) {
+    const who = cfg.who === 'all' ? 'the whole family' : cfg.who === 'kids' ? 'the kids' : cfg.who;
+    const used = new Set(), lines = [];
+    for (const [g, test] of GROUPS) { const xs = ws.filter(e => !used.has(e.id) && test(e)); xs.forEach(e => used.add(e.id)); if (xs.length) lines.push(`${g}: ${xs.map(e => `${e.word} (${WL.shortMeaning(e.meaning)})`).join(', ')}`); }
+    const wk = window.LESSONS?.currentN();
+    return [`Please write a short story in the Family Language of about ${cfg.size} words, for ${who}.`,
+      `Use only these ${ws.length} words (any of their forms and endings from the lessons so far${wk ? `, up to Week ${wk}` : ''})${cfg.nw ? `, plus at most ${cfg.nw} new words` : ', and no new words'}.`,
+      'Give each line with its English, so it can go straight into the app.', '', ...lines].join('\n');
+  }
+  function render() {
+    const ws = wordSet(), t = text(ws), wk = window.LESSONS?.currentN();
+    $('#app').innerHTML = `
+      <div class="hdr"><a class="back" href="workshop.html" aria-label="Back">←</a><h1>📜 Story word list</h1></div>
+      <div class="card"><div class="kick">Write for ${WL.info('The app never writes stories. It lists the words a person (or everyone) knows, so the Story chat can write a story the family can read at about 95% known words. Copy it and paste it into the Story chat.')}</div>
+        <div class="row" style="margin-top:6px"><button class="chip" data-who="all" aria-pressed="${cfg.who === 'all'}">Everyone</button>${grown().map(p => `<button class="chip" data-who="${esc(p)}" aria-pressed="${cfg.who === p}">${esc(p)}</button>`).join('')}${kids().length ? `<button class="chip" data-who="kids" aria-pressed="${cfg.who === 'kids'}">🎈 Kids</button>` : ''}</div>
+        <div class="muted" style="margin-top:8px"><b style="color:var(--ink)">${ws.length} words</b> ${cfg.who === 'all' ? 'everyone knows' : cfg.who === 'kids' ? 'the kids know' : esc(cfg.who) + ' knows'}${wk ? ` · up to Week ${wk}` : ''}</div></div>
+      <div class="card"><div class="kick">Story size</div>
+        <div class="segw" style="margin-top:6px" id="size">${[50, 100, 150].map(n => `<button data-size="${n}" aria-pressed="${cfg.size === n}">~${n} words</button>`).join('')}</div>
+        <div class="muted" style="margin-top:10px">New words allowed</div><div class="segw" style="margin-top:4px" id="nw">${[0, 3, 5].map(n => `<button data-nw="${n}" aria-pressed="${cfg.nw === n}">${n}</button>`).join('')}</div></div>
+      <div class="card"><div class="kick">Preview</div>
+        <div style="font-family:ui-monospace,monospace; font-size:12px; color:var(--muted); margin-top:6px; white-space:pre-wrap; max-height:260px; overflow:auto">${esc(t)}</div></div>
+      <div class="row"><button class="primary grow" id="copy" ${ws.length ? '' : 'disabled'}>📋 Copy for the Story chat</button><button id="file" ${ws.length ? '' : 'disabled'}>⬇ File</button></div>`;
+    const set = (k, v) => { cfg[k] = v; store.set(CFG, cfg); render(); };
+    $('#app').querySelectorAll('[data-who]').forEach(b => b.onclick = () => set('who', b.dataset.who));
+    $('#app').querySelectorAll('[data-size]').forEach(b => b.onclick = () => set('size', +b.dataset.size));
+    $('#app').querySelectorAll('[data-nw]').forEach(b => b.onclick = () => set('nw', +b.dataset.nw));
+    $('#copy').onclick = () => navigator.clipboard?.writeText(t).then(() => toast('Copied. Paste it into the Story chat.'), () => WL.download(`story-words-${WL.day()}.txt`, t, 'text/plain'));
+    $('#file').onclick = () => WL.download(`story-words-${WL.day()}.txt`, t, 'text/plain');
+  }
+  for (const ev of ['wl:words', 'wl:synced', 'wl:lessons']) document.addEventListener(ev, () => (sessionStorage.getItem(UNLOCK) || WL.gateOpen()) && render());
+  gate('The story word list', render);
+})();
+</script>
+</body>
+</html>

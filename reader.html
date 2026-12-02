@@ -10,157 +10,179 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Family Words">
-<title>Reader</title>
+<title>Read &amp; Listen</title>
 <link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="v2.css">
 <style>
-  .line { padding: 10px 6px; border-bottom: 1px solid var(--line); border-radius: 8px; transition: background .2s; }
-  .line.playing { background: var(--accent-soft); }
-  .line.next { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
-  .jo { font-size: 20px; line-height: 1.6; }
-  .who { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .4px; }
-  .tw { cursor: pointer; border-radius: 4px; padding: 0 1px; }
-  .tw:hover, .tw.sel { background: var(--hl); }
-  .tw.unk { text-decoration: underline wavy var(--bad); text-underline-offset: 4px; }
-  .en { color: var(--muted); font-size: 15px; margin-top: 4px; }
-  .en.hide { display: none; }
-  .num { color: var(--muted); font-size: 12px; margin-right: 6px; }
-  .lacts { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
-  .peek { font-size: 12px; padding: 2px 8px; }
-  .sec { margin: 20px 0 4px; font-size: 16px; }
-  .lib .card { cursor: pointer; }
-  .bar2 { position: sticky; top: 92px; z-index: 4; background: var(--bg); padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .rd .line { padding: 8px 6px; border-radius: 8px; transition: background .2s; }
+  .rd .line.playing, .rd .line.next { background: var(--hl); }
+  .rd .jo { font-size: var(--rs, 19px); line-height: 1.6; }
+  .rd .en { font-size: 14px; color: var(--muted); margin: 2px 0 6px; }
+  .rd .spk { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .4px; }
+  .rd .sec { margin: 18px 0 4px; font-size: 16px; }
+  .tw { cursor: pointer; border-radius: 4px; }
+  .tw.sel { background: var(--hl); }
+  .tw.uk { text-decoration: underline dotted var(--accent) 2px; text-underline-offset: 4px; }
+  .lineacts { display: flex; gap: 6px; align-items: center; }
+  .scard { cursor: pointer; }
+  .wsheet .panel { padding-top: 16px; }
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="row">
-    <h1 class="grow" id="title">Reader</h1>
-    <button id="add" class="primary">Add text</button>
-  </div>
-</header>
 <main id="app"></main>
-
 <script src="core.js"></script>
 <script src="sync.js"></script>
 <script src="audio.js"></script>
+<script src="lessons.js"></script>
 <script src="stories.js"></script>
+<script src="pictures.js"></script>
+<script src="family.js"></script>
 <script>
 (() => {
   const { $, esc, store, toast } = WL;
-  const KEY = 'wl.reader.texts', HIDE = 'wl.reader.hidden';
-  // your own texts (older versions also stored the built-in story here: drop that copy)
-  let mine = (store.get(KEY, []) || []).filter(t => !t.builtin);
-  let hidden = store.get(HIDE, []);
-  let open = null, showAll = false, recMode = false, playing = null, lastLogged = null;
-  const saveMine = () => store.set(KEY, mine);
-  const builtins = () => window.STORIES ? STORIES.builtins().filter(b => !hidden.includes(b.id)) : [];
-  const all = () => [...builtins(), ...mine];
-  const lineKey = l => window.AUDIO ? AUDIO.phraseKey(l.jo) : '';
-  const recorded = t => window.AUDIO ? t.lines.filter(l => AUDIO.has(lineKey(l))).length : 0;
+  const KEY = 'wl.reader.texts', HIDE = 'wl.reader.hidden', SIZE = 'wl.reader.size', EN = 'wl.reader.en';
+  let who = WL.me(), kidsPick = false, playing = null, recMode = false, open = null;
+  const SIZES = [19, 23, 27];
+  const lineKey = FAM.lineKey;
 
-  function library() {
-    stopAll(); open = null; lastLogged = null; $('#title').textContent = 'Reader';
-    const list = all();
-    $('#app').innerHTML = `<div class="lib">${list.map((t, i) => `<div class="card" data-i="${i}">
-        <div class="row"><b class="grow">${esc(t.title)}</b>${t.builtin ? '<span class="pos">built in</span>' : ''}
-          <button class="chip" data-del="${i}" aria-label="Remove">×</button></div>
-        <div class="muted">${t.lines.length} lines${recorded(t) ? ` · 🔊 ${recorded(t)} recorded` : ''} · ${esc(t.lines[0]?.jo || '')}</div></div>`).join('')}</div>
-      ${list.length ? '' : '<div class="empty-state"><p>No texts yet. Tap <b>Add text</b>.</p></div>'}
-      ${hidden.length ? `<p><a href="#" id="unhide">Show the built-in stories again</a></p>` : ''}
-      <p class="muted">Tap a text to read it. Tap any word for its meaning and endings. Story files from <code>canon/stories/</code> load straight in with <b>Add text</b>.</p>`;
-    $('#app').querySelectorAll('[data-i]').forEach(c => c.onclick = e => { if (!e.target.closest('[data-del]')) read(+c.dataset.i); });
-    $('#app').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
-      const t = list[+b.dataset.del];
-      if (!confirm(`Remove “${t.title}”?`)) return;
-      if (t.builtin) { hidden.push(t.id); store.set(HIDE, hidden); } else { mine = mine.filter(x => x !== t); saveMine(); }
-      library();
-    });
-    if ($('#unhide')) $('#unhide').onclick = e => { e.preventDefault(); hidden = []; store.set(HIDE, hidden); library(); };
+  // ---------- 📖 the list: stories sorted easiest first, with how much of each you know ----------
+  function list() {
+    stopAll(); open = null; WL.pageDetail = '';
+    const set = WL.known(who), done = WL.readLog(who).stories || {};
+    const r = FAM.stories().map(s => ({ s, k: WL.storyKnown(s, who, set) })).sort((a, b) => b.k.pct - a.k.pct);
+    const grown = WL.people().filter(p => p !== 'Me' && !WL.isGone(p));
+    const hidden = store.get(HIDE, []) || [];
+    $('#app').innerHTML = `
+      <div class="hdr"><h1>📖 Read &amp; Listen</h1><a class="srch" href="index.html" aria-label="Lookup">🔎</a></div>
+      <div class="muted" style="margin-bottom:8px">Easiest first, for <b style="color:var(--ink)">${kidsPick ? '🎈 the kids' : esc(who)}</b>. ${WL.info('Each story shows how many of its words this person has met (lesson words up to this week, stories finished, cards rated Easy). A story is just right at 90% or more: you read it, not look it up. Underlined words in a story are new to you; tap one to see it and add it to your pile.')}</div>
+      <div class="row" style="margin-bottom:10px">${grown.map(p => `<button class="chip" data-who="${esc(p)}" aria-pressed="${!kidsPick && p === who}">${esc(p)}</button>`).join('')}
+        <button class="chip" data-kids aria-pressed="${kidsPick}">🎈 With the kids</button></div>
+      ${r.some(x => x.k.pct >= 90) ? '' : `<div class="card" style="opacity:.65"><div class="row"><div class="grow"><b style="font-size:17px">New stories from the Story chat</b><div class="muted">written with the words you know</div></div><span class="pill mute">Coming</span></div></div>`}
+      ${r.map(({ s, k }) => { const id = FAM.storyId(s), ok = k.pct >= 90, by = FAM.readBy(s), rec = FAM.recorded(s);
+        return `<div class="card scard" data-open="${esc(id)}"><div class="row"><div class="grow"><b style="font-size:17px">${esc(s.title)}</b>${done[id] ? ' <span class="good">✓</span>' : ''}
+            <div class="muted">${k.total} words${rec ? ` · 🎙 ${by ? esc(by) + ' read it' : rec + ' lines recorded'}` : ''}</div></div>${kidsPick ? '<span class="pill">🎈 Story time</span>' : ok ? '<span class="pill good">Just right</span>' : '<span class="pill">Hard</span>'}</div>
+          <div class="meter ${ok ? 'ok' : ''}"><i style="width:${k.pct}%"></i></div>
+          <div class="muted" style="margin-top:4px">${esc(kidsPick ? 'You' : who === WL.me() ? 'You' : who)} know${who === WL.me() || kidsPick ? '' : 's'} <b style="color:var(--ink)">${k.pct}%</b>${k.unknown.size ? ` · ${k.unknown.size} to learn` : ''}</div></div>`; }).join('') || '<div class="empty-state">No stories yet.</div>'}
+      <div class="row" style="justify-content:center; margin-top:6px"><button class="chip" id="add">📂 Add a story file</button>${hidden.length ? '<button class="chip" id="unhide">Show hidden stories</button>' : ''}</div>`;
+    $('#app').querySelectorAll('[data-who]').forEach(b => b.onclick = () => { who = b.dataset.who; kidsPick = false; list(); });
+    $('[data-kids]').onclick = () => { kidsPick = true; list(); };
+    $('#app').querySelectorAll('[data-open]').forEach(c => c.onclick = () => { if (kidsPick) location.href = 'games.html#story-' + encodeURIComponent(c.dataset.open); else location.hash = encodeURIComponent(c.dataset.open); });
+    $('#add').onclick = addStory;
+    if ($('#unhide')) $('#unhide').onclick = () => { store.set(HIDE, []); list(); };
   }
 
-  function read(i) {
-    stopAll(); open = i; const t = all()[i];
-    if (!t) return library();
-    $('#title').textContent = t.title;
-    // reading isn't counted toward streaks
-    const hasEn = t.lines.some(l => l.en), nRec = recorded(t);
+  // ---------- the reader ----------
+  function read(id) {
+    stopAll();
+    const s = FAM.stories().find(x => FAM.storyId(x) === id);
+    if (!s) { history.replaceState(null, '', location.pathname); return list(); }
+    open = s; WL.pageDetail = s.title;
+    const me = WL.me(), set = WL.known(me), k = WL.storyKnown(s, me, set), rec = FAM.recorded(s), by = FAM.readBy(s);
+    const size = SIZES[store.get(SIZE, 0) || 0] || 19, en = store.get(EN, true) !== false, done = (WL.readLog(me).stories || {})[id];
     let lastSec = null;
-    $('#app').innerHTML = `<div class="bar2"><div class="row">
-        <button id="back" class="chip">← All texts</button><span class="grow"></span>
-        ${nRec ? `<button id="playAll" class="primary chip">▶ Play all (${nRec})</button>` : ''}
-        <button id="recBtn" class="chip" aria-pressed="${recMode}">🎙 ${recMode ? 'Recording on' : 'Record'}</button></div>
-        ${hasEn ? `<label class="chk" style="margin-top:6px"><input type="checkbox" id="allEn" ${showAll ? 'checked' : ''}> Show all English</label>` : ''}</div>
-      ${recMode ? '<p class="muted">Tap 🎙 under a line, read it aloud, tap again to stop. ✕ deletes a recording.</p>' : ''}
-      ${WL.words().length ? '' : '<p class="bad">Import the word list (Lookup page) so words can be looked up.</p>'}
-      ${t.lines.map((l, n) => {
-        const sec = l.section && l.section !== lastSec ? `<h2 class="sec">${esc(l.section)}</h2>` : ''; lastSec = l.section;
-        return sec + `<div class="line" id="ln${n}">${l.who ? `<div class="who">${esc(l.who)}</div>` : ''}
-          <div class="jo"><span class="num">${n + 1}</span>${WL.tappable(l.jo)}</div>
-          ${l.en ? `<div class="en ${showAll ? '' : 'hide'}" id="en${n}">${esc(l.en)}</div>` : ''}
-          <div class="lacts">${window.AUDIO ? AUDIO.html(lineKey(l), recMode) : ''}
-            ${l.en && !showAll ? `<button class="peek chip" data-n="${n}">English</button>` : ''}</div></div>`;
-      }).join('')}`;
-    if (WL.words().length) $('#app').querySelectorAll('.tw').forEach(s => { if (!WL.analyze(s.dataset.w).best && !/^\p{Lu}/u.test(s.dataset.w)) s.classList.add('unk'); });
-    $('#back').onclick = library;
-    $('#recBtn').onclick = () => { recMode = !recMode; read(i); };
-    if ($('#allEn')) $('#allEn').onchange = e => { showAll = e.target.checked; read(i); };
-    if ($('#playAll')) $('#playAll').onclick = () => playing ? stopAll() : playAll(t);
-    $('#app').querySelectorAll('.peek').forEach(b => b.onclick = () => { $('#en' + b.dataset.n).classList.toggle('hide'); });
+    const words = text => { let out = '', last = 0;
+      for (const m of text.matchAll(WL.tokenRe)) { const r = WL.rootOf(m[0]), unk = r ? !set.has(r.id) : !/^\p{Lu}/u.test(m[0]);
+        out += esc(text.slice(last, m.index)) + `<span class="tw ${unk ? 'uk' : ''}" data-w="${esc(m[0])}">${esc(m[0])}</span>`; last = m.index + m[0].length; }
+      return out + esc(text.slice(last)); };
+    $('#app').innerHTML = `
+      <div class="hdr" style="margin-bottom:4px"><a class="back" href="reader.html" aria-label="Back">←</a><h1>${esc(s.title)}</h1><a class="srch" href="index.html" aria-label="Lookup">🔎</a></div>
+      <div class="row" style="margin-bottom:8px"><span class="pill ${k.pct >= 90 ? 'good' : ''}">You know ${k.pct}%</span><span class="grow"></span>
+        ${rec ? `<button id="playAll">▶ ${esc(by || 'Play')}</button>` : ''}<button id="size" aria-label="Text size">Aa</button><button id="en" aria-pressed="${en}" aria-label="Show English">EN</button>
+        <a href="games.html#story-${encodeURIComponent(id)}"><button aria-label="Story time with the kids">🎈</button></a></div>
+      <div class="rd" style="--rs:${size}px">
+      ${s.lines.map((l, n) => { const sec = l.section && l.section !== lastSec ? `<h2 class="sec">${esc(l.section)}</h2>` : ''; lastSec = l.section;
+        return sec + `<div class="line" id="ln${n}">${l.who ? `<div class="spk">${esc(l.who)}</div>` : ''}<div class="jo">${words(l.jo)}</div>
+          ${en && l.en ? `<div class="en">${esc(l.en)}</div>` : ''}
+          ${window.AUDIO && (recMode || AUDIO.has(lineKey(l))) ? `<div class="lineacts">${AUDIO.html(lineKey(l), recMode)}</div>` : ''}</div>`; }).join('')}
+      </div>
+      <div class="card" style="margin-top:14px; text-align:center">
+        ${done ? `<div class="good" style="font-weight:700">✓ You finished this story</div>` : `<button class="primary" id="readIt" style="width:100%; padding:14px; font-size:17px">✅ I read it</button>
+          <div class="muted" style="font-size:13px; margin-top:4px">Its words join your 📚 known words.</div>`}
+      </div>
+      <div class="row" style="justify-content:center"><button class="chip" id="rec" aria-pressed="${recMode}">🎙 ${recMode ? 'Recording on' : 'Record lines'}</button><button class="chip" id="hide">Remove this story</button></div>`;
+    $('#size').onclick = () => { store.set(SIZE, ((store.get(SIZE, 0) || 0) + 1) % SIZES.length); read(id); };
+    $('#en').onclick = () => { store.set(EN, !en); read(id); };
+    $('#rec').onclick = () => { recMode = !recMode; read(id); };
+    $('#hide').onclick = () => { if (!confirm(`Remove “${s.title}” from the list?`)) return;
+      if (s.builtin) { const h = store.get(HIDE, []) || []; h.push(id); store.set(HIDE, h); }
+      else store.set(KEY, (store.get(KEY, []) || []).filter(t => (t.id || t.title) !== id));
+      location.hash = ''; };
+    if ($('#playAll')) $('#playAll').onclick = () => playing ? stopAll() : playAll(s);
+    if ($('#readIt')) $('#readIt').onclick = () => {
+      WL.markStoryRead(me, id); WL.setTonight(me, 'storyTitle', s.title); WL.setTonight(me, 'story', 'done'); WL.log(me, 'read');
+      toast('📖 Story finished! Its words are now in your known words.'); WL.celebrate(); read(id);
+      $('#app').insertAdjacentHTML('beforeend', '<a href="home.html"><button class="primary" style="width:100%; padding:14px; margin-top:8px">▶ Back to Tonight</button></a>');
+    };
   }
-
-  async function playAll(t) {
-    const token = playing = {};
-    $('#playAll').textContent = '⏹ Stop';
-    for (let n = 0; n < t.lines.length && playing === token; n++) {
-      const k = lineKey(t.lines[n]); if (!AUDIO.has(k)) continue;
+  async function playAll(s) {
+    const token = playing = {}; if ($('#playAll')) $('#playAll').textContent = '⏹ Stop';
+    for (let n = 0; n < s.lines.length && playing === token; n++) {
+      const k = lineKey(s.lines[n]); if (!AUDIO.has(k)) continue;
       const el = $('#ln' + n); el.classList.add('playing'); el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      if (!showAll && $('#en' + n)) $('#en' + n).classList.remove('hide');
-      await AUDIO.playWait(k);
-      el.classList.remove('playing');
+      await AUDIO.playWait(k); el.classList.remove('playing');
       await new Promise(r => setTimeout(r, 350));
     }
     if (playing === token) stopAll();
   }
   function stopAll() {
-    playing = null;
-    if (window.AUDIO) AUDIO.stopPlaying();
+    playing = null; if (window.AUDIO) AUDIO.stopPlaying();
     document.querySelectorAll('.line.playing').forEach(x => x.classList.remove('playing'));
-    const b = $('#playAll'); if (b) b.textContent = `▶ Play all (${recorded(all()[open] || { lines: [] })})`;
+    if ($('#playAll') && open) $('#playAll').textContent = `▶ ${FAM.readBy(open) || 'Play'}`;
   }
 
+  // ---------- a word in the story: meaning, picture, "add to my pile" ----------
+  async function wordSheet(tok) {
+    const me = WL.me(), r = WL.analyze(tok), e = WL.rootEntry(r.best);
+    let sh = document.getElementById('rdSheet');
+    if (!sh) { sh = document.createElement('div'); sh.id = 'rdSheet'; sh.className = 'more wsheet'; document.body.appendChild(sh); }
+    if (!e) { sh.innerHTML = `<div class="panel"><div class="row"><b class="grow" style="font-size:24px">${esc(tok)}</b><button class="chip" data-x>✕</button></div><p class="muted">Not in the word list${/^\p{Lu}/u.test(tok) ? ' (maybe a name)' : ''}.</p></div>`; }
+    else {
+      const pic = window.PICS ? await PICS.picFor(e) : null, inPile = !!WL.pile(me).words[e.id], key = 'w:' + e.id;
+      sh.innerHTML = `<div class="panel">
+        <div class="row"><div class="grow"><span style="font-size:28px; font-weight:800">${esc(e.word)}</span> ${e.ipa ? `<span class="ipa">/${esc(e.ipa)}/</span>` : ''}</div>
+          <button class="info" data-forms aria-label="All forms of this word">i</button><button class="chip" data-x aria-label="Close">✕</button></div>
+        <div class="row" style="gap:6px">${e.pos ? `<span class="pos">${esc(e.pos)}</span>` : ''}<span style="font-size:18px">${esc(e.meaning)}</span>${pic ? `<span style="font-size:28px">${PICS.picHTML(pic)}</span>` : ''}</div>
+        ${WL.fold(tok) !== WL.fold(e.word) ? `<div class="muted" style="margin-top:4px">In the story: <b style="color:var(--ink)">${esc(tok)}</b> ${WL.ipaHTML(tok)} = ${esc(WL.glossOf(r.best))}</div>` : ''}
+        <div class="row" style="margin-top:10px">${window.AUDIO && AUDIO.has(key) ? `<button data-play>▶ ${esc(AUDIO.by(key) || 'Play')}</button>` : ''}
+          <button class="${inPile ? '' : 'primary'} grow" data-pile ${inPile ? 'disabled' : ''}>${inPile ? '✓ In your pile' : '📌 Add to my pile'}</button></div></div>`;
+    }
+    sh.classList.add('open');
+    sh.onclick = ev => {
+      if (ev.target === sh || ev.target.closest('[data-x]')) { sh.classList.remove('open'); document.querySelectorAll('.tw.sel').forEach(x => x.classList.remove('sel')); return; }
+      if (ev.target.closest('[data-forms]')) { sh.classList.remove('open'); WL.wordSheet(tok); return; }
+      if (ev.target.closest('[data-play]')) AUDIO.play('w:' + e.id);
+      if (ev.target.closest('[data-pile]')) { WL.pileAdd(me, 'words', e.id); toast(`📌 ${e.word}: first in your next Cards`); wordSheet(tok); }
+    };
+  }
   $('#app').addEventListener('click', e => {
     const tw = e.target.closest('.tw'); if (!tw) return;
     if (!WL.words().length) return toast('Import the word list first');
-    $('#app').querySelectorAll('.tw.sel').forEach(x => x.classList.remove('sel'));
-    tw.classList.add('sel');
-    WL.wordSheet(tw.dataset.w);
+    document.querySelectorAll('.tw.sel').forEach(x => x.classList.remove('sel')); tw.classList.add('sel');
+    wordSheet(tw.dataset.w);
   });
-
-  $('#add').onclick = () => WL.importDialog({
-    title: 'Add a text', modes: false, accept: '.md,.txt',
-    help: 'A story .md from <code>canon/stories/</code> (tables, sections and speakers are kept), or plain text, one sentence per line. Optional English after “ = ” or a tab.',
-    onText(t, name) {
-      const p = window.STORIES ? STORIES.parseStory(t, name) : null;
-      if (!p || !p.lines.length) { toast('No lines found'); return false; }
-      mine.unshift(p); saveMine(); read(builtins().length); toast(`Added “${p.title}”`);
-    }
-  });
-  // a new recording on this page refreshes the Play all count
+  function addStory() {
+    WL.importDialog({ title: 'Add a story', modes: false, accept: '.md,.txt',
+      help: 'A story .md from <code>canon/stories/</code> (tables, sections and speakers are kept), or plain text, one sentence per line. Optional English after “ = ” or a tab.',
+      onText(t, name) {
+        const p = window.STORIES ? STORIES.parseStory(t, name) : null;
+        if (!p || !p.lines.length) { toast('No lines found'); return false; }
+        const mine = (store.get(KEY, []) || []).filter(x => !x.builtin); mine.unshift(p); store.set(KEY, mine);
+        toast(`Added “${p.title}”`); location.hash = encodeURIComponent(p.title);
+      } });
+  }
+  // recording a story: after each line is saved, the next line lights up
   document.addEventListener('wl:audio', e => {
-    if (open == null || playing) return;
-    const b = $('#playAll'); if (!b) read(open); else b.textContent = `▶ Play all (${recorded(all()[open])})`;
-    // recording a story: after each line is saved, bring the next line up, ready for 🎙
-    if (!recMode) return;
-    const t = all()[open], n = t ? t.lines.findIndex(l => lineKey(l) === e.detail) : -1;
-    if (n < 0 || !window.AUDIO?.has(e.detail)) return;
+    if (!open || playing || !recMode) return;
+    const n = open.lines.findIndex(l => lineKey(l) === e.detail); if (n < 0 || !window.AUDIO?.has(e.detail)) return;
     document.querySelectorAll('.line.next').forEach(x => x.classList.remove('next'));
     const nx = $('#ln' + (n + 1));
-    if (nx) { nx.classList.add('next'); setTimeout(() => nx.scrollIntoView({ block: 'center', behavior: 'smooth' }), 600); }
-    else toast('🎉 Last line recorded');
+    if (nx) { nx.classList.add('next'); setTimeout(() => nx.scrollIntoView({ block: 'center', behavior: 'smooth' }), 600); } else toast('🎉 Last line recorded');
   });
-  document.addEventListener('wl:words', () => open != null ? read(open) : library());
-  if (window.AUDIO) AUDIO.ready.then(() => open == null && library());
-  library();
+  const route = () => { const id = decodeURIComponent(location.hash.slice(1)); if (id) read(id); else list(); };
+  window.addEventListener('hashchange', route);
+  document.addEventListener('wl:words', route);
+  if (window.AUDIO) AUDIO.ready.then(() => { if (!open) list(); });
+  route();
 })();
 </script>
 </body>

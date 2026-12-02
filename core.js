@@ -157,7 +157,7 @@
     recordChanges(before, lib.words);
     const clean = { ...lib, words: lib.words.map(({ id, word, ipa, pos, meaning }) => ({ id, word, ipa, pos, meaning })) };
     if (!store.set(KEY, clean)) toast('Could not save. The list will reset on reload.');
-    reindex();
+    reindex(); rootCache.clear(); ipaCache.clear(); knownMemo.clear();
     document.dispatchEvent(new CustomEvent('wl:words'));
   }
   const words = () => lib.words;
@@ -402,34 +402,44 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   // ---------- bottom tab bar + ☰ More ----------
-  const TABS = [['home.html', '🏠', 'Home'], ['lessons.html', '📘', 'Lessons'], ['flashcards.html', '🃏', 'Cards'], ['quiz.html', '🔤', 'Quiz']];
-  const MORE = [
-    ['Learn', [['index.html', '🔎', 'Lookup'], ['reader.html', '📖', 'Read'], ['phrasebook.html', '💬', 'Phrases']]],
-    ['Tools', [['forms.html', '📐', 'Forms'], ['builder.html', '🔧', 'Build'], ['glosser.html', '🧩', 'Gloss']]],
-    ['Family', [['progress.html', '👪', 'Family'], ['games.html', '🎈', 'Kids']]],
-    ['Grown-ups', [['grading.html', '📝', 'Grading'], ['record.html', '🎙', 'Record words'], ['insights.html', '🔒', 'Insights'], ['settings.html', '⚙️', 'Settings']]],
-  ];
+  // v2.0: Home · Learn · Read & Listen · Family · More. Each tab also lights up for the pages that belong to it.
+  const TABS = [['home.html', '🏠', 'Home', []], ['learn.html', '📘', 'Learn', ['lessons.html', 'sheet.html', 'flashcards.html', 'quiz.html', 'pile.html']],
+    ['reader.html', '📖', 'Read & Listen', []], ['progress.html', '👪', 'Family', []]];
+  const MORE_STUDY = [['index.html', '🔎', 'Lookup'], ['phrasebook.html', '💬', 'Phrases'], ['pile.html', '📌', 'My pile'],
+    ['record.html', '🎙', 'Record'], ['grading.html', '📝', 'Grading'], ['games.html', '🎈', 'Kids games']];
+  const WORKSHOP_PAGES = ['workshop.html', 'forms.html', 'builder.html', 'glosser.html', 'insights.html', 'storywords.html', 'reports.html'];
+  // the kids app (games.html) has its own five tabs
+  const KTABS = [['games', '🎮', 'Games'], ['trophies', '🏆', 'Trophies'], ['home', '🏠', 'Home'], ['decorate', '🎨', 'Decorate'], ['missions', '🎯', 'Missions']];
   const here = () => location.pathname.split('/').pop() || 'index.html';
+  const dotHTML = n => n ? `<span class="tabdot">${n > 9 ? '9+' : n}</span>` : '';
+  const reportsNew = () => +(store.get('wl.reports.badge', 0) || 0);
+  function kidsTab() {
+    const h = location.hash.replace(/^#/, '').split(/[-/]/)[0];
+    return { games: 'games', play: 'games', trophies: 'trophies', decorate: 'decorate', missions: 'missions' }[h] || 'home';
+  }
   function nav() {
     const h = here();
-    if (kidsLocked()) {
-      const fam = location.hash === '#family';
-      return `<nav class="tabbar"><a href="games.html" class="${fam ? '' : 'on'}"><span class="ic">🎈</span>Games</a><a href="games.html#family" class="${fam ? 'on' : ''}"><span class="ic">🏆</span>Family</a><a href="#" data-grownup><span class="ic">🔒</span>Grown-ups</a></nav>`;
+    if (kidsLocked() || h === 'games.html') {
+      const on = kidsTab();
+      return `<nav class="tabbar kids">${KTABS.map(([k, ic, l]) => `<a href="games.html#${k}" data-ktab="${k}" class="${k === on ? 'on' : ''} ${k === 'home' ? 'khome' : ''}"><span class="ic">${ic}</span>${l}</a>`).join('')}</nav>`;
     }
-    const inMore = MORE.flatMap(([, xs]) => xs).find(([f]) => f === h);
-    const badge = f => { if (f !== 'lessons.html') return ''; const b = store.get('wl.sheets.badge', null), n = (b?.grade || 0) + (b?.graded || 0);
-      return n ? `<span class="tabdot">${n > 9 ? '9+' : n}</span>` : ''; };
-    return `<nav class="tabbar">${TABS.map(([f, ic, l]) => `<a href="${f}" class="${f === h ? 'on' : ''}"><span class="ic">${ic}</span>${badge(f)}${l}</a>`).join('')}
-      <button data-more class="${inMore ? 'on' : ''}"><span class="ic">${inMore ? inMore[1] : '☰'}</span>${inMore ? inMore[2] : 'More'}</button></nav>`;
+    const tab = TABS.find(([f, , , also]) => f === h || also.includes(h));
+    const inMore = !tab;
+    const badge = f => { if (f !== 'learn.html') return ''; const b = store.get('wl.sheets.badge', null); return dotHTML((b?.grade || 0) + (b?.graded || 0)); };
+    return `<nav class="tabbar">${TABS.map(([f, ic, l]) => `<a href="${f}" class="${tab && tab[0] === f ? 'on' : ''}"><span class="ic">${ic}</span>${badge(f)}${l}</a>`).join('')}
+      <button data-more class="${inMore ? 'on' : ''}"><span class="ic">☰</span>More</button></nav>`;
   }
   function moreSheet() {
     let m = $('#moreSheet');
     if (!m) { m = document.createElement('div'); m.id = 'moreSheet'; m.className = 'more'; document.body.appendChild(m);
       m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('open'); }); }
-    const h = here();
-    m.innerHTML = `<div class="panel"><div class="row"><b class="grow" style="font-size:17px">☰ More</b><button class="chip" data-close>✕</button></div>
-      ${MORE.map(([g, xs]) => `<div class="mg">${g}</div><div class="mt">${xs.map(([f, ic, l]) => `<a href="${f}" class="${f === h ? 'on' : ''}"><span class="ic">${ic}</span>${l}</a>`).join('')}</div>`).join('')}
-      ${kidsMode() || gateOpen() ? `<div class="mg">Lock</div><div class="mt"><a href="#" data-relock><span class="ic">🔒</span>${kidsMode() ? 'Back to kids mode' : 'Lock grown-up pages'}</a></div>` : ''}
+    const h = here(), rn = reportsNew();
+    m.innerHTML = `<div class="panel"><div class="row"><b class="grow" style="font-size:17px">☰ More</b><button class="chip" data-close aria-label="Close">✕</button></div>
+      <div class="mg">Study</div><div class="mt">${MORE_STUDY.map(([f, ic, l]) => `<a href="${f}" class="${f === h ? 'on' : ''}"><span class="ic">${ic}</span>${l}</a>`).join('')}</div>
+      <div class="mt" style="grid-template-columns:1fr 1fr; margin-top:18px">
+        <a href="workshop.html" class="${WORKSHOP_PAGES.includes(h) ? 'on' : ''}"><span class="ic" style="position:relative">🛠${rn ? `<span class="mdot">${rn > 9 ? '9+' : rn}</span>` : ''}</span>Workshop 🔒</a>
+        <a href="settings.html" class="${h === 'settings.html' ? 'on' : ''}"><span class="ic">⚙️</span>Settings 🔒</a></div>
+      ${kidsMode() || gateOpen() ? `<div class="mt" style="grid-template-columns:1fr; margin-top:8px"><a href="#" data-relock style="flex-direction:row; justify-content:center; gap:8px"><span class="ic" style="font-size:20px">🔒</span>${kidsMode() ? 'Back to kids mode' : 'Lock grown-up pages'}</a></div>` : ''}
       <div class="muted" style="text-align:center; margin-top:10px">Family Words · ${esc(VERSION)} · <a href="settings.html#whatsnew">📝 What's new</a></div></div>`;
     m.classList.add('open');
   }
@@ -541,36 +551,187 @@
       <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${arc(ro, wn / wg, wn >= wg ? '#e0a400' : '#8ecae6', ow)}${arc(ri, n / g, n >= g ? '#e0a400' : 'var(--accent)', iw)}</svg>
       <span>${n >= g ? '🎯' : `${n}<small>/${g}</small>`}</span></button>`;
   }
-  // ---------- ▶ daily mix: Cards → this week's phrases → a word quiz, one after the other ----------
-  // State per device and day: wl.mix = { day, who, done: [step ids] }. A page in the mix has #mix… in its address.
+  // ---------- ▶ Review (step 1 of Tonight): Cards → fill the gap → a word quiz, only words you've met ----------
+  // State per device and day: wl.mix = { day, who, done: [step ids], n: {step: count} }. A page in Review has #mix… in its address.
   const MIX = 'wl.mix';
   const MIX_STEPS = [
-    { id: 'cards', href: 'flashcards.html#mix', ic: '🃏', label: 'Cards', what: 'due cards and missed words' },
-    { id: 'phrases', href: 'quiz.html#mix-phrases', ic: '✍️', label: 'Phrases', what: "5 of this week's phrases" },
-    { id: 'words', href: 'quiz.html#mix-words', ic: '🔤', label: 'Word quiz', what: "10 of this week's words" },
+    { id: 'cards', href: 'flashcards.html#mix', ic: '🃏', label: 'Cards', what: 'due cards and missed words', unit: ['card', 'cards'] },
+    { id: 'phrases', href: 'quiz.html#mix-phrases', ic: '✍️', label: 'Phrases', what: 'fill the gap in lesson phrases', unit: ['phrase', 'phrases'] },
+    { id: 'words', href: 'quiz.html#mix-words', ic: '🔤', label: 'Words', what: 'a quiz on words you know', unit: ['word', 'words'] },
   ];
-  function mixState() { const s = store.get(MIX, null); return s && s.day === day() && s.who === me() ? s : { day: day(), who: me(), done: [] }; }
+  function mixState() { const s = store.get(MIX, null); return s && s.day === day() && s.who === me() ? { n: {}, ...s } : { day: day(), who: me(), done: [], n: {} }; }
   const mix = {
     steps: MIX_STEPS,
     state: mixState,
     next() { const s = mixState(); return MIX_STEPS.find(x => !s.done.includes(x.id)) || null; },
-    done(id) { const s = mixState(); if (!s.done.includes(id)) s.done.push(id); store.set(MIX, s); if (!mix.next()) { toast('🎉 Daily mix done!'); celebrate(); } },
+    done(id, n) { const s = mixState(); if (!s.done.includes(id)) s.done.push(id); if (n != null) s.n[id] = (s.n[id] || 0) + n; store.set(MIX, s);
+      if (!mix.next() && n != null) { toast('🎉 Review done!'); celebrate(); } },
+    isDone: () => !mix.next(),
+    summary() { const s = mixState(); return MIX_STEPS.filter(x => s.n[x.id]).map(x => `${s.n[x.id]} ${x.unit[s.n[x.id] === 1 ? 0 : 1]}`).join(', '); },
     active: () => /^#mix/.test(location.hash),
-    // what a step's last screen shows: the next step, or "all done"
-    nextHTML(id) {
-      mix.done(id); const n = mix.next();
-      return `<div class="mixnext">${n ? `<a href="${n.href}"><button class="primary" style="width:100%; padding:14px; font-size:17px">Next in your mix: ${n.ic} ${esc(n.label)} ›</button></a>`
-        : `<p style="font-size:18px; margin:6px 0">🎉 <b>Daily mix done!</b></p><a href="home.html"><button class="primary" style="width:100%; padding:14px">🏠 Back home</button></a>`}</div>`;
+    // what a step's last screen shows: the next step, or "Review done"
+    nextHTML(id, n) {
+      mix.done(id, n || 0); const nx = mix.next();
+      return `<div class="mixnext">${nx ? `<a href="${nx.href}"><button class="primary" style="width:100%; padding:14px; font-size:17px">Next in Review: ${nx.ic} ${esc(nx.label)} ›</button></a>`
+        : `<p style="font-size:18px; margin:6px 0">🎉 <b>Review done!</b></p><a href="home.html"><button class="primary" style="width:100%; padding:14px; font-size:17px">▶ Back to Tonight: 📖 Story time</button></a>`}</div>`;
     },
   };
-  // a slim bar at the top of a page that is a step of the mix
+  // a slim bar at the top of a page that is a step of Review
   function mixBar() {
     if (!mix.active() || document.getElementById('mixbar')) return;
     const i = MIX_STEPS.findIndex(x => location.href.endsWith(x.href.split('/').pop())); if (i < 0) return;
     const b = document.createElement('div'); b.id = 'mixbar'; b.className = 'mixbar';
-    b.innerHTML = `<span class="grow">▶ Daily mix · ${i + 1} of ${MIX_STEPS.length}: ${MIX_STEPS[i].ic} ${esc(MIX_STEPS[i].label)}</span><a href="home.html" class="glink">Stop</a>`;
+    b.innerHTML = `<span class="grow">▶ Review · ${i + 1} of ${MIX_STEPS.length} · ${esc(MIX_STEPS[i].label)}</span><a href="home.html" class="glink">Stop</a>`;
     document.body.prepend(b);
   }
+  // 🐢 my pace: each person picks how long Review is and how many new words a night (synced, newest wins)
+  const PACE = 'wl.pace';
+  const PACES = { short: { label: 'Short', min: '~10 min', cards: 10, gap: 3, words: 5 }, normal: { label: 'Normal', min: '~15 min', cards: 20, gap: 5, words: 10 }, long: { label: 'Long', min: '~25 min', cards: 35, gap: 8, words: 15 } };
+  function pace(p = me()) { const x = (store.get(PACE, {}) || {})[p] || {}; return { len: PACES[x.len] ? x.len : 'normal', nw: [3, 5, 10].includes(x.nw) ? x.nw : 5, ...PACES[PACES[x.len] ? x.len : 'normal'] }; }
+  function setPace(p, len, nw) { const all = store.get(PACE, {}) || {}, o = all[p] || {}; all[p] = { len: len ?? o.len ?? 'normal', nw: nw ?? o.nw ?? 5, t: Date.now() }; store.set(PACE, all); }
+
+  // ---------- 📚 known words (F1): what each person has met ----------
+  // grown-ups: lesson words and phrase words up to this week + every word in a story they finished + cards rated Easy (or learned);
+  // kids: words they got right in games and missions (4+ right, mostly right). wl.known.<person> = { stories: { id: time } } (synced).
+  const KNOWN = p => 'wl.known.' + p;
+  const rootCache = new Map();
+  function rootOf(tok) {
+    const k = String(tok).toLowerCase();
+    if (rootCache.has(k)) return rootCache.get(k);
+    const r = rootEntry(analyze(tok).best); rootCache.set(k, r); return r;
+  }
+  const tokensOf = text => [...String(text || '').matchAll(tokenRe)].map(m => m[0]);
+  function readLog(p) { return store.get(KNOWN(p), null) || { stories: {} }; }
+  function markStoryRead(p, id) { if (!p || !id) return; const x = readLog(p); x.stories ||= {}; x.stories[id] = Date.now(); x._t = Date.now(); store.set(KNOWN(p), x); knownMemo.clear(); }
+  const knownMemo = new Map();
+  function knownList(p = me()) {
+    const L = window.LESSONS, cards = store.get('wl.cards.state.' + p, null)?.cards || {}, log = readLog(p);
+    const sig = [lib.words.length, L?.currentN?.(), L?.load?.().length, Object.keys(cards).length, Object.keys(log.stories || {}).length, JSON.stringify(wordStats(p)).length, isKid(p)].join('|');
+    const hit = knownMemo.get(p); if (hit && hit.sig === sig) return hit.list;
+    const out = new Map();
+    const add = (e, src, week, t) => { if (e && e.meaning && !out.has(e.id)) out.set(e.id, { e, src, week, t: t || 0 }); };
+    if (isKid(p)) {
+      for (const [id, s] of Object.entries(wordStats(p))) if (s.r >= 4 && s.r / Math.max(1, s.r + s.w) >= .7) add(lib.words.find(w => w.id === id), 'games', null, s.last);
+    } else {
+      const cur = L?.currentN?.();
+      const weeks = (L?.load?.() || []).filter(w => cur == null || w.n <= cur).sort((a, b) => b.n - a.n);
+      for (const w of weeks) {
+        for (const x of L.words(w)) add(x.e, 'lesson', w.n);
+        for (const ph of [...w.lessons.flatMap(ls => ls.phrases), ...w.kids]) for (const t of tokensOf(ph.jo)) add(rootOf(t), 'lesson', w.n);
+      }
+      const stories = window.STORIES ? [...STORIES.builtins(), ...(store.get('wl.reader.texts', []) || [])] : [];
+      for (const [id, t] of Object.entries(log.stories || {}).sort((a, b) => b[1] - a[1])) {
+        const s = stories.find(x => (x.id || x.title) === id); if (!s) continue;
+        for (const l of s.lines) for (const tok of tokensOf(l.jo)) add(rootOf(tok), 'story', null, t);
+      }
+      for (const [k, c] of Object.entries(cards)) if (c.easy || c.ivl >= 21) { const id = k.split('|')[0]; add(lib.words.find(w => w.id === id), 'cards', null, c.seen); }
+    }
+    const list = [...out.values()];
+    knownMemo.set(p, { sig, list });
+    return list;
+  }
+  const known = (p = me()) => new Set(knownList(p).map(x => x.e.id));
+  // how much of a story someone can read: share of running words whose root they know (names left out)
+  function storyKnown(story, p = me(), set = known(p)) {
+    let total = 0, ok = 0; const unk = new Set();
+    for (const l of story.lines || []) for (const tok of tokensOf(l.jo)) {
+      const r = rootOf(tok);
+      if (!r && /^\p{Lu}/u.test(tok)) continue;
+      total++;
+      if (r && set.has(r.id)) ok++; else unk.add(r ? r.id : tok.toLowerCase());
+    }
+    return { total, ok, pct: total ? Math.round(ok / total * 100) : 0, unknown: unk };
+  }
+
+  // ---------- 🔊 IPA for any word or phrase (grown-up side) ----------
+  // Words come straight from the word list. A form with an ending is spelled out letter by letter with the
+  // phonology spelling chart (§4): one letter per sound, and every silent letter is said again before an ending (§4b).
+  const SPELL = { 'š': 'ʃ', 'ž': 'ʒ', 'č': 'tʃ', 'ğ': 'dʒ', 'c': 'θ', 'h': 'ç', 'r': 'ʁ', 'ë': 'ə', 'g': 'ɡ' };
+  const REVIVE = { 'ą': 'a', 'į': 'i', 'ę': 'e', 'ų': 'u', 'ç': 'k', 'ş': 's' };
+  function spellIPA(s, revive) {
+    let w = String(s).normalize('NFC').toLowerCase().replace(/['’`]/g, '');
+    w = revive ? w.replace(/ço/g, 'ko') : w.replace(/ço/g, '');
+    let out = '';
+    for (const ch of w) { if (REVIVE[ch]) { if (revive) out += REVIVE[ch]; continue; } out += SPELL[ch] || ch; }
+    return out;
+  }
+  function wordIPA(tok) {
+    const r = analyze(tok), a = r.best;
+    const pre = r.liaison ? spellIPA(r.liaison) : '';
+    if (a && a.parts.length === 1 && a.parts[0].entry && a.parts[0].entry.ipa && fold(a.parts[0].form) === fold(a.parts[0].entry.word)) return pre + a.parts[0].entry.ipa;
+    return pre + spellIPA(r.clean, !!a && a.parts.some(p => p.type === 'suffix'));
+  }
+  const ipaCache = new Map();
+  function ipa(text) {
+    if (!text) return '';
+    if (ipaCache.has(text)) return ipaCache.get(text);
+    const v = tokensOf(text).map(wordIPA).join(' ');
+    ipaCache.set(text, v); return v;
+  }
+  const ipaHTML = text => { const v = lib.words.length ? ipa(text) : ''; return v ? `<span class="ipa">/${esc(v)}/</span>` : ''; };
+
+  // ---------- 🌙 Tonight's phrase (F6): one phrase a day from this week's lesson and kids lines ----------
+  // wl.tonight.pick = { day: { jo, en, t } } (t = 0: picked by the app; a grown-up's swap has a time and wins everywhere)
+  // wl.tonight.ticks = { day: { jo, by: { name: { t, on } } } } who said it at home (synced, newest change per name wins)
+  const TPICK = 'wl.tonight.pick', TTICK = 'wl.tonight.ticks';
+  const EVERYDAY = /\b(eat|ate|drink|bread|water|meat|hungry|thirsty|delicious|more|please|thank|sorry|sit|come|wash|hands|sleep|goodnight|good night|dreams|morning|hello|love|let's|look|wait|pick|home|ok)\b/i;
+  function tonightPool() {
+    const L = window.LESSONS, w = L?.current?.(); if (!w) return [];
+    const seen = new Set(), out = [];
+    const push = (p, kids) => { const k = p.jo.trim().toLowerCase(); if (seen.has(k) || tokensOf(p.jo).length > 6) return; seen.add(k); out.push({ jo: p.jo.trim(), en: p.en, kids }); };
+    w.kids.forEach(p => push(p, true)); w.lessons.forEach(ls => ls.phrases.forEach(p => push(p, false)));
+    return out;
+  }
+  const hashStr = s => { let h = 7; for (const c of s) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h; };
+  function usedPhrases() { const t = store.get(TTICK, {}) || {}, out = new Set(); for (const [d, x] of Object.entries(t)) if (d !== day() && Object.values(x.by || {}).some(v => v.on)) out.add(x.jo.toLowerCase()); return out; }
+  function tonightCandidates() {
+    const used = usedPhrases();
+    const score = p => (EVERYDAY.test(p.en) ? 3 : 0) + (p.kids ? 1 : 0) + (tokensOf(p.jo).length <= 3 ? 1 : 0) - (used.has(p.jo.toLowerCase()) ? 4 : 0);
+    return tonightPool().map(p => ({ ...p, score: score(p) })).sort((a, b) => b.score - a.score || hashStr(day() + a.jo) - hashStr(day() + b.jo));
+  }
+  function tonightPhrase() {
+    const picks = store.get(TPICK, {}) || {}, d = day();
+    const wk = window.LESSONS?.currentN?.() ?? null;
+    // a grown-up's swap always stands; the app's own pick is redone if "this week" changed since (e.g. lessons.txt just loaded)
+    if (picks[d]?.jo && (picks[d].t || picks[d].wk === wk)) return { ...picks[d], day: d };
+    const c = tonightCandidates(); if (!c.length) return null;
+    const top = c.filter(x => x.score === c[0].score), p = top[hashStr(d) % top.length];
+    picks[d] = { jo: p.jo, en: p.en, t: 0, wk };
+    for (const k of Object.keys(picks)) if (k < day(new Date(Date.now() - 60 * 864e5))) delete picks[k];
+    store.set(TPICK, picks);
+    return { ...picks[d], day: d };
+  }
+  function swapTonight(p) { const picks = store.get(TPICK, {}) || {}; picks[day()] = { jo: p.jo, en: p.en, t: Date.now() }; store.set(TPICK, picks); document.dispatchEvent(new CustomEvent('wl:tonight')); }
+  function ticksFor(d = day()) { const t = (store.get(TTICK, {}) || {})[d]; return t ? Object.entries(t.by || {}).filter(([, v]) => v.on).map(([n, v]) => ({ name: n, t: v.t })) : []; }
+  const saidToday = (name, d = day()) => ticksFor(d).some(x => x.name === name);
+  function tick(name, on = true) {
+    const ph = tonightPhrase(); if (!ph || !name) return;
+    const all = store.get(TTICK, {}) || {}, d = day(), x = all[d] || (all[d] = { jo: ph.jo, by: {} });
+    x.jo = ph.jo; x.by[name] = { t: Date.now(), on: !!on };
+    for (const k of Object.keys(all)) if (k < day(new Date(Date.now() - 90 * 864e5))) delete all[k];
+    store.set(TTICK, all);
+    if (on && familyNames().every(n => saidToday(n))) { toast('👪 Everyone said it today!'); celebrate(); }
+    document.dispatchEvent(new CustomEvent('wl:tonight'));
+  }
+  // how many days someone ticked a phrase (person page "phrases said at home")
+  const saidCount = name => Object.values(store.get(TTICK, {}) || {}).filter(x => x.by?.[name]?.on).length;
+  // the Tonight checklist for this person and day: story done or skipped (wl.tonight = { day, who, story })
+  const TNT = 'wl.tonight';
+  function tonightState(p = me()) { const all = store.get(TNT, {}) || {}, s = all[p]; return s && s.day === day() ? s : { day: day() }; }
+  function setTonight(p, k, v) { const all = store.get(TNT, {}) || {}; const s = all[p]?.day === day() ? all[p] : { day: day() }; s[k] = v; all[p] = s; store.set(TNT, all); document.dispatchEvent(new CustomEvent('wl:tonight')); }
+
+  // ---------- ⓘ tips: small text lives behind an ⓘ button ----------
+  const info = (text, label = 'More about this') => `<button class="info" data-info="${esc(text)}" aria-label="${esc(label)}">i</button>`;
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-info]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const d = document.createElement('dialog'); d.className = 'tip';
+    d.innerHTML = `<p style="margin:0 0 12px; line-height:1.5">${esc(b.dataset.info).replace(/\n/g, '<br>')}</p><div class="row" style="justify-content:flex-end"><button class="primary" data-x>OK</button></div>`;
+    document.body.appendChild(d);
+    const end = () => { d.close(); d.remove(); };
+    d.querySelector('[data-x]').onclick = end; d.addEventListener('cancel', end); d.addEventListener('click', ev => { if (ev.target === d) end(); });
+    d.showModal();
+  }, true);
 
   // ---------- 👪 family goal of the week: one shared ring everyone fills together ----------
   // wl.famgoal = { n, t } (synced). Counts practice only (like the family totals), kids included.
@@ -731,7 +892,7 @@
   }, true);
 
   // move or drop everything stored under a person's name
-  const PERSON_KEYS = ['wl.cards.state.', 'wl.pile.', 'wl.quiz.phr.stats.', 'wl.wstats.', 'wl.drill.stats.', 'wl.mycards.'];
+  const PERSON_KEYS = ['wl.cards.state.', 'wl.pile.', 'wl.quiz.phr.stats.', 'wl.wstats.', 'wl.drill.stats.', 'wl.mycards.', 'wl.known.'];
   function renamePersonData(old, n) {
     for (const k of PERSON_KEYS) { const v = store.get(k + old, null); if (v != null) { store.set(k + n, v); store.set(k + old, null); } }
     const a = store.get(ACT, {}); if (a[old]) { a[n] = a[old]; delete a[old]; store.set(ACT, a); }
@@ -780,7 +941,11 @@
   }
   // word of the day: the same word for everyone on a given day
   function wordOfDay() {
-    const pool = defined().filter(w => !/^(ending|prefix|particle|preposition|pronoun|conjunction)$/i.test(w.pos));
+    const ok = w => w && w.meaning && !/^(ending|prefix|particle|preposition|pronoun|conjunction)$/i.test(w.pos);
+    // this week's lesson words first, then words you've met, then the whole list
+    const wk = window.LESSONS?.current?.() ? LESSONS.words(LESSONS.current()).map(x => x.e).filter(ok) : [];
+    let pool = wk.length ? wk : knownList().map(x => x.e).filter(ok);
+    if (!pool.length) pool = defined().filter(ok);
     if (!pool.length) return null;
     let h = 0; for (const c of day()) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     return pool[h % pool.length];
@@ -884,6 +1049,7 @@
         if (!o) out[id] = e; else { o.r = Math.max(o.r, e.r); o.w = Math.max(o.w, e.w); if ((e.last || 0) > (o.last || 0)) { o.last = e.last; o.lastOk = e.lastOk; } } }
       return out;
     }
+    if (k.startsWith('wl.known.')) { const st = { ...(theirs.stories || {}) }; for (const [id, t] of Object.entries(mine.stories || {})) st[id] = Math.max(st[id] || 0, t); return { stories: st, _t: Math.max(mine._t || 0, theirs._t || 0) }; }
     if (k.startsWith('wl.mycards.')) { const out = { ...mine }; for (const [id, x] of Object.entries(theirs)) if (!out[id] || (x.t || 0) > (out[id].t || 0)) out[id] = x; return out; }
     if (k === 'wl.quiz.best') { const out = { ...mine }; for (const [x, v] of Object.entries(theirs)) out[x] = Math.max(out[x] ?? 0, v); return out; }
     if (k === 'wl.reader.texts') return [...mine, ...theirs.filter(t => !mine.some(m => m.title === t.title))];
@@ -1084,6 +1250,74 @@
     return out + esc(text.slice(last));
   }
 
+  // ---------- 🐞 shake to report ----------
+  // Shake the phone (or Settings → 🐞 Report a problem): a short form, tagged with the page, version, device and person.
+  // With family sync on, reports go to reports/<device>-<time>.json in the sync repo (queued when offline); otherwise
+  // they stay on this phone. Chilly reads them in 🛠 Workshop → 🐞 Reports.
+  const PAGE_NAMES = { 'home.html': 'Home', 'learn.html': 'Learn', 'reader.html': 'Read & Listen', 'progress.html': 'Family', 'index.html': 'Lookup',
+    'lessons.html': 'Lessons', 'sheet.html': 'Lesson sheet', 'flashcards.html': 'Cards', 'quiz.html': 'Quiz', 'phrasebook.html': 'Phrases', 'pile.html': 'My pile',
+    'games.html': 'Kids', 'record.html': 'Record', 'grading.html': 'Grading', 'settings.html': 'Settings', 'workshop.html': 'Workshop', 'forms.html': 'Forms',
+    'builder.html': 'Build', 'glosser.html': 'Gloss', 'insights.html': 'Insights', 'storywords.html': 'Story word list', 'reports.html': 'Reports' };
+  const SHAKE = 'wl.shake';
+  const shakeNeedsPermission = () => typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
+  const shakeOn = () => { const v = store.get(SHAKE, null); return v === 'on' || (v == null && typeof DeviceMotionEvent !== 'undefined' && !shakeNeedsPermission()); };
+  async function enableShake() {
+    if (shakeNeedsPermission()) { try { if (await DeviceMotionEvent.requestPermission() !== 'granted') { toast('Motion access was not allowed'); return false; } } catch { toast('Could not turn it on here'); return false; } }
+    store.set(SHAKE, 'on'); listenShake(); return true;
+  }
+  function disableShake() { store.set(SHAKE, 'off'); }
+  let shakeBound = false, peaks = [], lastShake = 0;
+  function onMotion(e) {
+    if (store.get(SHAKE, null) === 'off') return;
+    const a = e.accelerationIncludingGravity || e.acceleration; if (!a) return;
+    const g = Math.sqrt((a.x || 0) ** 2 + (a.y || 0) ** 2 + (a.z || 0) ** 2), now = Date.now();
+    if (Math.abs(g - 9.8) > 14) { peaks = peaks.filter(t => now - t < 900); peaks.push(now); }
+    if (peaks.length >= 3 && now - lastShake > 4000 && !document.querySelector('dialog[open], #reportSheet.open')) { lastShake = now; peaks = []; reportSheet(); }
+  }
+  function listenShake() { if (shakeBound || typeof window.DeviceMotionEvent === 'undefined') return; shakeBound = true; window.addEventListener('devicemotion', onMotion); }
+  if (shakeOn()) listenShake();
+  // iPhone: once allowed, the permission is asked again silently on the first tap of each visit
+  if (shakeNeedsPermission() && store.get(SHAKE, null) === 'on') document.addEventListener('pointerup', function once() { document.removeEventListener('pointerup', once); DeviceMotionEvent.requestPermission().catch(() => {}); listenShake(); });
+  function shrinkImage(file, max = 900) {
+    return new Promise((res, rej) => { const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .7)); };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); }; img.src = url; });
+  }
+  const REP_LOCAL = 'wl.reports.local';
+  function reportSheet() {
+    let sh = document.getElementById('reportSheet');
+    if (!sh) { sh = document.createElement('div'); sh.id = 'reportSheet'; sh.className = 'more'; document.body.appendChild(sh); }
+    const page = PAGE_NAMES[here()] || document.title, detail = (window.WL && WL.pageDetail) || '';
+    const kinds = ["Doesn't work", 'Looks wrong', 'Idea'];
+    let kind = kinds[0], shot = null;
+    sh.innerHTML = `<div class="panel">
+      <div class="row"><b class="grow" style="font-size:20px">🐞 Something wrong?</b><button class="chip" data-rx aria-label="Close">✕</button></div>
+      <div class="muted" style="margin:2px 0 8px">${esc(page)}${detail ? ' · ' + esc(detail) : ''}</div>
+      <div class="row" style="gap:6px; margin-bottom:8px">${kinds.map((k, i) => `<button class="chip" data-kind="${esc(k)}" aria-pressed="${i === 0}">${esc(k)}</button>`).join('')}</div>
+      <textarea id="repText" placeholder="What happened?"></textarea>
+      <div id="repShot"></div>
+      <div class="row" style="margin-top:8px"><label class="chip" style="display:inline-flex; align-items:center; min-height:44px; cursor:pointer">📷 Add a screenshot<input type="file" accept="image/*" hidden id="repFile"></label>
+        <span class="grow"></span><button class="primary" data-rsend>Send</button></div></div>`;
+    sh.classList.add('open');
+    const close = () => sh.classList.remove('open');
+    sh.onclick = e => { if (e.target === sh || e.target.closest('[data-rx]')) close(); };
+    sh.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { kind = b.dataset.kind; sh.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+    $('#repFile', sh).onchange = async e => { const f = e.target.files[0]; if (!f) return;
+      try { shot = await shrinkImage(f); $('#repShot', sh).innerHTML = `<img src="${shot}" alt="" style="max-height:120px; border-radius:10px; margin-top:8px; border:1px solid var(--line)">`; } catch { toast('Could not use that picture'); } };
+    $('[data-rsend]', sh).onclick = async () => {
+      const text = $('#repText', sh).value.trim(); if (!text && !shot) { $('#repText', sh).focus(); return; }
+      const dev = window.SYNC ? SYNC.device() : { id: 'phone', label: '' };
+      const r = { app: 'family-language-report', v: 1, at: Date.now(), device: dev.id, label: (window.SYNC && SYNC.cfg()?.label) || dev.label || '', person: kidsLocked() ? (store.get('wl.kids.me', null) || me()) : me(),
+        page, detail, version: VERSION, ua: navigator.userAgent, kind, text, shot };
+      close();
+      if (window.SYNC && SYNC.on()) { SYNC.sendReport(r); toast('🐞 Sent. Thank you!'); }
+      else { const l = store.get(REP_LOCAL, []) || []; l.unshift(r); if (!store.set(REP_LOCAL, l.slice(0, 40))) { r.shot = null; l[0] = r; store.set(REP_LOCAL, l.slice(0, 40)); }
+        store.set('wl.reports.badge', l.filter(x => !x.done).length); toast('🐞 Saved on this phone. Thank you!'); }
+    };
+  }
+
   // ---------- auto-load a word list file sitting next to the pages ----------
   // When the tools are served (GitHub Pages etc.), every page checks for wordlist.txt / words.json.
   // If the file changed since last time, it replaces the stored list. Opened as file://, browsers block this.
@@ -1152,7 +1386,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v29 · 2026-12-01';
+  const VERSION = 'v2.0 · 2026-12-02';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1163,9 +1397,12 @@
     wordResult, wordStats, drillResult, drillStats,
     people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,
     wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
+    pace, setPace, PACES, known, knownList, storyKnown, markStoryRead, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
+    tonightPhrase, tonightCandidates, swapTonight, tick, ticksFor, saidToday, saidCount, tonightState, setTonight, info,
+    reportSheet, enableShake, disableShake, shakeOn, shakeNeedsPermission, isSecret, shrinkImage, PAGE_NAMES, here, pageDetail: '',
   };
   document.addEventListener('DOMContentLoaded', mountNav);
   document.addEventListener('DOMContentLoaded', () => mixBar());
   window.addEventListener('hashchange', () => { if (!mix.active()) document.getElementById('mixbar')?.remove(); else mixBar(); });
-  window.addEventListener('hashchange', () => { const n = document.querySelector('nav.tabbar'); if (n && kidsLocked()) n.outerHTML = nav(); });
+  window.addEventListener('hashchange', () => { const n = document.querySelector('nav.tabbar'); if (n && (kidsLocked() || here() === 'games.html')) n.outerHTML = nav(); });
 })();

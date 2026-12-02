@@ -12,24 +12,9 @@
 <meta name="apple-mobile-web-app-title" content="Family Words">
 <title>Family Words</title>
 <link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="v2.css">
 <style>
-  .hi { display: flex; align-items: center; gap: 12px; padding: 14px; }
-  .hi h2 { margin: 0; font-size: 22px; }
-  .hi .muted { font-size: 14px; }
-  .todo { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; text-decoration: none; color: inherit;
-    border: 1px solid var(--accent); background: var(--accent-soft); margin-top: 8px; }
-  .todo .ic { font-size: 26px; }
-  .todo small { display: block; color: var(--muted); font-size: 12px; }
-  .todo.off { border-color: var(--line); background: var(--bg); }
-  .kick { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--accent); font-weight: 700; }
   .wod .w { font-size: 26px; font-weight: 700; }
-  .mixsteps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
-  .mixstep { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; border-radius: 10px; text-decoration: none; color: inherit; font-weight: 600; }
-  .mixstep.done { color: var(--good); }
-  .go { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .go a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px; border: 1px solid var(--line); border-radius: 12px;
-    background: var(--panel); text-decoration: none; color: inherit; font-size: 13px; }
-  .go a span { font-size: 26px; }
 </style>
 </head>
 <body>
@@ -38,7 +23,9 @@
 <script src="sync.js"></script>
 <script src="audio.js"></script>
 <script src="lessons.js"></script>
+<script src="stories.js"></script>
 <script src="sheets.js"></script>
+<script src="family.js"></script>
 <script>
 (() => {
   const { $, esc } = WL;
@@ -50,48 +37,80 @@
       const s = SHEETS.get(me, w.n, ls.n), u = SHEETS.unlock(me, w.n, ls.n);
       if (s.sent) continue;
       if (!u.open) return { w, ls, ic: '🔒', t: `Lesson ${ls.n} sheet`, sub: u.why, off: true };
-      return { w, ls, ic: s.done ? '📬' : Object.keys(s.ans || {}).length ? '✏️' : '📝', t: `Lesson ${ls.n} · ${ls.title}`, sub: s.done ? 'Checked: send it to be graded' : `${SHEETS.count(ls)} questions` };
+      return { w, ls, ic: s.done ? '📬' : Object.keys(s.ans || {}).length ? '✏️' : '📝', t: `Lesson ${ls.n} · ${ls.title}`, sub: s.done ? 'Checked: send it to be graded' : `Sheet open · ${SHEETS.count(ls)} questions` };
     }
     return { w, done: true };
+  }
+  // the three steps of Tonight, for this person
+  function steps(me) {
+    const mixDone = WL.mix.isDone(), nx = WL.mix.next(), mst = WL.mix.state();
+    const ts = WL.tonightState(me), st = FAM.tonightStory(me), ph = WL.tonightPhrase();
+    const storyDone = ts.story === 'done' || ts.story === 'skip';
+    return [
+      { id: 'review', done: mixDone, href: nx ? nx.href : 'home.html', ic: '🃏',
+        title: 'Review', sub: mixDone ? `Done · ${WL.mix.summary() || 'all three steps'}` : mst.done.length ? `${mst.done.length} of 3 done · next: ${nx.label}` : `Cards, phrases and words you've met · 🐢 ${WL.pace(me).label}` , go: nx ? `${nx.ic} Review: ${nx.label}` : '' },
+      { id: 'story', done: storyDone, skip: ts.story === 'skip', href: st ? `reader.html#${encodeURIComponent(FAM.storyId(st.s))}` : 'reader.html', ic: '📖', st,
+        title: ts.story === 'done' && ts.storyTitle ? `Story time · ${ts.storyTitle}` : st ? `Story time · ${st.s.title}` : 'Story time', sub: ts.story === 'skip' ? 'Skipped tonight' : ts.story === 'done' ? 'Read tonight ✓' : st ? `You know ${st.k.pct}%${FAM.readBy(st.s) ? ' · 🎙 ' + FAM.readBy(st.s) : ''}` : 'No stories yet', go: '📖 Story time' },
+      { id: 'phrase', done: WL.saidToday(me), ph, title: "Tonight's phrase", go: "💬 Tonight's phrase" },
+    ];
   }
   function render() {
     const me = WL.me(), h = new Date().getHours(), st = WL.streak(me), n = WL.todayCount(me, true), g = WL.goal(me);
     const hello = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-    const nx = nextSheet(me), w = LESSONS.current(), wod = WL.words().length && WL.wordOfDay ? WL.wordOfDay() : null;
+    const nx = nextSheet(me), w = LESSONS.current();
+    const S = steps(me), next = S.find(x => !x.done);
+    const stepHTML = (x, i) => {
+      const num = `<span class="tnum ${x.done ? (x.skip ? 'skip' : 'done') : ''}">${x.done ? (x.skip ? '–' : '✓') : i + 1}</span>`;
+      if (x.id === 'phrase') {
+        const ticks = WL.ticksFor(), key = window.AUDIO && x.ph ? AUDIO.phraseKey(x.ph.jo) : '';
+        return `<div class="tstep" data-phrase style="align-items:flex-start">${num}<div class="grow"><b>${esc(x.title)}</b>
+          ${x.ph ? `<small><b style="color:var(--ink); font-size:17px">${esc(x.ph.jo)}</b> ${WL.ipaHTML(x.ph.jo)} · ${esc(x.ph.en)}${key && AUDIO.has(key) ? ` <button class="chip" data-play="${esc(key)}" aria-label="Play">▶</button>` : ''}</small>
+          <div class="saidby" style="margin-top:4px">${WL.familyNames().map(nm => `<span class="${ticks.some(t => t.name === nm) ? 'y' : ''}" style="min-height:32px">${ticks.some(t => t.name === nm) ? '✓ ' : ''}${esc(FAM.label(nm))}</span>`).join('')}</div>` : '<small>No lesson phrases for this week yet</small>'}</div><span>›</span></div>`;
+      }
+      return `<a class="tstep" href="${x.href}">${num}<div class="grow"><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></div>
+        ${x.id === 'story' && !x.done ? '<button class="chip" data-skip>Skip</button>' : ''}<span>›</span></a>`;
+    };
     $('#app').innerHTML = `
-      <div class="card hi">${WL.ringHTML(me, 64)}<div class="grow"><h2>${hello}, ${esc(me)} ${WL.personAvatar ? WL.personAvatar(me) : ''}</h2>
-        <div class="muted">${st.days ? `🔥 ${st.days}-day streak${st.today ? '' : ' · practise today to keep it'}` : 'Practise today to start a streak'}<br>${n >= g ? '🎯 Today\'s goal done!' : `${g - n} more to fill today's ring`}</div></div></div>
-      ${(() => { const st = WL.mix.state(), nx = WL.mix.next();
-        return `<div class="card"><div class="row"><div class="grow"><div class="kick">Daily mix · about 10 minutes</div>
-          <div class="mixsteps">${WL.mix.steps.map(s => `<a href="${s.href}" class="mixstep ${st.done.includes(s.id) ? 'done' : ''}">${st.done.includes(s.id) ? '✅' : s.ic} ${esc(s.label)}</a>`).join('<span class="muted">›</span>')}</div></div></div>
-          ${nx ? `<a href="${nx.href}"><button class="primary" style="width:100%; padding:14px; font-size:17px; margin-top:8px">▶ ${st.done.length ? 'Keep going' : 'Start'}: ${nx.ic} ${esc(nx.label)}</button></a>
-            <div class="muted" style="font-size:13px; margin-top:4px">${esc(nx.what)}</div>`
-          : '<div style="margin-top:8px"><b>🎉 Done for today.</b> <span class="muted">A new mix tomorrow.</span></div>'}</div>`; })()}
-      <div class="card row" style="gap:12px">${WL.famRingHTML(58)}<div class="grow"><div class="kick">Family goal this week</div>
-        <b>${WL.famCount()} of ${WL.famGoal()}</b> <span class="muted">together</span>
-        <div class="muted" style="font-size:13px">${WL.famCount() >= WL.famGoal() ? '🏆 Done! Everyone helped.' : 'Every card, quiz answer, sheet answer and kids\' game answer counts, from everyone.'}</div></div></div>
+      <div class="card hi">${WL.ringHTML(me, 64)}<div class="grow"><h2>${hello}, ${esc(me)} ${WL.personAvatar(me)}</h2>
+        <div class="muted" style="font-size:14px">${st.days ? `🔥 ${st.days}-day streak${st.today ? '' : ' · practise today to keep it'}` : 'Practise today to start a streak'}<br>${n >= g ? '🎯 Today\'s goal done!' : `${g - n} more to fill today's ring`}</div></div></div>
+
+      <div class="card">
+        <div class="kick">Tonight · about 15 minutes ${WL.info("Three steps, most nights:\n1. Review: cards, fill-the-gap phrases and a word quiz, only words you've met. Set its length in 📘 Learn → My pace.\n2. Story time: read or listen to the story that suits you best (or skip it).\n3. Tonight's phrase: use it for real at home, then tick your name.\nAny practice keeps your streak.")}</div>
+        ${S.map(stepHTML).join('')}
+        ${next ? `<button class="primary" id="keep" style="width:100%; padding:14px; font-size:17px; margin-top:6px">▶ ${S.some(x => x.done) ? 'Keep going' : 'Start'}: ${esc(next.go)}</button>`
+          : '<div style="margin-top:8px; font-size:17px"><b>🎉 Tonight is done!</b> <span class="muted">See you tomorrow.</span></div>'}
+      </div>
+
       ${w ? `<div class="card"><div class="kick">This week · Week ${w.n}</div><b style="font-size:18px">${esc(w.title)}</b>
-        ${nx?.done ? `<div class="todo off"><span class="ic">🎉</span><span class="grow"><b>All this week's sheets are sent</b><small>Review the words in Cards</small></span></div>`
+        ${nx?.done ? `<div class="todo off"><span class="ic">🎉</span><span class="grow"><b>All this week's sheets are sent</b><small>See them in 📘 Learn</small></span></div>`
           : nx ? (nx.off ? `<div class="todo off"><span class="ic">${nx.ic}</span><span class="grow"><b>${esc(nx.t)}</b><small>${esc(nx.sub)}</small></span></div>`
-            : `<a class="todo" href="sheet.html#w${nx.w.n}-l${nx.ls.n}"><span class="ic">${nx.ic}</span><span class="grow"><b>${esc(nx.t)}</b><small>${esc(nx.sub)}</small></span><span>›</span></a>`) : ''}
-        <a class="todo off" href="flashcards.html#lesson-${w.n}"><span class="ic">🃏</span><span class="grow"><b>Study this week's words</b></span><span>›</span></a></div>` : ''}
+            : `<a class="todo" href="sheet.html#w${nx.w.n}-l${nx.ls.n}"><span class="ic">${nx.ic}</span><span class="grow"><b>${esc(nx.t)}</b><small>${esc(nx.sub)}</small></span><span>›</span></a>`) : ''}</div>` : ''}
       ${toGrade ? `<a class="todo" href="grading.html" style="margin-bottom:8px"><span class="ic">📝</span><span class="grow"><b>${toGrade} sheet${toGrade === 1 ? '' : 's'} to grade</b><small>Sent by the family</small></span><span>›</span></a>` : ''}
+
+      <a class="card row" href="progress.html" style="gap:12px; text-decoration:none; color:inherit">${WL.famRingHTML(52)}<div class="grow"><div class="kick">Family goal this week</div>
+        <b>${WL.famCount()} of ${WL.famGoal()}</b> <span class="muted">together</span></div><span>›</span></a>
+
       ${(() => { const last = WL.store.get('wl.backup.last', 0), snooze = WL.store.get('wl.backup.snooze', 0), wk = 7 * 864e5;
         if (window.SYNC?.on() || Date.now() - last < wk || Date.now() < snooze) return '';   // with sync on, backups are automatic
         const ago = last ? `Last one ${Math.round((Date.now() - last) / 864e5)} days ago.` : 'No backup saved on this phone yet.';
-        return `<div class="card"><b>💾 Time for a backup</b><div class="muted" style="font-size:13px; margin:2px 0 8px">${ago} A backup file keeps everyone's progress safe even if a phone is lost.</div>
-          <div class="row"><a href="settings.html#backup"><button class="primary">Save a backup</button></a><button id="bkLater">Next week</button></div></div>`; })()}
-      ${wod ? `<div class="card wod"><div class="kick">Word of the day</div><div class="w"><span class="tw" data-w="${esc(wod.word)}">${esc(wod.word)}</span></div><div class="muted">${esc(WL.shortMeaning(wod.meaning))}</div></div>` : ''}
+        return `<div class="card"><b>💾 Time for a backup</b> ${WL.info(ago + ' A backup file keeps everyone\'s progress safe even if a phone is lost.')}
+          <div class="row" style="margin-top:8px"><a href="settings.html#backup"><button class="primary">Save a backup</button></a><button id="bkLater">Next week</button></div></div>`; })()}
+
       <div class="go">
-        <a href="index.html"><span>🔎</span>Lookup</a><a href="reader.html"><span>📖</span>Read</a><a href="phrasebook.html"><span>💬</span>Phrases</a>
-        <a href="progress.html"><span>👪</span>Family</a><a href="games.html"><span>🎈</span>Kids</a><a href="record.html"><span>🎙</span>Record</a>
+        <a href="flashcards.html"><span>🃏</span>Cards</a><a href="quiz.html"><span>🔤</span>Quiz</a><a href="phrasebook.html"><span>💬</span>Phrases</a>
       </div>`;
+    if ($('#keep')) $('#keep').onclick = () => { if (next.id === 'phrase') FAM.phraseSheet({ onClose: render }); else location.href = next.href; };
   }
-  $('#app').addEventListener('click', e => { if (e.target.closest('#bkLater')) { WL.store.set('wl.backup.snooze', Date.now() + 7 * 864e5); render(); return; } const t = e.target.closest('.tw'); if (t && WL.words().length) WL.wordSheet(t.dataset.w); });
-  for (const ev of ['wl:lessons', 'wl:words', 'wl:synced', 'wl:me', 'wl:goal', 'wl:sheets']) document.addEventListener(ev, render);
+  $('#app').addEventListener('click', e => {
+    if (e.target.closest('#bkLater')) { WL.store.set('wl.backup.snooze', Date.now() + 7 * 864e5); render(); return; }
+    const pl = e.target.closest('[data-play]'); if (pl) { e.preventDefault(); e.stopPropagation(); AUDIO.play(pl.dataset.play); return; }
+    if (e.target.closest('[data-skip]')) { e.preventDefault(); WL.setTonight(WL.me(), 'story', 'skip'); WL.toast('Story skipped tonight. Your streak is safe.'); return; }
+    if (e.target.closest('[data-phrase]')) FAM.phraseSheet({ onClose: render });
+  });
+  for (const ev of ['wl:lessons', 'wl:words', 'wl:synced', 'wl:me', 'wl:goal', 'wl:sheets', 'wl:tonight', 'wl:audio']) document.addEventListener(ev, () => { if (!document.querySelector('#phraseSheet.open')) render(); });
   render();
   (async () => {
-    try { const fresh = await SHEETS.pullReviews(WL.me()); if (fresh.length) { const np = fresh.reduce((s, f) => s + (f.piled || 0), 0); WL.toast(`✅ Your sheet was graded! See it in Lessons.${np ? ` 📌 ${np} missed word${np === 1 ? '' : 's'} come first in Cards.` : ''}`); render(); } } catch {}
+    try { const fresh = await SHEETS.pullReviews(WL.me()); if (fresh.length) { const np = fresh.reduce((s, f) => s + (f.piled || 0), 0); WL.toast(`✅ Your sheet was graded! See it in Learn.${np ? ` 📌 ${np} missed word${np === 1 ? '' : 's'} come first in Cards.` : ''}`); render(); } } catch {}
     try { const box = await SHEETS.inbox(), mine = SHEETS.slug(WL.me()) + '-';
       if (box) { let n = 0; for (const f of box.filter(f => !f.name.startsWith(mine))) { const d = await SYNC.readJSON(f.path); if (d && !d.review) n++; SHEETS.markSeen(f.path, f.sha, !!d?.review); } toGrade = n; render(); SYNC.badge(); } } catch {}
   })();

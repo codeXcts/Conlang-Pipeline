@@ -127,3 +127,16 @@ a.glink { display: inline-block; padding: 12px 4px; }
 .famring { position: relative; display: inline-block; flex: none; }
 .famring svg { display: block; }
 .famring > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; }
+
+/* v2.0 */
+.info { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; min-width: 26px; min-height: 26px; padding: 0; border-radius: 50%;
+  border: 1.5px solid var(--muted); background: none; color: var(--muted); font: italic 700 14px Georgia, serif; vertical-align: middle; text-transform: none; letter-spacing: 0; cursor: pointer; position: relative; }
+.info::after { content: ''; position: absolute; inset: -9px; }   /* 44 px tap area around the small circle */
+dialog.tip { width: min(420px, 90vw); }
+.more .mt a .mdot, .mdot { position: absolute; top: -6px; right: -16px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--bad); color: #fff;
+  font: 700 13px/22px system-ui, sans-serif; text-align: center; }
+.tabbar.kids a { font-size: 12px; }
+.tabbar.kids a.khome { font-weight: 800; }
+.tabbar.kids a.khome .ic { font-size: 28px; }
+.tabbar a { overflow: hidden; text-overflow: ellipsis; }
+#reportSheet textarea { min-height: 90px; }

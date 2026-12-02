@@ -80,7 +80,7 @@
         <div class="ph-head"><div class="ph">${WL.tappable(i.phrase)}${i.say ? `<span class="say">(${esc(i.say)})</span>` : ''}${i.tag ? `<span class="badge ${i.tag}">${i.tag}</span>` : ''}</div>
           <button class="star ${stars.has(i.phrase) ? 'on' : ''}" data-p="${esc(i.phrase)}">${stars.has(i.phrase) ? '★' : '☆'}</button></div>
         ${i.wbw ? `<div class="wbw">${esc(i.wbw)}</div>` : ''}
-        <div class="mean">${esc(i.meaning)}</div>
+        <div class="mean">${WL.ipaHTML(i.phrase)} ${esc(i.meaning)}</div>
         ${i.note ? `<div class="note">${esc(i.note)}</div>` : ''}
         <div class="acts">${window.AUDIO ? AUDIO.html(AUDIO.phraseKey(i.phrase), true) : ''}<a href="glosser.html?t=${encodeURIComponent(i.phrase)}"><button>Gloss</button></a>
           <button data-copy="${esc(i.phrase)}">Copy</button></div></div>`;

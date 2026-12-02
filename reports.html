@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Words">
+<title>Reports</title>
+<link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="v2.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script>
+(() => {
+  const { $, esc, store, toast } = WL;
+  const UNLOCK = 'wl.grownup.unlocked';   // shared with Settings and Insights: stays unlocked while the app is open
+  async function gate(name, render) {
+    if (sessionStorage.getItem(UNLOCK) || WL.gateOpen()) return render();
+    $('#app').innerHTML = `<div class="empty-state"><p style="font-size:44px">🔒</p><p>${name} is for grown-ups.</p><p><button class="primary" id="unlock">Unlock</button></p></div>`;
+    $('#unlock').onclick = async () => { if (await WL.grownUp(name)) { sessionStorage.setItem(UNLOCK, '1'); render(); } };
+    $('#unlock').click();
+  }
+  // 🐞 Reports: problems and ideas sent with "shake to report" (or Settings → Report a problem)
+  let tab = 'new', items = null, err = '';
+  const LOCAL = 'wl.reports.local';
+  const devName = ua => /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'PC' : 'device';
+  const when = t => { const d = new Date(t), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
+    const hm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    return WL.day(d) === WL.day(now) ? `today ${hm}` : WL.day(d) === WL.day(y) ? `yesterday ${hm}` : d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + hm; };
+  async function load() {
+    err = '';
+    let remote = [];
+    try { if (window.SYNC && SYNC.on()) remote = await SYNC.reports(); } catch (e) { err = e.message; }
+    const local = (store.get(LOCAL, []) || []).map((r, i) => ({ local: i, r }));
+    items = [...remote, ...local].sort((a, b) => (b.r.at || 0) - (a.r.at || 0));
+    if (window.SYNC) SYNC.setReportBadge(remote.filter(x => !x.r.done).length);
+    render();
+  }
+  function copyText(r) {
+    return [`🐞 Report (${r.kind}) from ${r.person || 'someone'}, ${new Date(r.at).toLocaleString()}`, `Page: ${r.page}${r.detail ? ' · ' + r.detail : ''}`,
+      `App: ${r.version} · ${devName(r.ua || '')}${r.label ? ' (' + r.label + ')' : ''}`, '', r.text || '(no text)', r.shot ? '\n(There is a screenshot in the app.)' : ''].join('\n').trim();
+  }
+  function render() {
+    if (!items) { $('#app').innerHTML = `<div class="hdr"><a class="back" href="workshop.html">←</a><h1>🐞 Reports</h1></div><p class="muted">Loading…</p>`; return; }
+    const nw = items.filter(x => !x.r.done), dn = items.filter(x => x.r.done), list = tab === 'new' ? nw : dn;
+    $('#app').innerHTML = `
+      <div class="hdr"><a class="back" href="workshop.html" aria-label="Back">←</a><h1>🐞 Reports</h1>${WL.info('Anyone can shake their phone (or use ⚙️ Settings → 🐞 Report a problem) to send a problem or an idea. With family sync on, every phone\'s reports show here; without it, only this phone\'s. Copy one and paste it in the Tools chat, then mark it done.')}</div>
+      ${err ? `<p class="bad">⚠️ ${esc(err)}</p>` : ''}${window.SYNC && SYNC.on() ? '' : '<p class="muted">Family sync is off, so only this phone\'s reports are here.</p>'}
+      <div class="row" style="gap:6px; margin-bottom:10px"><button class="chip" data-tab="new" aria-pressed="${tab === 'new'}">New · ${nw.length}</button><button class="chip" data-tab="done" aria-pressed="${tab === 'done'}">Done · ${dn.length}</button>
+        <span class="grow"></span><button class="chip" id="refresh">↻</button></div>
+      ${list.map((x, i) => { const r = x.r;
+        return `<div class="card"><div class="row"><span class="pill" style="${/work/.test(r.kind) ? 'background:var(--bad-soft); color:var(--bad)' : r.kind === 'Idea' ? 'background:var(--good-soft); color:var(--good)' : ''}">${esc(r.kind)}</span><span class="grow"></span><span class="muted">${esc(r.person || '')} · ${when(r.at)}</span></div>
+          <div style="margin:8px 0 4px; white-space:pre-wrap">${esc(r.text || '')}</div>
+          <div class="muted">📍 ${esc(r.page)}${r.detail ? ' · ' + esc(r.detail) : ''} · ${esc(String(r.version || '').split(' ')[0])} · ${devName(r.ua || '')}${x.queued ? ' · ⏳ waiting to send' : ''}</div>
+          ${r.shot ? `<div class="shot" data-i="${i}" style="margin-top:8px; min-height:60px; border-radius:10px; background:var(--bg); border:1px solid var(--line); display:flex; align-items:center; justify-content:center">${typeof r.shot === 'string' ? `<img src="${r.shot}" alt="screenshot" style="max-width:100%; border-radius:10px">` : '<button class="chip">📷 Show screenshot</button>'}</div>` : ''}
+          ${r.done ? `<div class="muted" style="margin-top:6px">✓ Done${r.done.by ? ' by ' + esc(r.done.by) : ''}</div>` : ''}
+          <div class="row" style="margin-top:8px"><button data-copy="${i}">📋 Copy for the Tools chat</button><span class="grow"></span>${r.done ? `<button data-undo="${i}">↩ Reopen</button>` : `<button class="primary" data-done="${i}">✓ Done</button>`}</div></div>`; }).join('') || `<div class="empty-state">${tab === 'new' ? 'No new reports. 🎉' : 'Nothing done yet.'}</div>`}`;
+    $('#app').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
+    $('#refresh').onclick = () => { items = null; render(); load(); };
+    $('#app').querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { const t = copyText(list[+b.dataset.copy].r); navigator.clipboard?.writeText(t).then(() => toast('Copied. Paste it in the Tools chat.'), () => WL.download('report.txt', t, 'text/plain')); });
+    const mark = async (x, done) => {
+      if (x.local != null) { const l = store.get(LOCAL, []) || []; if (l[x.local]) { l[x.local].done = done ? { by: WL.me(), at: Date.now() } : null; store.set(LOCAL, l); } }
+      else { try { await SYNC.reportDone(x, done); } catch (e) { toast('Could not save: ' + e.message); return; } }
+      x.r.done = done ? { by: WL.me(), at: Date.now() } : null; toast(done ? '✓ Done' : 'Moved back to New');
+      if (window.SYNC) SYNC.setReportBadge(items.filter(y => y.local == null && !y.r.done).length); render();
+    };
+    $('#app').querySelectorAll('[data-done]').forEach(b => b.onclick = () => mark(list[+b.dataset.done], true));
+    $('#app').querySelectorAll('[data-undo]').forEach(b => b.onclick = () => mark(list[+b.dataset.undo], false));
+    $('#app').querySelectorAll('.shot button').forEach(b => b.onclick = async () => { const el = b.closest('.shot'), x = list[+el.dataset.i];
+      b.textContent = 'Loading…'; try { const d = await SYNC.readJSON(x.path); if (d?.shot) { x.r.shot = d.shot; render(); } else b.textContent = 'No screenshot'; } catch { b.textContent = 'Could not load it'; } });
+  }
+  gate('Reports', () => { render(); load(); });
+})();
+</script>
+</body>
+</html>

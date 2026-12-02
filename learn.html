@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Words">
+<title>Learn</title>
+<link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="v2.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="audio.js"></script>
+<script src="lessons.js"></script>
+<script src="stories.js"></script>
+<script src="sheets.js"></script>
+<script>
+(() => {
+  const { $, esc, store, toast } = WL;
+  // a lesson's sheet, as one line: icon + what's going on
+  function sheetState(w, ls) {
+    const s = SHEETS.get(WL.me(), w.n, ls.n), n = SHEETS.count(ls);
+    if (!n) return { ic: '📘', t: `${ls.words.length} words · ${ls.phrases.length} phrases`, href: 'lessons.html' };
+    const href = `sheet.html#w${w.n}-l${ls.n}`;
+    if (s.review) { const sc = SHEETS.score(s, ls); return { ic: '✅', t: `sheet graded ${sc.ok}/${sc.n}`, href }; }
+    if (s.queued) return { ic: '⏳', t: 'waiting for signal to send', href };
+    if (s.sent) return { ic: '📬', t: 'sent, waiting to be graded', href };
+    if (s.redo?.length) return { ic: '🔁', t: `redo the ${s.redo.length} you missed`, href };
+    if (s.done) return { ic: '☑️', t: 'done: send it to be checked', href };
+    if (Object.values(s.ans || {}).some(v => String(v).trim())) return { ic: '✏️', t: 'sheet started', href };
+    const u = SHEETS.unlock(WL.me(), w.n, ls.n); if (!u.open) return { ic: '🔒', t: u.why, href: 'lessons.html', locked: true };
+    return { ic: '📝', t: `sheet open · ${n} questions`, href };
+  }
+  async function pdfExists(f) {
+    if (!f || !/^https?:$/.test(location.protocol)) return false;
+    try { const r = await fetch(f, { method: 'HEAD', cache: 'no-store' }); return r.ok; } catch { return false; }
+  }
+  function render() {
+    const me = WL.me(), w = LESSONS.current(), p = WL.pace(me), pile = WL.pile(me);
+    const nPile = Object.keys(pile.words).length + Object.keys(pile.phrases).length;
+    const b = store.get('wl.sheets.badge', null), toGrade = b?.grade || 0;
+    $('#app').innerHTML = `
+      <div class="hdr"><h1>📘 Learn</h1><a class="srch" href="index.html" aria-label="Lookup">🔎</a></div>
+      ${w ? `<div class="card"><div class="kick">This week · Week ${w.n}</div><b style="font-size:18px">${esc(w.title)}</b>
+        <div style="margin-top:6px">${w.lessons.map(ls => { const st = sheetState(w, ls);
+          return `<a class="lrow" href="${st.href}"><span class="lic">${st.ic}</span><div class="grow"><b>${ls.n ? `Lesson ${ls.n} · ` : ''}${esc(ls.title)}</b><small>${ls.day ? esc(ls.day) + ' · ' : ''}${esc(st.t)}</small></div><span>›</span></a>`; }).join('')}</div>
+        <div class="row" style="margin-top:4px; gap:4px"><a class="glink" href="lessons.html">📘 Words and phrases</a><span class="muted">·</span><span id="pdf"></span><a class="glink" href="lessons.html" id="earlier">Earlier weeks ›</a></div></div>`
+        : '<div class="card muted">No lessons yet. Put <code>lessons.txt</code> next to the app.</div>'}
+      ${toGrade ? `<a class="todo" href="grading.html" style="margin-bottom:8px"><span class="ic">📝</span><span class="grow"><b>${toGrade} sheet${toGrade === 1 ? '' : 's'} to grade</b><small>Sent by the family</small></span><span>›</span></a>` : ''}
+
+      <h2>Practise more</h2>
+      <div class="go">
+        <a href="flashcards.html"><span>🃏</span>Cards</a>
+        <a href="quiz.html#phrases"><span>✍️</span>Phrases</a>
+        <a href="quiz.html#listen"><span>👂</span>Listen</a>
+        <a href="quiz.html"><span>🔤</span>Word quiz</a>
+        <a href="pile.html"><span>📌</span>My pile${nPile ? `<small>${nPile} to fix</small>` : ''}</a>
+        <a href="phrasebook.html"><span>💬</span>Phrase list</a>
+      </div>
+
+      <div class="card" style="margin-top:10px">
+        <div class="row"><div class="grow"><b>🐢 My pace</b> ${WL.info("Pick what suits you. Everyone moves at their own pace, never the fastest person's.\nReview each night sets how many cards, phrases and words Tonight's Review has. New words a night is how many words you haven't had as cards yet come in each night.")}</div><span class="muted">${esc(me)}</span></div>
+        <div style="margin-top:8px"><div class="muted" style="margin-bottom:4px">Review each night</div>
+          <div class="segw" id="len">${Object.entries(WL.PACES).map(([k, x]) => `<button data-len="${k}" aria-pressed="${p.len === k}">${x.label}<br><small>${x.min}</small></button>`).join('')}</div></div>
+        <div style="margin-top:10px"><div class="muted" style="margin-bottom:4px">New words a night</div>
+          <div class="segw" id="nw">${[3, 5, 10].map(n => `<button data-nw="${n}" aria-pressed="${p.nw === n}">${n}</button>`).join('')}</div></div>
+        <div class="muted" style="font-size:13px; margin-top:8px">📚 <b style="color:var(--ink)">${WL.knownList(me).length} words</b> known ${WL.info('Words you have met: lesson words and phrases up to this week, every word in a story you finished, and cards you rated Easy. Cards and the quiz use these.')}</div>
+      </div>`;
+    $('#len').onclick = e => { const b = e.target.closest('[data-len]'); if (b) { WL.setPace(me, b.dataset.len, null); render(); toast(`🐢 Review: ${WL.PACES[b.dataset.len].label}`); } };
+    $('#nw').onclick = e => { const b = e.target.closest('[data-nw]'); if (b) { WL.setPace(me, null, +b.dataset.nw); render(); toast(`${b.dataset.nw} new words a night`); } };
+    if (w) pdfExists(w.pdf).then(ok => { if (ok && $('#pdf')) $('#pdf').outerHTML = `<a class="glink" href="${esc(w.pdf)}" target="_blank">📄 Week ${w.n} PDF</a><span class="muted">·</span>`; });
+  }
+  async function checkSheets() {
+    try { const fresh = await SHEETS.pullReviews(WL.me()); if (fresh.length) { const np = fresh.reduce((s, f) => s + (f.piled || 0), 0); toast(`✅ ${fresh.length === 1 ? 'Your sheet was' : fresh.length + ' sheets were'} graded!${np ? ` 📌 ${np} word${np === 1 ? '' : 's'} you missed come first in Cards.` : ''}`); render(); } } catch {}
+    try { await SYNC.badge(); render(); } catch {}
+  }
+  for (const ev of ['wl:lessons', 'wl:words', 'wl:synced', 'wl:sheets', 'wl:me', 'wl:badge']) document.addEventListener(ev, render);
+  render(); checkSheets();
+})();
+</script>
+</body>
+</html>

@@ -335,11 +335,18 @@
         <div class="row" style="margin-top:6px">${[['auto', '📱 Match phone'], ['light', '☀️ Light'], ['dark', '🌙 Dark']].map(([t, l]) => `<button data-th="${t}" class="${WL.theme() === t ? 'primary' : ''}">${l}</button>`).join('')}</div></div>
       <div style="margin-top:12px"><b>Text size</b> <span class="muted" style="font-size:13px">(this device)</span>
         <div class="row" style="margin-top:6px">${[['1', 'A', 15], ['1.15', 'A', 18], ['1.3', 'A', 21], ['1.45', 'A', 24]].map(([z, l, px]) => `<button data-z="${z}" class="${String(WL.textSize()) === z ? 'primary' : ''}" style="font-size:${px}px; min-width:52px">${l}</button>`).join('')}</div></div>
-      <div class="row" style="margin-top:10px"><button id="chk">Check for updates</button><button id="rel">Reload app</button></div>`;
+      <div class="row" style="margin-top:10px"><button id="chk">Check for updates</button><button id="rel">Reload app</button></div>
+      <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--line)"><b>🐞 Something wrong, or an idea?</b>
+        <div class="muted" style="font-size:13px; margin:2px 0 6px">Shake the phone on any page to report it${WL.shakeNeedsPermission() ? ' (on iPhone, turn it on first)' : ''}, or tap here.</div>
+        <div class="row"><button class="primary" id="repNow">🐞 Report a problem</button>
+          ${WL.shakeOn() ? '<button id="shakeOff">Turn off shake to report</button>' : '<button id="shakeOn">📳 Turn on shake to report</button>'}</div></div>`;
+    $('#repNow').onclick = () => WL.reportSheet();
+    if ($('#shakeOn')) $('#shakeOn').onclick = async () => { if (await WL.enableShake()) { toast('📳 Shake the phone to report a problem'); drawApp(); } };
+    if ($('#shakeOff')) $('#shakeOff').onclick = () => { WL.disableShake(); toast('Shake to report is off on this phone'); drawApp(); };
     $('#appCard').querySelectorAll('[data-th]').forEach(b => b.onclick = () => { WL.setTheme(b.dataset.th); drawApp(); });
     // which offline copy this device is running: if it lags the app version, an update is waiting
     window.caches?.keys().then(ks => { const k = ks.find(x => x.startsWith('family-language-')); const el = $('#cacheV'); if (!el) return;
-      const n = k && k.replace('family-language-v', ''), want = (WL.VERSION.match(/v(\d+)/) || [])[1];
+      const n = k && k.replace('family-language-v', ''), want = (WL.VERSION.match(/v([\d.]+)/) || [])[1];
       el.innerHTML = !k ? '' : n === want ? '✓ up to date offline' : `⚠ offline copy is v${esc(n)}: tap Reload app`; }).catch(() => {});
     $('#appCard').querySelectorAll('[data-z]').forEach(b => b.onclick = () => { WL.setTextSize(+b.dataset.z); drawApp(); });
     $('#chk').onclick = async () => { const r = await WL.checkForUpdate?.(); toast(r ? 'Checking… a banner appears if there is a new version' : 'Updates are checked when online'); };
