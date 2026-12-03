@@ -75,7 +75,7 @@
     };
     $('#app').innerHTML = `
       <div class="card hi">${WL.ringHTML(me, 64)}<div class="grow"><h2>${hello}, ${esc(me)} ${WL.personAvatar(me)}</h2>
-        <div class="muted" style="font-size:14px">${st.days ? `🔥 ${st.days}-day streak${st.today ? '' : ' · practise today to keep it'}` : 'Practise today to start a streak'}<br>${n >= g ? '🎯 Today\'s goal done!' : `${g - n} more to fill today's ring`}</div></div></div>
+        <div class="muted" style="font-size:14px">${st.days ? `<span class="flame" data-days="${st.days}">🔥</span> ${st.days}-day streak${st.today ? '' : ' · practise today to keep it'}` : 'Practise today to start a streak'}<br>${n >= g ? '🎯 Today\'s goal done!' : `${g - n} more to fill today's ring`}</div></div></div>
 
       ${CHECK.homeCard(me)}
       <div class="card">

@@ -2,6 +2,17 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-03', version: 'v2.0.10',
+    groups: [
+      ['✨ Animations and tidy-ups (v2.0.10)', [
+        'Gentle movement: pages fade in, cards slide up, buttons squish when you tap them, and the tab icon bounces when you switch tabs.',
+        'Rings and bars fill up when a page opens, and the 🔥 jumps when your streak goes up.',
+        'Turn it on or off in ⚙️ Settings → Look & display → ✨ Animations (this phone). The 🎉 celebrations follow it too. Phones set to Reduce Motion stay still.',
+        '"Read & Listen" fits in the tab bar now, the page no longer peeks out around the floating bar, and the lesson links on Learn are buttons.',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-02', version: 'v2.0.9',
     groups: [
       ['🎨 A new look (v2.0.8)', [

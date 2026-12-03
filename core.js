@@ -632,6 +632,18 @@
   function setLook(p, k) { if (!LOOKS[k]) return; const all = store.get(LOOK, {}) || {}; all[p] = { k, t: Date.now() }; store.set(LOOK, all); applyLook(); }
   if (here() !== 'games.html') { applyLook(); document.addEventListener('wl:synced', applyLook); document.addEventListener('wl:me', applyLook); }
 
+  // ---------- ✨ animations (v2.0.10): per phone; phones set to Reduce Motion never animate ----------
+  const MOTION = 'wl.motion';
+  const motion = () => store.get(MOTION, 'on') === 'off' ? 'off' : 'on';
+  const moving = () => motion() === 'on' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function setMotion(v) { store.set(MOTION, v === 'off' ? 'off' : 'on'); document.documentElement.setAttribute('data-motion', motion()); }
+  setTimeout(() => document.documentElement.classList.remove('enter'), 1100);
+  // 🔥 the streak flame pops when the streak went up since this phone last showed it
+  window.addEventListener('load', () => setTimeout(() => {
+    const f = document.querySelector('.flame[data-days]'); if (!f) return;
+    const n = +f.dataset.days, k = 'wl.streak.seen.' + me(), was = +(store.get(k, 0) || 0);
+    if (n > was) { store.set(k, n); if (was) f.classList.add('pop'); }
+  }, 450));
   // page titles: the drawn look drops the emoji in front of a page's big title (the tab icons carry it now)
   function tidyTitles() {
     for (const h of document.querySelectorAll('.hdr h1, header h1, h1#title')) {
@@ -843,6 +855,7 @@
   }
   document.addEventListener('click', e => { const r = e.target.closest('[data-ring]'); if (r) goalDialog(r.dataset.ring); });
   function celebrate() {
+    if (!moving()) return;   // ✨ Animations off, or the phone is set to Reduce Motion
     for (let i = 0; i < 24; i++) { const s = document.createElement('span'); s.textContent = ['🎉', '⭐', '🎯', '✨'][i % 4];
       s.style.cssText = `position:fixed; z-index:80; pointer-events:none; left:${Math.random() * 100}vw; top:-30px; font-size:${18 + Math.random() * 16}px; transition:transform ${1.4 + Math.random()}s linear, opacity 2.4s`;
       document.body.appendChild(s); requestAnimationFrame(() => { s.style.transform = `translateY(${innerHeight + 60}px) rotate(${Math.random() * 360}deg)`; s.style.opacity = '.3'; }); setTimeout(() => s.remove(), 2600); }
@@ -1565,7 +1578,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.0.9 · 2026-12-02';
+  const VERSION = 'v2.0.10 · 2026-12-03';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1576,7 +1589,7 @@
     wordResult, wordStats, drillResult, drillStats, answer, unanswer, asked, answerLog, monday, strength, wordLevel, LEVELS, LEVEL_LABEL,
     people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,
     wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
-    pace, setPace, PACES, look, setLook, LOOKS, applyLook, known, knownList, storyKnown, markStoryRead, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
+    pace, setPace, PACES, look, setLook, LOOKS, applyLook, motion, setMotion, celebrate, known, knownList, storyKnown, markStoryRead, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
     tonightPhrase, tonightCandidates, swapTonight, tick, ticksFor, saidToday, saidCount, tonightState, setTonight, info,
     reportSheet, enableShake, disableShake, shakeOn, shakeNeedsPermission, isSecret, shrinkImage, PAGE_NAMES, here, pageDetail: '',
   };

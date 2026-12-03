@@ -1,4 +1,5 @@
 // 🎨 Sets the page's look before anything draws (no flash). Loaded in <head> on every grown-up page, right after themes.css.
+// wl.motion = 'on'|'off' (this phone, default on).
 // wl.look = { name: { k: 'bright'|'terrace'|'olive', t } }, synced per person. core.js WL.setLook() changes it.
 (function () {
   var k = 'bright';
@@ -10,4 +11,7 @@
     if (l && (l.k === 'terrace' || l.k === 'olive')) k = l.k;
   } catch (e) {}
   document.documentElement.setAttribute('data-look', k);
+  var m = 'on'; try { if (JSON.parse(localStorage.getItem('wl.motion')) === 'off') m = 'off'; } catch (e) {}
+  document.documentElement.setAttribute('data-motion', m);   // ✨ animations (this phone)
+  document.documentElement.classList.add('enter');           // arrival animations; core.js removes it after a second
 })();

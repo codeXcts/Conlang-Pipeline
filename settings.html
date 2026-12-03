@@ -59,7 +59,7 @@
   const sub = id => { try {
     const TH = { auto: 'match phone', light: 'light', dark: 'dark' }, kids = (store.get('wl.kids.players', []) || []).filter(k => WL.isKid(k.name));
     return {
-      look: () => `${WL.LOOKS[WL.look()].label} · ${TH[WL.theme()] || 'match phone'} · text ${['1', '1.15', '1.3', '1.45'].indexOf(String(WL.textSize())) + 1} of 4`,
+      look: () => `${WL.LOOKS[WL.look()].label} · ${TH[WL.theme()] || 'match phone'} · text ${['1', '1.15', '1.3', '1.45'].indexOf(String(WL.textSize())) + 1} of 4 · animations ${WL.motion()}`,
       report: () => WL.shakeOn() ? 'shake the phone, or tap here' : 'tap here to send a problem or an idea',
       whatsnew: () => { const d = (window.CHANGELOG || [])[0]; return d ? `${d.version || ''} · ${String(d.groups?.[0]?.[0] || '').replace(/^\S+\s/, '').replace(/\s*\(v[\d.]+\)$/, '')}` : 'patch notes'; },
       about: () => `${WL.VERSION} · check for updates`,
@@ -385,10 +385,14 @@
       <div class="card"><b>Light or dark</b> <span class="muted" style="font-size:13px">(this phone)</span>
         <div class="row" style="margin-top:6px">${[['auto', '📱 Match phone'], ['light', '☀️ Light'], ['dark', '🌙 Dark']].map(([t, l]) => `<button data-th="${t}" class="${WL.theme() === t ? 'primary' : ''}">${l}</button>`).join('')}</div></div>
       <div class="card"><b>Text size</b> <span class="muted" style="font-size:13px">(this phone)</span>
-        <div class="row" style="margin-top:6px">${[['1', 'A', 15], ['1.15', 'A', 18], ['1.3', 'A', 21], ['1.45', 'A', 24]].map(([z, l, px]) => `<button data-z="${z}" class="${String(WL.textSize()) === z ? 'primary' : ''}" style="font-size:${px}px; min-width:52px">${l}</button>`).join('')}</div></div>`;
+        <div class="row" style="margin-top:6px">${[['1', 'A', 15], ['1.15', 'A', 18], ['1.3', 'A', 21], ['1.45', 'A', 24]].map(([z, l, px]) => `<button data-z="${z}" class="${String(WL.textSize()) === z ? 'primary' : ''}" style="font-size:${px}px; min-width:52px">${l}</button>`).join('')}</div></div>
+      <div class="card"><b>✨ Animations</b> <span class="muted" style="font-size:13px">(this phone)</span>
+        <div class="row" style="margin-top:6px">${[['on', '✨ On'], ['off', 'Off']].map(([v, l]) => `<button data-mo="${v}" class="${WL.motion() === v ? 'primary' : ''}">${l}</button>`).join('')}</div>
+        <div class="muted" style="font-size:13px; margin-top:6px">Gentle movement, filling rings and the 🎉 celebrations.${matchMedia('(prefers-reduced-motion: reduce)').matches ? ' This phone is set to Reduce Motion, so the app stays still.' : ' Phones set to Reduce Motion stay still.'}</div></div>`;
     $('#lookCard').querySelectorAll('[data-look]').forEach(b => b.onclick = () => { WL.setLook(WL.me(), b.dataset.look); drawLook(); toast(`🎨 ${WL.LOOKS[b.dataset.look].label} for ${WL.me()}`); });
     $('#lookCard').querySelectorAll('[data-th]').forEach(b => b.onclick = () => { WL.setTheme(b.dataset.th); drawLook(); });
     $('#lookCard').querySelectorAll('[data-z]').forEach(b => b.onclick = () => { WL.setTextSize(+b.dataset.z); drawLook(); });
+    $('#lookCard').querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { WL.setMotion(b.dataset.mo); drawLook(); if (b.dataset.mo === 'on') WL.celebrate(); });
   }
   function drawReport() {
     if (!$('#reportCard')) return;

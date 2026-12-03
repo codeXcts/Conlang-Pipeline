@@ -109,3 +109,39 @@ html[data-look=olive] .tabbar .on .ic { background: var(--accent-soft); }
 .looks .dots { display: flex; gap: 4px; margin-bottom: 8px; }
 .looks .dots i { width: 22px; height: 22px; border-radius: 50%; }
 .looks b { display: block; font-size: 15px; } .looks small { display: block; font-size: 12px; color: #5e5a52; }
+
+/* ---------- v2.0.10 tidy-ups ---------- */
+/* "Read & Listen" gets a wider slot so it fits on iPhone */
+html[data-look] nav.tabbar:not(.kids) a[href^="reader.html"] { flex: 1.35; }
+/* a soft fade under the floating bar so the page doesn't peek out around it */
+html:is([data-look=bright],[data-look=terrace]) body::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; z-index: 29; pointer-events: none;
+  height: calc(92px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--bg) 60%); }
+html:is([data-look=bright],[data-look=terrace]) body.kb::after { display: none; }
+/* lesson links on Learn as small rounded buttons */
+a.lchip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--accent-soft);
+  color: var(--accent); font-weight: 600; font-size: 14px; text-decoration: none; }
+.lchips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+/* ---------- ✨ animations (v2.0.10): Settings → Look & display → Animations; off for Reduce Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion=on] button, html[data-motion=on] a.lrow, html[data-motion=on] .go a, html[data-motion=on] .chip, html[data-motion=on] a.lchip,
+  html[data-motion=on] .tabbar a, html[data-motion=on] .tabbar button { transition: transform .12s ease, box-shadow .12s ease; }
+  html[data-motion=on] button:active, html[data-motion=on] a.lrow:active, html[data-motion=on] .go a:active, html[data-motion=on] .chip:active,
+  html[data-motion=on] a.lchip:active { transform: scale(.96); }
+  html[data-motion=on] .tabbar a:active .ic, html[data-motion=on] .tabbar button:active .ic { transform: scale(.88); }
+  /* on arrival only (look.js sets html.enter; core.js removes it), so redraws don't replay */
+  html.enter[data-motion=on] main { animation: wlFade .25s ease-out both; }
+  html.enter[data-motion=on] .card, html.enter[data-motion=on] .go a { animation: wlUp .38s cubic-bezier(.2,.8,.3,1) both; }
+  html.enter[data-motion=on] .card:nth-of-type(2) { animation-delay: .05s; } html.enter[data-motion=on] .card:nth-of-type(3) { animation-delay: .1s; }
+  html.enter[data-motion=on] .card:nth-of-type(n+4) { animation-delay: .15s; }
+  html.enter[data-motion=on] .tabbar .on .ic svg { animation: wlPop .45s cubic-bezier(.3,1.6,.5,1) both; }
+  html.enter[data-motion=on] svg circle[stroke-dasharray] { animation: wlRing .9s cubic-bezier(.3,.8,.3,1) .15s both; }
+  html.enter[data-motion=on] .meter i { transform-origin: left; animation: wlBar .8s cubic-bezier(.3,.8,.3,1) .15s both; }
+  html[data-motion=on] .flame.pop { display: inline-block; animation: wlFlame .7s cubic-bezier(.3,1.6,.5,1) 2; }
+}
+@keyframes wlFade { from { opacity: 0; } }
+@keyframes wlUp { from { opacity: 0; transform: translateY(14px); } }
+@keyframes wlPop { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: none; } }
+@keyframes wlRing { from { stroke-dasharray: 0 999; } }
+@keyframes wlBar { from { transform: scaleX(0); } }
+@keyframes wlFlame { 0%, 100% { transform: none; } 50% { transform: scale(1.5) rotate(-8deg); } }
