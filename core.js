@@ -1495,6 +1495,25 @@
     $('.close', sh).onclick = () => sh.classList.remove('open');
     sh.classList.add('open');
   }
+  // ---------- 🔤 how to say it (v2.1.1): letter by letter, hints copied from canon/phrasebook.md §3 (Pronunciation) ----------
+  const SAY = { 'š': 'sh', 'ž': 'zh, as in "measure"', 'č': 'ch', 'ğ': 'j, as in "jam"', 'c': 'th, as in "thin"', 'h': 'the German "ich" sound',
+    'r': 'French r', 'ë': '"uh"', 'j': 'y, as in "yes"', 'ts': 'ts, as written', 'dz': 'dz, as written' };
+  const GHOST = { 'ą': 'a', 'į': 'i', 'ę': 'e', 'ų': 'u', 'ç': 'k', 'ş': 's' };
+  function sayHTML(form, plain) {
+    const w = String(form).toLowerCase().replace(/[^a-zà-žāēīōūëçşąęįųğ']/g, ''), out = [];
+    for (let i = 0; i < w.length; i++) {
+      const two = w.slice(i, i + 2), c = w[i];
+      if (c === "'") continue;
+      if (two === 'ço') { out.push([two, plain ? 'silent here (said "ko" before an ending)' : 'said "ko" here (silent in the plain word)', plain]); i++; continue; }
+      if (two === 'ts' || two === 'dz') { out.push([two, SAY[two]]); i++; continue; }
+      if (GHOST[c]) { out.push([c, plain ? `silent here (said "${GHOST[c]}" before an ending)` : `said "${GHOST[c]}" here (silent in the plain word)`, plain]); continue; }
+      if ('āēīōū'.includes(c)) { out.push([c, `long: hold the ${'aeiou'['āēīōū'.indexOf(c)]} longer`]); continue; }
+      if (c === 'u' && w[i + 1] === 'w') { out.push([c, 'said, its own syllable before w']); continue; }
+      out.push([c, SAY[c] || '']);
+    }
+    return `<div class="say"><div class="say-t">${out.map(([l, h, mute]) => `<div class="say-l${h ? ' hint' : ''}${mute ? ' mute' : ''}"><b>${esc(l)}</b>${h ? `<small>${esc(h)}</small>` : ''}</div>`).join('')}</div>
+      <p class="say-n">Every other letter sounds as written. Stress: the last syllable if it ends in a consonant or has a long vowel, otherwise the one before.</p></div>`;
+  }
   function morphHTML(a) {
     return a.parts.map(p => p.type === 'root' ? esc(p.form) : `<span class="aff">${esc(p.form)}</span>`).join('<span class="sep">·</span>');
   }
@@ -1510,6 +1529,8 @@
         <div>${e.meaning ? esc(e.meaning) : '<i class="muted">no meaning yet</i>'}</div>` : ''}
       ${a.compound ? `<p class="muted">Guessed as a compound: ${a.parts.filter(p => p.type === 'root').map(p => `<b>${esc(p.entry.word)}</b> (${esc(p.entry.meaning || '?')})`).join(' + ')}. Not in the list as one word.</p>` : ''}
       ${a.irregular ? `<p class="muted">Irregular form.</p>` : ''}
+      ${full ? (() => { const f = (r.clean || r.token || '').replace(/^.*'/, ''), plain = !a.parts.some(p => p.type !== 'root');
+        return `<details style="margin-top:8px"><summary style="cursor:pointer; font-weight:700">🔤 How to say ${esc(f)}</summary>${sayHTML(f, plain)}</details>`; })() : ''}
       ${full && e && paradigm(e).length ? `<details style="margin-top:8px"><summary style="cursor:pointer; font-weight:700">📐 All forms of ${esc(e.word)}</summary>${formsHTML(e)}</details>` : ''}
       ${full && e && normCard(r.clean || r.token) !== normCard(e.word) ? `<p style="margin:8px 0 0">${formCardBtn(r.clean || r.token, glossOf(a), a.parts.map(p => p.type === 'root' ? p.form : p.type === 'prefix' ? p.form + '-' : '-' + p.form).join(' '))} <span class="muted" style="font-size:13px">make a card for this exact form</span></p>` : ''}
       ${r.liaison ? `<p class="muted">${esc(r.liaison)}' is a liaison from the word before.</p>` : ''}
@@ -1673,7 +1694,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.1 · 2026-12-03';
+  const VERSION = 'v2.1.1 · 2026-12-03';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1683,7 +1704,7 @@
     famInfo, recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
     wordResult, wordStats, drillResult, drillStats, answer, unanswer, asked, answerLog, monday, strength, wordLevel, LEVELS, LEVEL_LABEL,
     people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,
-    wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
+    wordSheet, analysisHTML, morphHTML, sayHTML, tappable, tokenRe,
     pace, setPace, PACES, look, setLook, LOOKS, applyLook, motion, setMotion, celebrate, newWords, known, knownList, storyKnown, markStoryRead, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
     tonightPhrase, tonightCandidates, swapTonight, tick, ticksFor, saidToday, saidCount, tonightState, setTonight, info,
     reportSheet, enableShake, disableShake, shakeOn, shakeNeedsPermission, isSecret, shrinkImage, PAGE_NAMES, here, pageDetail: '',

@@ -359,6 +359,7 @@
   }
 
   const openForms = new Set();   // words whose 📐 forms table is open
+  const openSay = new Set();     // words whose 🔤 how-to-say row is open (v2.1.1)
   function card(w, raw) {
     const hw = dir !== 'meaning' ? highlight(w.word, raw) : esc(w.word);
     const hm = w.meaning ? (dir !== 'word' ? highlight(w.meaning, raw) : esc(w.meaning)) : 'no meaning yet';
@@ -368,10 +369,12 @@
         ${w.pos ? `<span class="pos">${esc(w.pos)}</span>` : ''}
         ${window.AUDIO ? AUDIO.html('w:' + w.id) : ''}
         ${WL.paradigm(w).length ? `<button class="cardbtn formsbtn" data-forms="${esc(w.id)}" title="All forms">📐</button>` : ''}
+        <button class="cardbtn" data-say="${esc(w.id)}" title="How to say it" aria-label="How to say it">🔤</button>
         ${WL.cardBtn(w.id)}
         <button class="star ${stars.has(w.id) ? 'on' : ''}" data-id="${esc(w.id)}" aria-label="Star">${stars.has(w.id) ? '★' : '☆'}</button>
       </div>
       <div class="m ${w.meaning ? '' : 'empty'}">${hm}</div>
+      ${openSay.has(w.id) ? WL.sayHTML(w.word, true) : ''}
       ${openForms.has(w.id) ? WL.formsHTML(w) : ''}
       <div class="id">${esc(w.id)}</div>
     </div>`;
@@ -512,6 +515,7 @@
     const tw = e.target.closest('.potd .tw'); if (tw) { WL.wordSheet(tw.dataset.w); return; }
     const fb = e.target.closest('[data-forms]');
     if (fb) { const id = fb.dataset.forms; openForms.has(id) ? openForms.delete(id) : openForms.add(id); render(false); return; }
+    const sb = e.target.closest('[data-say]'); if (sb) { const id = sb.dataset.say; openSay.has(id) ? openSay.delete(id) : openSay.add(id); render(false); return; }
     const s = e.target.closest('.star');
     if (s) {
       const id = s.dataset.id;

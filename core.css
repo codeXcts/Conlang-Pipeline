@@ -144,3 +144,12 @@ dialog.tip { width: min(420px, 90vw); }
 /* ← back link added by core.js on pages without their own (v2.0.12) */
 a.autoback { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; font-size: 17px; text-decoration: none; color: var(--accent); }
 #toast.show[style*="pointer"] { pointer-events: auto; text-decoration: underline; text-underline-offset: 3px; }
+/* 🔤 how to say it (v2.1.1) */
+.say { display: block !important; width: 100%; margin: 6px 0; flex-basis: 100%; grid-column: 1 / -1; }
+.say .say-t { display: flex !important; flex-wrap: wrap; gap: 6px; flex-direction: row !important; }
+.say .say-l { display: inline-flex !important; flex-direction: column; align-items: center; min-width: 44px; padding: 6px 8px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+.say .say-l.hint { background: var(--accent-soft); }
+.say .say-l.mute { opacity: .6; } .say .say-l.mute b { text-decoration: line-through; }
+.say .say-l b { font-size: 20px; line-height: 1.2; }
+.say .say-l small { display: block; font-size: 12px; color: var(--muted); text-align: center; max-width: 120px; line-height: 1.25; }
+.say .say-n { color: var(--muted); font-size: 13px; margin: 6px 0 0; }

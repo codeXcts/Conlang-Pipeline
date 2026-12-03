@@ -2,8 +2,11 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-03', version: 'v2.1',
+    day: '2026-12-03', version: 'v2.1.1',
     groups: [
+      ['🔤 How to say it (v2.1.1)', [
+        'Every word now shows how to say it, letter by letter: tap 🔤 on a word in Lookup, or open "🔤 How to say…" when you tap a word in a story or anywhere else. Special letters get a hint (ğ = j, as in "jam"), silent letters are crossed out, and with an ending you see them come back. The hints come from the phrasebook\'s pronunciation guide.',
+      ]],
       ['🎉 Version 2.1', [
         'v2.1 rounds up the last two days: the new looks, the Settings list, animations and the fixes below.',
         '🆕 New words: when a new word list arrives, Learn shows how many words are new. Tap to see them, add them all to your pile and practise them in Cards. The 211 words from Dec 2 (talking and feelings, getting around, work and money) count as new.',
