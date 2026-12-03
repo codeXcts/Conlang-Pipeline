@@ -462,7 +462,7 @@
         <a href="workshop.html" class="${WORKSHOP_PAGES.includes(h) ? 'on' : ''}"><span class="ic" style="position:relative">🛠${rn ? `<span class="mdot">${rn > 9 ? '9+' : rn}</span>` : ''}</span>Workshop 🔒</a>
         <a href="settings.html" class="${h === 'settings.html' ? 'on' : ''}"><span class="ic">⚙️</span>Settings</a></div>
       ${kidsMode() || gateOpen() ? `<div class="mt" style="grid-template-columns:1fr; margin-top:8px"><a href="#" data-relock style="flex-direction:row; justify-content:center; gap:8px"><span class="ic" style="font-size:20px">🔒</span>${kidsMode() ? 'Back to kids mode' : 'Lock grown-up pages'}</a></div>` : ''}
-      <div class="muted" style="text-align:center; margin-top:10px">Family Words · ${esc(VERSION)} · <a href="settings.html#whatsnew">📝 What's new</a></div></div>`;
+      <div class="muted" style="text-align:center; margin-top:10px">Talo · ${esc(VERSION)} · <a href="settings.html#whatsnew">📝 What's new</a></div></div>`;
     m.classList.add('open');
   }
   document.addEventListener('click', e => { if (e.target.closest('[data-more]')) { e.preventDefault(); moreSheet(); } });
@@ -752,6 +752,11 @@
   }
   const tokensOf = text => [...String(text || '').matchAll(tokenRe)].map(m => m[0]);
   function readLog(p) { return store.get(KNOWN(p), null) || { stories: {} }; }
+  // 📅 weekly recap helpers (v2.1.2): the recap week is this week on Sundays, last week otherwise (Mon–Sun day keys)
+  function recapDays(t = new Date()) { const dow = (t.getDay() + 6) % 7, mon = new Date(t); mon.setDate(t.getDate() - dow - (dow === 6 ? 0 : 7));
+    return Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return day(d); }); }
+  const storiesReadIn = (p, keys) => Object.values(readLog(p).stories || {}).filter(t => keys.includes(day(new Date(t)))).length;
+  const phrasesSaidIn = (p, keys) => keys.filter(k => ticksFor(k).some(x => x.name === p)).length;
   function markStoryRead(p, id) { if (!p || !id) return; const x = readLog(p); x.stories ||= {}; x.stories[id] = Date.now(); x._t = Date.now(); store.set(KNOWN(p), x); knownMemo.clear(); }
   const knownMemo = new Map();
   function knownList(p = me()) {
@@ -1333,7 +1338,7 @@
     return mine;                                              // settings, word list, etc.: keep this phone's
   }
   async function backupRestore(b, mode) {
-    if (!b || b.app !== 'family-language' || !b.local) throw new Error('Not a Family Language backup');
+    if (!b || b.app !== 'family-language' || !b.local) throw new Error('Not a Talo backup');
     if (mode === 'replace') {
       const drop = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (ownKey(k)) drop.push(k); }
       drop.forEach(k => localStorage.removeItem(k));
@@ -1694,7 +1699,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.1.1 · 2026-12-03';
+  const VERSION = 'v2.1.2 · 2026-12-03';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1705,7 +1710,7 @@
     wordResult, wordStats, drillResult, drillStats, answer, unanswer, asked, answerLog, monday, strength, wordLevel, LEVELS, LEVEL_LABEL,
     people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,
     wordSheet, analysisHTML, morphHTML, sayHTML, tappable, tokenRe,
-    pace, setPace, PACES, look, setLook, LOOKS, applyLook, motion, setMotion, celebrate, newWords, known, knownList, storyKnown, markStoryRead, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
+    pace, setPace, PACES, look, setLook, LOOKS, applyLook, motion, setMotion, celebrate, newWords, recapDays, storiesReadIn, phrasesSaidIn, known, knownList, storyKnown, markStoryRead, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
     tonightPhrase, tonightCandidates, swapTonight, tick, ticksFor, saidToday, saidCount, tonightState, setTonight, info,
     reportSheet, enableShake, disableShake, shakeOn, shakeNeedsPermission, isSecret, shrinkImage, PAGE_NAMES, here, pageDetail: '',
   };

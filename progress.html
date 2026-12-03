@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2f6f5e">
+<meta name="theme-color" content="#4b3fc7">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Family Words">
+<meta name="apple-mobile-web-app-title" content="Talo">
 <title>Family progress</title>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="v2.css">
@@ -67,18 +67,22 @@
       const kid = kids.find(k => k.name === p.name), badges = Object.entries(kid?.badges || {}).filter(([, d]) => keys.includes(d)).length;
       const goals = keys.filter(k => total(p.act[k]) >= WL.goal(p.name)).length;
       const month = Object.entries(p.act).filter(([k]) => k.slice(0, 7) === WL.day(wk[6]).slice(0, 7)).reduce((a, [, v]) => a + total(v), 0);
-      return { name: p.name, av: p.av, tot, on, badges, goals, streak: p.st.days, weekOk: tot >= WL.weekGoal(p.name), month };
-    }).filter(r => r.tot).sort((a, b) => b.tot - a.tot);
+      const stories = WL.storiesReadIn(p.name, keys), said = WL.phrasesSaidIn(p.name, keys);
+      return { name: p.name, av: p.av, tot, on, badges, goals, stories, said, streak: p.st.days, weekOk: tot >= WL.weekGoal(p.name), month };
+    }).filter(r => r.tot || r.stories || r.said).sort((a, b) => b.tot - a.tot);
+    const newW = WL.newWords().filter(w => keys.includes(WL.day(new Date(w.added)))).length;
+    const anyS = rows.some(r => r.stories), anyP = rows.some(r => r.said), anyB = rows.some(r => r.badges);
     const famTot = rows.reduce((a, r) => a + r.tot, 0), monthName = wk[6].toLocaleDateString(undefined, { month: 'long' });
     const lesson = window.LESSONS && LESSONS.current();
-    recapText = [`📅 Family Language week, ${fmt(wk[0])}–${fmt(wk[6])}`, `Family practice: ${famTot} · family streak 🔥 ${fam}`,
-      ...rows.map((r, i) => `${i === 0 ? '👑' : '•'} ${r.name}: ${r.tot} practised${r.weekOk ? ' 🏆 weekly goal' : ''}, ${r.on}/7 days, 🎯 daily goal ${r.goals}×, 🔥 ${r.streak}${r.badges ? `, 🏅 ${r.badges} new badge${r.badges > 1 ? 's' : ''}` : ''}`),
+    recapText = [`📅 Talo week, ${fmt(wk[0])}–${fmt(wk[6])}`, `Family practice: ${famTot} · family streak 🔥 ${fam}`,
+      ...rows.map((r, i) => `${i === 0 ? '👑' : '•'} ${r.name}: ${r.tot} practised${r.weekOk ? ' 🏆 weekly goal' : ''}, ${r.on}/7 days, 🎯 daily goal ${r.goals}×, 🔥 ${r.streak}${r.stories ? `, 📖 ${r.stories} stor${r.stories > 1 ? 'ies' : 'y'} read` : ''}${r.said ? `, 🌙 said Tonight's phrase ${r.said}×` : ''}${r.badges ? `, 🏅 ${r.badges} new badge${r.badges > 1 ? 's' : ''}` : ''}`),
+      newW ? `🆕 ${newW} new word${newW > 1 ? 's' : ''} arrived` : '',
       `📆 ${monthName} so far: ${rows.map(r => `${r.name} ${r.month}`).join(' · ')}`,
       lesson ? `📘 This week's lesson: Week ${lesson.n} · ${lesson.title}` : ''].filter(Boolean).join('\n');
-    const body = `<div class="card recap"><div style="font-weight:800; font-size:18px">📅 ${thisWeek ? 'This week' : 'Last week'}: ${fmt(wk[0])}–${fmt(wk[6])}</div>
+    const body = `<div class="card recap" id="recap"><div style="font-weight:800; font-size:18px">📅 ${thisWeek ? 'This week' : 'Last week'}: ${fmt(wk[0])}–${fmt(wk[6])}</div>
       <div class="muted" style="font-size:14px">Family practice: <b>${famTot}</b>${rows[0] ? ` · 👑 ${esc(rows[0].name)}` : ''}</div>
-      ${rows.length ? `<table><tr><th></th><th>Practised</th><th>Days</th><th>🎯 days</th><th>🏅</th></tr>${rows.map(r => `<tr><td>${r.av} ${esc(r.name)}</td><td>${r.tot}${r.weekOk ? ' 🏆' : ''}</td><td>${r.on}/7</td><td>${r.goals}</td><td>${r.badges || ''}</td></tr>`).join('')}</table>
-      <div class="muted" style="font-size:13px; margin-top:6px">🏆 weekly goal reached · 📆 ${esc(monthName)} so far: ${rows.map(r => `${esc(r.name)} ${r.month}`).join(' · ')}</div>` : '<p class="muted">No practice that week.</p>'}
+      ${rows.length ? `<table><tr><th></th><th>Practised</th><th>Days</th><th>🎯</th>${anyS ? '<th>📖</th>' : ''}${anyP ? '<th>🌙</th>' : ''}${anyB ? '<th>🏅</th>' : ''}</tr>${rows.map(r => `<tr><td>${r.av} ${esc(r.name)}</td><td>${r.tot}${r.weekOk ? ' 🏆' : ''}</td><td>${r.on}/7</td><td>${r.goals}</td>${anyS ? `<td>${r.stories || ''}</td>` : ''}${anyP ? `<td>${r.said || ''}</td>` : ''}${anyB ? `<td>${r.badges || ''}</td>` : ''}</tr>`).join('')}</table>
+      <div class="muted" style="font-size:13px; margin-top:6px">🎯 days the daily goal was met${anyS ? ' · 📖 stories read' : ''}${anyP ? " · 🌙 days Tonight's phrase was said" : ''}${anyB ? ' · 🏅 new badges' : ''} · 🏆 weekly goal reached${newW ? ` · 🆕 ${newW} new words arrived` : ''} · 📆 ${esc(monthName)} so far: ${rows.map(r => `${esc(r.name)} ${r.month}`).join(' · ')}</div>` : '<p class="muted">No practice that week.</p>'}
       <button id="copyRecap" style="width:100%; margin-top:10px">📋 Copy for the family chat</button></div>`;
     // on Sunday and Monday the recap sits at the top; other days it's folded at the bottom
     const dow = new Date().getDay();
@@ -140,6 +144,7 @@
       <div style="margin-top:14px">${recap.replace('<div id="recapTop">', '<div>')}</div>
       <div class="card row" id="syncLine" style="font-size:14px; margin-top:8px"></div>`;
     drawSyncLine();
+    if (location.hash === '#recap') setTimeout(() => $('#recap')?.scrollIntoView({ block: 'start' }), 60);
     $('#app').querySelectorAll('[data-p]').forEach(c => c.onclick = e => { if (e.target.closest('.ring')) return; location.hash = 'p=' + encodeURIComponent(c.dataset.p); });
     if ($('#tph')) $('#tph').onclick = () => FAM.phraseSheet({ onClose: render });
     $('#famSet').onclick = async () => {

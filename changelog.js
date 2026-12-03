@@ -2,8 +2,12 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-03', version: 'v2.1.1',
+    day: '2026-12-03', version: 'v2.1.2',
     groups: [
+      ['🌄 The app is called Talo (v2.1.2)', [
+        'New name and icon: Talo, with olive hills and a sun. On iPhone, remove the app from the home screen and add it again (Share → Add to Home Screen) to see the new icon and name.',
+        '📅 On Sundays (and Mondays for last week) Home shows a weekly recap card: how much the family practised and who led. Tap it for the whole week on the Family page, which now also counts stories read, Tonight\'s phrases said and new words. ✕ hides it for that week.',
+      ]],
       ['🔤 How to say it (v2.1.1)', [
         'Every word now shows how to say it, letter by letter: tap 🔤 on a word in Lookup, or open "🔤 How to say…" when you tap a word in a story or anywhere else. Special letters get a hint (ğ = j, as in "jam"), silent letters are crossed out, and with an ending you see them come back. The hints come from the phrasebook\'s pronunciation guide.',
       ]],

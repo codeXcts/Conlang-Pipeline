@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2f6f5e">
+<meta name="theme-color" content="#4b3fc7">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Family Words">
+<meta name="apple-mobile-web-app-title" content="Talo">
 <title>Insights</title>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="v2.css">
@@ -191,7 +191,7 @@
 
     if ($('#slip')) $('#slip').onclick = () => { for (const x of slipping.slice(0, 20)) WL.pileAdd(p, 'words', x.id); if (WL.people().includes(p)) WL.setMe(p); location.href = 'flashcards.html#pile'; };
     $('#copy').onclick = () => {
-      const txt = [`# ${p}: Family Language progress (${new Date().toLocaleDateString()})`,
+      const txt = [`# ${p}: Talo progress (${new Date().toLocaleDateString()})`,
         `Streak ${st.days} days · ${now.a} answers this week${accNow != null ? `, ${accNow}% right` : ''}${accPrev != null ? ` (last week ${accPrev}%)` : ''}${secNow ? ` · ${secNow} s per answer` : ''}`,
         `Words: ${WL.LEVELS.map(k => `${lvl(k).length} ${k}`).join(', ')} (${str.length} met in all).`,
         svs.length ? `Seeing vs saying: ${svs.map(([l, g]) => `${l} ${pct(g.r, g.n)}% (${g.n})`).join(', ')}` : '',
