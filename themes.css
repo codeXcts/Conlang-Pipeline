@@ -129,14 +129,16 @@ a.lchip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
   html[data-motion=on] button:active, html[data-motion=on] a.lrow:active, html[data-motion=on] .go a:active, html[data-motion=on] .chip:active,
   html[data-motion=on] a.lchip:active { transform: scale(.96); }
   html[data-motion=on] .tabbar a:active .ic, html[data-motion=on] .tabbar button:active .ic { transform: scale(.88); }
-  /* on arrival only (look.js sets html.enter; core.js removes it), so redraws don't replay */
-  html.enter[data-motion=on] main { animation: wlFade .25s ease-out both; }
-  html.enter[data-motion=on] .card, html.enter[data-motion=on] .go a { animation: wlUp .38s cubic-bezier(.2,.8,.3,1) both; }
-  html.enter[data-motion=on] .card:nth-of-type(2) { animation-delay: .05s; } html.enter[data-motion=on] .card:nth-of-type(3) { animation-delay: .1s; }
-  html.enter[data-motion=on] .card:nth-of-type(n+4) { animation-delay: .15s; }
-  html.enter[data-motion=on] .tabbar .on .ic svg { animation: wlPop .45s cubic-bezier(.3,1.6,.5,1) both; }
-  html.enter[data-motion=on] svg circle[stroke-dasharray] { animation: wlRing .9s cubic-bezier(.3,.8,.3,1) .15s both; }
-  html.enter[data-motion=on] .meter i { transform-origin: left; animation: wlBar .8s cubic-bezier(.3,.8,.3,1) .15s both; }
+  /* arrival: look.js sets html.enter (page held hidden while it draws itself, often 2–3 times);
+     once drawing settles core.js swaps it for html.arrive and the animations play once. Redraws after that don't replay. */
+  html.enter[data-motion=on] main { opacity: 0; }
+  html.arrive[data-motion=on] main { animation: wlFade .25s ease-out both; }
+  html.arrive[data-motion=on] .card, html.arrive[data-motion=on] .go a { animation: wlUp .38s cubic-bezier(.2,.8,.3,1) both; }
+  html.arrive[data-motion=on] .card:nth-of-type(2) { animation-delay: .05s; } html.arrive[data-motion=on] .card:nth-of-type(3) { animation-delay: .1s; }
+  html.arrive[data-motion=on] .card:nth-of-type(n+4) { animation-delay: .15s; }
+  html.arrive[data-motion=on] .tabbar .on .ic svg { animation: wlPop .45s cubic-bezier(.3,1.6,.5,1) both; }
+  html.arrive[data-motion=on] svg circle[stroke-dasharray] { animation: wlRing .9s cubic-bezier(.3,.8,.3,1) .15s both; }
+  html.arrive[data-motion=on] .meter i { transform-origin: left; animation: wlBar .8s cubic-bezier(.3,.8,.3,1) .15s both; }
   html[data-motion=on] .flame.pop { display: inline-block; animation: wlFlame .7s cubic-bezier(.3,1.6,.5,1) 2; }
 }
 @keyframes wlFade { from { opacity: 0; } }

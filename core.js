@@ -637,7 +637,23 @@
   const motion = () => store.get(MOTION, 'on') === 'off' ? 'off' : 'on';
   const moving = () => motion() === 'on' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   function setMotion(v) { store.set(MOTION, v === 'off' ? 'off' : 'on'); document.documentElement.setAttribute('data-motion', motion()); }
-  setTimeout(() => document.documentElement.classList.remove('enter'), 1100);
+  // arrival: wait until the page stops redrawing (quiet 120 ms, at most 700 ms), then play the animations once
+  (() => {
+    const H = document.documentElement;
+    if (!H.classList.contains('enter')) return;
+    if (!moving()) { H.classList.remove('enter'); return; }
+    const t0 = Date.now(); let quiet, done = false;
+    const go = () => { if (done) return; done = true; ob.disconnect(); H.classList.remove('enter'); H.classList.add('arrive');
+      // a later redraw (new cards) just shows, no replay
+      const ob2 = new MutationObserver(ms => { if (ms.some(x => [...x.addedNodes].some(n => n.nodeType === 1 && (n.matches('.card') || n.querySelector?.('.card'))))) { H.classList.remove('arrive'); ob2.disconnect(); } });
+      const m = document.querySelector('main'); if (m) ob2.observe(m, { childList: true, subtree: true });
+      setTimeout(() => { H.classList.remove('arrive'); ob2.disconnect(); }, 1300); };
+    const poke = () => { clearTimeout(quiet); quiet = setTimeout(go, Date.now() - t0 > 580 ? 0 : 120); };
+    const ob = new MutationObserver(poke);
+    const watch = () => { const m = document.querySelector('main'); if (m) ob.observe(m, { childList: true, subtree: true }); poke(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+    setTimeout(go, 700);
+  })();
   // 🔥 the streak flame pops when the streak went up since this phone last showed it
   window.addEventListener('load', () => setTimeout(() => {
     const f = document.querySelector('.flame[data-days]'); if (!f) return;
@@ -1578,7 +1594,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.0.10 · 2026-12-03';
+  const VERSION = 'v2.0.11 · 2026-12-03';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,

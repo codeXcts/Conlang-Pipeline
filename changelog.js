@@ -2,8 +2,11 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-03', version: 'v2.0.10',
+    day: '2026-12-03', version: 'v2.0.11',
     groups: [
+      ['🔧 Fix (v2.0.11)', [
+        'Pages no longer flicker when they open: each page waits until it has finished drawing, then slides in once.',
+      ]],
       ['✨ Animations and tidy-ups (v2.0.10)', [
         'Gentle movement: pages fade in, cards slide up, buttons squish when you tap them, and the tab icon bounces when you switch tabs.',
         'Rings and bars fill up when a page opens, and the 🔥 jumps when your streak goes up.',

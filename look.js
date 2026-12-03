@@ -13,5 +13,8 @@
   document.documentElement.setAttribute('data-look', k);
   var m = 'on'; try { if (JSON.parse(localStorage.getItem('wl.motion')) === 'off') m = 'off'; } catch (e) {}
   document.documentElement.setAttribute('data-motion', m);   // ✨ animations (this phone)
-  document.documentElement.classList.add('enter');           // arrival animations; core.js removes it after a second
+  if (m === 'on') {
+    document.documentElement.classList.add('enter');         // page held hidden until it has drawn itself; core.js then plays the arrival once
+    setTimeout(function () { document.documentElement.classList.remove('enter'); }, 1500);   // safety: never stay hidden
+  }
 })();
