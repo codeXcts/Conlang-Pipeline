@@ -87,7 +87,7 @@ ex: C · Put the words in order. [order]
 q: Mom eats bread: vuno · maği · pųwan | maği pųwan vuno
 q: Dad loves me: sa · amu · baši | amu sa baši
 q: We (not you) drink water: ūfo · lëdel · ro | lëdel ūfo ro
-ex: D · Write in the language.
+ex: D · Write in Talo.
 q: (I) like bread. | dol pųwan
 q: Mom loves you. | amu to vuno
 q: You see Dad. | miro baši to
@@ -118,13 +118,13 @@ q: tse abu | tse l'abu
 q: čavi u uliva | čavi u m'uliva
 q: baši i vuno | no change
 q: vo pa ekol | vo pa l'ekol
-ex: B · Say it in the language. [say]
+ex: B · Say it in Talo. [say]
 q: please | klubi
 q: thank you | tēne to
 q: sorry | rišen
 q: OK! | hem!
 q: more, please! | zan, klubi!
-ex: C · Write in the language.
+ex: C · Write in Talo.
 q: (I) eat bread with Mom. | maği pųwan tse vuno
 q: Dad drinks water at home. | lëdel ūfo baši an dzom
 q: We (you and I) eat bread and olives. | maği pųwan i n'uliva hi
@@ -180,7 +180,7 @@ q: maği pųwan hi. | mağiši pųwan hi
 q: lëdel ūfo. | lëdelši ūfo
 q: amu to. | amuši to
 q: miro sa baši. | miroši sa baši
-ex: D · Write in the language.
+ex: D · Write in Talo.
 q: (I) ate bread. | mağika pųwan
 q: Dad will drink water. | lëdelši ūfo baši
 q: Mom saw you. | miroka to vuno
@@ -217,7 +217,7 @@ q: mirošta! | nie mirošta!
 q: ētošta! | nie ētošta!
 q: venšta! | nie venšta!
 q: lëdelšta ūfo! | nie lëdelšta ūfo!
-ex: D · Write in the language.
+ex: D · Write in Talo.
 q: Come eat! | venšta maği!
 q: Wash (your) hands! | hifošta ze cimu!
 q: Let's go! | šta vo hi!
@@ -250,7 +250,7 @@ q: (I'm) playing. — blo | ona
 q: (I've) already eaten. — mağika | uce
 q: (I'm) drinking water. — lëdel ūfo | ona
 q: (I've) already washed (my) hands. — hifoka ze cimu | uce
-ex: C · Write in the language.
+ex: C · Write in Talo.
 q: (I'm) eating. | ona maği
 q: (I've) already eaten. | uce mağika
 q: Dad's sleeping. | ona dur baši
@@ -312,7 +312,7 @@ q: vam maği. | vamka maği.
 q: pafi vo. | pafika vo.
 q: pafi dur. | pafika dur.
 q: vam lëdel ūfo. | vamka lëdel ūfo.
-ex: C · Write in the language.
+ex: C · Write in Talo.
 q: (I) want to eat. | vam maği.
 q: (I) have to go. | pafi vo.
 q: You can do it! | šar dze tsa to!
@@ -354,7 +354,7 @@ ex: B · Which helper? vo, dolka or flë. [pick: vo, dolka, flë]
 q: (I'm) about to eat. ___ maği | vo
 q: (I) used to play. ___ blo | dolka
 q: (I) used to eat meat. ___ maği fegu | dolka
-ex: C · Write in the language.
+ex: C · Write in Talo.
 q: We're about to eat. | vo maği hi.
 q: (I) used to eat meat. | dolka maği fegu.
 q: Let's go. | šta vo hi.
@@ -414,7 +414,7 @@ ex: D · Make each one future. [edit]
 q: mos tsa sa. | mōši tsa sa.
 q: gus kuwiču. | gūši kuwiču.
 q: tsos. | tsoši.
-ex: E · Write in the language.
+ex: E · Write in Talo.
 q: (I) went home. | zla pa dzom.
 q: Dad was at home. | e baši an dzom.
 q: (I) have two children. | gus nano fube.

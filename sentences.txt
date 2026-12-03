@@ -1,154 +1,154 @@
-# Quiz sentences (150): English | family language
-# Level 1 = simple, 2 = everyday, 3 = extras/phrases, 4 = clauses and complex
-# Subject is dropped when clear (the app should accept the natural form). If a 4th column is given, that is the same sentence with the subject said, also correct.
-# English | natural form | also accepted (subject said) | level
-I ate cheese. | mağika tsufe | mağika tsufe sa | 1
-I drink water. | lëdel ūfo | lëdel ūfo sa | 1
-I see the dog. | miro kabo | miro kabo sa | 1
-I eat bread. | maği pųwan | maği pųwan sa | 1
-I love my family. | amu jōsinsa | amu jōsinsa sa | 1
-I want milk. | vam lamde | vam lamde sa | 1
-I like cheese. | dol tsufe | dol tsufe sa | 1
-I have a dog. | gus kabo | gus kabo sa | 1
-I read a book. | sër liber | sër liber sa | 1
-I hear the bird. | lir žafa | lir žafa sa | 1
-The baby cries. | dzën tsumfi | - | 1
-Grandma sings. | ūtu dzūli | - | 1
-The cat sleeps. | dur minu | - | 1
-The man comes. | ven gātsu | - | 1
-The woman works. | travaj dzumi | - | 1
-The bread is warm. | hëg pųwan | - | 1
-The soup is hot. | žom suba | - | 1
-Mom is tired. | hël vuno | - | 1
-Dad is at home. | a baši an dzom | - | 1
-I am at home. | a d'an dzom | a sa an dzom | 1
-I am hungry. | pelda | pelda sa | 1
-Are you hungry? | ğa pelda? | ğa pelda to? | 1
-Dad is not tired. | nie hël baši | - | 1
-You eat fish. | maği slil to | - | 1
-He sees Dad. | miro baši ža | - | 1
-She reads a book. | sër liber ža | - | 1
-I love you. | amu to | amu to sa | 1
-I see my dad. | miro bašisa | miro bašisa sa | 1
-My grandma is tired. | hël dzūlisa | - | 1
-Your mom is here. | a vunoto nëtsu | - | 1
-I ate cheese yesterday. | mağika tsufe zūti | mağika tsufe sa zūti | 2
-I will eat bread tomorrow. | mağiši pųwan mūju | mağiši pųwan sa mūju | 2
-I drank water today. | lëdelka ūfo jēha | lëdelka ūfo sa jēha | 2
-I went to the market. | zla pa merkado | zla sa pa merkado | 2
-I went to school. | zla pa l'ekol | zla sa pa l'ekol | 2
-I walked to the sea. | ğurka pa wadzu | ğurka sa pa wadzu | 2
-The boy ran to the door. | ğolka gātsube pa wulto | - | 2
-We (including you) ate at home. | mağika hi an dzom | - | 2
-We (not you) slept at home. | durka ro an dzom | - | 2
-I did not eat meat. | nie mağika fegu | nie mağika fegu sa | 2
-I never eat meat. | ūwin maği fegu | ūwin maği fegu sa | 2
-Did you eat bread? | ğa mağika pųwan? | ğa mağika pųwan to? | 2
-Where is Dad? | a baši kamas? | - | 2
-Who eats bread? | maği pųwan kulom? | - | 2
-What do you eat? | maği kela? | maği kela to? | 2
-When will you eat? | mağiši kohra? | mağiši to kohra? | 2
-Why did you cry? | dzënka kalra? | dzënka to kalra? | 2
-How do you cook fish? | bëčin slil kluhem? | bëčin slil to kluhem? | 2
-Eat the bread! | mağišta pųwan! | - | 2
-Don't run! | nie ğolšta! | - | 2
-Come here! | venšta nëtsu! | - | 2
-Wash your hands! | hifošta ze cimu! | - | 2
-Sleep well! | duršta ğal! | - | 2
-Let's eat! | šta maği hi | - | 2
-I have two children. | gus nano fube | gus nano fube sa | 2
-I ate three breads. | mağika tru pųwan | mağika tru pųwan sa | 2
-There is bread at home. | nājol pųwan an dzom | - | 2
-There is no bread. | nājol nu pųwan | - | 2
-Is there any bread? | ğa nājol fe pųwan? | - | 2
-I am eating bread. | ona maği pųwan | ona maği pųwan sa | 2
-I have already eaten. | uce maği | uce maği sa | 2
-The water is very hot. | šo žom ūfo | - | 2
-I ate all the bread. | mağika kųwu pųwan | mağika kųwu pųwan sa | 2
-I ate only bread. | mağika dza pųwan | mağika dza pųwan sa | 2
-Dad likes bread too. | dol pųwan fo baši | - | 2
-Dad is bigger than me. | zan bru baši ği sa | - | 2
-Dad ate bread at home. | mağika pųwan baši an dzom | - | 2
-Dad and I ate bread. | mağika pųwan baši i sa | - | 2
-Open the door! | ohašta wulto! | - | 2
-Sit on the chair! | tsošta losan wenur! | - | 2
-Look at this house! | mirošta nuge dzom! | - | 2
-Be quiet! | ëbjašta! | - | 2
-Grandpa drinks tea in the morning. | lëdel wildu ōzul an unval | - | 3
-We (not you) eat at the pause. | maği ro an jōva | - | 3
-I'll see you this evening. | miroši to an ofra | miroši to an ofra sa | 3
-Dad was tired. | hëlka baši | - | 3
-The bread was delicious. | frūtsuka pųwan | - | 3
-Mom cooked soup for Dad. | bëčinka suba vuno o baši | - | 3
-Dad gave me bread. | fazomka pųwan baši pa sa | - | 3
-I told the children a story. | dōka mečos pa l'abu | dōka mečos sa pa l'abu | 3
-Pour Dad some water. | plëzošta ūfo pa baši! | - | 3
-We (including you) will eat here. | mağiši hi nëtsu | - | 3
-The cat is under the table. | a minu lusin tobas | - | 3
-The bread is on the table. | a pųwan losan tobas | - | 3
-The bird is between the trees. | a žafa ile ze bler | - | 3
-I walked through the forest. | ğurka clodo duwesro | ğurka sa clodo duwesro | 3
-I eat bread without oil. | maği pųwan juro hol | maği pųwan sa juro hol | 3
-Dad usually eats bread at home. | dzeda maği pųwan baši an dzom | - | 3
-Grandma always cooks stew. | tōtsol bëčin cānë dzūli | - | 3
-I sometimes eat meat. | zjeno maği fegu | zjeno maği fegu sa | 3
-I'm still hungry. | tsilo pelda | tsilo pelda sa | 3
-Dad is still working. | tsilo travaj baši | - | 3
-I'm almost ready. | mudz omto | mudz omto sa | 3
-It's too late! | te dzūši! | - | 3
-I ate too much. | mağika te fes | mağika te fes sa | 3
-I'm really tired. | moču hël | moču hël sa | 3
-How big! | kluhem bru! | - | 3
-What a house! | kela dzom! | - | 3
-Dad's late, right? | dzūši baši, ne? | - | 3
-Wow, it's delicious! | wa, frūtsu! | - | 3
-Come on, eat! | ale, mağišta! | - | 3
-Whose is this? | a nuge kula? | - | 3
-This is mine. | a nuge da sa | - | 3
-This toy is Dad's. | a nuge žųwe da baši | - | 3
-My name is Chilly. | kla ce Chilly | - | 3
-What's your name? | kla ce kela to? | - | 3
-Write your name, please. | clušta fašu, klubi | - | 3
-Grandma, he's alone! | Dzūli, umtël ža! | - | 3
-Don't eat alone! | nie jōžešta! | - | 3
-Share the pause with us! | wonšešta jōva tse ro! | - | 3
-Shall we eat here or at the house? | ğa mağiši hi nëtsu u m'an dzom? | - | 3
-Have you already eaten? | ğa r'uce maği? | ğa r'uce maği to? | 3
-Mom said Dad is late. | dëmka vuno da dzūši baši | - | 4
-I think Dad is coming. | anze da ven baši | anze sa da ven baši | 4
-I don't know if Dad is coming. | nie ner si ven baši | nie ner sa si ven baši | 4
-I don't know where Dad is. | nie ner a baši kamas | nie ner sa a baši kamas | 4
-Tell the boss I'm late. | dëmšta pa šef da dzūši sa! | - | 4
-I eat the bread Dad made. | maği pųwan da mōka tsa baši | maği pųwan sa da mōka tsa baši | 4
-I know the man who saw Dad. | ner gātsu da miroka baši | ner gātsu sa da miroka baši | 4
-When Dad comes, we'll eat. | an ven baši, mağiši hi | - | 4
-Don't talk while you're eating! | nie munšta an ona maği! | - | 4
-Wash your hands before eating. | hifošta cimu ije maği | - | 4
-We'll eat after you finish. | mağiši hi afa metsu to | - | 4
-I'll wait until Dad comes. | ēto pa ven baši | ēto sa pa ven baši | 4
-I'm sleeping because I'm tired. | dur o hël | dur sa o hël | 4
-If you're hungry, eat bread! | si pelda to, mağišta pųwan! | - | 4
-Even though it rained, we went to the market. | orko si dzučoka, zla pa merkado ro | - | 4
-Be quiet so the kids can sleep! | ëbjašta pa da dur abu! | - | 4
-I went to buy bread. | zla komprare pųwan | zla sa komprare pųwan | 4
-If I had known, I would have come. | si nerka sa, venkaši sa | - | 4
-If I had money, I would buy a car. | si gūka aržan, komprarekaši vųwatur | - | 4
-I would like some water. | vamkaši fe ūfo | vamkaši fe ūfo sa | 4
-I have to go. | pafi vo | pafi vo sa | 4
-Grandma said: "Carry two baskets to the market!" | dëmka dzūli: "Ğibšta nano banāta pa merkado!" | - | 4
-Could you help me? | ğa šar tudzas sa to? | - | 4
-I used to eat meat. | dolka maği fegu | dolka maği fegu sa | 4
-You should go. | pafikaši vo | pafikaši vo to | 4
-You can do it! | šar dze tsa to! | - | 4
-I can't do it. | nie šar dze tsa sa | - | 4
-I like the city where I live. | dol vil da dzor sa nājol | dol sa vil da dzor sa nājol | 4
-I remember the day he came. | zadza žurne da venka ža an tsa | zadza sa žurne da venka ža an tsa | 4
-The man who gave it to me was your mom's grandfather. | gātsu da fazomka tsa pa sa, e d'ōzul da vunoto ža | - | 4
-He is three years old. | a tru ane ža | - | 4
-How old is it? | a kela ane tsa? | - | 4
-The child was two years old. | e nano ane fube | - | 4
-We'll eat at three o'clock. | mağiši hi an tru ër | - | 4
-The tourist asked in French. | rëşka turīt an fransa | - | 4
-I saw him three days ago. | miroka ža tru žurne çūlën | miroka sa ža tru žurne çūlën | 4
-There is a man who is shouting at the door. | nājol gātsu da tsųwor an wulto | - | 4
-In the morning, Grandma picked lots of lemons. | an unval, kuska fes čavi dzūli | - | 4
+# Quiz sentences, set 2 (150): English | natural form | also accepted (subject said) | level
+# Level 1 = simple, 2 = everyday, 3 = descriptions, comparisons, places, 4 = clauses, if/would, reported speech
+# Subject is dropped when clear. A "-" means only one form. The subject-said form is also correct.
+# Words checked against meaning_sheet.txt (2026-12-02). Tense, -šta and liaison rules from grammar.md.
+I drink tea. | lëdel wildu | lëdel wildu sa | 1
+I see the bus. | miro bus | miro bus sa | 1
+The train is fast. | vëm tren | - | 1
+The dog barks. | wudzo kabo | - | 1
+The cat is fat. | bude minu | - | 1
+The sea is blue. | vëno wadzu | - | 1
+The water is cold. | duwiso ūfo | - | 1
+The sun is hot. | žom solej | - | 1
+Grandpa sleeps. | dur ōzul | - | 1
+The baby smiles. | zemči tsumfi | - | 1
+I wash the plate. | hifo kanbe | hifo kanbe sa | 1
+The bird flies. | wugo žafa | - | 1
+I cook soup. | bëčin suba | bëčin suba sa | 1
+The horse runs. | ğol rawu | - | 1
+The child laughs. | hlu fube | - | 1
+I'm sad. | ūvë | ūvë sa | 1
+I'm happy. | wīhu | wīhu sa | 1
+I'm angry. | ğafu | ğafu sa | 1
+Dad is tall. | dzūvo baši | - | 1
+The door is open. | ohana wulto | - | 1
+The moon is bright. | glil lun | - | 1
+The snow is white. | hada wišul | - | 1
+The road is long. | firo ğabar | - | 1
+I want rice. | vam ri | vam ri sa | 1
+I eat an egg. | maği ğëco | maği ğëco sa | 1
+I read a letter. | sër letr | sër letr sa | 1
+The wine is red. | fotsu halca | - | 1
+I hear the rain. | lir dzučo | lir dzučo sa | 1
+The boy plays. | blo gātsube | - | 1
+Mom is asleep. | duron vuno | - | 1
+I took the bus yesterday. | sarka bus zūti | sarka bus sa zūti | 2
+I will go to the market tomorrow. | voši pa merkado mūju | voši pa merkado sa mūju | 2
+We (not you) went to the sea. | zla pa wadzu | zla pa wadzu ro | 2
+The train arrived. | eprunka tren | - | 2
+Has the train arrived? | ğa r'uce eprun tren? | - | 2
+Where is the station? | a gar kamas? | - | 2
+How much does the ticket cost? | comį kela bije? | - | 2
+It costs ten euros. | comį kem ëro | - | 2
+Get on the bus! | saršta bus! | - | 2
+Get off at the station! | ulsaršta an gar! | - | 2
+Wait at the bus stop! | ētošta an are! | - | 2
+I need a ticket. | pafi bije | pafi bije sa | 2
+Do you have money? | ğa gus aržan? | ğa gus aržan to? | 2
+I don't have money. | nie gus aržan | nie gus aržan sa | 2
+Buy bread! | komprarešta pųwan! | - | 2
+I bought a gift for Mom. | komprareka kado o vuno | komprareka kado o vuno sa | 2
+I will pay tomorrow. | pagareši mūju | pagareši mūju sa | 2
+Sell the cow! | venderešta goco! | - | 2
+She sold the sheep. | vendereka feda ža | - | 2
+It's cold today. | duwiso jēha | - | 2
+It rained yesterday. | dzučoka zūti | - | 2
+It will snow tomorrow. | wišulši mūju | - | 2
+The wind is strong. | brom hųwo | - | 2
+Open the window! | ohašta tuwimu! | - | 2
+Close the door! | srësušta wulto! | - | 2
+Don't push! | nie prašta! | - | 2
+Pull the rope! | zlošta lorğa! | - | 2
+Sit here! | tsošta nëtsu! | - | 2
+Look at the sky! | šrešta fevlo! | - | 2
+Listen to Dad! | eğoršta baši! | - | 2
+Answer me! | igëršta sa! | - | 2
+Call Grandma! | klašta dzūli! | - | 2
+Help me, please! | tudzašta sa, klubi! | - | 2
+Don't forget! | nie ğirpešta! | - | 2
+Remember my name. | zadzašta fašu da sa | - | 2
+Is the soup ready? | ğa omto suba? | - | 2
+The soup isn't ready yet. | nie uce omto suba | - | 2
+I have three brothers. | gus tru bogu | gus tru bogu sa | 2
+I have a sister. | gus žaso | gus žaso sa | 2
+How old is your sister? | a kela ane žasoto? | - | 2
+My uncle lives in Paris. | dzor vovasa an pari | - | 3
+We (not you) live in a small house. | dzor an fi dzom | dzor an fi dzom ro | 3
+I work at the office. | travaj an buro | travaj an buro sa | 3
+Dad works at night. | travaj baši an nųwi | - | 3
+I wake up at six. | weda an dzago ër | weda an dzago ër sa | 3
+I get up early. | srin īdul | srin īdul sa | 3
+We (including you) eat late. | maği dzūši hi | - | 3
+I'm going to the doctor. | vo pa medsen | vo pa medsen sa | 3
+The doctor said I'm sick. | dëmka medsen da gul sa | - | 3
+I have a headache. | gus larzomlase | gus larzomlase sa | 3
+My leg hurts. | vruvu peba da sa | - | 3
+My throat is sore. | tsel grën da sa | - | 3
+Take the medicine! | ğëforšta medikaman! | - | 3
+Drink lots of water! | lëdelšta fes ūfo! | - | 3
+I'm tired but happy. | hël, me wīhu | hël sa, me wīhu sa | 3
+The soup is hot, but I'm hungry. | žom suba, me pelda | žom suba, me pelda sa | 3
+Mom is kind. | tenle vuno | - | 3
+Grandpa is wise. | haodo ōzul | - | 3
+The teacher is strict. | gurfo magīter | - | 3
+The pupil is shy. | manpi elev | - | 3
+My cousin is funny. | žantu ponasa | - | 3
+The children are noisy. | hrobuna abu | - | 3
+The shop is closed. | srësuna magazen | - | 3
+The market is crowded. | nančë merkado | - | 3
+I like this song. | dol nuge klōča | dol nuge klōča sa | 3
+I don't like that movie. | nie dol nōmar film | nie dol nōmar film sa | 3
+The cake is sweet. | hīsim gato | - | 3
+The lemon is sour. | ëmsir čavi | - | 3
+The soup is salty. | šiwev suba | - | 3
+The coffee is bitter. | zëmža kafe | - | 3
+Dad is taller than Mom. | zan dzūvo baši ği vuno | - | 3
+The train is faster than the bus. | zan vëm tren ği bus | - | 3
+This bag is heavier than that bag. | zan vlol nuge sak ği nōmar sak | - | 3
+My brother is as tall as Dad. | ğuwis dzūvo bogusa tse baši | - | 3
+I have to work on Monday. | pafi travaj lendi | pafi travaj lendi sa | 3
+We'll meet on Saturday. | wirši samdi | wirši samdi hi | 3
+We'll eat at seven. | mağiši an sëžo ër | mağiši hi an sëžo ër | 3
+We (not you) will go to Spain in the summer. | voši pa l'ēpan an ete | voši pa l'ēpan an ete ro | 3
+I live in France. | dzor an frans | dzor an frans sa | 3
+I speak English. | mun an angle | mun an angle sa | 3
+I was born in June. | cohinka an žųwen | cohinka an žųwen sa | 3
+Dad rests on Sunday. | sišan baši dimanš | - | 3
+I think the train is late. | anze da dzūši tren | anze sa da dzūši tren | 4
+Dad said he would come. | dëmka baši da venši | - | 4
+Mom asked if I was hungry. | rëşka vuno si pelda sa | - | 4
+I know where the station is. | ner a gar kamas | ner sa a gar kamas | 4
+I don't know why he's crying. | nie ner dzën ža kalra | nie ner sa dzën ža kalra | 4
+If it rains, we'll stay home. | si dzučo, nuzoši hi an dzom | - | 4
+If you're tired, sleep! | si hël to, duršta! | - | 4
+If I had time, I would help you. | si gūka tan, tudzaskaši to | si gūka tan sa, tudzaskaši to sa | 4
+I would like a coffee. | vamkaši kafe | vamkaši kafe sa | 4
+We should go. | pafikaši vo | pafikaši vo hi | 4
+You should rest. | pafikaši sišan | pafikaši sišan to | 4
+He can't swim. | nie šar šloe | nie šar šloe ža | 4
+I can't hear you. | nie šar lir to | nie šar lir to sa | 4
+I want to learn. | vam cëgu | vam cëgu sa | 4
+I want to see the sea. | vam miro wadzu | vam miro wadzu sa | 4
+I'll wait until the train comes. | ētoši pa ven tren | ētoši pa ven tren sa | 4
+Wash your hands after you eat. | hifošta cimu afa maği to | - | 4
+Don't run while you're eating! | nie ğolšta an ona maği! | - | 4
+I was late because the bus was late. | dzūšika o dzūšika bus | dzūšika sa o dzūšika bus | 4
+The man who works here is my uncle. | gātsu da travaj nëtsu, a vovasa ža | - | 4
+I know the girl who sings. | ner dzumibe da ūtu | ner dzumibe sa da ūtu | 4
+I like the cake Mom made. | dol gato da mōka tsa vuno | dol gato sa da mōka tsa vuno | 4
+I like the bread you bought. | dol pųwan da komprareka tsa to | dol pųwan sa da komprareka tsa to | 4
+I know the house where he was born. | ner dzom da cohinka ža nājol | ner dzom sa da cohinka ža nājol | 4
+I remember the day we met. | zadza žurne da wirka hi an tsa | zadza žurne sa da wirka hi an tsa | 4
+When the bus comes, I'll get on. | an ven bus, sarši | an ven bus, sarši sa | 4
+After we eat, we'll walk. | afa maği hi, ğurši | afa maği hi, ğurši hi | 4
+Before I go to bed, I brush my teeth. | ije vo pa roği, dziru ze dagu | ije vo pa roği sa, dziru ze dagu sa | 4
+While Mom cooks, I set the table. | an ona bëčin vuno, monąjuzo | an ona bëčin vuno, monąjuzo sa | 4
+Even though I'm tired, I'm going to the park. | orko si hël, vo pa park | orko si hël sa, vo pa park sa | 4
+Dad told me a story. | dōka mečos baši pa sa | - | 4
+I'm going to buy bread. | vo komprare pųwan | vo komprare pųwan sa | 4
+I went to buy milk. | zla komprare lamde | zla komprare lamde sa | 4
+I just woke up. | uce edo wedaka | uce edo wedaka sa | 4
+It feels like summer. | fujom tsa komsi ete | - | 4
+She sings like a bird. | ūtu komsi žafa | ūtu ža komsi žafa | 4
+There are many people in the street. | nājol fes tsuben an ru | - | 4
+There was a fish in the river. | nājolka slil an tsogol | - | 4

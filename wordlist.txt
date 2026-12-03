@@ -44,14 +44,18 @@ w0952 | si /si/ | conjunction | if
 w0973 | om /om/ | prefix | again, re- (prefix before a vowel)
 w1120 | wa /wa/ | interjection | wow!
 w1132 | nu /nu/ | Particle | none, no (before the noun)
+w1133 | fa /fa/ | Noun | time (an occasion: this time, three times)
 w1166 | be /be/ | ending | diminutive ending (small, dear)
+w1189 | ta /ta/ | Adverb | then, after that
 w1222 | fo /fo/ | Particle | also, too
 w1245 | šo /ʃo/ | Adverb | very
 w1274 | fe /fe/ | Particle | some
 w1373 | žu /ʒu/ | Noun | juice
 w1385 | il /il/ | ending | doer ending (after a consonant)
 w1416 | so /so/ | ending | place ending (after a vowel)
+w1421 | lo /lo/ | Noun | way, route (the way to somewhere)
 w1424 | du /du/ | Particle | half
+w1435 | ru /ʁu/ | Noun | street
 w1438 | ce /θe/ | Particle | myself, each other
 w1612 | te /te/ | Particle | too, excessively (before the word)
 w1827 | ne /ne/ | Particle | right? isn't it? (tag at sentence end)
@@ -76,6 +80,7 @@ w4304 | el /el/ | ending | place ending (after a consonant)
 w4399 | šëşço /ʃə/ | preposition | upon
 w4500 | meį /me/ | Noun | May
 w0019 | ona /ona/ | Particle | ongoing (in the middle of)
+w0031 | fan /fan/ | Verb | depart, set off
 w0040 | uce /uθe/ | Particle | done (already)
 w0047 | dur /duʁ/ | Verb | sleep
 w0049 | ğol /dʒol/ | Verb | run
@@ -101,6 +106,7 @@ w0299 | hem /çem/ | adjective (before-noun) | good
 w0302 | tsos /tsos/ | Verb | sit
 w0303 | mos /mos/ | Verb | make
 w0304 | hol /çol/ | Noun | oil
+w0317 | sar /saʁ/ | Verb | get on, board (a vehicle)
 w0319 | amu /amu/ | Verb | love
 w0336 | nie /nie/ | Particle | no; not (before the verb)
 w0346 | tum /tum/ | Verb | plant
@@ -112,6 +118,7 @@ w0412 | nam /nam/ | Number | nine
 w0426 | kųwu /kwu/ | Adverb | all, every
 w0445 | zor /zoʁ/ | Adjective | high
 w0448 | kus /kus/ | Verb | pick (harvest)
+w0455 | pin /pin/ | Noun | seat (in a vehicle or a hall)
 w0497 | kem /kem/ | Number | ten
 w0523 | ēgu /ēɡu/ | Noun | star
 w0529 | ēğe /ēdʒe/ | Adjective | gentle
@@ -119,6 +126,7 @@ w0571 | vam /vam/ | Verb | want
 w0587 | zla /zla/ | Verb | went (irregular past of vo)
 w0610 | gus /ɡus/ | Verb | have
 w0632 | ēto /ēto/ | Verb | wait
+w0636 | jim /jim/ | Noun | shift (a stretch of work)
 w0679 | pra /pʁa/ | Verb | push
 w0704 | fus /fus/ | Verb | win
 w0715 | vol /vol/ | Noun | flight
@@ -135,6 +143,7 @@ w0821 | nan /nan/ | Verb | hold
 w0824 | hųwo /çwo/ | Noun | wind
 w0826 | šom /ʃom/ | Verb | stop
 w0834 | čan /tʃan/ | Verb | stand
+w0838 | šum /ʃum/ | Noun | ride, lift (in someone's vehicle)
 w0845 | sër /səʁ/ | Verb | read
 w0846 | ven /ven/ | Verb | come
 w0853 | ğur /dʒuʁ/ | Verb | walk
@@ -215,6 +224,7 @@ w2436 | pëm /pəm/ | Verb | hop
 w2441 | nërį /nəʁ/ | Verb | copy
 w2457 | fli /fli/ | Verb | spread
 w2465 | bolų /bol/ | Verb | blow
+w2474 | ğoh /dʒoç/ | interjection | watch out!
 w2485 | dzem /dzem/ | Verb | fight
 w2499 | ogo /oɡo/ | Adverb | tonight
 w2525 | išo /iʃo/ | preposition | behind
@@ -321,7 +331,24 @@ w4532 | aloę /alo/ | interjection | hello (on the phone)
 w4563 | ale /ale/ | interjection | come on!
 w4725 | šta /ʃta/ | ending | command ending; let's (at sentence start)
 w4825 | sen /sen/ | Noun | stage (a platform to perform on)
+w4908 | ōji /ōji/ | interjection | yay!
+w5035 | danço /dan/ | Adverb | nearby
+w5170 | finę /fin/ | Noun | view, scenery
+w5223 | nusį /nus/ | Noun | market stall
+w5242 | her /çeʁ/ | interjection | phew!
+w5250 | šrë /ʃʁə/ | interjection | oh no!
+w5302 | fočç /fotʃ/ | interjection | yuck!
+w5305 | rasę /ʁas/ | Noun | tool
+w5330 | dwë /dwə/ | interjection | huh?
+w5443 | tisę /tis/ | Noun | landmark
+w5696 | čusą /tʃus/ | Noun | deadline
+w5784 | temą /tem/ | Noun | crowd
 w5857 | tan /tan/ | Noun | time (in general)
+w5918 | žūt /ʒūt/ | Adverb | just (a moment ago; only just)
+w5951 | bak /bak/ | Noun | ferry
+w5961 | ter /teʁ/ | Noun | Earth (the planet)
+w5964 | šen /ʃen/ | Noun | channel (TV)
+w6004 | taš /taʃ/ | Noun | task
 w0006 | žlum /ʒlum/ | Verb | agree
 w0007 | olër /oləʁ/ | Number | eleven
 w0012 | lofa /lofa/ | noun (family) | husband
@@ -331,6 +358,7 @@ w0030 | žlas /ʒlas/ | Noun | nightmare
 w0048 | miro /miʁo/ | Verb | see
 w0051 | vova /vova/ | noun (family) | uncle
 w0061 | bogu /boɡu/ | noun (family) | brother
+w0076 | rodzo /ʁodzo/ | Adverb | the day before yesterday
 w0082 | babëş /babə/ | Adjective | grumpy
 w0087 | ofra /ofʁa/ | Noun | evening (evening and night)
 w0094 | klel /klel/ | Verb | rot
@@ -399,11 +427,14 @@ w0479 | dzëne /dzəne/ | adjective (before-noun) | young
 w0481 | ampa /ampa/ | Noun | heart
 w0485 | žraj /ʒʁaj/ | Adjective | steep
 w0516 | dzūli /dzūli/ | noun (family) | grandmother
+w0521 | dawa /dawa/ | Noun | countryside
 w0539 | wadzu /wadzu/ | Noun | sea
 w0552 | cānë /θānə/ | Noun | stew
 w0558 | rēnu /ʁēnu/ | Noun | first meeting of the day
 w0562 | tsufe /tsufe/ | Noun | cheese
+w0574 | dzovo /dzovo/ | Adverb | the day after tomorrow
 w0588 | ulmu /ulmu/ | Adjective | busy
+w0611 | puzo /puzo/ | Verb | afford
 w0614 | dziru /dziʁu/ | Verb | brush
 w0617 | weda /weda/ | Verb | wake (up)
 w0619 | nešo /neʃo/ | Adjective | careful
@@ -559,6 +590,7 @@ w1846 | tsųwor /tswoʁ/ | Verb | shout
 w1860 | puba /puba/ | preposition | against
 w1871 | olfu /olfu/ | Verb | tie
 w1873 | zahi /zaçi/ | Noun | toe
+w1885 | lagu /laɡu/ | Verb | explore
 w1888 | onco /onθo/ | Adjective | rough
 w1906 | žiwo /ʒiwo/ | Verb | peel
 w1917 | tsëtse /tsətse/ | Verb | chew
@@ -840,6 +872,20 @@ w4845 | gras /ɡʁas/ | proper noun | Grasse (the perfume town)
 w4850 | klip /klip/ | Noun | clip (short piece of audio or video)
 w5583 | talo /talo/ | proper noun | Talo (the name of our language)
 w5858 | ēkuz /ēkuz/ | Noun | excuse
+w5910 | anfe /anfe/ | Adverb | in fact, actually
+w5946 | pano /pano/ | Noun | road sign
+w5952 | tram /tʁam/ | Noun | tram
+w5954 | alër /aləʁ/ | Adverb | on time
+w5955 | rate /ʁate/ | Verb | miss (a train, a bus)
+w5972 | epok /epok/ | Noun | era, time period
+w5973 | ërop /əʁop/ | proper noun | Europe
+w5975 | ēpan /ēpan/ | proper noun | Spain
+w5977 | pari /paʁi/ | proper noun | Paris
+w6003 | seve /seve/ | Noun | résumé, CV
+w6008 | stok /stok/ | Noun | stock (goods kept for sale)
+w6012 | buğe /budʒe/ | Noun | budget
+w6014 | deše /deʃe/ | Noun | garbage, trash
+w6022 | kjōk /kjōk/ | Noun | kiosk, newsstand
 w0001 | wišul /wiʃul/ | Noun | snow
 w0002 | romis /ʁomis/ | Adjective | cheerful
 w0020 | kalra /kalʁa/ | question word | why
@@ -993,6 +1039,7 @@ w0964 | unbis /unbis/ | Noun | thing
 w0974 | forul /foʁul/ | Noun | bone
 w0975 | alšan /alʃan/ | Noun | floor
 w0979 | kanbe /kanbe/ | Noun | plate
+w0980 | palvo /palvo/ | Adverb | abroad
 w0984 | omkub /omkub/ | Adjective | hollow
 w0985 | untan /untan/ | Verb | enter
 w0994 | čųwoša /tʃwoʃa/ | Adjective | cruel
@@ -1174,6 +1221,7 @@ w1984 | gamne /ɡamne/ | Noun | nephew
 w1989 | ratsëm /ʁatsəm/ | Noun | luck
 w2001 | wildu /wildu/ | Noun | tea
 w2015 | vulįdze /vuldze/ | Adjective | enormous
+w2031 | žlisa /ʒlisa/ | Verb | bargain, haggle
 w2040 | umğulç /umdʒul/ | Adjective | upset
 w2044 | panca /panθa/ | Noun | pie
 w2055 | čamtë /tʃamtə/ | Noun | cream
@@ -1181,6 +1229,8 @@ w2068 | brosuç /bʁosu/ | Adjective | private
 w2072 | lorro /loʁʁo/ | Noun | sauce
 w2089 | sëbol /səbol/ | Noun | vinegar
 w2091 | gorlu /ɡoʁlu/ | Verb | prefer
+w2108 | žitra /ʒitʁa/ | Verb | sign up, enroll
+w2116 | nilir /niliʁ/ | Noun | overtime (extra hours)
 w2135 | bamdza /bamdza/ | Noun | candy
 w2137 | hicam /çiθam/ | Noun | early bite (eaten apart, early morning)
 w2163 | coçocëm /θoθəm/ | Verb | respect
@@ -1188,7 +1238,10 @@ w2165 | šrinu /ʃʁinu/ | Noun | nostril
 w2171 | ronği /ʁondʒi/ | Noun | the pause meal
 w2172 | šrëlu /ʃʁəlu/ | Noun | evening bites (the light evening meal)
 w2179 | čažlu /tʃaʒlu/ | Noun | snack
+w2180 | sluda /sluda/ | Noun | workday, weekday
+w2182 | rimše /ʁimʃe/ | Noun | hired hand
 w2183 | glīto /ɡlīto/ | Noun | sunshine
+w2200 | golfu /ɡolfu/ | Verb | manage, run (a business, a household)
 w2203 | šarbaço /ʃaʁba/ | Verb | record
 w2205 | çemcar /emθaʁ/ | Adjective | homesick
 w2215 | ğënği /dʒəndʒi/ | Noun | cookie
@@ -1204,6 +1257,7 @@ w2264 | čūčer /tʃūtʃeʁ/ | Noun | cabbage
 w2276 | cinğu /θindʒu/ | Noun | cucumber
 w2279 | zjëdeço /zjəde/ | Adjective | ancient
 w2281 | trahi /tʁaçi/ | Noun | pair plus one (a group of three)
+w2292 | glohe /ɡloçe/ | Noun | fountain
 w2306 | nësur /nəsuʁ/ | Verb | distill
 w2320 | dodor /dodoʁ/ | Verb | knead
 w2321 | vlusu /vlusu/ | Verb | weigh
@@ -1225,6 +1279,7 @@ w2396 | bročeç /bʁotʃe/ | Verb | compare
 w2398 | çendje /endje/ | Verb | whistle
 w2404 | momur /momuʁ/ | Verb | greet
 w2409 | žorur /ʒoʁuʁ/ | Verb | introduce
+w2415 | zurjë /zuʁjə/ | Noun | craft, handiwork
 w2423 | cesolę /θesol/ | Verb | protect
 w2424 | tsunmu /tsunmu/ | Verb | descend
 w2429 | jadëm /jadəm/ | Verb | rise
@@ -1257,6 +1312,7 @@ w2553 | ummol /ummol/ | Verb | offer
 w2563 | sjami /sjami/ | Verb | suggest
 w2572 | wamdzuç /wamdzu/ | Noun | cold (illness)
 w2577 | ronlo /ʁonlo/ | Verb | forbid
+w2579 | falta /falta/ | Noun | day's pay (what a day's work earns)
 w2584 | cjumi /θjumi/ | Verb | threaten
 w2585 | lëfas /ləfas/ | Verb | scare
 w2586 | grëva /ɡʁəva/ | Verb | annoy
@@ -1573,9 +1629,58 @@ w4843 | frans /fʁans/ | proper noun | France (the country)
 w4852 | komsi /komsi/ | conjunction | as if, like (clause joiner)
 w4853 | marše /maʁʃe/ | Verb | work, run (a machine or system)
 w4854 | ileso /ileso/ | Noun | gap (the space between two things)
+w4870 | hišinę /çiʃin/ | Verb | criticize
+w4910 | honęğa /çondʒa/ | Adjective | arrogant
+w4912 | hešëmį /çeʃəm/ | Adjective | offended
+w4971 | hebur /çebuʁ/ | Adjective | loyal
+w5046 | lōtom /lōtom/ | Verb | pity, feel sorry for
+w5074 | dzenvo /dzenvo/ | Verb | accuse
+w5273 | šelžo /ʃelʒo/ | Adjective | determined
+w5296 | sëmzë /səmzə/ | Verb | grumble, whine
+w5304 | gwëra /ɡwəʁa/ | Verb | persuade, convince
+w5310 | rivun /ʁivun/ | Verb | get along (with)
+w5397 | zlōfu /zlōfu/ | Adjective | amazed, impressed
+w5446 | šojun /ʃojun/ | Verb | beg, plead
+w5447 | dzavul /dzavul/ | Adjective | fed up
+w5457 | kubun /kubun/ | Verb | mock, make fun of (unkindly)
+w5641 | zurto /zuʁto/ | Verb | break up (end a relationship)
+w5730 | kloro /kloʁo/ | Adjective | moved, touched (emotionally)
+w5751 | tamva /tamva/ | Verb | mind (object to)
+w5787 | sadur /saduʁ/ | Verb | tolerate, put up with
+w5799 | vizërę /vizəʁ/ | Adjective | confident
+w5832 | wumšo /wumʃo/ | Adjective | disgusted
 w5856 | dëvre /dəvʁe/ | Verb | should, ought to, be supposed to
 w5860 | turne /tuʁne/ | Noun | round (of drinks)
 w5861 | ğibal /dʒibal/ | Noun | burden, heavy load
+w5870 | ūvëla /ūvəla/ | Noun | sadness
+w5889 | leral /leʁal/ | Noun | compliment (words of praise)
+w5895 | munon /munon/ | Adjective | talkative, chatty
+w5904 | uldol /uldol/ | Verb | dislike
+w5912 | propo /pʁopo/ | Adverb | by the way
+w5919 | super /supeʁ/ | Adjective | great, super (informal)
+w5926 | ulsar /ulsaʁ/ | Verb | get off (a vehicle)
+w5927 | fanal /fanal/ | Noun | departure
+w5929 | tsural /tsuʁal/ | Noun | distance
+w5930 | vëmal /vəmal/ | Noun | speed
+w5935 | nison /nison/ | Adjective | lost (can't find the way or the thing)
+w5937 | čulru /tʃulʁu/ | Noun | streetlight
+w5941 | ğural /dʒuʁal/ | Noun | a walk (a stroll)
+w5942 | ğuril /dʒuʁil/ | Noun | walker, pedestrian
+w5956 | bušon /buʃon/ | Noun | traffic jam
+w5963 | medja /medja/ | Noun | media (news and shows)
+w5966 | anlin /anlin/ | Adverb | online
+w5967 | meteo /meteo/ | Noun | weather forecast
+w5968 | klima /klima/ | Noun | climate
+w5974 | itali /itali/ | proper noun | Italy
+w5980 | žapon /ʒapon/ | proper noun | Japan
+w5981 | angle /anɡle/ | Noun | English (the language)
+w5982 | nisal /nisal/ | Noun | loss
+w5994 | tsënel /tsənel/ | Noun | repair shop
+w6010 | likid /likid/ | Noun | cash
+w6015 | permi /peʁmi/ | Noun | license, permit
+w6016 | amand /amand/ | Noun | fine (a penalty)
+w6018 | buton /buton/ | Noun | button (on a machine)
+w6023 | valër /valəʁ/ | Noun | value, worth
 w0021 | tulčer /tultʃeʁ/ | Noun | wolf
 w0036 | prunda /pʁunda/ | Noun | sack
 w0052 | guwewa /ɡuwewa/ | Noun | life
@@ -2086,6 +2191,36 @@ w4849 | direkt /diʁekt/ | Adverb | live (broadcast, as it happens)
 w4851 | podkāt /podkāt/ | Noun | podcast
 w4855 | vowula /vowula/ | Noun | space, room (free room for things)
 w5863 | posede /posede/ | Verb | own, possess
+w5884 | čečala /tʃetʃala/ | Noun | excitement
+w5886 | dedzala /dedzala/ | Noun | friendship
+w5887 | žlumal /ʒlumal/ | Noun | agreement
+w5888 | tjëral /tjəʁal/ | Noun | argument
+w5893 | dedzana /dedzana/ | Adjective | friendly
+w5896 | anzena /anzena/ | Adjective | thoughtful, considerate
+w5901 | eğoril /edʒoʁil/ | Noun | listener
+w5905 | ulwīhu /ulwīçu/ | Adjective | unhappy
+w5907 | ulhogoço /ulçoɡo/ | Adjective | unsure, uncertain
+w5920 | dezole /dezole/ | Adjective | sorry (regretful)
+w5922 | merite /meʁite/ | Verb | deserve
+w5925 | flërte /fləʁte/ | Verb | flirt
+w5931 | ëmğola /əmdʒola/ | Noun | bend (in a road)
+w5933 | bačuli /batʃuli/ | Noun | visitor
+w5934 | laguli /laɡuli/ | Noun | explorer
+w5939 | kafeso /kafeso/ | Noun | café (the place)
+w5940 | bjerel /bjeʁel/ | Noun | bar, pub
+w5944 | farala /faʁala/ | Noun | outing (a trip out)
+w5945 | dawali /dawali/ | Noun | country person (someone from the countryside)
+w5953 | pasaže /pasaʒe/ | Noun | passenger
+w5976 | monako /monako/ | proper noun | Monaco
+w5979 | amerik /ameʁik/ | proper noun | America (the United States)
+w5984 | elomal /elomal/ | Noun | loan (money lent)
+w5988 | kjaral /kjaʁal/ | Noun | decision
+w5989 | dzōsala /dzōsala/ | Noun | choice
+w5990 | žisila /ʒisila/ | Noun | safety
+w6007 | komand /komand/ | Noun | order (a purchase)
+w6013 | etiket /etiket/ | Noun | label, price tag
+w6017 | atelje /atelje/ | Noun | workshop (a craftsman's)
+w6021 | depans /depans/ | Noun | expense
 w0005 | monfumo /monfumo/ | proper noun | the town's name (the ridge)
 w0341 | tijente /tijente/ | interjection | hello, hi
 w0418 | duwesro /duwesʁo/ | Noun | forest
@@ -2284,6 +2419,53 @@ w5864 | posesër /posesəʁ/ | Noun | owner
 w5866 | pagaman /paɡaman/ | Noun | payment
 w5868 | pasaltso /pasaltso/ | Adverb | to the right
 w5869 | pablatsa /pablatsa/ | Adverb | to the left
+w5871 | lomzela /lomzela/ | Noun | pride
+w5872 | ampolal /ampolal/ | Noun | embarrassment
+w5873 | murbëla /muʁbəla/ | Noun | worry (a concern)
+w5874 | mursala /muʁsala/ | Noun | loneliness
+w5875 | domdela /domdela/ | Noun | boredom
+w5876 | dzušrila /dzuʃʁila/ | Noun | jealousy
+w5877 | zužëral /zuʒəʁal/ | Noun | gratitude
+w5878 | imğasal /imdʒasal/ | Noun | disappointment
+w5879 | tsuwesal /tsuwesal/ | Noun | nervousness
+w5880 | sačosal /satʃosal/ | Noun | patience
+w5881 | bešanal /beʃanal/ | Noun | politeness
+w5882 | amnaral /amnaʁal/ | Noun | honesty
+w5883 | žrodzola /ʒʁodzola/ | Noun | rudeness
+w5885 | lurdala /luʁdala/ | Noun | calm (stillness of mind)
+w5890 | ğūtasal /dʒūtasal/ | Noun | complaint
+w5891 | fujomal /fujomal/ | Noun | feeling
+w5892 | fosumon /fosumon/ | Adjective | hopeful
+w5894 | sëljuna /səljuna/ | Adjective | obedient
+w5897 | grëvana /ɡʁəvana/ | Adjective | annoying
+w5900 | hlōvali /çlōvali/ | Noun | joker (someone who jokes)
+w5902 | nōvinil /nōvinil/ | Noun | dreamer
+w5903 | tudzasil /tudzasil/ | Noun | helper
+w5906 | ulsëlju /ulsəlju/ | Verb | disobey
+w5908 | ulsačos /ulsatʃos/ | Adjective | impatient
+w5909 | bjensur /bjensuʁ/ | Adverb | of course, naturally
+w5923 | rëgrete /ʁəɡʁete/ | Verb | regret
+w5928 | eprunal /epʁunal/ | Noun | arrival
+w5932 | gletsela /ɡletsela/ | Noun | the way back, return trip
+w5943 | cosunil /θosunil/ | Noun | rider
+w5947 | ronpųwen /ʁonpwen/ | Noun | roundabout
+w5948 | trotųwar /tʁotwaʁ/ | Noun | sidewalk
+w5958 | etranže /etʁanʒe/ | Noun | foreigner
+w5960 | suvënir /suvəniʁ/ | Noun | souvenir
+w5965 | emisjon /emisjon/ | Noun | program (TV, radio)
+w5970 | evenman /evenman/ | Noun | event
+w5983 | nonmela /nonmela/ | Noun | debt
+w5985 | tsoltsula /tsoltsula/ | Noun | savings
+w5986 | kemtsula /kemtsula/ | Noun | income, earnings
+w5987 | anhimal /ançimal/ | Noun | plan (a plan you make)
+w5991 | tadilon /tadilon/ | Adjective | hardworking
+w5992 | srooson /sʁooson/ | Adjective | skilled
+w5997 | bųwatrasę /bwatʁas/ | Noun | toolbox
+w5998 | lųwajeli /lwajeli/ | Noun | landlord
+w5999 | golfuli /ɡolfuli/ | Noun | manager
+w6000 | zurjëli /zuʁjəli/ | Noun | craftsman, craftswoman
+w6009 | benefis /benefis/ | Noun | profit
+w6011 | kartblë /kaʁtblə/ | Noun | bank card
 w2123 | dulorğëmį /duloʁdʒəm/ | Noun | toad
 w2161 | vohižųwus /voçiʒwus/ | Noun | radish
 w2342 | žųwasulžiç /ʒwasulʒi/ | Noun | raisin
@@ -2392,6 +2574,27 @@ w4819 | blerčavi /bleʁtʃavi/ | Noun | lemon tree
 w4820 | blerfiga /bleʁfiɡa/ | Noun | fig tree
 w4821 | blerzeču /bleʁzetʃu/ | Noun | orange tree
 w4848 | mëšolūfo /məʃolūfo/ | Noun | reflection (in water or a mirror)
+w5898 | hësjolon /çəsjolon/ | Adjective | ashamed
+w5911 | franšman /fʁanʃman/ | Adverb | honestly, frankly
+w5914 | totalman /totalman/ | Adverb | completely, totally
+w5915 | evidaman /evidaman/ | Adverb | obviously
+w5916 | aparaman /aparaman/ | Adverb | apparently
+w5917 | sëpandan /səpandan/ | Adverb | however, yet
+w5921 | konpromi /konpʁomi/ | Noun | compromise
+w5924 | felisite /felisite/ | Verb | congratulate
+w5936 | čulğabar /tʃuldʒabaʁ/ | Noun | traffic light
+w5938 | garesans /ɡaʁesans/ | Noun | gas station
+w5950 | kilometr /kilometʁ/ | Noun | kilometer
+w5957 | demenaže /demenaʒe/ | Verb | move (house)
+w5959 | ēkursjon /ēkuʁsjon/ | Noun | excursion, day trip
+w5962 | kontinan /kontinan/ | Noun | continent
+w5969 | seremoni /seʁemoni/ | Noun | ceremony
+w5978 | anglëtër /anɡlətəʁ/ | proper noun | England
+w5996 | bųwatletr /bwatletʁ/ | Noun | mailbox
+w6001 | mopagare /mopaɡaʁe/ | Verb | pay back, repay
+w6005 | furnisër /fuʁnisəʁ/ | Noun | supplier
+w6006 | livrezon /livʁezon/ | Noun | delivery
+w6019 | ēperjans /ēpeʁjans/ | Noun | experience (from work)
 w2087 | horblūhomç /çoʁblūçom/ | Noun | gravel
 w2240 | vrolųječus /vʁoljetʃus/ | Noun | curse
 w2476 | krevolbas /kʁevolbas/ | Noun | grudge
@@ -2444,6 +2647,12 @@ w4818 | bleruliva /bleʁuliva/ | Noun | olive tree
 w4828 | tadilofra /tadilofʁa/ | Noun | night shift (evening-night work)
 w4847 | lilšeludu /lilʃeludu/ | Noun | sign (omen, a good or bad sign)
 w5865 | engredjan /enɡʁedjan/ | Noun | ingredient
+w5899 | duwantili /duwantili/ | Noun | liar
+w5949 | direksjon /diʁeksjon/ | Noun | direction
+w5993 | magazenil /maɡazenil/ | Noun | shopkeeper
+w5995 | bųwataržan /bwataʁʒan/ | Noun | money box
+w6002 | antrëtjen /antʁətjen/ | Noun | job interview
+w6020 | formasjon /foʁmasjon/ | Noun | training (for a job)
 w2333 | trirhunįtol /tʁiʁçuntol/ | Noun | neighborhood
 w3153 | guvernëman /ɡuveʁnəman/ | Noun | government
 w3186 | supermarše /supeʁmaʁʃe/ | Noun | supermarket
@@ -2480,6 +2689,8 @@ w4802 | larzomlase /laʁzomlase/ | Noun | headache
 w4803 | tubinwildu /tubinwildu/ | Noun | teapot
 w4808 | bjonkotsōğu /bjonkotsōdʒu/ | Noun | earring
 w4813 | ğudantsogol /dʒudantsoɡol/ | Noun | riverbank
+w5913 | malërëzman /malərəzman/ | Adverb | unfortunately
+w5971 | fedartifis /fedaʁtifis/ | Noun | fireworks
 w3166 | elektrisite /elektʁisite/ | Noun | electricity
 w3192 | rezervasjon /ʁezeʁvasjon/ | Noun | reservation
 w3257 | enformasjon /enfoʁmasjon/ | Noun | information
