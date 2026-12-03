@@ -236,6 +236,7 @@
   function route() { $('#app').onclick = $('#app').onchange = null; const h = location.hash; if (h === '#go') go(); else if (h === '#done') done(); else hub(); window.scrollTo(0, 0); }
   window.addEventListener('hashchange', route);
   document.addEventListener('wl:synced', () => { if (!location.hash) hub(); });
+  if (window.SENTENCES) SENTENCES.refresh();   // reading part: the newest sentences.txt
   route();
 })();
 </script>

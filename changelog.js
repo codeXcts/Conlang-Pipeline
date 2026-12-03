@@ -2,8 +2,16 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-02', version: 'v2.0.6',
+    day: '2026-12-02', version: 'v2.0.7',
     groups: [
+      ['🐞 From your reports (v2.0.7)', [
+        'Tabs remember where you were: 📖 Read & Listen goes back to the story you had open, 👪 Family to the person you were looking at, and ☰ More shows “↩ Back to …” for the last page you used there. Study tabs still start fresh.',
+        'Family goal sets itself every Monday from last week\'s total: +10% if the family met it, −10% if not. A grown-up can still set it by hand for the week, now up to 3,000.',
+        '🔎 Lookup: only the search box stays at the top while you scroll, and a “↑ Top” button appears further down.',
+        '🐞 Reports: “📋 Copy all” copies every report in the list at once.',
+        '🧩 Make a sentence (kids) also uses level 1 quiz sentences whose words all have pictures, including the newest sentences.txt.',
+        '📏 Level check: the reading part uses the newest sentences.txt too.',
+      ]],
       ['🔧 Fixes (v2.0.4–v2.0.6)', [
         'v2.0.6: stories added from a file (📂 Add a story file) now sync to every device. Removing one removes it everywhere; adding it again brings it back.',
         'v2.0.5: the Settings tab bar fix now works on iPhone too (after answering or closing the grown-up question).',

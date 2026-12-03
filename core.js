@@ -417,6 +417,16 @@
     const h = location.hash.replace(/^#/, '').split(/[-/]/)[0];
     return { games: 'games', play: 'games', trophies: 'trophies', decorate: 'decorate', missions: 'missions' }[h] || 'home';
   }
+  // v2.0.7: Read & Listen, Family and the ☰ More pages remember where you were (this app session); study tabs always start fresh
+  const TABMEM = 'wl.tabmem', NAMES_MORE = { 'index.html': '🔎 Lookup', 'phrasebook.html': '💬 Phrases', 'record.html': '🎙 Record', 'grading.html': '📝 Grading',
+    'workshop.html': '🛠 Workshop', 'settings.html': '⚙️ Settings', 'forms.html': '📐 Forms', 'builder.html': '🔧 Build', 'glosser.html': '🧩 Gloss', 'insights.html': '📊 Insights',
+    'storywords.html': '📜 Story word list', 'reports.html': '🐞 Reports', 'grammar.html': '🧩 Grammar track' };
+  const tabMem = () => { try { return JSON.parse(sessionStorage.getItem(TABMEM)) || {}; } catch { return {}; } };
+  function rememberTab() {
+    const h = here(), g = h === 'reader.html' ? 'reader.html' : h === 'progress.html' ? 'progress.html' : NAMES_MORE[h] ? 'more' : null;
+    if (!g || kidsLocked()) return;
+    const m = tabMem(); m[g] = h + location.hash; try { sessionStorage.setItem(TABMEM, JSON.stringify(m)); } catch {}
+  }
   function nav() {
     const h = here();
     if (kidsLocked() || h === 'games.html') {
@@ -426,7 +436,8 @@
     const tab = TABS.find(([f, , , also]) => f === h || also.includes(h));
     const inMore = !tab;
     const badge = f => { if (f !== 'learn.html') return ''; const b = store.get('wl.sheets.badge', null); return dotHTML((b?.grade || 0) + (b?.graded || 0)); };
-    return `<nav class="tabbar">${TABS.map(([f, ic, l]) => `<a href="${f}" class="${tab && tab[0] === f ? 'on' : ''}"><span class="ic">${ic}</span>${badge(f)}${l}</a>`).join('')}
+    const mem = tabMem(), href = f => (f === 'reader.html' || f === 'progress.html') && h !== f && mem[f] ? mem[f] : f;
+    return `<nav class="tabbar">${TABS.map(([f, ic, l]) => `<a href="${esc(href(f))}" class="${tab && tab[0] === f ? 'on' : ''}"><span class="ic">${ic}</span>${badge(f)}${l}</a>`).join('')}
       <button data-more class="${inMore ? 'on' : ''}"><span class="ic">☰</span>More</button></nav>`;
   }
   function moreSheet() {
@@ -434,7 +445,9 @@
     if (!m) { m = document.createElement('div'); m.id = 'moreSheet'; m.className = 'more'; document.body.appendChild(m);
       m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('open'); }); }
     const h = here(), rn = reportsNew();
+    const back = tabMem().more, bp = back ? back.split('#')[0] : '';
     m.innerHTML = `<div class="panel"><div class="row"><b class="grow" style="font-size:17px">☰ More</b><button class="chip" data-close aria-label="Close">✕</button></div>
+      ${back && bp !== h && NAMES_MORE[bp] ? `<a href="${esc(back)}" style="display:flex; align-items:center; gap:10px; min-height:48px; padding:8px 12px; margin-top:10px; border-radius:12px; border:1px solid var(--accent); background:var(--accent-soft); color:inherit; text-decoration:none"><span style="font-size:22px">↩</span><b style="flex:1">Back to ${NAMES_MORE[bp]}</b><span>›</span></a>` : ''}
       <div class="mg">Study</div><div class="mt">${MORE_STUDY.map(([f, ic, l]) => `<a href="${f}" class="${f === h ? 'on' : ''}"><span class="ic">${ic}</span>${l}</a>`).join('')}</div>
       <div class="mt" style="grid-template-columns:1fr 1fr; margin-top:18px">
         <a href="workshop.html" class="${WORKSHOP_PAGES.includes(h) ? 'on' : ''}"><span class="ic" style="position:relative">🛠${rn ? `<span class="mdot">${rn > 9 ? '9+' : rn}</span>` : ''}</span>Workshop 🔒</a>
@@ -468,6 +481,7 @@
   // update the Lessons badge when sync or a page changes it
   document.addEventListener('wl:badge', () => { if (document.querySelector('nav.tabbar')) { const kb = document.body.classList.contains('kb'); mountNav(); if (kb) document.body.classList.add('kb'); } });
   function mountNav() {
+    rememberTab();
     document.querySelectorAll('nav.tools, nav.tabbar').forEach(n => n.remove());
     document.body.insertAdjacentHTML('beforeend', nav());
     newDot();
@@ -747,9 +761,24 @@
   // wl.famgoal = { n, t } (synced). Counts practice only (like the family totals), kids included.
   const FAMGOAL = 'wl.famgoal';
   function familyNames() { return [...new Set([...people(), ...(store.get('wl.kids.players', []) || []).map(k => k.name)])].filter(n => !isGone(n)); }
-  function famGoal() { const g = store.get(FAMGOAL, null); if (g?.n) return g.n; return Math.max(50, Math.round(familyNames().reduce((s, p) => s + goal(p), 0) * 4 / 10) * 10); }
+  // v2.0.7: the goal sets itself each Monday from last week's total (+10% if the goal was met, −10% if not, rounded to 10, at least 50).
+  // A grown-up can still set it by hand; that holds for the rest of that week. { n, t, wk (Monday), manual | auto }
+  const famDefault = () => Math.max(50, Math.round(familyNames().reduce((s, p) => s + goal(p), 0) * 4 / 10) * 10);
+  const famCountDays = days => familyNames().reduce((s, p) => { const a = activity(p); return s + days.reduce((x, k) => x + Object.values(a[k] || {}).reduce((y, z) => y + z, 0), 0); }, 0);
+  function lastWeekDays() { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7 - 1); return weekDays(d); }
+  function famGoal() {
+    const g = store.get(FAMGOAL, null), wk = weekDays()[0];
+    if (g?.n && !g.wk) { const x = { ...g, wk, manual: true }; store.set(FAMGOAL, x); return x.n; }   // set before v2.0.7: keep it this week
+    if (g?.n && g.wk === wk) return g.n;
+    const prev = g?.n || famDefault(), last = famCountDays(lastWeekDays());
+    if (!last) return prev;                                   // nothing last week (or not synced yet): keep the old goal
+    const n = Math.max(50, Math.round(last * (last >= prev ? 1.1 : 0.9) / 10) * 10);
+    store.set(FAMGOAL, { n, t: Date.now(), wk, auto: true, last, prev });
+    return n;
+  }
+  const famInfo = () => store.get(FAMGOAL, null) || {};
   const famCount = () => familyNames().reduce((s, p) => s + weekCount(p), 0);
-  function setFamGoal(n) { store.set(FAMGOAL, { n, t: Date.now() }); }
+  function setFamGoal(n) { store.set(FAMGOAL, { n, t: Date.now(), wk: weekDays()[0], manual: true }); }
   function famRingHTML(size = 64) {
     const g = famGoal(), n = famCount(), c = size / 2, w = Math.max(6, size / 9), r = c - w / 2 - 1, C = 2 * Math.PI * r, f = Math.min(1, n / g);
     return `<span class="famring" style="width:${size}px; height:${size}px" title="Family this week: ${n} of ${g}">
@@ -1502,14 +1531,14 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.0.6 · 2026-12-02';
+  const VERSION = 'v2.0.7 · 2026-12-02';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
     parseWordList, setWords, words, defined, find, get lib() { return lib; },
     stars, toggleStar, RULES, analyze, glossOf, rootEntry, shortMeaning, build, variantFor,
     toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp, master, slug, mix, mixBar, famGoal, famCount, setFamGoal, famRingHTML, famCheck, familyNames, hasSecret, setSecret, gateOpen, trashPerson, trashList, restorePerson, askWho, claimName, familyNames,
-    recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
+    famInfo, recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
     wordResult, wordStats, drillResult, drillStats, answer, unanswer, asked, answerLog, monday, strength, wordLevel, LEVELS, LEVEL_LABEL,
     people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,
     wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
@@ -1520,5 +1549,6 @@
   document.addEventListener('DOMContentLoaded', mountNav);
   document.addEventListener('DOMContentLoaded', () => mixBar());
   window.addEventListener('hashchange', () => { if (!mix.active()) document.getElementById('mixbar')?.remove(); else mixBar(); });
+  window.addEventListener('hashchange', rememberTab);
   window.addEventListener('hashchange', () => { const n = document.querySelector('nav.tabbar'); if (n && (kidsLocked() || here() === 'games.html')) n.outerHTML = nav(); });
 })();

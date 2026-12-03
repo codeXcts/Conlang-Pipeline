@@ -220,6 +220,7 @@
 <script src="pictures.js"></script>
 <script src="lessons.js"></script>
 <script src="stories.js"></script>
+<script src="sentences.js"></script>
 <script src="family.js"></script>
 <script>
 (() => {
@@ -1104,12 +1105,14 @@
   }
 
   // ---------- 🧩 Make a sentence: put the word tiles in the lesson's order ----------
-  // Only lesson phrases (and kids lines) where every word has a picture. The pictures show the meaning in English order.
+  // Lesson phrases (and kids lines) and, from v2.0.7, level 1 quiz sentences, where every word has a picture.
+  // The pictures show the meaning in English order.
   let sentences = [];
   function buildSentences() {
     const L = window.LESSONS; sentences = []; if (!L) return;
     const cur = L.currentN(), byId = new Map(pool.map(x => [x.w.id, x])), seen = new Set();
-    for (const w of L.load().filter(x => cur == null || x.n <= cur)) for (const ph of [...w.lessons.flatMap(ls => ls.phrases), ...w.kids]) {
+    const quiz = (window.SENTENCES?.load() || []).filter(s => s.level === 1).map(s => ({ jo: s.phrase.replace(/[!?.]+$/, ''), en: s.meaning }));
+    for (const ph of [...L.load().filter(x => cur == null || x.n <= cur).flatMap(w => [...w.lessons.flatMap(ls => ls.phrases), ...w.kids]), ...quiz]) {
       const toks = WL.tokensOf(ph.jo); if (toks.length < 2 || toks.length > 4) continue;
       const parts = toks.map(t => { const r = WL.rootOf(t); return r && byId.has(r.id) ? { t, id: r.id, p: byId.get(r.id).p, g: PICS.firstGloss(r.meaning) } : null; });
       if (parts.some(x => !x)) continue;
@@ -1237,7 +1240,8 @@
   };
 
   document.addEventListener('wl:goal', () => { if (document.querySelector('.games')) route(); });
-  async function start() { await PICS.loadPack(); await buildPool(); computeWeek(); buildSentences(); route(); }
+  async function start() { await PICS.loadPack(); await buildPool(); computeWeek(); buildSentences(); route();
+    if (window.SENTENCES) SENTENCES.refresh().then(buildSentences); }   // the newest sentences.txt
   document.addEventListener('wl:synced', () => {
     players = store.get(PKEY, []);
     if (!players.some(p => p.name === me)) me = players[0]?.name || null;

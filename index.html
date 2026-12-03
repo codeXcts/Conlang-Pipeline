@@ -27,8 +27,14 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--ink);
     font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  header { position: sticky; top: 0; z-index: 5; background: var(--bg);
-    padding: 12px 14px 8px; border-bottom: 1px solid var(--line); }
+  header { background: var(--bg); padding: 12px 14px 0; }
+  /* v2.0.7: only the search box stays at the top while the results scroll */
+  #sbar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 14px; padding-top: max(8px, env(safe-area-inset-top)); }
+  #sbar.stuck { border-bottom: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+  .hdr2 { padding: 0 14px 8px; border-bottom: 1px solid var(--line); background: var(--bg); }
+  #toTop { position: fixed; right: 14px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 20; min-height: 44px; padding: 0 16px; border-radius: 999px;
+    background: var(--accent); color: #fff; border: 0; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.2); display: none; }
+  #toTop.on { display: block; }
   nav.tools { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-bottom: 8px; }
   nav.tools::-webkit-scrollbar { display: none; }
   nav.tools a { text-decoration: none; color: var(--muted); font-size: 14px; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
@@ -106,9 +112,11 @@
     <a href="quiz.html#all"><button title="Quiz on the whole word list" aria-label="Quiz on the whole word list">🔤</button></a>
     <button id="randomBtn" title="Random word" aria-label="Random word">🎲</button>
   </div>
-  <div class="row" style="margin-bottom:8px">
+</header>
+<div id="sbar"><div class="row">
     <input id="q" type="search" placeholder="Search a word or meaning…" autocomplete="off" autocapitalize="off" spellcheck="false">
-  </div>
+  </div></div>
+<div class="hdr2">
   <div id="recent" class="recent" hidden></div>
   <div class="row">
     <div class="seg" role="group" aria-label="Search in">
@@ -122,9 +130,10 @@
     <label class="chk"><input id="starOnly" type="checkbox"> ★ only</label>
   </div>
   <div id="count" style="margin-top:4px"></div>
-</header>
+</div>
 
 <main id="list"></main>
+<button id="toTop" aria-label="Back to the top">↑ Top</button>
 
 <dialog id="dlg">
   <h3 style="margin-top:0">Import word list</h3>
@@ -580,6 +589,12 @@
 
   index(); buildPos(); render(true);
 })();
+
+// v2.0.7: ↑ Top button and a line under the search box once the page scrolls
+(() => { const tt = document.getElementById('toTop'), sb = document.getElementById('sbar');
+  const f = () => { tt.classList.toggle('on', scrollY > 600); sb.classList.toggle('stuck', sb.getBoundingClientRect().top <= 0 && scrollY > 0); };
+  addEventListener('scroll', f, { passive: true }); f();
+  tt.onclick = () => { scrollTo({ top: 0, behavior: 'smooth' }); }; })();
 </script>
 </body>
 </html>

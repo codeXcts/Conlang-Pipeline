@@ -113,7 +113,9 @@
     const theirS = d.shared?.secret, myS = store.get('wl.gate.secret', null);
     if (theirS && (!myS || (theirS.t || 0) > (myS.t || 0))) store.set('wl.gate.secret', theirS);
     const theirF = d.shared?.famgoal, myF = store.get('wl.famgoal', null);
-    if (theirF && (!myF || (theirF.t || 0) > (myF.t || 0))) store.set('wl.famgoal', theirF);
+    // a grown-up's hand-set goal beats the automatic one for the same week; otherwise the newest wins
+    const famBetter = (a, b) => !b || (a.wk && a.wk === b.wk && !!a.manual !== !!b.manual ? !!a.manual : (a.wk || '') !== (b.wk || '') ? (a.wk || '') > (b.wk || '') : (a.t || 0) > (b.t || 0));
+    if (theirF && famBetter(theirF, myF)) store.set('wl.famgoal', theirF);
     // 📖 stories added from a file (v2.0.6): everyone gets them; a removal wins over an older add, a newer add brings it back
     if (d.shared?.stories) {
       const sid = t => t.id || t.title, rem = { ...(store.get('wl.reader.removed', {}) || {}) };

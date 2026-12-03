@@ -142,8 +142,9 @@
     if ($('#tph')) $('#tph').onclick = () => FAM.phraseSheet({ onClose: render });
     $('#famSet').onclick = async () => {
       if (!await WL.grownUp('Family goal')) return;
-      const d = document.createElement('dialog'), cur = WL.famGoal(), opts = [100, 150, 200, 300, 400, 600];
-      d.innerHTML = `<h3 style="margin-top:0">👪 Family goal for each week</h3><p class="muted">How many answers the whole family aims for together, Monday to Sunday. Now: ${WL.famCount()}.</p>
+      const d = document.createElement('dialog'), cur = WL.famGoal(), fi = WL.famInfo(), opts = [150, 300, 600, 800, 1000, 1500, 2000, 2500, 3000];
+      d.innerHTML = `<h3 style="margin-top:0">👪 Family goal for each week</h3><p class="muted">How many answers the whole family aims for together, Monday to Sunday. Now: ${WL.famCount()} of ${cur}.</p>
+        <p class="muted" style="font-size:14px">🔁 Each Monday it sets itself from last week's total: +10% if the family met the goal, −10% if not.${fi.auto && fi.last ? ` This week: ${fi.last} last week ${fi.last >= fi.prev ? '(met ' + fi.prev + ') +10%' : '(goal ' + fi.prev + ') −10%'} = ${fi.n}.` : fi.manual ? ' This week it was set by hand.' : ''} Setting it here holds until Sunday.</p>
         <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px">${opts.map(n => `<button data-n="${n}" class="${n === cur ? 'primary' : ''}">${n}</button>`).join('')}</div>
         <div class="row" style="justify-content:flex-end; margin-top:12px"><button data-x>Close</button></div>`;
       document.body.appendChild(d); d.showModal();
