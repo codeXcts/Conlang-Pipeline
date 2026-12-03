@@ -63,6 +63,10 @@
         const sub = run ? 'Paused · finish it' : due ? 'Due today' : l ? `${CHECK.fmt(l.at)} · ~${l.est.toLocaleString()} words${nd ? ` · next ${CHECK.fmt(nd)}` : ''}` : 'About 20 min · words, grammar, reading';
         return `<a class="card row" href="check.html" style="gap:12px; text-decoration:none; color:inherit">${l ? CHECK.badge(l.level, 1) : '<span style="font-size:30px">📏</span>'}<div class="grow"><b>${l ? 'Level check' : 'Find your level'}</b><small class="muted" style="display:block">${sub}</small></div>${due || run ? '<span class="pill">Due</span>' : ''}<span>›</span></a>`; })()}
 
+      ${(() => { const nw = WL.newWords(30); if (!nw.length) return '';
+        const pl = WL.pile(me).words, left = nw.filter(w => !pl[w.id]).length;
+        return `<a class="card row" href="new.html" style="gap:12px; text-decoration:none; color:inherit"><span style="font-size:30px">🆕</span><div class="grow"><b>${nw.length} new word${nw.length > 1 ? 's' : ''}</b><small class="muted" style="display:block">since ${new Date(nw[nw.length - 1].added).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · ${left ? `${left} not in your pile yet` : 'all in your pile'}</small></div><span>›</span></a>`; })()}
+
       <h2>Practise more</h2>
       <div class="go">
         <a href="flashcards.html"><span>🃏</span>Cards</a>

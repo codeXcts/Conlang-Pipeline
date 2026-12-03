@@ -2,8 +2,16 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-03', version: 'v2.0.12',
+    day: '2026-12-03', version: 'v2.1',
     groups: [
+      ['🎉 Version 2.1', [
+        'v2.1 rounds up the last two days: the new looks, the Settings list, animations and the fixes below.',
+        '🆕 New words: when a new word list arrives, Learn shows how many words are new. Tap to see them, add them all to your pile and practise them in Cards. The 211 words from Dec 2 (talking and feelings, getting around, work and money) count as new.',
+        'The "Word list updated" note only shows when words were added or changed, and says how many. Tap it to see the new ones.',
+        'After an update, each phone shows "What\'s new" once (like this).',
+        '🐞 Reports now include the look, light or dark, text size, animations and screen size, so problems are easier to track down.',
+        'Older pages (Forms, Build, Gloss, Quiz, Cards, Record, Grading…) have the same big titles as the newer ones.',
+      ]],
       ['🔧 Fixes (v2.0.11–v2.0.12)', [
         'Workshop pages (Forms, Build, Gloss, All words, Record, Grading, Endings drill) have a ← Workshop button. Opened from Learn or Settings, the shared pages go back there instead.',
         'Pages no longer flicker when they open: each page waits until it has finished drawing, then slides in once.',

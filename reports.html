@@ -46,9 +46,10 @@
     if (window.SYNC) SYNC.setReportBadge(remote.filter(x => !x.r.done).length);
     render();
   }
+  const envLine = e => `Look: ${e.look} · ${e.theme === 'auto' ? 'match phone' : e.theme} · text ${e.text} · animations ${e.motion}${e.kids ? ' · ' + e.kids : ''} · ${e.w}px · sync ${e.sync ? 'on' : 'off'}`;
   function copyText(r) {
     return [`🐞 Report (${r.kind}) from ${r.person || 'someone'}, ${new Date(r.at).toLocaleString()}`, `Page: ${r.page}${r.detail ? ' · ' + r.detail : ''}`,
-      `App: ${r.version} · ${devName(r.ua || '')}${r.label ? ' (' + r.label + ')' : ''}`, '', r.text || '(no text)', r.shot ? '\n(There is a screenshot in the app.)' : ''].join('\n').trim();
+      `App: ${r.version} · ${devName(r.ua || '')}${r.label ? ' (' + r.label + ')' : ''}`, ...(r.env ? [envLine(r.env)] : []), '', r.text || '(no text)', r.shot ? '\n(There is a screenshot in the app.)' : ''].join('\n').trim();
   }
   function render() {
     if (!items) { $('#app').innerHTML = `<div class="hdr"><a class="back" href="workshop.html">←</a><h1>🐞 Reports</h1></div><p class="muted">Loading…</p>`; return; }

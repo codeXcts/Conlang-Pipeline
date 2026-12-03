@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Words">
+<title>New words</title>
+<link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="v2.css">
+<link rel="stylesheet" href="themes.css">
+<script src="look.js"></script>
+</head>
+
+<body>
+<main id="app"></main>
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="audio.js"></script>
+<script>
+(() => {
+  const { $, esc } = WL;
+  // 🆕 New words (v2.1): words that arrived with a word list update, newest first, grouped by day.
+  let show = 40;
+  function render() {
+    const me = WL.me(), all = WL.newWords(), pile = WL.pile(me).words, inPile = all.filter(w => pile[w.id]).length;
+    const days = []; for (const w of all.slice(0, show)) { const d = new Date(w.added).toDateString(); let g = days.find(x => x.d === d); if (!g) days.push(g = { d, t: w.added, ws: [] }); g.ws.push(w); }
+    $('#app').innerHTML = `
+      <div class="hdr"><a class="back" href="learn.html" aria-label="Back to Learn">←</a><h1>🆕 New words</h1>${WL.info('Words that arrived with a word list update, newest first. Batches 17–19 (talking and feelings, getting around, work and money) count as new from Dec 2. Add them to your pile to practise them first in Cards.')}</div>
+      ${all.length ? `<div class="row" style="margin-bottom:10px">
+          <button class="primary grow" id="addAll" ${inPile === all.length ? 'disabled' : ''}>📌 Add all ${all.length} to my pile</button>
+          <a href="flashcards.html#pile" class="grow"><button style="width:100%" ${inPile ? '' : 'disabled'}>🃏 Practise (${inPile})</button></a></div>`
+        : '<p class="muted">No new words yet. When a new word list arrives, its new words show up here.</p>'}
+      ${days.map(g => `<div class="card"><div class="kick">${esc(new Date(g.t).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }))} · ${g.ws.length}${g.ws.length < all.filter(w => new Date(w.added).toDateString() === g.d).length ? '+' : ''}</div>
+        ${g.ws.map(w => `<div class="wrow" data-w="${esc(w.id)}" style="display:flex; align-items:center; gap:8px; min-height:44px; border-top:1px solid var(--line); padding:6px 0">
+          <div class="grow" style="min-width:0"><b>${esc(w.word)}</b> <span class="ipa muted" style="font-size:13px">/${esc(w.ipa || '')}/</span><div class="muted" style="font-size:14px">${esc(w.pos || '')}${w.pos ? ' · ' : ''}${esc(w.meaning)}</div></div>
+          <button class="chip" data-pile="${esc(w.id)}" aria-pressed="${!!pile[w.id]}" aria-label="${pile[w.id] ? 'In your pile' : 'Add to your pile'}">${pile[w.id] ? '📌 ✓' : '📌'}</button></div>`).join('')}</div>`).join('')}
+      ${all.length > show ? `<div class="row"><button class="grow" id="more">Show more (${all.length - show})</button></div>` : ''}`;
+    $('#addAll') && ($('#addAll').onclick = () => { for (const w of all) if (!pile[w.id]) WL.pileAdd(me, 'words', w.id); WL.toast(`📌 ${all.length} words in ${me}'s pile: they come first in Cards`); render(); });
+    $('#more') && ($('#more').onclick = () => { show += 80; render(); });
+    document.querySelectorAll('[data-pile]').forEach(b => b.onclick = () => { const id = b.dataset.pile;
+      if (pile[id]) WL.pileRemove(me, 'words', id); else WL.pileAdd(me, 'words', id); render(); });
+    document.querySelectorAll('.wrow b').forEach(el => el.onclick = () => { const w = WL.words().find(x => x.id === el.closest('[data-w]').dataset.w); if (w && WL.wordSheet) WL.wordSheet(w.word); });
+  }
+  render();
+  for (const ev of ['wl:words', 'wl:synced', 'wl:me']) document.addEventListener(ev, render);
+})();
+</script>
+</body>
+</html>

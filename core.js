@@ -387,13 +387,14 @@
   }
 
   // ---------- UI helpers ----------
-  function toast(msg) {
+  function toast(msg, href) {
     let t = $('#toast');
     if (!t) { t = document.createElement('div'); t.id = 'toast'; }
+    t.onclick = href ? () => { location.href = href; } : null; t.style.cursor = href ? 'pointer' : '';
     const host = document.querySelector('dialog[open]') || document.body;   // a modal dialog covers everything else
     if (t.parentNode !== host) host.appendChild(t);
     t.textContent = msg; t.classList.add('show');
-    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2400);
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), href ? 4500 : 2400);
   }
   function download(name, text, type) {
     const a = document.createElement('a');
@@ -403,7 +404,7 @@
   }
   // ---------- bottom tab bar + ☰ More ----------
   // v2.0: Home · Learn · Read & Listen · Family · More. Each tab also lights up for the pages that belong to it.
-  const TABS = [['home.html', '🏠', 'Home', []], ['learn.html', '📘', 'Learn', ['lessons.html', 'sheet.html', 'flashcards.html', 'quiz.html', 'pile.html', 'check.html']],
+  const TABS = [['home.html', '🏠', 'Home', []], ['learn.html', '📘', 'Learn', ['lessons.html', 'sheet.html', 'flashcards.html', 'quiz.html', 'pile.html', 'check.html', 'new.html']],
     ['reader.html', '📖', 'Read & Listen', []], ['progress.html', '👪', 'Family', []]];
   const MORE_STUDY = [['index.html', '🔎', 'Lookup'], ['phrasebook.html', '💬', 'Phrases'], ['pile.html', '📌', 'My pile'],
     ['record.html', '🎙', 'Record'], ['grading.html', '📝', 'Grading'], ['games.html', '🎈', 'Kids games']];
@@ -660,6 +661,52 @@
     const n = +f.dataset.days, k = 'wl.streak.seen.' + me(), was = +(store.get(k, 0) || 0);
     if (n > was) { store.set(k, n); if (was) f.classList.add('pop'); }
   }, 450));
+  // ---------- 🆕 new words (v2.1): wl.words.added = { wordId: time first seen } (this phone) ----------
+  const NEWW = 'wl.words.added';
+  // the first run seeds batches 17–19 (2026-12-02: 211 words), so they show as new from the start
+  if (!store.get(NEWW, null)) { const t0 = Date.parse('2026-12-02T12:00:00'), s = {};
+    for (const n of [5304,5457,5446,4870,5046,5787,5751,5310,5641,5074,5296,5832,5397,5730,5799,4910,4971,4912,5447,5273,4908,5250,5302,5242,5330,1435,1421,5443,5784,521,455,31,317,1885,1189,838,574,76,980,2474,1133,5170,5035,636,5696,611,2292,5305,2108,2031,2200,2182,2180,2579,5223,2415,2116]) s['w' + String(n).padStart(4, '0')] = t0;
+    store.set(NEWW, s); }
+  // batch 17–19 derived words and loans got new ids w5870 and up: add them once the list is loaded
+  function seedRange() {
+    if (store.get('wl.words.seeded', false) || !lib.words.length) return;
+    const t0 = Date.parse('2026-12-02T12:00:00'), add = store.get(NEWW, {}) || {};
+    for (const w of lib.words) { const n = +String(w.id).slice(1); if (n >= 5870 && n <= 6023 && w.meaning && !add[w.id]) add[w.id] = t0; }
+    store.set(NEWW, add); store.set('wl.words.seeded', true);
+  }
+  function newWords(days = 0) {
+    seedRange();
+    const add = store.get(NEWW, {}) || {}, since = days ? Date.now() - days * 864e5 : 0;
+    return defined().filter(w => add[w.id] && add[w.id] >= since).map(w => ({ ...w, added: add[w.id] })).sort((a, b) => b.added - a.added || (a.word > b.word ? 1 : -1));
+  }
+
+  // ---------- 📝 what's new, once per phone after an update (v2.1) ----------
+  setTimeout(() => {   // after core.js has finished (VERSION is declared further down)
+    const pg = here(), K = 'wl.version.seen', v = VERSION.split(' ')[0];
+    if (pg === 'games.html' || kidsLocked()) return;
+    const was = store.get(K, null);
+    if (was === v) return;
+    store.set(K, v);
+    if (!was && !store.get(ME, null)) return;           // a brand-new phone: nothing to compare (phones from before v2.1 have no record but do have a person)
+    let tries = 0;
+    const show = () => {
+      if (document.querySelector('dialog[open]')) { if (++tries < 40) setTimeout(show, 1500); return; }   // wait for any other question first
+      const CL = window.CHANGELOG || [], at = CL.findIndex(d => d.version === was);
+      const days = CL.slice(0, at > 0 ? Math.min(at, 2) : 1);   // the days since the last version this phone saw (or just the newest)
+      if (!days.length) return;
+      const d = document.createElement('dialog');
+      d.style.cssText = 'width:min(92vw, 440px); max-height:82vh; display:flex; flex-direction:column; padding:18px';
+      d.innerHTML = `<h2 style="margin:0 0 4px">📝 What's new · ${esc(v)}</h2><div class="muted" style="font-size:13px; margin-bottom:8px">The app updated on this phone.</div>
+        <div style="flex:1; min-height:0; overflow:auto; outline:none">${days.map(dy => dy.groups.map(([t, items]) => `<p style="margin:10px 0 4px"><b>${esc(t)}</b></p><ul style="margin:0; padding-left:20px">${items.map(i => `<li style="margin:3px 0">${esc(i)}</li>`).join('')}</ul>`).join('')).join('')}</div>
+        <div class="row" style="margin-top:12px"><button class="primary grow" data-ok autofocus>Got it</button></div>`;
+      document.body.appendChild(d); d.querySelector('[data-ok]').onclick = () => { d.close(); d.remove(); };
+      try { d.showModal(); } catch { d.setAttribute('open', ''); }
+    };
+    const go = () => { if (window.CHANGELOG) return setTimeout(show, 900);
+      const s = document.createElement('script'); s.src = 'changelog.js'; s.onload = () => setTimeout(show, 900); document.head.appendChild(s); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  }, 0);
+
   // ← back link (v2.0.12) on pages that don't draw their own: back to the hub you came from (Workshop, Learn, Settings).
   // Forms, Build and Gloss live only in the Workshop, so they always go back there. Opened from the tab bar or ☰ More: no link.
   (() => {
@@ -1539,7 +1586,8 @@
       const text = $('#repText', sh).value.trim(); if (!text && !shot) { $('#repText', sh).focus(); return; }
       const dev = window.SYNC ? SYNC.device() : { id: 'phone', label: '' };
       const r = { app: 'family-language-report', v: 1, at: Date.now(), device: dev.id, label: (window.SYNC && SYNC.cfg()?.label) || dev.label || '', person: kidsLocked() ? (store.get('wl.kids.me', null) || me()) : me(),
-        page, detail, version: VERSION, ua: navigator.userAgent, kind, text, shot };
+        page, detail, version: VERSION, ua: navigator.userAgent, kind, text, shot,
+        env: { look: LOOKS[look()].label, theme: theme(), text: String(textSize()), motion: motion() === 'on' && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'on' : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'off', kids: kidsMode() ? 'kids-only' : '', w: innerWidth, sync: !!(window.SYNC && SYNC.on()) } };
       close();
       if (window.SYNC && SYNC.on()) { SYNC.sendReport(r); toast('🐞 Sent. Thank you!'); }
       else { const l = store.get(REP_LOCAL, []) || []; l.unshift(r); if (!store.set(REP_LOCAL, l.slice(0, 40))) { r.shot = null; l[0] = r; store.set(REP_LOCAL, l.slice(0, 40)); }
@@ -1562,9 +1610,19 @@
         if (lib.srcHash === h && lib.words.length) return;
         const w = parseWordList(text);
         if (!w.length) continue;
+        const old = new Map(lib.words.map(x => [x.id, x]));
         setWords(w, 'replace', '');
         lib.srcHash = h; store.set(KEY, { ...lib, words: lib.words.map(({ id, word, ipa, pos, meaning }) => ({ id, word, ipa, pos, meaning })) });
-        toast(`Word list updated (${w.length} words)`);
+        // 🆕 which words are new (v2.1). Changed spellings/meanings are counted for the toast only.
+        if (old.size) {
+          const t = Date.now(), add = store.get(NEWW, {}) || {}; let n = 0, ch = 0;
+          for (const x of w) { const o = old.get(x.id);
+            if (!o || !o.meaning) { if (x.meaning && !add[x.id]) { add[x.id] = t; n++; } }
+            else if (o.meaning !== x.meaning || o.word !== x.word) ch++; }
+          store.set(NEWW, add);
+          if (n) toast(`🆕 Word list updated: ${n} new word${n > 1 ? 's' : ''}${ch ? `, ${ch} changed` : ''} · tap to see`, 'new.html');
+          else if (ch) toast(`Word list updated: ${ch} word${ch > 1 ? 's' : ''} changed`);
+        }
         return;
       } catch {}
     }
@@ -1615,7 +1673,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.0.12 · 2026-12-03';
+  const VERSION = 'v2.1 · 2026-12-03';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1626,7 +1684,7 @@
     wordResult, wordStats, drillResult, drillStats, answer, unanswer, asked, answerLog, monday, strength, wordLevel, LEVELS, LEVEL_LABEL,
     people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,
     wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
-    pace, setPace, PACES, look, setLook, LOOKS, applyLook, motion, setMotion, celebrate, known, knownList, storyKnown, markStoryRead, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
+    pace, setPace, PACES, look, setLook, LOOKS, applyLook, motion, setMotion, celebrate, newWords, known, knownList, storyKnown, markStoryRead, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
     tonightPhrase, tonightCandidates, swapTonight, tick, ticksFor, saidToday, saidCount, tonightState, setTonight, info,
     reportSheet, enableShake, disableShake, shakeOn, shakeNeedsPermission, isSecret, shrinkImage, PAGE_NAMES, here, pageDetail: '',
   };
