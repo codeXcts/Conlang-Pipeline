@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="Family Words">
 <title>Settings</title>
 <link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="themes.css">
+<script src="look.js"></script>
 <style>
   section { margin-bottom: 18px; }
   section > h2 { margin: 22px 0 8px; }
@@ -331,6 +333,9 @@
         ${window.LESSONS ? `<span>Lessons</span><span>${LESSONS.load().length} weeks</span>` : ''}
         <span>Installed as app</span><span>${matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'yes' : 'no (open in the browser)'}</span>
         <span>Works offline</span><span>${navigator.serviceWorker?.controller ? 'yes' : 'after the next visit'}</span></div>
+      <div style="margin-top:12px"><b>🎨 Look</b> <span class="muted" style="font-size:13px">(for ${esc(WL.me())}, on every phone)</span>
+        <div class="looks">${Object.entries(WL.LOOKS).map(([k, L]) => `<button data-look="${k}" aria-pressed="${WL.look() === k}" style="background:${L.bg}; color:#2a2418">
+          <span class="dots">${L.dots.map(c => `<i style="background:${c}"></i>`).join('')}</span><b style="font-family:${L.font}; color:${L.dots[0]}">${esc(L.label)}${WL.look() === k ? ' ✓' : ''}</b><small>${esc(L.note)}</small></button>`).join('')}</div></div>
       <div style="margin-top:12px"><b>Light or dark</b> <span class="muted" style="font-size:13px">(this device)</span>
         <div class="row" style="margin-top:6px">${[['auto', '📱 Match phone'], ['light', '☀️ Light'], ['dark', '🌙 Dark']].map(([t, l]) => `<button data-th="${t}" class="${WL.theme() === t ? 'primary' : ''}">${l}</button>`).join('')}</div></div>
       <div style="margin-top:12px"><b>Text size</b> <span class="muted" style="font-size:13px">(this device)</span>
@@ -344,6 +349,7 @@
     if ($('#shakeOn')) $('#shakeOn').onclick = async () => { if (await WL.enableShake()) { toast('📳 Shake the phone to report a problem'); drawApp(); } };
     if ($('#shakeOff')) $('#shakeOff').onclick = () => { WL.disableShake(); toast('Shake to report is off on this phone'); drawApp(); };
     $('#appCard').querySelectorAll('[data-th]').forEach(b => b.onclick = () => { WL.setTheme(b.dataset.th); drawApp(); });
+    $('#appCard').querySelectorAll('[data-look]').forEach(b => b.onclick = () => { WL.setLook(WL.me(), b.dataset.look); drawApp(); WL.toast?.(`🎨 ${WL.LOOKS[b.dataset.look].label} for ${WL.me()}`); });
     // which offline copy this device is running: if it lags the app version, an update is waiting
     window.caches?.keys().then(ks => { const k = ks.find(x => x.startsWith('family-language-')); const el = $('#cacheV'); if (!el) return;
       const n = k && k.replace('family-language-v', ''), want = (WL.VERSION.match(/v([\d.]+)/) || [])[1];

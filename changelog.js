@@ -2,8 +2,14 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-02', version: 'v2.0.7',
+    day: '2026-12-02', version: 'v2.0.8',
     groups: [
+      ['🎨 A new look (v2.0.8)', [
+        'The app has a brighter, friendlier look: new colors, rounder cards, a floating tab bar with drawn icons, and a new font for titles. Same pages, same buttons, same places.',
+        'Each grown-up can pick their own look in ⚙️ Settings → App → 🎨 Look: Bright (the default), Terrace (warm) or Olive grove (cozy, with olive hills). It follows you to every phone.',
+        'Dark mode buttons are easier to read now (dark text on light buttons).',
+        'The kids\' app keeps its own style.',
+      ]],
       ['🐞 From your reports (v2.0.7)', [
         'Tabs remember where you were: 📖 Read & Listen goes back to the story you had open, 👪 Family to the person you were looking at, and ☰ More shows “↩ Back to …” for the last page you used there. Study tabs still start fresh.',
         'Family goal sets itself every Monday from last week\'s total: +10% if the family met it, −10% if not. A grown-up can still set it by hand for the week, now up to 3,000.',

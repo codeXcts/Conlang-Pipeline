@@ -409,6 +409,14 @@
     ['record.html', '🎙', 'Record'], ['grading.html', '📝', 'Grading'], ['games.html', '🎈', 'Kids games']];
   const WORKSHOP_PAGES = ['workshop.html', 'forms.html', 'builder.html', 'glosser.html', 'insights.html', 'storywords.html', 'reports.html', 'grammar.html'];
   // the kids app (games.html) has its own five tabs
+  // drawn tab icons (v2.0.8): line icons that take the look's color
+  const TABICON = {
+    'home.html': '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10"/>',
+    'learn.html': '<path d="M4 5.5C4 4.7 4.7 4 5.5 4H18v14H5.5C4.7 18 4 18.7 4 19.5z"/><path d="M4 19.5C4 20.3 4.7 21 5.5 21H18v-3"/><path d="M8 8h6"/>',
+    'reader.html': '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
+    'progress.html': '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M3.5 19c.5-3.2 2.7-5 5.5-5s5 1.8 5.5 5"/><path d="M15 14.3c.6-.2 1.3-.3 2-.3 2.2 0 3.8 1.4 4.2 4"/>',
+    more: '<path d="M4 7h16M4 12h16M4 17h16"/>' };
+  const tabIcon = k => `<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TABICON[k]}</svg>`;
   const KTABS = [['games', '🎮', 'Games'], ['trophies', '🏆', 'Trophies'], ['home', '🏠', 'Home'], ['decorate', '🎨', 'Decorate'], ['missions', '🎯', 'Missions']];
   const here = () => location.pathname.split('/').pop() || 'index.html';
   const dotHTML = n => n ? `<span class="tabdot">${n > 9 ? '9+' : n}</span>` : '';
@@ -437,8 +445,8 @@
     const inMore = !tab;
     const badge = f => { if (f !== 'learn.html') return ''; const b = store.get('wl.sheets.badge', null); return dotHTML((b?.grade || 0) + (b?.graded || 0)); };
     const mem = tabMem(), href = f => (f === 'reader.html' || f === 'progress.html') && h !== f && mem[f] ? mem[f] : f;
-    return `<nav class="tabbar">${TABS.map(([f, ic, l]) => `<a href="${esc(href(f))}" class="${tab && tab[0] === f ? 'on' : ''}"><span class="ic">${ic}</span>${badge(f)}${l}</a>`).join('')}
-      <button data-more class="${inMore ? 'on' : ''}"><span class="ic">☰</span>More</button></nav>`;
+    return `<nav class="tabbar">${TABS.map(([f, ic, l]) => `<a href="${esc(href(f))}" class="${tab && tab[0] === f ? 'on' : ''}"><span class="ic">${TABICON[f] ? tabIcon(f) : ic}</span>${badge(f)}${l}</a>`).join('')}
+      <button data-more class="${inMore ? 'on' : ''}"><span class="ic">${tabIcon('more')}</span>More</button></nav>`;
   }
   function moreSheet() {
     let m = $('#moreSheet');
@@ -610,6 +618,31 @@
   const PACES = { short: { label: 'Short', min: '~10 min', cards: 10, gap: 3, words: 5 }, normal: { label: 'Normal', min: '~15 min', cards: 20, gap: 5, words: 10 }, long: { label: 'Long', min: '~25 min', cards: 35, gap: 8, words: 15 } };
   function pace(p = me()) { const x = (store.get(PACE, {}) || {})[p] || {}; return { len: PACES[x.len] ? x.len : 'normal', nw: [3, 5, 10].includes(x.nw) ? x.nw : 5, ...PACES[PACES[x.len] ? x.len : 'normal'] }; }
   function setPace(p, len, nw) { const all = store.get(PACE, {}) || {}, o = all[p] || {}; all[p] = { len: len ?? o.len ?? 'normal', nw: nw ?? o.nw ?? 5, t: Date.now() }; store.set(PACE, all); }
+
+  // ---------- 🎨 look (v2.0.8): each grown-up picks one; synced per person (newest wins). look.js applies it before the page draws ----------
+  const LOOK = 'wl.look';
+  const LOOKS = { bright: { label: 'Bright', note: 'Playful', bg: '#fff7ec', dots: ['#4b3fc7', '#ffc23d', '#e8513f'], font: 'Poppins, system-ui', bar: '#4b3fc7' },
+    terrace: { label: 'Terrace', note: 'Playful · warm', bg: '#fbf4e8', dots: ['#b9482a', '#f2c14e', '#5f6d27'], font: 'Poppins, system-ui', bar: '#b9482a' },
+    olive: { label: 'Olive grove', note: 'Cozy · olive hills', bg: '#f7f1e5', dots: ['#56652a', '#a94e34', '#ebeed8'], font: 'Lora, Georgia, serif', bar: '#56652a' } };
+  function look(p = me()) { const x = (store.get(LOOK, {}) || {})[p]; return x && LOOKS[x.k] ? x.k : 'bright'; }
+  function applyLook() {
+    const k = look(); document.documentElement.setAttribute('data-look', k);
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', LOOKS[k].bar);
+  }
+  function setLook(p, k) { if (!LOOKS[k]) return; const all = store.get(LOOK, {}) || {}; all[p] = { k, t: Date.now() }; store.set(LOOK, all); applyLook(); }
+  if (here() !== 'games.html') { applyLook(); document.addEventListener('wl:synced', applyLook); document.addEventListener('wl:me', applyLook); }
+
+  // page titles: the drawn look drops the emoji in front of a page's big title (the tab icons carry it now)
+  function tidyTitles() {
+    for (const h of document.querySelectorAll('.hdr h1, header h1, h1#title')) {
+      const n = h.firstChild; if (!n || n.nodeType !== 3) continue;
+      const t = n.textContent.replace(/^\s*\p{Extended_Pictographic}\uFE0F?\s*/u, ''); if (t !== n.textContent) n.textContent = t;
+    }
+  }
+  if (here() !== 'games.html') {
+    let q = 0; const tick = () => { q = 0; tidyTitles(); };
+    new MutationObserver(() => { if (!q) q = requestAnimationFrame(tick); }).observe(document.documentElement, { childList: true, subtree: true });
+  }
 
   // ---------- 📚 known words (F1): what each person has met ----------
   // grown-ups: lesson words and phrase words up to this week + every word in a story they finished + cards rated Easy (or learned);
@@ -1022,6 +1055,7 @@
     const a = store.get(ACT, {}); if (a[old]) { a[n] = a[old]; delete a[old]; store.set(ACT, a); }
     { const g = store.get(GOALS, {}); if (g[old]) { g[n] = g[old]; delete g[old]; store.set(GOALS, g); } }
     { const v = store.get(AVS, {}); if (v[old]) { v[n] = v[old]; delete v[old]; store.set(AVS, v); } }
+    for (const K of [PACE, LOOK]) { const v = store.get(K, {}) || {}; if (v[old]) { v[n] = v[old]; delete v[old]; store.set(K, v); } }
     if (store.get(ME, null) === old) setMe(n);
     markGone(old); unGone(n);
   }
@@ -1531,7 +1565,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.0.7 · 2026-12-02';
+  const VERSION = 'v2.0.8 · 2026-12-02';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1542,7 +1576,7 @@
     wordResult, wordStats, drillResult, drillStats, answer, unanswer, asked, answerLog, monday, strength, wordLevel, LEVELS, LEVEL_LABEL,
     people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,
     wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
-    pace, setPace, PACES, known, knownList, storyKnown, markStoryRead, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
+    pace, setPace, PACES, look, setLook, LOOKS, applyLook, known, knownList, storyKnown, markStoryRead, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
     tonightPhrase, tonightCandidates, swapTonight, tick, ticksFor, saidToday, saidCount, tonightState, setTonight, info,
     reportSheet, enableShake, disableShake, shakeOn, shakeNeedsPermission, isSecret, shrinkImage, PAGE_NAMES, here, pageDetail: '',
   };

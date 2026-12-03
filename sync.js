@@ -84,6 +84,7 @@
         goal: (store.get('wl.goals', {}) || {})[n] || null,
         avatar: (store.get('wl.avatars', {}) || {})[n] || null,
         pace: (store.get('wl.pace', {}) || {})[n] || null,
+        look: (store.get('wl.look', {}) || {})[n] || null,
         known: store.get('wl.known.' + n, null),
         alog: store.get('wl.alog.' + n, null),
         grammar: store.get('wl.grammar.' + n, null),
@@ -146,6 +147,7 @@
       if (p.cards) store.set('wl.cards.state.' + n, WL.combineValue('wl.cards.state.x', store.get('wl.cards.state.' + n, null), p.cards));
       if (p.avatar) { const v = store.get('wl.avatars', {}) || {}; if (!v[n] || (p.avatar.t || 0) > (v[n].t || 0)) { v[n] = p.avatar; store.set('wl.avatars', v); } }
       if (p.pace) { const g = store.get('wl.pace', {}) || {}; if (!g[n] || (p.pace.t || 0) > (g[n].t || 0)) { g[n] = p.pace; store.set('wl.pace', g); } }
+      if (p.look) { const g = store.get('wl.look', {}) || {}; if (!g[n] || (p.look.t || 0) > (g[n].t || 0)) { g[n] = p.look; store.set('wl.look', g); } }
       if (p.known) store.set('wl.known.' + n, WL.combineValue('wl.known.x', store.get('wl.known.' + n, null), p.known));
       if (p.grammar) store.set('wl.grammar.' + n, WL.combineValue('wl.grammar.x', store.get('wl.grammar.' + n, null), p.grammar));
       if (p.goal) { const g = store.get('wl.goals', {}) || {}; if (!g[n] || (p.goal.t || 0) > (g[n].t || 0)) { g[n] = p.goal; store.set('wl.goals', g); } }

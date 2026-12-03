@@ -1,0 +1,111 @@
+/* 🎨 Looks (v2.0.8). Each grown-up picks one in Settings → App → Look (synced per person).
+   look.js sets <html data-look="bright|terrace|olive"> before the page draws. Bright is the default.
+   Not loaded by games.html: the kids' app keeps its own style. */
+@font-face { font-family: 'Poppins'; src: url(fonts/poppins-500.woff) format('woff'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: 'Poppins'; src: url(fonts/poppins-700.woff) format('woff'); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: 'Lora'; src: url(fonts/lora.ttf) format('truetype'); font-weight: 400 700; font-display: swap; }
+
+/* ---------- colors ---------- */
+html[data-look=bright] { --bg:#fff7ec; --panel:#ffffff; --ink:#1e1b3a; --muted:#625e7c; --line:#ece4f3;
+  --accent:#4b3fc7; --accent-soft:#ecebff; --hl:#fff1b8; --sun:#ffc23d; --pop:#e8513f; --press:#2f2690;
+  --good:#12875a; --good-soft:#dcf5e9; --bad:#c0392b; --bad-soft:#fbe3e0; --radius:18px; --on-accent:#fff; --hfont: Poppins, system-ui, sans-serif;
+  --t1:#ffe9e5; --t2:#fff3cf; --t3:#e5f7ee; --t4:#ecebff; --t5:#ffe5f1; --t6:#e3f3ff; }
+html[data-look=terrace] { --bg:#fbf4e8; --panel:#fffdf8; --ink:#2a2418; --muted:#6f6450; --line:#efe3cf;
+  --accent:#b9482a; --accent-soft:#fbe6dc; --hl:#fbe9b0; --sun:#f2c14e; --pop:#5f6d27; --press:#7e2f17;
+  --good:#4f7d32; --good-soft:#e3eed6; --bad:#b3261e; --bad-soft:#f9dfdb; --radius:18px; --on-accent:#fff; --hfont: Poppins, system-ui, sans-serif;
+  --t1:#fbe3d6; --t2:#fbefc9; --t3:#e7ecd2; --t4:#f6dccd; --t5:#efe6d2; --t6:#e2ead9; }
+html[data-look=olive] { --bg:#f7f1e5; --panel:#fffcf6; --ink:#2b2618; --muted:#6f6754; --line:#e8dfcc;
+  --accent:#56652a; --accent-soft:#ebeed8; --hl:#fbe9b0; --pop:#a94e34; --pop-soft:#f6e3da;
+  --good:#4f7d32; --good-soft:#e3eed6; --bad:#b3261e; --bad-soft:#f9dfdb; --radius:16px; --on-accent:#fff; --hfont: Lora, Georgia, serif;
+  --shadow:0 1px 2px rgba(80,60,20,.06),0 4px 14px rgba(80,60,20,.07); }
+@media (prefers-color-scheme: dark) {
+  html[data-look=bright] { --bg:#14122a; --panel:#1f1c3d; --ink:#f3f1ff; --muted:#aaa6cb; --line:#2f2b55;
+    --accent:#a59cff; --accent-soft:#2c2860; --hl:#5a4b12; --press:#6a60d8; --good:#4fd69b; --good-soft:#163a2c; --bad:#ff8a7a; --bad-soft:#3d1f22; --on-accent:#14122a; }
+  html[data-look=terrace] { --bg:#1d1812; --panel:#2a231a; --ink:#f6eee0; --muted:#b5a993; --line:#3d3326;
+    --accent:#f08a62; --accent-soft:#40281d; --hl:#5a4b12; --press:#b85a37; --pop:#b6c47a; --good:#9bc57a; --good-soft:#26301c; --bad:#ff8a7a; --bad-soft:#3d1f1c; --on-accent:#1d1812; }
+  html[data-look=olive] { --bg:#1b1913; --panel:#25221a; --ink:#efe8d8; --muted:#a89f8b; --line:#38332a;
+    --accent:#b6c47a; --accent-soft:#33361f; --hl:#5a4b12; --pop:#e08a6c; --pop-soft:#3d2820; --good:#9bc57a; --good-soft:#26301c; --bad:#ff8a7a; --bad-soft:#3d1f1c;
+    --on-accent:#1b1913; --shadow:0 1px 2px rgba(0,0,0,.3); }
+}
+
+/* ---------- shared by every look ---------- */
+html[data-look] h1, html[data-look] h2, html[data-look] .hi h2, html[data-look] .ph, html[data-look] .hdr h1 { font-family: var(--hfont); }
+html[data-look] .ipa { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }   /* IPA letters aren't in the web fonts */
+html[data-look] .hdr h1 { font-size: 25px; }
+html[data-look] header.top h1 { font-family: var(--hfont); }
+html[data-look] button.primary, html[data-look] .mixbar, html[data-look] .mixbar a, html[data-look] .lvlb { color: var(--on-accent); }
+html[data-look] .tabbar .ic { filter: none; opacity: 1; line-height: 0; }
+html[data-look] .tabbar .ic svg { display: block; }
+html[data-look] .tabbar .on .ic svg { stroke-width: 2.3; }
+html[data-look] .tabbar.kids .ic { line-height: 1.15; }
+
+/* ---------- Bright and Terrace: chunky and playful ---------- */
+html:is([data-look=bright],[data-look=terrace]) .tstep b, html:is([data-look=bright],[data-look=terrace]) .lrow b,
+html:is([data-look=bright],[data-look=terrace]) .go a, html:is([data-look=bright],[data-look=terrace]) .kick { font-family: var(--hfont); }
+html:is([data-look=bright],[data-look=terrace]) .hdr h1 { font-weight: 800; }
+html:is([data-look=bright],[data-look=terrace]) .card { border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line); padding: 16px; margin-bottom: 14px; }
+html:is([data-look=bright],[data-look=terrace]) .kick { color: var(--pop); letter-spacing: .6px; }
+html[data-look=bright] .kick { color: #d8402e; }
+@media (prefers-color-scheme: dark) { html[data-look=bright] .kick { color: #ff8a7a; } }
+html:is([data-look=bright],[data-look=terrace]) .tnum { background: var(--sun); color: #2a2418; width: 34px; height: 34px; }
+html:is([data-look=bright],[data-look=terrace]) .tnum.done { background: var(--good-soft); color: var(--good); }
+html:is([data-look=bright],[data-look=terrace]) .tnum.skip { background: var(--bg); color: var(--muted); }
+html:is([data-look=bright],[data-look=terrace]) button.primary { border: 0; border-radius: 16px; font-family: var(--hfont); font-weight: 700; box-shadow: 0 4px 0 var(--press); }
+html:is([data-look=bright],[data-look=terrace]) button.primary:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--press); }
+html:is([data-look=bright],[data-look=terrace]) .todo { border: 2px solid var(--accent); border-radius: 16px; }
+html:is([data-look=bright],[data-look=terrace]) .todo.off { border-color: var(--line); }
+html:is([data-look=bright],[data-look=terrace]) .meter { height: 10px; border-radius: 6px; }
+html:is([data-look=bright],[data-look=terrace]) .meter i { border-radius: 6px; }
+html:is([data-look=bright],[data-look=terrace]) .pill { background: var(--sun); color: #2a2418; }
+html:is([data-look=bright],[data-look=terrace]) .pill.good { background: var(--good-soft); color: var(--good); }
+html:is([data-look=bright],[data-look=terrace]) .pill.mute { background: var(--bg); color: var(--muted); }
+html:is([data-look=bright],[data-look=terrace]) .go a { border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line); border-radius: 18px; font-weight: 600; }
+html:is([data-look=bright],[data-look=terrace]) .go a:nth-child(6n+1) { background: var(--t1); }
+html:is([data-look=bright],[data-look=terrace]) .go a:nth-child(6n+2) { background: var(--t2); }
+html:is([data-look=bright],[data-look=terrace]) .go a:nth-child(6n+3) { background: var(--t3); }
+html:is([data-look=bright],[data-look=terrace]) .go a:nth-child(6n+4) { background: var(--t4); }
+html:is([data-look=bright],[data-look=terrace]) .go a:nth-child(6n+5) { background: var(--t5); }
+html:is([data-look=bright],[data-look=terrace]) .go a:nth-child(6n) { background: var(--t6); }
+html:is([data-look=bright],[data-look=terrace]) .go a small { color: #5d5a6e; }
+@media (prefers-color-scheme: dark) {
+  html:is([data-look=bright],[data-look=terrace]) .go a:nth-child(n) { background: var(--panel); }
+  html:is([data-look=bright],[data-look=terrace]) .go a small { color: var(--muted); }
+}
+html:is([data-look=bright],[data-look=terrace]) .ptiles div { border: 2px solid var(--line); border-radius: 16px; }
+html:is([data-look=bright],[data-look=terrace]) .chip, html:is([data-look=bright],[data-look=terrace]) .saidby button,
+html:is([data-look=bright],[data-look=terrace]) .saidby span { border-radius: 999px; border-width: 2px; font-weight: 600; }
+html:is([data-look=bright],[data-look=terrace]) .chip[aria-pressed=true] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+html:is([data-look=bright],[data-look=terrace]) .srch { border: 2px solid var(--line); border-radius: 14px; }
+html:is([data-look=bright],[data-look=terrace]) header.top h1 { font-weight: 800; }
+/* floating tab bar */
+html:is([data-look=bright],[data-look=terrace]) .tabbar { left: 6px; right: 6px; bottom: calc(8px + env(safe-area-inset-bottom)); padding-bottom: 0;
+  border-radius: 24px; border: 2px solid var(--line); box-shadow: 0 6px 24px rgba(40,30,80,.14); overflow: hidden; }
+html:is([data-look=bright],[data-look=terrace]) body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+html:is([data-look=bright],[data-look=terrace]) .tabbar a, html:is([data-look=bright],[data-look=terrace]) .tabbar button { padding-left: 0; padding-right: 0; letter-spacing: -.25px; }
+
+/* ---------- Olive grove: cozy, soft cards, a faint line of hills ---------- */
+html[data-look=olive] body { background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='90' viewBox='0 0 390 90'%3E%3Cpath d='M0 70 Q60 40 130 58 T260 46 T390 52 V0 H0Z' fill='%235d6b2c' opacity='.07'/%3E%3Cpath d='M0 84 Q80 60 170 74 T390 66 V0 H0Z' fill='%23b4553a' opacity='.05'/%3E%3C/svg%3E") top center / 100% 90px no-repeat; }
+html[data-look=olive] h1, html[data-look=olive] h2, html[data-look=olive] .tstep b, html[data-look=olive] .lrow b { letter-spacing: -.2px; }
+html[data-look=olive] .card, html[data-look=olive] .ptiles div, html[data-look=olive] .go a { border: 0; box-shadow: var(--shadow); border-radius: var(--radius); }
+html[data-look=olive] .card { padding: 16px; margin-bottom: 12px; }
+html[data-look=olive] .kick { color: var(--pop); letter-spacing: 1px; }
+html[data-look=olive] .tnum { background: var(--pop-soft); color: var(--pop); font-family: Lora, serif; }
+html[data-look=olive] button.primary { border-radius: 999px; font-weight: 600; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+html[data-look=olive] .todo { border: 0; border-left: 4px solid var(--accent); }
+html[data-look=olive] .meter { height: 6px; }
+html[data-look=olive] .pill { background: var(--pop-soft); color: var(--pop); }
+html[data-look=olive] .pill.good { background: var(--good-soft); color: var(--good); }
+html[data-look=olive] .chip, html[data-look=olive] .saidby button, html[data-look=olive] .saidby span { border-radius: 999px; }
+html[data-look=olive] .chip[aria-pressed=true] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+html[data-look=olive] .srch { border: 0; box-shadow: var(--shadow); border-radius: 999px; }
+html[data-look=olive] .tabbar { border-top: 0; box-shadow: 0 -1px 0 var(--line), 0 -6px 20px rgba(80,60,20,.06); }
+html[data-look=olive] .tabbar .ic { padding: 3px 14px; border-radius: 999px; margin-bottom: 2px; }
+html[data-look=olive] .tabbar .on .ic { background: var(--accent-soft); }
+
+/* ---------- Settings → Look picker ---------- */
+.looks { display: flex; gap: 8px; margin-top: 6px; }
+.looks button { flex: 1; min-width: 0; text-align: left; padding: 10px; border-radius: 16px; border: 2px solid var(--line); min-height: 44px; }
+.looks button[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.looks .dots { display: flex; gap: 4px; margin-bottom: 8px; }
+.looks .dots i { width: 22px; height: 22px; border-radius: 50%; }
+.looks b { display: block; font-size: 15px; } .looks small { display: block; font-size: 12px; color: #5e5a52; }
