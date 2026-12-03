@@ -2,9 +2,10 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-03', version: 'v2.0.11',
+    day: '2026-12-03', version: 'v2.0.12',
     groups: [
-      ['🔧 Fix (v2.0.11)', [
+      ['🔧 Fixes (v2.0.11–v2.0.12)', [
+        'Workshop pages (Forms, Build, Gloss, All words, Record, Grading, Endings drill) have a ← Workshop button. Opened from Learn or Settings, the shared pages go back there instead.',
         'Pages no longer flicker when they open: each page waits until it has finished drawing, then slides in once.',
       ]],
       ['✨ Animations and tidy-ups (v2.0.10)', [

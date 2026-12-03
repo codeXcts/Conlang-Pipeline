@@ -660,6 +660,27 @@
     const n = +f.dataset.days, k = 'wl.streak.seen.' + me(), was = +(store.get(k, 0) || 0);
     if (n > was) { store.set(k, n); if (was) f.classList.add('pop'); }
   }, 450));
+  // ← back link (v2.0.12) on pages that don't draw their own: back to the hub you came from (Workshop, Learn, Settings).
+  // Forms, Build and Gloss live only in the Workshop, so they always go back there. Opened from the tab bar or ☰ More: no link.
+  (() => {
+    const pg = here(), HUBS = { 'workshop.html': 'Workshop', 'learn.html': 'Learn', 'settings.html': 'Settings' };
+    const ALWAYS = { 'forms.html': 'workshop.html', 'builder.html': 'workshop.html', 'glosser.html': 'workshop.html' };
+    const SHARED = ['index.html', 'record.html', 'grading.html', 'quiz.html', 'flashcards.html', 'phrasebook.html'];
+    if (!ALWAYS[pg] && !SHARED.includes(pg)) return;
+    const K = 'wl.back.' + pg;
+    let from = '';
+    try { const r = document.referrer && new URL(document.referrer); if (r && r.origin === location.origin) from = r.pathname.split('/').pop() || 'index.html'; } catch {}
+    if (HUBS[from]) sessionStorage.setItem(K, from);
+    else if (from && from !== pg) sessionStorage.removeItem(K);       // came from somewhere else: no hub to go back to
+    const to = ALWAYS[pg] || sessionStorage.getItem(K);
+    if (!HUBS[to]) return;
+    const put = () => { if (document.querySelector('.autoback')) return;
+      const h = document.querySelector('body > header') || document.querySelector('header');
+      const a = document.createElement('a'); a.className = 'back autoback'; a.href = to; a.textContent = '← ' + HUBS[to];
+      if (h) h.prepend(a); else document.body.prepend(a); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', put); else put();
+  })();
+
   // page titles: the drawn look drops the emoji in front of a page's big title (the tab icons carry it now)
   function tidyTitles() {
     for (const h of document.querySelectorAll('.hdr h1, header h1, h1#title')) {
@@ -1594,7 +1615,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.0.11 · 2026-12-03';
+  const VERSION = 'v2.0.12 · 2026-12-03';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,

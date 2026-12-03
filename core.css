@@ -140,3 +140,6 @@ dialog.tip { width: min(420px, 90vw); }
 .tabbar.kids a.khome .ic { font-size: 28px; }
 .tabbar a { overflow: hidden; text-overflow: ellipsis; }
 #reportSheet textarea { min-height: 90px; }
+
+/* ← back link added by core.js on pages without their own (v2.0.12) */
+a.autoback { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; font-size: 17px; text-decoration: none; color: var(--accent); }
