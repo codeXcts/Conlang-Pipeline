@@ -63,7 +63,7 @@
         ${row('reports.html', '🐞', 'Reports', rn ? `${rn} new` : 'problems and ideas sent from the phones', rn)}
         ${row('grading.html', '📝', 'Grading', sb?.grade ? `${sb.grade} sheet${sb.grade === 1 ? '' : 's'} to grade` : "the family's lesson sheets")}
         ${row('insights.html', '📊', 'Insights', 'hardest words, who practises what')}
-        ${row('settings.html', '⚙️', 'Settings', 'people, sync, backup, kids-only mode')}</div>
+        ${row('settings.html', '⚙️', 'Settings', 'look, people, sync, backup, kids-only mode')}</div>
       <div class="row"><button class="grow" id="lock">🔒 Lock the Workshop</button></div>`;
     $('#lock').onclick = () => { for (const k of ['wl.gate.open', UNLOCK, 'wl.kidsmode.until']) sessionStorage.removeItem(k); WL.toast('🔒 Locked'); location.href = 'home.html'; };
   }

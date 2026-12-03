@@ -459,7 +459,7 @@
       <div class="mg">Study</div><div class="mt">${MORE_STUDY.map(([f, ic, l]) => `<a href="${f}" class="${f === h ? 'on' : ''}"><span class="ic">${ic}</span>${l}</a>`).join('')}</div>
       <div class="mt" style="grid-template-columns:1fr 1fr; margin-top:18px">
         <a href="workshop.html" class="${WORKSHOP_PAGES.includes(h) ? 'on' : ''}"><span class="ic" style="position:relative">🛠${rn ? `<span class="mdot">${rn > 9 ? '9+' : rn}</span>` : ''}</span>Workshop 🔒</a>
-        <a href="settings.html" class="${h === 'settings.html' ? 'on' : ''}"><span class="ic">⚙️</span>Settings 🔒</a></div>
+        <a href="settings.html" class="${h === 'settings.html' ? 'on' : ''}"><span class="ic">⚙️</span>Settings</a></div>
       ${kidsMode() || gateOpen() ? `<div class="mt" style="grid-template-columns:1fr; margin-top:8px"><a href="#" data-relock style="flex-direction:row; justify-content:center; gap:8px"><span class="ic" style="font-size:20px">🔒</span>${kidsMode() ? 'Back to kids mode' : 'Lock grown-up pages'}</a></div>` : ''}
       <div class="muted" style="text-align:center; margin-top:10px">Family Words · ${esc(VERSION)} · <a href="settings.html#whatsnew">📝 What's new</a></div></div>`;
     m.classList.add('open');
@@ -1565,7 +1565,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.0.8 · 2026-12-02';
+  const VERSION = 'v2.0.9 · 2026-12-02';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
