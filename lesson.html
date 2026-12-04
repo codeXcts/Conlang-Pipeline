@@ -47,6 +47,10 @@
 .box.on { background: var(--good); border-color: var(--good); }
 .score { font-size: 46px; font-weight: 800; font-family: var(--hfont); line-height: 1.1; }
 .res { border-top: 1px solid var(--line); padding: 8px 0; } .res:first-child { border-top: 0; } .res .rn { background: var(--accent-soft); border-radius: 10px; padding: 6px 10px; margin-top: 4px; font-size: 14px; }
+.peek { position: fixed; left: 0; right: 0; bottom: 0; max-height: 80vh; overflow: auto; background: var(--panel); border-radius: 22px 22px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.25); padding: 12px 18px calc(24px + env(safe-area-inset-bottom)); z-index: 60; }
+.peekdim { position: fixed; inset: 0; background: rgba(20,18,42,.35); z-index: 59; }
+.gl { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.para { font-size: 16px; line-height: 1.55; margin: 10px 0 0; }
 .navrow { display: flex; gap: 8px; margin-top: 14px; } .navrow button { flex: 1; min-height: 48px; }
 </style>
 </head>
@@ -88,12 +92,13 @@
   function route() {
     const h = decodeURIComponent(location.hash.slice(1)); let m;
     if ((m = h.match(/^w(\d+)-extras$/))) return extras(+m[1]);
-    if ((m = h.match(/^w(\d+)-l(\d+)(?:\/(go|results))?$/))) {
+    if ((m = h.match(/^w(\d+)-l(\d+)(?:\/(go|results|notes))?$/))) {
       W = +m[1]; N = +m[2]; L = SHEETS.lesson(W, N); s = SHEETS.get(me(), W, N);
       if (!L) { $('#app').innerHTML = `<div class="hdr"><a class="back" href="learn.html">←</a><h1>Lesson</h1></div><p class="muted">This lesson isn't in the lesson file yet.</p>`; return; }
       if (!pulled && s.sent && !s.review) { pulled = true; SHEETS.pullReviews(me()).then(f => { if (f.length) { s = SHEETS.get(me(), W, N); route(); } }).catch(() => {}); }
       if (m[3] === 'go') return play();
       if (m[3] === 'results') return results();
+      if (m[3] === 'notes') return notes();
       return start();
     }
     location.replace('learn.html');
@@ -124,11 +129,12 @@
       const st = s.review ? `✅ Graded by ${esc(s.review.by || 'a grown-up')}: ${SHEETS.score(s, ls).ok}/${SHEETS.score(s, ls).n}` : s.queued ? '⏳ Waiting for signal to send' : s.sent ? '📬 Sent, waiting for notes' : ex ? 'Not sent (optional)' : 'Not sent yet';
       $('#app').innerHTML = top + `<div class="card" style="text-align:center"><div class="kick">Done</div><div class="score">${sc.ok} / ${sc.n}</div><div class="muted">right the first time${sc.said ? ` · ${sc.said} said aloud` : ''}</div>
           <div style="margin-top:8px">${st}</div>${s.review?.note ? `<div class="res"><div class="rn">💬 ${esc(s.review.note)}</div></div>` : ''}</div>
-        <div class="navrow"><button id="see">📋 Your answers${s.review ? ' and notes' : ''}</button></div>
+        <div class="navrow"><button id="see">📋 Your answers${s.review ? ' and notes' : ''}</button>${hasIdeas() ? '<button id="nts">📖 Lesson notes</button>' : ''}</div>
         ${s.review && Object.values(s.review.marks || {}).includes('no') ? `<div class="navrow"><button class="primary" id="redo">🔁 Redo the ones you missed</button></div>` : ''}
         ${!s.sent && !s.queued ? `<div class="navrow"><button class="${ex ? '' : 'primary'}" id="send">📬 Send to Chilly</button></div>` : ''}
         ${ex ? `<div class="navrow"><button id="again">↺ Do it again</button></div>` : ls.extra ? `<div class="navrow"><button id="xtra">💪 Extra practice</button></div>` : ''}`;
       $('#see').onclick = () => { location.hash = `w${W}-l${N}/results`; };
+      if ($('#nts')) $('#nts').onclick = () => { location.hash = `w${W}-l${N}/notes`; };
       if ($('#redo')) $('#redo').onclick = () => { SHEETS.startRedo(me(), W, N); s = SHEETS.get(me(), W, N); s.pos = 0; save(); location.hash = `w${W}-l${N}/go`; };
       if ($('#send')) $('#send').onclick = () => sendNow();
       if ($('#again')) $('#again').onclick = () => { SHEETS.put(me(), W, N, { ans: {}, cover: s.cover, hints: s.hints, history: s.history || [] }); s = SHEETS.get(me(), W, N); location.hash = `w${W}-l${N}/go`; };
@@ -145,7 +151,9 @@
         ${ex ? '<b>+1 point</b> for each question <div class="muted" style="font-size:13px">Send it to Chilly at the end if you like</div>'
           : `<b>+${points()} points</b> when you finish${paid ? ' (already earned)' : ''}<div class="muted" style="font-size:13px">Half your daily goal · Chilly sees every answer</div>`}</div></div>
       ${s.redo?.length ? `<div class="card">🔁 Redo: the ${s.redo.length} you missed. The rest stay right.</div>` : ''}
-      <button class="primary" id="go" style="width:100%; margin-top:6px">▶ ${started || s.redo?.length ? 'Keep going' : 'Start'}${ex ? '' : ' the lesson'}</button>`;
+      <button class="primary" id="go" style="width:100%; margin-top:6px">▶ ${started || s.redo?.length ? 'Keep going' : 'Start'}${ex ? '' : ' the lesson'}</button>
+      ${hasIdeas() ? `<div class="navrow"><button id="nts">📖 Lesson notes: all the ideas on one page</button></div>` : ''}`;
+    if ($('#nts')) $('#nts').onclick = () => { location.hash = `w${W}-l${N}/notes`; };
     document.querySelectorAll('[data-tog]').forEach(b => b.onclick = () => { const k = b.dataset.tog; s[k] = !s[k]; save(); start(); });
     $('#go').onclick = () => { save(); location.hash = `w${W}-l${N}/go`; };
   }
@@ -184,15 +192,14 @@
     const nav = (next, back = pos > 0) => `<div class="navrow">${back ? '<button id="back">← Back</button>' : ''}<button class="primary" id="next">${next}</button></div>`;
     const nextName = () => { const n = screens[pos + 1]; return !n || n.t === 'wrap' ? 'Finish →' : n.t === 'idea' ? 'Next idea →' : n.t === 'see' ? 'See it →' : n.t === 'say' ? 'Say it →' : 'Practice →'; };
     if (st.t === 'idea') {
-      html += `<div class="card" style="margin-top:12px"><div class="kick">💡 ${esc(st.title || 'The idea')}</div><p class="idea">${fmt(st.text)}</p>
-        ${st.more ? `<details style="margin-top:8px"><summary style="font-weight:700; cursor:pointer; min-height:40px">More</summary><p class="muted" style="font-size:16px; line-height:1.5">${fmt(st.more)}</p></details>` : ''}</div>
+      html += `<div class="card" style="margin-top:12px">${ideaHTML(st)}</div>
         <div class="muted" style="font-size:13px; text-align:center">Tap a purple word for its meaning and 🔤 how to say it</div>` + nav(nextName());
     } else if (st.t === 'see') {
       html += `<div class="card" style="margin-top:12px"><div class="row"><span class="grow muted" style="font-size:14px">Read each line aloud.${s.cover ? ' Tap to check the English.' : ''}</span><button class="chip" id="cov" aria-pressed="${!!s.cover}">🙈 Cover</button></div>
         ${st.items.map((p, i) => { const k = `see${pos}.${i}`, pk = window.AUDIO ? AUDIO.phraseKey(p.jo) : '';
-          return `<div class="pairq"><div class="grow"><b>${tw(p.jo)}</b><div>${!s.cover || revealed.has(k) ? `<span class="en">${esc(p.en)}</span>` : `<span class="cover" data-rev="${k}">tap to see</span>`}</div></div>${pk && AUDIO.has(pk) ? `<button class="chip" data-play="${esc(pk)}" aria-label="Play">▶</button>` : ''}</div>`; }).join('')}</div>` + nav(nextName());
+          return `<div class="pairq"><div class="grow"><b>${tw(p.jo)}</b><div>${!s.cover || revealed.has(k) ? `<span class="en">${esc(p.en)}</span>${p.gloss ? `<div class="gl">${esc(p.gloss)}</div>` : ''}` : `<span class="cover" data-rev="${k}">tap to see</span>`}</div></div>${pk && AUDIO.has(pk) ? `<button class="chip" data-play="${esc(pk)}" aria-label="Play">▶</button>` : ''}</div>`; }).join('')}</div>` + nav(nextName());
     } else if (st.t === 'say') {
-      html += `<div class="qk">Read each line aloud</div><div class="muted" style="font-size:14px; margin:4px 0 10px">Tick it when you've said it. 🎙 records it for Chilly (optional).</div>
+      html += `<div class="row"><div class="qk grow">Read each line aloud</div>${ruleFor(st) != null ? '<button class="chip" id="rule">📖 Rule</button>' : ''}</div><div class="muted" style="font-size:14px; margin:4px 0 10px">Tick it when you've said it. 🎙 records it for Chilly (optional).</div>
         <div class="card">${st.items.map(q => { const id = qidOf(st, q), k = 'say' + id, on = s.ans[id] === 'said';
           return `<div class="chkrow"><span class="box ${on ? 'on' : ''}" data-said="${esc(id)}" role="checkbox" aria-checked="${on}">${on ? '✓' : ''}</span><div class="grow"><b style="font-size:19px">${tw(q.q)}</b><div>${!s.cover || revealed.has(k) ? `<span class="en">${esc(q.en || '')}</span>` : `<span class="cover" data-rev="${k}">tap to see</span>`}</div></div>${window.AUDIO ? AUDIO.html(SHEETS.voiceKey(me(), W, N, id), true) : ''}</div>`; }).join('')}</div>` + nav(nextName());
     } else html += question(st, pos, nextName());
@@ -203,7 +210,7 @@
   // ---------- one practice question ----------
   function question(st, pos, nextName) {
     const q = st.q, id = qidOf(st, q), done = s.marks?.[id] && s.ans[id] != null, a = s.ans[id];
-    const KQ = { pick: 'Pick the right one', type: 'Write in Talo', read: 'What does it mean?', order: 'Put the words in order', fix: `Change it${q.what ? ': ' + q.what : ''}`, free: 'Answer in your own words' };
+    const KQ = { pick: 'Pick the right one', type: 'Write in Talo', read: 'What does it mean?', order: 'Put the words in order', fix: `Change it${q.what ? ': ' + q.what : ''}`, free: 'Answer in Talo, in your own words' };
     let h = `<div class="qk">${esc(KQ[q.kind] || '')}</div><div class="qbig">${q.kind === 'read' || q.kind === 'fix' ? tw(q.q) : esc(q.q)}</div>`;
     if (q.kind === 'pick') {
       const opts = shuffled(q.opts || [], id);
@@ -213,13 +220,14 @@
       h += `<div class="slot tiles" id="slot">${cur.map((t, i) => `<button class="tile" data-un="${i}" ${done ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>
         <div class="tiles">${tiles.map((t, i) => `<button class="tile ${usedIdx(cur, tiles).has(i) ? 'used' : ''}" data-tile="${i}" ${done || usedIdx(cur, tiles).has(i) ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>`;
     } else if (q.kind === 'free') {
-      h += `<textarea class="ans-in" id="ans" rows="3" ${done ? 'disabled' : ''} placeholder="Your answer">${esc(a || '')}</textarea>`;
+      h += `<textarea class="ans-in" id="ans" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${done ? 'disabled' : ''} placeholder="In Talo">${esc(a || '')}</textarea>
+        ${!done ? `<div class="keys">${KEYS.map(k => `<button data-key="${esc(k)}">${esc(k)}</button>`).join('')}</div>` : ''}`;
     } else {
       h += `<input class="ans-in" id="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(a || '')}" ${done ? 'disabled' : ''} placeholder="${q.kind === 'read' ? 'In English' : 'In Talo'}" style="${done && !s.first?.[id] && s.first?.[id] !== undefined ? 'border-color:var(--bad)' : ''}">
         ${q.kind !== 'read' && !done ? `<div class="keys">${KEYS.map(k => `<button data-key="${esc(k)}">${esc(k)}</button>`).join('')}</div>` : ''}`;
     }
     if (done) h += feedback(q, id);
-    const hintBtn = s.hints && q.hint && !done ? `<button class="chip" id="hint">💡 Hint</button>` : '';
+    const hintBtn = (ruleFor(st) != null ? `<button class="chip" id="rule">📖 Rule</button>` : '') + (s.hints && q.hint && !done ? `<button class="chip" id="hint">💡 Hint</button>` : '');
     h += `<div id="hintbox"></div>`;
     h += done ? `<div class="navrow">${hintBtn}<button class="primary" id="next">${nextName}</button></div>`
       : q.kind === 'pick' ? (hintBtn ? `<div class="navrow">${hintBtn}</div>` : '')
@@ -285,6 +293,7 @@
     if ($('#next')) $('#next').onclick = () => go(pos + 1);
     document.querySelectorAll('[data-said]').forEach(b => b.onclick = () => { const id = b.dataset.said; if (s.ans[id] === 'said') { delete s.ans[id]; delete s.marks[id]; } else { s.ans[id] = 'said'; (s.marks ||= {})[id] = 'check'; } save(); draw(pos); });
     if ($('#hint')) $('#hint').onclick = () => { $('#hintbox').innerHTML = `<div class="fb chk">💡 ${esc(st.q.hint)}</div>`; $('#hint').remove(); };
+    if ($('#rule')) $('#rule').onclick = () => peek(ruleFor(st));
     if (st.t !== 'q') return;
     const q = st.q, id = qidOf(st, q);
     document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { mark(st, b.dataset.pick); draw(pos); });
@@ -334,11 +343,54 @@
       <div class="card row" style="gap:10px"><span style="font-size:26px">📬</span><div class="grow"><b>${s.queued ? 'Waiting for signal' : s.sent ? 'Sent to Chilly' : ex ? 'Send it to Chilly?' : 'Not sent yet'}</b>
         <div class="muted" style="font-size:13px">${s.sent || s.queued ? "You'll see his notes here and on Learn" : ex ? 'Optional: he can look at your answers too' : ''}</div></div>
         ${!s.sent && !s.queued ? '<button class="chip" id="send">📬 Send</button>' : ''}</div>
-      <div class="navrow">${!ex && L.ls.extra ? '<button id="xtra">💪 Extra practice</button>' : ex ? '<button id="again">↺ Again</button>' : ''}<button class="primary" id="home">Back to Learn</button></div>`;
+      <div class="navrow">${!ex && L.ls.extra ? '<button id="xtra">💪 Extra practice</button>' : ex ? '<button id="again">↺ Again</button>' : ''}<button class="primary" id="home">Back to Learn</button></div>
+      ${hasIdeas() ? '<div class="navrow"><button id="nts">📖 Lesson notes</button></div>' : ''}`;
+    if ($('#nts')) $('#nts').onclick = () => { location.hash = `w${W}-l${N}/notes`; };
     if ($('#send')) $('#send').onclick = () => sendNow();
     if ($('#xtra')) $('#xtra').onclick = () => { location.hash = `w${W}-l${N + 100}`; };
     if ($('#again')) $('#again').onclick = () => { SHEETS.put(me(), W, N, { ans: {}, cover: s.cover, hints: s.hints, history: s.history || [] }); s = SHEETS.get(me(), W, N); location.hash = `w${W}-l${N}/go`; route(); };
     $('#home').onclick = () => { location.href = 'learn.html'; };
+  }
+
+  // ---------- 📖 the ideas: open on the card, a peek from any question, and all of them on one page ----------
+  function ideaHTML(st) {
+    return `<div class="kick">💡 ${esc(st.title || 'The idea')}</div><p class="idea">${fmt(st.text)}</p>${(st.paras || (st.more ? [st.more] : [])).map(p => `<p class="para">${fmt(p)}</p>`).join('')}`;
+  }
+  const seeHTML = items => items.map(p => `<div class="pairq"><div class="grow"><b>${tw(p.jo)}</b><div class="en">${esc(p.en)}</div>${p.gloss ? `<div class="gl">${esc(p.gloss)}</div>` : ''}</div></div>`).join('');
+  // the base lesson's steps (extra practice uses its lesson's ideas)
+  const baseSteps = () => (isExtra() ? L.ls.base : L.ls).steps || [];
+  const hasIdeas = () => baseSteps().some(x => x.t === 'idea');
+  // the idea a question comes after (with its examples); extra practice: the lesson's idea with the closest wording, else all
+  function ruleFor(st) {
+    const S = baseSteps(), i = S.indexOf(st);
+    if (i >= 0) { for (let k = i; k >= 0; k--) if (S[k].t === 'idea') return k; return null; }
+    return S.findIndex(x => x.t === 'idea') >= 0 ? 'all' : null;
+  }
+  function blockHTML(k) {
+    const S = baseSteps(); let h = `<div class="card">${ideaHTML(S[k])}`;
+    for (let j = k + 1; j < S.length && S[j].t === 'see'; j++) h += seeHTML(S[j].items);
+    return h + '</div>';
+  }
+  function peek(k) {
+    if (k == null) return;
+    const S = baseSteps(), html = k === 'all' ? S.map((x, i) => x.t === 'idea' ? blockHTML(i) : '').join('') : blockHTML(k);
+    const dim = document.createElement('div'), sh = document.createElement('div');
+    dim.className = 'peekdim'; sh.className = 'peek'; sh.setAttribute('role', 'dialog');
+    sh.innerHTML = `<div style="width:40px; height:5px; border-radius:3px; background:var(--line); margin:0 auto 10px"></div><div class="kick">From the lesson</div>${html}
+      <div class="navrow"><button id="pkAll">📖 All the notes</button><button class="primary" id="pkBack">Back to the question</button></div>`;
+    document.body.append(dim, sh);
+    const close = () => { dim.remove(); sh.remove(); };
+    dim.onclick = close; sh.querySelector('#pkBack').onclick = close;
+    sh.querySelector('#pkAll').onclick = () => { close(); location.hash = `w${W}-l${N > 100 ? N - 100 : N}/notes`; };
+    sh.querySelectorAll('.tw').forEach(el => el.onclick = () => el.dataset.w && WL.wordSheet(el.dataset.w));
+  }
+  function notes() {
+    const S = baseSteps(), back = /\/go$/.test(document.referrer) ? 'go' : '';
+    $('#app').innerHTML = `<div class="lnav"><a class="x" href="#w${W}-l${N}" aria-label="Back">←</a><div class="grow"><b>📖 Lesson ${N > 100 ? N - 100 : N} notes</b></div></div>
+      <h1 style="margin:4px 0 12px; font-size:24px">${esc(isExtra() ? L.ls.base.title : L.ls.title)}</h1>
+      ${S.map((x, i) => x.t === 'idea' ? blockHTML(i) : '').join('') || '<p class="muted">No notes for this lesson.</p>'}
+      <div class="muted" style="font-size:13px; text-align:center">Tap a purple word for its meaning and 🔤 how to say it</div>`;
+    document.querySelectorAll('.tw').forEach(el => el.onclick = () => el.dataset.w && WL.wordSheet(el.dataset.w));
   }
 
   // ---------- her answers, the marks and Chilly's notes ----------

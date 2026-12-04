@@ -2,8 +2,17 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-03', version: 'v2.2',
+    day: '2026-12-03', version: 'v2.2.2',
     groups: [
+      ['🔧 Fix (v2.2.2)', [
+        '"Answer in your own words" questions now say to answer in Talo, and show the special-letter keys (ë č ğ š ž ā …).',
+      ]],
+      ['📖 Lessons explain more (v2.2.1)', [
+        'The idea cards now show the whole explanation (it was hidden behind "More").',
+        'Every practice question has a 📖 Rule button that opens the idea it practises, with its examples.',
+        '📖 Lesson notes: all of a lesson\'s ideas and examples on one page, from the lesson\'s start and end screens.',
+        'Examples can show a word-by-word breakdown under the English.',
+      ]],
       ['📘 Lessons, all in the app (v2.2)', [
         'New lessons are done entirely in the app, with no PDF: the idea, examples, practice one question at a time with instant ✅/❌, read-aloud lines to tick, and a wrap-up with your score. Weeks will arrive in the new style from the Learning chat.',
         'Writing in Talo is strict: every letter counts (ğ is not g). When a letter is off, the app shows which one and why.',

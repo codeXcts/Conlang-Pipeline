@@ -14,15 +14,16 @@
   // plus steps: [{ t: 'idea'|'see'|'q'|'say', … }] in the order of the lines. Practice items become sheet questions:
   // each run of one kind is an exercise (A, B, C…), each item a question with { kind, q, a, opts, hint, what }.
   const KIND_TITLE = { pick: 'Pick the right one', type: 'Write in Talo', read: 'What does it mean?', order: 'Put the words in order',
-    fix: 'Change it', say: 'Read aloud', free: 'Answer in your own words' };
+    fix: 'Change it', say: 'Read aloud', free: 'Answer in Talo, in your own words' };
   function newLs(n, title, day, extra) { return { n, title, day, words: [], phrases: [], ex: [], steps: [], extraOf: extra ? n : 0 }; }
   const exId = i => i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(65 + Math.floor(i / 26) - 1) + String.fromCharCode(65 + i % 26);
   function appLine(L, base, k, body) {
     const S = L.steps, last = S[S.length - 1];
     const split = s => s.split(/\s*\|\s*/).map(x => x.trim()).filter(Boolean);
     const pair = s => { const i = s.indexOf(' = '); return i < 0 ? { jo: s, en: '' } : { jo: s.slice(0, i).trim(), en: s.slice(i + 3).trim() }; };
-    if (k === 'idea') { const i = body.indexOf('|'); S.push({ t: 'idea', title: i < 0 ? '' : body.slice(0, i).trim(), text: i < 0 ? body : body.slice(i + 1).trim(), more: '' }); return; }
-    if (k === 'more') { const id = [...S].reverse().find(x => x.t === 'idea'); if (id) id.more = (id.more ? id.more + ' ' : '') + body; return; }
+    if (k === 'idea') { const i = body.indexOf('|'); S.push({ t: 'idea', title: i < 0 ? '' : body.slice(0, i).trim(), text: i < 0 ? body : body.slice(i + 1).trim(), more: '', paras: [] }); return; }
+    if (k === 'more') { const id = [...S].reverse().find(x => x.t === 'idea'); if (id) { id.paras.push(body); id.more = id.paras.join(' '); } return; }
+    if (k === 'gloss') { if (last?.t === 'see') last.items[last.items.length - 1].gloss = body; return; }
     if (k === 'see') { const p = pair(body); base.phrases.push(p); if (last?.t === 'see') last.items.push(p); else S.push({ t: 'see', items: [p] }); return; }
     if (k === 'hint') { const q = [...S].reverse().find(x => x.t === 'q' || x.t === 'say'); const qq = q?.t === 'say' ? q.items[q.items.length - 1] : q?.q; if (qq) qq.hint = body; return; }
     // a practice item: a sheet question in an exercise for this run of its kind
@@ -57,7 +58,7 @@
       if ((m = l.match(/^can:\s*(.+)$/i))) { wk.can.push(m[1]); continue; }
       if ((m = l.match(/^pdf:\s*(.+)$/i))) { wk.pdf = m[1].trim(); continue; }
       if ((m = l.match(/^todo:\s*(.+)$/i))) { const [d, t, tm] = m[1].split(/\s+·\s+/); wk.todo.push(t != null ? { day: d.trim(), text: t.trim(), time: (tm || '').trim() } : { day: '', text: d.trim(), time: '' }); continue; }
-      if ((m = l.match(/^(idea|more|see|say|pick|type|read|order|fix|free|hint):\s*(.*)$/i))) {
+      if ((m = l.match(/^(idea|more|gloss|see|say|pick|type|read|order|fix|free|hint):\s*(.*)$/i))) {
         if (!ls) { ls = newLs(0, '', ''); tgt = ls; wk.lessons.push(ls); }
         appLine(tgt || ls, ls, m[1].toLowerCase(), m[2].trim()); continue; }
       // exercises (📝 sheet): "ex: A · Instruction [flags]" then "q: question | answer"

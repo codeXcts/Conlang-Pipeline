@@ -24,8 +24,12 @@ kids: amu to = (I) love you
 
 ### Lesson 1 · Sounds and greetings (Mon)
 words: baši, vuno, ūfo, pųwan, čavi, maği, jōva, cimu, hëg, dzom, tobas, žom, miroto, tijente, adzer, anmūči
-idea: One letter, one sound | In Talo every letter always makes the same sound. Learn the unusual letters and you can read any word, even a new one.
-more: š: sh in ship (*baši*). ž: s in measure (*ža*). č: ch in chip (*čavi*). ğ: j in jam (*maği*). j: y in yes (*jōva*). c: th in thin (*cimu*). h: the hissy h of huge (*hem*). r: the French r at the back of the throat (*miro*). ë: uh, the a in sofa (*hëg*). ts and dz are one quick sound (*tsa*, *dzom*). i e a u o sound as in Spanish. A line on top (ā ē ī ō ū) means hold the vowel a little longer (*ūfo*).
+idea: One letter, one sound | Every Talo letter always makes the same sound. Learn the few unusual letters and you can read any word aloud, even one you've never seen.
+more: English spelling is a mess: though, through and tough all spell ough differently, and you just have to know. Talo was written down to match how it sounds, so a letter never changes from word to word.
+more: Most letters sound as you'd guess. The vowels i e a u o sound as in Spanish or Italian: short and clean, never "ay" or "oh-oo".
+more: The ones to learn: *š* is sh in ship (*baši*). *ž* is the s in measure (*ža*). *č* is ch in chip (*čavi*). *ğ* is j in jam (*maği*). *j* is y in yes (*jōva*). *c* is th in thin (*cimu*). *ë* is uh, the a in sofa (*hëg*). *h* is a hissy h, like the start of huge. *r* is the French r at the back of the throat (*miro*). *ts* and *dz* are one quick sound (*tsa*, *dzom*).
+more: The common mistake: reading *j* and *c* the English way. *j* is never the j in jam (that's *ğ*), and *c* is never k or s. So *jōva* is "YŌ-va" and *cimu* is "THI-mu".
+more: A line on top of a vowel (ā ē ī ō ū) means hold it a little longer: *ūfo* is "OO-fo". It never changes the vowel's sound, only its length.
 see: baši = Dad
 see: vuno = Mom
 see: maği = eat
@@ -39,10 +43,24 @@ pick: How do you say *ž*? | s in measure | z in zoo | sh in ship
 pick: How do you say *ë*? | uh, the a in sofa | ee, as in see | eh, as in bed
 pick: How do you say *č*? | ch, as in chip | k, as in kite | ts, as in cats
 pick: What does the line on *ū* in *ūfo* mean? | hold the vowel a little longer | stress this syllable | the letter is silent
-idea: The silent ų | Some letters are silent: ą į ę ų ç ş. For now you need just one word: *pųwan* (bread) is said "pwan".
+idea: The silent ų | A few letters are written but not said: ą į ę ų ç ş. For now you need just one word with one: *pųwan* (bread) is said "pwan".
+more: English has silent letters too: the k in knife, the b in lamb. Talo's are easy to spot because each one has a little hook or tail under it.
+more: They aren't there by accident. They're letters the language used to say, and some of them come back when an ending is added. You'll meet that in Week 3 and later; for now, just skip over them when you read.
+more: The common mistake is to say "pu-wan" in two syllables. Say it as one: pwan.
+see: maği pųwan baši. = Dad eats bread.
+see: pųwan. = bread
+see: maği pųwan. = (I) eat bread.
+gloss: maği = eat · pųwan = bread
 pick: How do you say *pųwan*? | pwan | pu-wan | poon
-idea: Where the stress goes | Stress the last syllable if it ends in a consonant or has a long vowel. Otherwise stress the one before it: BA-ši, to-BAS, Ū-fo.
-more: Endings move the stress: MI-ro (see) becomes mi-RO-ka (saw). You'll meet the endings in Week 2. ča-MES (cup) ends in a consonant, so the stress is last. ČA-vi (lemon) ends in a short vowel, so it's the one before.
+idea: Where the stress goes | Stress the last syllable if it ends in a consonant or has a long vowel. Otherwise stress the one before it.
+more: English stress is all over the place: PHOtograph, phoTOgraphy. In Talo one rule covers almost every word, so you can work it out from the spelling.
+more: Step by step: look at the last syllable. Does it end in a consonant (to-BAS) or have a long vowel with a line on top? Then stress it. If not, stress the syllable before it (BA-ši, ČA-vi). So *ūfo* is Ū-fo and *frūtsu* is FRŪ-tsu.
+more: Endings move the stress, because they add a syllable: MI-ro (see) becomes mi-RO-ka (saw). You'll meet the endings in Week 2. Just apply the rule again to the new word.
+more: The common mistake is stressing the first syllable every time, the English habit. Check the end of the word first.
+see: baši = Dad (BA-ši)
+see: tobas = table (to-BAS)
+see: ūfo = water (Ū-fo)
+see: miroka = (I) saw (mi-RO-ka)
 pick: Where's the stress in *hifo* (wash)? | HI-fo | hi-FO
 pick: Where's the stress in *tudzas* (help)? | tu-DZAS | TU-dzas
 pick: Where's the stress in *dagu* (tooth)? | DA-gu | da-GU
@@ -60,7 +78,11 @@ say: čavi = lemon
 say: hëg = warm
 say: dzom = house, home
 say: žom = hot
-idea: Greet by the time of day | Say *miroto* the first time you see someone that day, and *tijente* any time after that. Saying *miroto* twice to the same person is rude.
+idea: Greet by the time of day | Say *miroto* the first time you see someone that day, and *tijente* any time after that.
+more: English says good morning as often as it likes, to anyone, until noon. Talo ties the morning greeting to the person, not the clock: it's said once per person per day, the first time you see them.
+more: *miroto* literally means "I see you": you're saying you've seen them for the first time today. That's why saying it twice to the same person is odd, even rude: you already saw them.
+more: After that first greeting, use *tijente* (hello) whenever you meet again. When someone leaves, say *adzer*. When they come home, say *a to nëtsu!*, "you're here!". At bedtime, *anmūči* means goodnight ("until early morning"), and *nōvinši ğal* means sweet dreams.
+more: A tip: in the morning, whoever you see first gets *miroto*. Even if it's 2 pm, if it's the first time you've seen Chilly today, it's still *miroto*.
 see: miroto = good morning (the first time you see someone that day)
 see: tijente = hello (any later time)
 see: adzer = goodbye
@@ -112,25 +134,42 @@ say: tobas = table
 
 ### Lesson 2 · The verb comes first (Wed)
 words: maği, pųwan, lëdel, ūfo, miro, čavi, amu, baši, dol, vuno, sa, to, ža, tsa, hi, ro, tros, dzu
-idea: Action first | English says who, then the action, then what. Talo turns it around: action, then what, then who. *maği pųwan baši*: Dad eats bread.
+idea: Action first | A Talo sentence starts with the action (the verb), then what it's done to, then who does it.
+more: English puts the doer first: Dad eats bread. Talo turns it around: eats bread Dad, *maği pųwan baši*.
+more: Step by step: find the verb and say it first (*maği*, eat). Then the thing (*pųwan*, bread). Then, last, the person doing it (*baši*, Dad). That's the whole pattern: action · what · who.
+more: The common mistake is starting with the person out of English habit: *baši maği pųwan*. If the first word isn't a verb, stop and move it.
+more: A tip: think of it as "eating bread, Dad is". The action is the news, so it comes first.
 see: maği pųwan baši. = Dad eats bread.
+gloss: maği = eat · pųwan = bread · baši = Dad
 see: lëdel ūfo vuno. = Mom drinks water.
+gloss: lëdel = drink · ūfo = water · vuno = Mom
 see: dol čavi ža. = She likes lemons.
 pick: "Mom drinks water" in Talo order is… | lëdel ūfo vuno | vuno lëdel ūfo | ūfo lëdel vuno
 order: Dad eats bread. | maği pųwan baši
 order: Mom eats bread. | maği pųwan vuno
-idea: Leave out "I" | When it's clear who does it, leave the person out. Usually that's "I" or "you". The English shows the missing word in (brackets).
+idea: Leave out "I" | When it's clear who's doing it, leave the person out. Usually that's "I" or "you".
+more: English always needs a subject: I eat, you see. Talo drops it when the situation makes it obvious. *maği pųwan* on its own means (I) eat bread, because you're the one talking.
+more: In the English of these lessons, the missing word is in (brackets): (I) eat bread. It's not said in Talo; it's just there so the English makes sense.
+more: Say the person only when it changes or when you want to stress it: *maği pųwan sa* is I eat bread, with the I stressed (I do, not someone else). Both are correct.
+more: The common mistake is adding *sa* every time, the way English does. It's not wrong, but it sounds heavy, like saying "I myself" all the time.
 see: maği pųwan. = (I) eat bread.
+gloss: maği = eat · pųwan = bread
 see: lëdel ūfo. = (I) drink water.
+gloss: lëdel = drink · ūfo = water
 see: amu to. = (I) love you.
 type: (I) eat bread. | maği pųwan | maği pųwan sa
 type: (I) drink water. | lëdel ūfo | lëdel ūfo sa
 type: (I) like bread. | dol pųwan | dol pųwan sa
 read: maği čavi. | (I) eat a lemon | I eat a lemon | (I) eat lemons
-idea: The small people words | *sa* I/me · *to* you · *ža* he/she · *tsa* it · *hi* we (you and I) · *ro* we (not you) · *tros* you all · *dzu* they.
-more: The thing comes before the person. So *miro sa to*: you see me, and *miro to sa*: I see you. The word right after the verb is the thing, and the one at the end is who does it.
+idea: The small people words | *sa* I, me · *to* you · *ža* he, she · *tsa* it · *hi* we (you and I) · *ro* we (not you) · *tros* you all · *dzu* they.
+more: English changes the word: I see him, he sees me. Talo uses the same small word whether it's doing the action or receiving it. What changes is where it sits.
+more: The spot right after the verb is the thing; the last spot is the doer. So *miro sa to* is "see me you": you see me. Swap them, *miro to sa*, and it's I see you.
+more: Talo has two words for we. *hi* includes the person you're talking to (you and I). *ro* leaves them out (me and others, not you). At the table, *maği pųwan hi* is we're all eating; telling a guest *maği pųwan ro* means my family eats bread.
+more: The common mistake is reading the first small word as the doer, English-style. Always look at the end of the sentence to find who does it.
 see: miro sa to. = You see me.
+gloss: miro = see · sa = I, me · to = you
 see: miro to sa. = I see you.
+gloss: miro = see · to = you · sa = I, me
 see: maği pųwan hi. = We eat bread. (you and I)
 see: maği pųwan ro. = We eat bread. (not you)
 pick: *miro sa to* means… | You see me. | I see you.
@@ -182,19 +221,30 @@ say: miro vuno baši. = Dad sees Mom.
 
 ### Lesson 3 · At the table (Fri)
 words: i, u, tse, an, pa, klubi, tēne, rišen, wi, nie, hem, pelda, rulke, frūtsu, zan
-idea: Where, when, with whom go last | Put "with whom" and "where" after the person (or at the end): *maği pųwan tse baši an dzom*: (I) eat bread with Dad at home.
+idea: Where, when, with whom go last | Extras like "with whom" and "where" go after the doer, at the end of the sentence.
+more: English adds these bits almost anywhere: at home I eat, I eat at home. In Talo they have one place: the end, after the person.
+more: Step by step: build the main sentence first (verb · what · who), then add *tse* (with) + person, then *an* (at, in) + place. *maği pųwan baši* + *tse vuno* + *an dzom* becomes *maği pųwan baši tse vuno an dzom*.
+more: If the doer is left out, the extras simply follow the thing: *maği pųwan tse baši an dzom*, (I) eat bread with Dad at home.
+more: The common mistake is putting the place first, as in "at home, I eat". Keep it for the end.
 see: maği pųwan tse baši. = (I) eat bread with Dad.
+gloss: maği = eat · pųwan = bread · tse = with · baši = Dad
 see: maği pųwan an dzom. = (I) eat bread at home.
+gloss: maği = eat · pųwan = bread · an = at, in · dzom = home
 see: maği pųwan tse baši an dzom. = (I) eat bread with Dad at home.
 type: (I) eat bread with Mom. | maği pųwan tse vuno
 type: Dad drinks water at home. | lëdel ūfo baši an dzom
 type: (I) eat at home. | maği an dzom
 order: (I) eat bread with Dad at home. | maği pųwan tse baši an dzom
 order: Mom drinks water at home. | lëdel ūfo vuno an dzom
-idea: The linking sound | Before a word that starts with a vowel, the small words add a sound: *i* adds n', *u* adds m', *tse* and *pa* add l'. *pųwan i n'ūfo*: bread and water.
-more: Talo has ten small words like that, and they all add a sound before a vowel, the way English says *an apple* but *a pear*. Before a consonant nothing changes: *baši i vuno*.
+idea: The linking sound | Ten small words add a linking sound before a word that starts with a vowel. It's written with an apostrophe on the next word.
+more: English has one word like this: a pear but an apple. Talo has ten, and the sound depends on the small word.
+more: Learn three now: *i* (and) adds n', *u* (or) adds m', and *tse* (with) adds l'. So *pųwan i n'ūfo* (bread and water), *čavi u m'uliva* (lemon or olive), *tse l'abu* (with the children). *pa* (to) also adds l': *pa l'ekol*.
+more: The small word itself never changes. The sound goes on the next word, the one starting with a vowel.
+more: The common mistake is linking when the next word starts with a consonant. No vowel, no link: *baši i vuno*, *tse baši*.
 see: pųwan i n'ūfo = bread and water
+gloss: pųwan = bread · i = and · n'ūfo = water
 see: baši i vuno = Dad and Mom
+gloss: baši = Dad · i = and · vuno = Mom
 see: čavi u m'uliva? = lemon or olive?
 see: maği pųwan tse l'abu. = (I) eat bread with the children.
 see: vo pa l'ekol. = (I) go to school.
@@ -207,9 +257,15 @@ type: bread and water | pųwan i n'ūfo
 type: Dad and Mom | baši i vuno
 type: We (you and I) eat bread and olives. | maği pųwan i n'uliva hi
 type: (I) eat with the children. | maği tse l'abu
-idea: Table words | *klubi* please · *tēne to* thank you · *rišen* sorry · *wi* yes · *nie* no · *hem!* OK!, deal! · *ğa pelda?* hungry? · *ğa rulke?* thirsty? · *wa, frūtsu!* wow, delicious! · *zan, klubi!* more, please!
+idea: Table words | A handful of short words carry most of the talk at the table: please, thank you, sorry, yes, no and OK.
+more: *klubi* is please and *tēne to* is thank you (literally "thank you": *tēne* is the verb thank). *rišen* is sorry. *wi* is yes, *nie* is no, and *hem!* is OK, deal.
+more: To ask if someone's hungry or thirsty, put *ğa* (the question word) in front: *ğa pelda?* (hungry?), *ğa rulke?* (thirsty?). You'll learn more about ğa in Week 2.
+more: At the pause, two phrases do a lot of work: *wa, frūtsu!* (wow, delicious!) and *zan, klubi!* (more, please!). In the family's culture the midday pause is the heart of the day, so these get used a lot.
+more: A tip: put *klubi* at the end of any request: *pųwan, klubi* is bread, please.
 see: ğa pelda? = (are you) hungry?
+gloss: ğa = (yes/no question) · pelda = hungry
 see: ğa rulke? = (are you) thirsty?
+gloss: ğa = (yes/no question) · rulke = thirsty
 see: wa, frūtsu! = wow, delicious!
 see: zan, klubi! = more, please!
 type: please | klubi
@@ -270,10 +326,15 @@ kids: mağiši hi tju. = We'll eat soon.
 
 ### Lesson 1 · Past and future (Mon)
 words: maği, lëdel, miro, ven, dur, dzu, edo, tju, hūtsu, jēha, mūju, zūti
-idea: One ending per time | The plain verb is now: *miro*: (I) see. Add *-ka* for the past: *miroka*: (I) saw. Add *-ši* for the future: *miroši*: (I) will see.
-more: The ending is the same for everyone: *mağika pųwan sa*, *mağika pųwan to*, *mağika pųwan hi*: I / you / we ate bread. The verb stays first, so the order is still verb · what · who. An ending pulls the stress along: MI-ro to mi-RO-ka, mi-RO-ši.
+idea: One ending per time | The plain verb is now. Add *-ka* for the past and *-ši* for the future.
+more: English changes verbs in many ways: eat, ate, will eat, and see, saw, will see, and it changes again for he (eats). Talo uses one small ending per time, the same for every verb and every person.
+more: Step by step: take the plain verb (*miro*, see), add the ending (*miro* + *ka*), and keep the rest of the sentence exactly as it was. *miro to sa* (I see you) becomes *miroka to sa* (I saw you) and *miroši to sa* (I will see you).
+more: The ending is the same for everyone: *mağika pųwan sa*, *mağika pųwan to*, *mağika pųwan hi*: I, you, we ate bread. And the verb stays first.
+more: The common mistake is forgetting the stress moves: MI-ro but mi-RO-ka. Say the new word with the stress on the syllable before the ending.
 see: maği pųwan. = (I) eat bread.
+gloss: maği = eat · pųwan = bread
 see: mağika pųwan. = (I) ate bread.
+gloss: mağika = eat (past) · pųwan = bread
 see: mağiši pųwan. = (I) will eat bread.
 pick: *-ka* means… | past (did) | future (will) | a command
 pick: *mağiši pųwan* means… | (I) will eat bread. | (I) ate bread. | (I) eat bread.
@@ -302,9 +363,15 @@ type: Dad will drink water. | lëdelši ūfo baši
 type: Mom saw you. | miroka to vuno
 type: We (you and I) will eat bread. | mağiši pųwan hi
 type: They slept. | durka dzu
-idea: When words go at the end | *edo* now · *tju* soon · *hūtsu* later · *jēha* today · *mūju* tomorrow · *zūti* yesterday. Put them at the end, after the person if there is one.
+idea: When words go at the end | Six time words go at the very end of the sentence: *edo* now · *tju* soon · *hūtsu* later · *jēha* today · *mūju* tomorrow · *zūti* yesterday.
+more: English puts time words almost anywhere: yesterday Dad came, Dad came yesterday. In Talo they sit at the end, after the person if there is one.
+more: Step by step: build the sentence with the right ending first, then add the time word: *venka baši* (Dad came) + *zūti* becomes *venka baši zūti*.
+more: The time word doesn't replace the ending: you still say *venka* with zūti and *venši* with mūju. The ending and the time word agree.
+more: *hūtsu* also works on its own as an answer: *hūtsu!* is not yet, later.
 see: venka baši zūti. = Dad came yesterday.
+gloss: venka = come (past) · baši = Dad · zūti = yesterday
 see: venši baši mūju. = Dad will come tomorrow.
+gloss: venši = come (future) · baši = Dad · mūju = tomorrow
 see: mağiši hi tju. = We'll eat soon.
 see: ğa mağika? = Did (you) eat?
 type: Dad will come tomorrow. | venši baši mūju
@@ -341,9 +408,15 @@ say: miroka to sa. = I saw you.
 
 ### Lesson 2 · Orders, let's and don't (Wed)
 words: hifo, ēto, fazom, mun, blo, ven, nie, klubi
-idea: Commands with -šta | Add *-šta* to the verb to tell someone to do it: *miro* to *mirošta!*: Look! At home this is the normal, friendly way to ask. Add *klubi* at the end to say please.
+idea: Commands with -šta | Add *-šta* to a verb to tell someone to do it: *miro* (see) becomes *mirošta!*, look!
+more: English makes a command by dropping the you: Look! Eat! Talo adds an ending instead, just like the past and future.
+more: Step by step: take the plain verb, add *-šta*, and keep the rest in order: command · what · (who). *maği pųwan* becomes *mağišta pųwan!*, eat the bread!
+more: At home a command is the normal, friendly way to ask, not rude. Add *klubi* at the end to soften it: *fazomšta pųwan pa sa, klubi*, pass me the bread, please.
+more: Two chunks to learn whole: *hifošta ze cimu!* (wash your hands; *ze* is the plural word from Week 5) and *ëbjašta!* (be quiet).
 see: mirošta! = Look!
+gloss: mirošta = see (command)
 see: mağišta! = Eat!
+gloss: mağišta = eat (command)
 see: venšta maği! = Come eat!
 see: hifošta ze cimu! = Wash (your) hands!
 see: fazomšta pųwan pa sa, klubi. = Pass me the bread, please.
@@ -360,9 +433,15 @@ type: Pass me the bread, please. | fazomšta pųwan pa sa, klubi.
 hint: fazom: give · pa sa: to me
 type: Do it! | dzešta tsa!
 hint: dze: do
-idea: Let's and don't | Let's: *šta* + plain verb + *hi*: *šta vo hi*: let's go. Don't: *nie* + command: *nie mağišta tsa!*: don't eat it!
+idea: Let's and don't | For let's, say *šta* + the plain verb + *hi*. For don't, put *nie* before a command.
+more: English makes let's and don't with extra words in front: let's go, don't go. Talo does the same, with its own small words.
+more: Let's, step by step: *šta* first, then the plain verb (no ending), then whatever goes with it, then *hi* (we, you included). *šta vo hi* is let's go; *šta lëdel ūfo hi* is let's drink water.
+more: Don't, step by step: make the command (*mağišta*) and put *nie* in front: *nie mağišta tsa!*, don't eat it!
+more: The common mistake is mixing them up: *šta* at the front is let's, *-šta* at the end of the verb is a command. Let's never has the ending: *šta maği hi*, not *šta mağišta hi*.
 see: šta vo hi. = Let's go.
+gloss: šta = let's · vo = go · hi = we (you and I)
 see: šta maği hi. = Let's eat.
+gloss: šta = let's · maği = eat · hi = we (you and I)
 see: nie mağišta tsa! = Don't eat it!
 see: nie munšta! = Don't talk!
 see: ëbjašta! = Be quiet!
@@ -408,18 +487,30 @@ say: hifošta ze cimu! = Wash (your) hands!
 
 ### Lesson 3 · Would, already, right now (Fri)
 words: vam, fe, fegu, fube, ona, uce, hūtsu
-idea: Would, to ask politely | *-kaši*: would. *vam* (want) to *vamkaši*: (I)'d like. It's the politest way to ask for something. *fe*: some: *vamkaši fe ūfo*: (I)'d like some water.
+idea: Would, to ask politely | *-kaši* means would. *vam* (want) becomes *vamkaši*, (I)'d like, the polite way to ask for something.
+more: English softens a request with would: I'd like some water. Talo does it with the ending *-kaši*, which is just the past and future endings side by side. Learn it as one piece.
+more: Step by step: *vam fegu* (I want meat) becomes *vamkaši fegu* ((I)'d like meat). Add *fe* (some) for an amount: *vamkaši fe ūfo*, (I)'d like some water.
+more: *vam* on its own is fine at home, but *vamkaši* is politer, good with guests or when you want to be gentle.
+more: The common mistake is putting the ending on the wrong word. It goes on *vam*, the first verb.
 see: vamkaši fe ūfo. = (I)'d like some water.
+gloss: vamkaši = want (would) · fe = some · ūfo = water
 see: vamkaši fegu. = (I)'d like meat.
+gloss: vamkaši = want (would) · fegu = meat
 see: vam fegu. = (I) want meat.
 pick: Which is politer? | vamkaši fegu. | vam fegu.
 type: (I)'d like some water. | vamkaši fe ūfo | vamkaši fe ūfo sa
 type: (I)'d like some bread. | vamkaši fe pųwan | vamkaši fe pųwan sa
 type: (I)'d like meat. | vamkaši fegu | vamkaši fegu sa
 read: vamkaši fe pųwan. | (I)'d like some bread. | I would like some bread.
-idea: Right now and already | *ona* before the verb: happening right now: *ona maği*: (I'm) eating. *uce* before the verb: already done, and the verb takes *-ka*: *uce mağika*: (I've) already eaten.
+idea: Right now and already | *ona* before the verb means happening right now. *uce* before the verb means already done, and then the verb takes *-ka*.
+more: English says I'm eating and I've already eaten. Talo puts one small word in front of the verb instead.
+more: Right now: *ona* + the plain verb. *ona maği* is (I'm) eating; *ona dur fube* is the child is sleeping.
+more: Already: *uce* + the verb with *-ka*. *uce mağika* is (I've) already eaten. The *-ka* is needed, because it's done.
+more: The common mistake is using *-ka* after *ona*, or forgetting it after *uce*. A tip: *uce* goes with the past, *ona* with now.
 see: ona maği. = (I'm) eating.
+gloss: ona = right now · maği = eat
 see: ona blo. = (I'm) playing.
+gloss: ona = right now · blo = play
 see: ona dur fube. = The child is sleeping.
 see: uce mağika. = (I've) already eaten.
 see: uce hifoka ze cimu. = (I've) already washed (my) hands.
@@ -436,8 +527,12 @@ hint: ven: come
 read: ona lëdel ūfo. | (I'm) drinking water.
 read: uce hifoka ze cimu. | (I've) already washed (my) hands.
 read: ona dur fube. | The child is sleeping. | The child's sleeping.
-idea: Asking and not yet | Start a question with *ğa*: *ğa uce mağika?*: Have (you) already eaten? Answer *wi* (yes) or *hūtsu!* (not yet).
+idea: Asking and not yet | Start a yes/no question with *ğa*. Answer *wi* (yes) or *hūtsu!* (not yet).
+more: English turns a sentence around to ask: you ate becomes did you eat? Talo just puts *ğa* in front and changes nothing else.
+more: Step by step: *uce mağika* (I've already eaten) becomes *ğa uce mağika?*, have (you) already eaten?
+more: To answer, *wi* is yes and *nie* is no. *hūtsu!* means not yet, perfect when the kids are asked if they washed their hands. You'll learn more answers in Week 4.
 see: ğa uce mağika? = Have (you) already eaten?
+gloss: ğa = (yes/no question) · uce = already · mağika = eat (past)
 see: hūtsu! = Not yet!
 see: abu, venšta maği! = Kids, come eat!
 see: nie hifoka. = No, (I) haven't.
@@ -495,10 +590,16 @@ kids: ğa vam maği? = Do (you) want to eat?
 
 ### Lesson 1 · Can, want, have to, should (Mon)
 words: šar, vam, pafi, maği, lëdel, dur, vo, blo, lučo, dze
-idea: Helper first | The helper verb goes first, and the second verb stays plain: *vam maği*: (I) want to eat. Today's helpers: *šar* can · *vam* want to · *pafi* have to · *pafikaši* should.
-more: The helper never changes for the person. Say who at the end, only if it matters: *vam maği baši*: Dad wants to eat. *pafikaši* is *pafi* plus the would ending from Week 2; learn it as one word.
+idea: Helper first | A helper verb goes first, and the second verb stays plain: *vam maği*, (I) want to eat.
+more: English piles up little helper words before a verb (can, want to, have to, should), and some of them change for he and she: he wants, he has to.
+more: Talo puts the helper first, then the main verb with no ending, then (only if you need it) who. Today's helpers: *šar* can · *vam* want to · *pafi* have to · *pafikaši* should.
+more: The helper never changes for the person: *vam maği* is (I) want to eat, and *vam maği baši* is Dad wants to eat. There's no to in between.
+more: The common mistake is putting the person between the two verbs, as in English. Keep the verbs together and the person last.
+more: A tip: *pafikaši* (should) is *pafi* (have to) plus the would ending from Week 2: "would have to". Learn it as one word.
 see: vam maği. = (I) want to eat.
+gloss: vam = want · maği = eat
 see: pafi vo. = (I) have to go.
+gloss: pafi = have to · vo = go
 see: šar blo sa. = I can play.
 see: pafikaši lučo tsa. = (You) should try it.
 see: šar dze tsa to! = You can do it!
@@ -519,9 +620,15 @@ read: pafikaši lučo tsa. | (You) should try it.
 order: Dad wants to eat. | vam maği baši
 order: (You) should try it. | pafikaši lučo tsa
 order: I can play. | šar blo sa
-idea: Endings go on the helper | Past, future and would go on the helper, never on the second verb: *vamka maği*: (I) wanted to eat · *pafiši vo*: (I) will have to go · *pafikaši vo*: (I) should go.
+idea: Endings go on the helper | Past, future and would go on the helper, never on the second verb.
+more: English puts the time on the helper too: I wanted to eat, not I want to ate. Talo works the same way, which makes it easy.
+more: Step by step: add the ending to the first verb only. *vam maği* becomes *vamka maği* ((I) wanted to eat). *pafi vo* becomes *pafiši vo* ((I) will have to go).
+more: The second verb stays plain no matter what: *maği*, *vo*, *dur*.
+more: The common mistake is putting the ending on both verbs (*vamka mağika*) or on the second one. One ending per sentence, on the helper.
 see: vamka maği. = (I) wanted to eat.
+gloss: vamka = want (past) · maği = eat
 see: pafika vo. = (I) had to go.
+gloss: pafika = have to (past) · vo = go
 see: pafiši vo. = (I) will have to go.
 pick: "(I) wanted to eat" | vamka maği | vam mağika | vamka mağika
 fix: vam maği. → past | vamka maği.
@@ -530,9 +637,17 @@ fix: pafi dur. → past | pafika dur.
 fix: vam lëdel ūfo. → past | vamka lëdel ūfo.
 fix: pafi vo. → future | pafiši vo.
 fix: pafi vo. → should | pafikaši vo.
-idea: Not and questions | *nie* goes right before the helper: *nie vam maği*: (I) don't want to eat. *ğa* goes first for a question: *ğa vam maği?*: Do (you) want to eat?
+idea: Not and questions | *nie* goes right before the helper. *ğa* goes first for a question.
+more: English splits these up: I don't want to eat, do you want to eat? Talo just adds one small word in front.
+more: Not: *nie* + the helper. *vam maği* becomes *nie vam maği*, (I) don't want to eat.
+more: Question: *ğa* at the very front. *vam maği to* becomes *ğa vam maği to?*, do you want to eat?
+more: The common mistake is putting *nie* between the two verbs (*vam nie maği*). It goes before the first verb.
+see: nie pafi vo. = (I) don't have to go.
+see: ğa šar blo to? = Can you play?
 see: nie vam maği. = (I) don't want to eat.
+gloss: nie = not, no · vam = want · maği = eat
 see: ğa vam maği to? = Do you want to eat?
+gloss: ğa = (yes/no question) · vam = want · maği = eat · to = you
 type: (I) don't want to sleep. | nie vam dur
 type: Do you want to drink water? | ğa vam lëdel ūfo to?
 read: nie vam maği. | (I) don't want to eat.
@@ -565,10 +680,15 @@ say: pafikaši lučo tsa. = (You) should try it.
 
 ### Lesson 2 · About to, used to, make and let (Wed)
 words: vo, mos, flë, fube, fegu, dzom, pa, dur, blo
-idea: About to | *vo* + a plain verb: about to: *vo maği hi*: we're about to eat. On its own, *vo* still means go: *vo pa dzom*: (I) go home.
-more: *vo maği hi* and *šta maği hi* look close. The first is a statement (we're about to eat); the second is a suggestion (let's eat).
+idea: About to | *vo* + a plain verb means about to: *vo maği hi*, we're about to eat.
+more: *vo* means go. Like English "going to", it can also mean something is just about to happen.
+more: Step by step: *vo* first, then the plain verb, then the rest. *maği hi* (we eat) becomes *vo maği hi* (we're about to eat).
+more: On its own, *vo* still means go: *vo pa dzom* is (I) go home. If another verb follows, it's about to.
+more: The common mistake is mixing *vo maği hi* (we're about to eat, a statement) with *šta maği hi* (let's eat, a suggestion).
 see: vo maği hi. = We're about to eat.
+gloss: vo = about to · maği = eat · hi = we (you and I)
 see: vo dur. = (I'm) about to sleep.
+gloss: vo = about to · dur = sleep
 see: vo pa dzom. = (I) go home.
 pick: *vo maği hi* means… | We're about to eat. | Let's eat. | We went to eat.
 pick: *šta maği hi* means… | Let's eat. | We're about to eat. | We eat.
@@ -576,15 +696,28 @@ type: We're about to eat. | vo maği hi
 type: (I'm) about to sleep. | vo dur
 type: (I) go home. | vo pa dzom
 read: vo blo dzu. | They're about to play.
-idea: Used to | *dolka*: used to. Use it just as it is: *dolka maği fegu*: (I) used to eat meat.
+idea: Used to | *dolka* means used to. Put it first and the main verb stays plain: *dolka maği fegu*, (I) used to eat meat.
+more: English says used to for something you did often but don't any more. Talo has one word for it, *dolka*.
+more: Step by step: *dolka* first, then the plain verb, then the rest: *dolka blo* is (I) used to play.
+more: Use *dolka* just as it is: no other ending goes on it or on the verb after it.
+more: The common mistake is adding *-ka* to the second verb too (*dolka mağika*). The past is already in *dolka*.
+see: dolka lëdel ūfo baši. = Dad used to drink water.
+gloss: dolka = used to · lëdel = drink · ūfo = water · baši = Dad
 see: dolka maği fegu. = (I) used to eat meat.
+gloss: dolka = used to · maği = eat · fegu = meat
 see: dolka blo. = (I) used to play.
 type: (I) used to eat meat. | dolka maği fegu
 type: (I) used to play. | dolka blo
 read: dolka lëdel ūfo baši. | Dad used to drink water.
-idea: Let and make | *flë*: let, and it takes the ending like any helper: *flëšta dur fube!*: let the child sleep! *mos*: make; its odd forms are *mōka*, *mōši*, *mōšta*. The person comes last: helper · verb · who.
+idea: Let and make | *flë* means let and *mos* means make. Both work like helpers: they come first and take the ending.
+more: English says let the child sleep and make the child sleep. Talo uses the same shape: helper · verb · who.
+more: Step by step: *flëšta* (let, as a command) + *dur* (sleep) + *fube* (the child): *flëšta dur fube!*, let the child sleep!
+more: *mos* is one of the odd verbs: its forms get a long vowel, *mōka*, *mōši*, *mōšta*. So make the child sleep! is *mōšta dur fube!* More on odd verbs on Friday.
+more: The common mistake is putting the child before the verb, as in English. The person always comes last.
 see: flëšta dur fube! = Let the child sleep!
+gloss: flëšta = let (command) · dur = sleep · fube = child
 see: flëši dur fube. = (I'll) let the child sleep.
+gloss: flëši = let (future) · dur = sleep · fube = child
 see: mōšta dur fube! = Make the child sleep!
 pick: (I'm) about to eat. ___ maği | vo | dolka | flë
 pick: (I) used to play. ___ blo | dolka | vo | flë
@@ -629,10 +762,15 @@ say: vo dur. = (I'm) about to sleep.
 
 ### Lesson 3 · The odd verbs (Fri)
 words: zla, e, a, an, mos, dos, gus, nano, kuwiču, tsos, kus, clus, žlëš, dzom
-idea: Went and was | Two verbs have odd pasts: *vo* (go) to *zla* (went), and *a* (be) to *e* (was). The future of *a* is *aši*.
-more: Only the verb changes: *an dzom*, *baši* and *tsa* stay exactly where they were. Would go and would be are built on the odd past: *zlaši*: would go, *eši*: would be.
+idea: Went and was | Two verbs have odd pasts: *vo* (go) becomes *zla* (went), and *a* (be) becomes *e* (was).
+more: English has lots of odd pasts: go, went; be, was; have, had. Talo has only a handful, and these two are the most common.
+more: Step by step: swap the verb and keep everything else where it was. *vo pa dzom* becomes *zla pa dzom*; *a baši an dzom* becomes *e baši an dzom*.
+more: The future of *a* is *aši*. Would go and would be are built on the odd past: *zlaši* (would go), *eši* (would be).
+more: The common mistake is the regular form, *voka* or *aka*. Those don't exist.
 see: zla pa dzom. = (I) went home.
+gloss: zla = went · pa = to · dzom = home
 see: zla ro. = We went.
+gloss: zla = went · ro = we (not you)
 see: a baši an dzom. = Dad is at home.
 see: e baši an dzom. = Dad was at home.
 see: zlaši hi. = We would go.
@@ -647,9 +785,15 @@ type: Dad was at home. | e baši an dzom
 type: We would go. | zlaši hi
 read: zla ro. | We went.
 read: e vuno an dzom. | Mom was at home.
-idea: Long vowels | Three verbs get a long vowel before an ending: *mos* (make) to *mōka*, *mōši*, *mōšta* · *dos* (tell) to *dōka*, *dōši*, *dōšta* · *gus* (have) to *gūka*, *gūši*.
+idea: Long vowels | Three verbs get a long vowel before an ending: *mos* (make), *dos* (tell) and *gus* (have).
+more: These are old verbs that kept an older pattern. The plain form is short, but with an ending the vowel gets a line on top: *mōka*, not *moska*.
+more: Step by step: drop the s, make the vowel long, then add the ending. *mos* becomes *mōka*, *mōši*, *mōšta*. *dos* becomes *dōka*, *dōši*, *dōšta*. *gus* becomes *gūka*, *gūši*.
+more: The stress still follows the usual rule: MŌ-ka, GŪ-ka.
+more: The common mistake is keeping the s: *mosši*, *gusši*. Both drop it.
 see: gus nano fube. = (I) have two children.
+gloss: gus = have · nano = two · fube = child
 see: gūka kuwiču. = (I) had the key.
+gloss: gūka = had · kuwiču = key
 see: mōka tsa baši. = Dad made it.
 see: mōši tsa sa. = I'll make it.
 fix: gus nano fube. → past | gūka nano fube.
@@ -662,18 +806,28 @@ type: Dad made it. | mōka tsa baši
 type: (I) had the key. | gūka kuwiču
 read: gūka kuwiču. | (I) had the key.
 read: mōka tsa baši. | Dad made it.
-idea: Dropping s | A verb that ends in s drops it before *-ši* and *-šta*: *tsos* (sit) to *tsošta!* · *kus* (pick) to *kušta!*
+idea: Dropping s | A verb that ends in s drops it before *-ši* and *-šta*: *tsos* (sit) becomes *tsošta!*, sit down!
+more: Before these two endings, the s simply falls away.
+more: Step by step: take off the final s, then add the ending. *tsos* becomes *tsoši* (will sit) and *tsošta!* (sit down!). *kus* (pick) becomes *kušta!*
 more: Two rarer verbs: *clus* (plow) acts like *mos* (*clūka*, *clūši*, *clūšta*). *žlëš* (shiver) drops its final š: *žlëšta*.
+more: The common mistake is writing *tsosšta*. Only one s-sound: *tsošta*.
+see: tsoši. = (I) will sit.
+gloss: tsoši = will sit
 see: tsošta! = Sit down!
+gloss: tsošta = sit! (command)
 see: kušta! = Pick it!
 fix: tsos → command | tsošta
 fix: kus → command | kušta
 fix: tsos. → future | tsoši.
 pick: "Sit down!" | tsošta! | tsosšta! | tsōšta!
 type: Sit down! | tsošta!
-idea: Time to go | Put the week together at the door.
+idea: Time to go | Put the week together: helpers, about to, already and the odd verbs, in one short scene at the door.
+more: Read the lines aloud, then try covering the English. Each line uses something from this week or last.
+more: Spot the helpers (*vam*, *pafi*), the about-to *vo*, and the question with *ğa*.
 see: šta vo hi. = Let's go.
+gloss: šta = let's · vo = go · hi = we (you and I)
 see: nie vam vo. vam blo. = (I) don't want to go. (I) want to play.
+gloss: nie = not, no · vam = want · vo = go · vam = want · blo = play
 see: hūtsu! vo maği sa. = Not yet! I'm about to eat.
 see: ğa uce mağika to? = Have you already eaten?
 see: wi, mağika. = Yes, (I) ate.
@@ -705,3 +859,261 @@ fix: žlëš → command | žlëšta
 pick: "Dad would be at home" | eši baši an dzom | aši baši an dzom | e baši an dzom
 pick: "(I) will have two children" | gūši nano fube | gusši nano fube | gūka nano fube
 say: e baši an dzom. = Dad was at home.
+
+## Week 4 · Asking and answering
+goal: Say no, never and none, ask yes/no questions and answer them, and ask what, who, where, when, why, how and whose.
+can: say what you don't do (nie), never do (ūwin) and have none of (nu)
+can: ask a yes/no question with ğa, and expect a yes with ne?
+can: answer with wi, nie, hūtsu! or by repeating the verb
+can: ask with the seven k-words: kela, kulom, kamas, kohra, kalra, kluhem, kula
+can: keep the k-word where the answer would go
+todo: Tue · Say three things you never do and three you don't like (ūwin, nie). · 5 min
+todo: Thu · At the pause, ask everyone one ğa question and answer by repeating the verb. · 5 min
+todo: Sat · Play "where's…?" with Chilly: one asks a baši kamas?, the other answers. · 10 min
+todo: Sun · Look at the can-do list. Redo the extra practice for anything you can't do yet. · 15 min
+kids: ğa pelda? = (are you) hungry?
+kids: a baši kamas? = where's Dad?
+kids: ven kulom? = who's coming?
+kids: maği kela to? = what are you eating?
+kids: hūtsu! = not yet!
+
+### Lesson 1 · Not, never, none (Mon)
+words: nie, ūwin, nu, maği, fegu, pųwan, lëdel, ūfo, dol, miva, dur, vam
+idea: Not | *nie* goes right before the verb: *nie maği fegu*, (I) don't eat meat.
+more: English needs do to say not: I don't eat, he doesn't eat. Talo just puts *nie* in front of the verb.
+more: Step by step: build the sentence, then put *nie* at the front. *dol miva sa* (I like beans) becomes *nie dol miva sa* (I don't like beans).
+more: With an ending, the ending stays and *nie* still goes first: *nie mağika* ((I) didn't eat), *nie mağiši* ((I) won't eat). With a helper, *nie* goes before the helper: *nie vam maği*.
+more: The common mistake is putting *nie* after the verb. It always comes first.
+see: nie maği fegu. = (I) don't eat meat.
+gloss: nie = not, no · maği = eat · fegu = meat
+see: nie dol miva sa. = I don't like beans.
+gloss: nie = not, no · dol = like · miva = beans · sa = I, me
+see: nie mağika. = (I) didn't eat.
+see: nie vam dur. = (I) don't want to sleep.
+pick: "(I) don't eat meat" | nie maği fegu | maği nie fegu | maği fegu nie
+pick: "(I) don't want to eat" | nie vam maği | vam nie maği | vam maği nie
+fix: maği fegu. → negative | nie maği fegu.
+fix: dol miva sa. → negative | nie dol miva sa.
+fix: lëdelka ūfo baši. → negative | nie lëdelka ūfo baši.
+fix: venši vuno. → negative | nie venši vuno.
+fix: šar blo sa. → negative | nie šar blo sa.
+type: (I) don't eat meat. | nie maği fegu | nie maği fegu sa
+type: I don't like beans. | nie dol miva sa
+type: (I) didn't eat. | nie mağika | nie mağika sa
+type: Dad won't come. | nie venši baši
+read: nie lëdel ūfo dzu. | They don't drink water.
+read: nie durka baši. | Dad didn't sleep.
+read: nie dol fegu vuno. | Mom doesn't like meat.
+idea: Never and none | *ūwin* (never) and *nu* (no, none) already mean not, so they take no *nie*.
+more: English sometimes doubles up its no's in casual speech. Talo never does: one no-word per sentence.
+more: Never: *ūwin* goes before the verb, where *nie* would be. *ūwin maği fegu* is (I) never eat meat.
+more: None: *nu* goes before the thing. *mağika nu pųwan* is (I) ate no bread. The same works with there was: *nājolka nu pųwan*, there was no bread.
+more: The common mistake is adding *nie* as well (*nie ūwin maği*). Use just one.
+see: ūwin maği fegu. = (I) never eat meat.
+gloss: ūwin = never · maği = eat · fegu = meat
+see: mağika nu pųwan. = (I) ate no bread.
+gloss: mağika = eat (past) · nu = no, none · pųwan = bread
+see: nājolka nu pųwan. = There was no bread.
+pick: "(I) never eat meat" | ūwin maği fegu | nie ūwin maği fegu | maği ūwin fegu
+pick: "(I) ate no bread" | mağika nu pųwan | nie mağika nu pųwan | nu mağika pųwan
+pick: Which needs *nie*? | (I) don't eat. | (I) never eat. | (I) ate no bread.
+type: (I) never eat meat. | ūwin maği fegu | ūwin maği fegu sa
+type: (I) ate no bread. | mağika nu pųwan | mağika nu pųwan sa
+type: Dad never sleeps. | ūwin dur baši
+type: Mom drank no water. | lëdelka nu ūfo vuno
+read: ūwin dur fube. | The child never sleeps.
+read: ūwin lëdel ūfo dzu. | They never drink water.
+read: mağika nu fegu baši. | Dad ate no meat.
+fix: maği fegu. → never | ūwin maği fegu.
+fix: mağika pųwan. → none | mağika nu pųwan.
+order: (I) never eat beans. | ūwin maği miva
+order: Mom doesn't like meat. | nie dol fegu vuno
+free: Write two things you never do and one thing you don't like.
+say: nie maği fegu. = (I) don't eat meat.
+say: ūwin maği fegu. = (I) never eat meat.
+say: mağika nu pųwan. = (I) ate no bread.
+
+### Extra · Lesson 1
+type: (I) don't drink water. | nie lëdel ūfo | nie lëdel ūfo sa
+type: You don't see me. | nie miro sa to
+type: They didn't come. | nie venka dzu
+type: (I) never drink water. | ūwin lëdel ūfo | ūwin lëdel ūfo sa
+type: The child never plays. | ūwin blo fube
+type: (I) ate no meat. | mağika nu fegu | mağika nu fegu sa
+type: (I) can't play. | nie šar blo | nie šar blo sa
+read: nie vam lëdel ūfo. | (I) don't want to drink water.
+read: ūwin ven baši. | Dad never comes.
+read: lëdelka nu ūfo dzu. | They drank no water.
+read: nie miroka to sa. | I didn't see you.
+order: They never sleep. | ūwin dur dzu
+order: (I) didn't eat meat. | nie mağika fegu
+fix: miroši to sa. → negative | nie miroši to sa.
+fix: ven vuno. → never | ūwin ven vuno.
+fix: mağika miva. → none | mağika nu miva.
+pick: "(I) never want to sleep" | ūwin vam dur | nie ūwin vam dur | vam ūwin dur
+say: ūwin dur fube. = The child never sleeps.
+
+### Lesson 2 · Yes/no questions and answers (Wed)
+words: ğa, ne, wi, nie, hūtsu, hem, pelda, rulke, dzūši
+idea: Asking with ğa | Put *ğa* first to make a yes/no question: *ğa mağika?*, did (you) eat? You can also just raise your voice.
+more: English moves words around to ask: you ate becomes did you eat? Talo moves nothing. It adds *ğa* at the front, or just lets the voice go up at the end.
+more: Step by step: say the sentence as a statement, then put *ğa* in front. *venši baši* (Dad will come) becomes *ğa venši baši?*
+more: Everything after *ğa* stays in the normal order: verb first, person last. *ğa vam maği to?* is do you want to eat?
+more: The common mistake is putting the person first to make it sound like English (*ğa to vam maği?*). Keep the order.
+see: ğa mağika? = Did (you) eat?
+gloss: ğa = (yes/no question) · mağika = eat (past)
+see: ğa pelda? = (Are you) hungry?
+gloss: ğa = (yes/no question) · pelda = hungry
+see: ğa vam maği to? = Do you want to eat?
+see: ğa uce mağika? = Have (you) already eaten?
+fix: mağika. → question | ğa mağika?
+fix: venši baši. → question | ğa venši baši?
+fix: vam lëdel ūfo to. → question | ğa vam lëdel ūfo to?
+fix: hifoka ze cimu. → question | ğa hifoka ze cimu?
+type: Did (you) eat? | ğa mağika?
+type: (Are you) thirsty? | ğa rulke?
+type: Will Dad come? | ğa venši baši?
+type: Do you want to play? | ğa vam blo to?
+read: ğa durka fube? | Did the child sleep? | Is the child asleep?
+read: ğa dol miva to? | Do you like beans?
+read: ğa hifoka ze cimu? | Washed (your) hands? | Did you wash your hands?
+order: Do you want to eat? | ğa vam maği to
+order: Did Mom come? | ğa venka vuno
+idea: Expecting a yes: ne? | Add *ne?* at the end when you expect a yes, like "right?" or "isn't it?".
+more: English has lots of tag questions: isn't it?, didn't you?, won't he? Talo has one, *ne?*, and it never changes.
+more: Step by step: say the statement, add a comma, then *ne?*. *dzūši baši* (Dad's late) becomes *dzūši baši, ne?*
+more: Use *ğa* when you really don't know, and *ne?* when you're pretty sure and want a yes.
+more: The common mistake is using both at once. Pick one: *ğa* in front or *ne?* at the end.
+see: venši vuno, ne? = Mom will come, right?
+see: dzūši baši, ne? = Dad's late, right?
+gloss: dzūši = late · baši = Dad · ne = right?
+see: mağika to, ne? = You ate, right?
+gloss: mağika = eat (past) · to = you · ne = right?
+pick: You're pretty sure Dad already ate. | mağika baši, ne? | ğa mağika baši? | nie mağika baši.
+type: Dad's late, right? | dzūši baši, ne?
+type: You ate, right? | mağika to, ne?
+read: venši vuno, ne? | Mom will come, right? | Mom's coming, right?
+idea: Answering | *wi* is yes, *nie* is no. Or answer by repeating the verb, with or without *nie*.
+more: English answers with yes I did, no I didn't. Talo likes to repeat the verb itself as the answer.
+more: Step by step: take the verb from the question and say it back. *ğa mağika?* (did you eat?) gets *mağika* (yes, I ate) or *nie mağika* (no, I didn't).
+more: You can add *wi* to a yes: *wi, mağika*. And *hūtsu!* means not yet, when something will happen but hasn't.
+more: The common mistake is answering with the plain verb. Keep the ending the question used: *mağika* for *mağika?*
+see: wi, mağika. = Yes, (I) ate.
+gloss: wi = yes · mağika = eat (past)
+see: nie mağika. = No, (I) didn't eat.
+gloss: nie = not, no · mağika = eat (past)
+see: hūtsu! = Not yet!
+pick: *ğa mağika?* You did eat. Answer by repeating the verb. | mağika | maği | mağiši
+pick: *ğa uce mağika?* You haven't eaten yet. | hūtsu! | wi | mağika
+type: Answer *ğa mağika?* with "No, (I) didn't eat." | nie mağika | nie, nie mağika
+type: Answer *ğa durka?* with "Yes, (I) slept." | wi, durka | durka
+fix: ğa venka baši? → answer yes by repeating the verb | venka
+fix: ğa lëdelka ūfo? → answer no by repeating the verb | nie lëdelka
+read: ğa rulke? | (Are you) thirsty? | Thirsty?
+type: Did the child sleep? | ğa durka fube?
+free: Write a short pause-table talk: two questions with ğa, and an answer to each.
+say: ğa mağika? = Did (you) eat?
+say: dzūši baši, ne? = Dad's late, right?
+say: wi, mağika. = Yes, (I) ate.
+
+### Extra · Lesson 2
+type: (Are you) hungry? | ğa pelda?
+type: Have (you) already eaten? | ğa uce mağika?
+type: Did they sleep? | ğa durka dzu?
+type: Can you play? | ğa šar blo to?
+type: Mom's late, right? | dzūši vuno, ne?
+type: Yes, (I) slept. | wi, durka
+type: No, (I) didn't come. | nie venka | nie, nie venka
+read: ğa vam lëdel ūfo to? | Do you want to drink water?
+read: ğa venši dzu mūju? | Will they come tomorrow?
+read: durka to, ne? | You slept, right?
+read: nie durka. | No, (I) didn't sleep. | (I) didn't sleep.
+order: Will Dad come tomorrow? | ğa venši baši mūju
+fix: šar dze tsa to. → question | ğa šar dze tsa to?
+fix: ğa miroka sa to? → answer yes by repeating the verb | miroka
+pick: "Did you eat?" (raising your voice is fine too) | ğa mağika to? | mağika ğa to? | to ğa mağika?
+pick: *ğa venši baši?* Dad isn't coming yet. | hūtsu! | hem! | wi
+say: ğa uce mağika? = Have (you) already eaten?
+
+### Lesson 3 · The k-words (Fri)
+words: kela, kulom, kamas, kohra, kalra, kluhem, kula, dzën
+idea: Question words start with k | The seven question words all start with k: *kela* what · *kulom* who · *kamas* where · *kohra* when · *kalra* why · *kluhem* how · *kula* whose.
+more: In English, question words (what, who, where) all start with wh. In Talo they all start with k, which makes them easy to spot in a sentence.
+more: Learn them in pairs: *kela* what, *kulom* who; *kamas* where, *kohra* when; *kalra* why, *kluhem* how; and *kula* whose.
+more: *kela* also means how many. You'll use that later with numbers.
+see: maği kela to? = What do you eat?
+gloss: maği = eat · kela = what · to = you
+see: ven kulom? = Who's coming?
+gloss: ven = come · kulom = who
+see: a baši kamas? = Where's Dad?
+see: mağiši hi kohra? = When will we eat?
+see: dzën to kalra? = Why are you crying?
+see: dze tsa to kluhem? = How do you do it?
+see: dzom kula? = Whose house?
+pick: kela | what | who | where
+pick: kulom | who | what | whose
+pick: kamas | where | when | why
+pick: kohra | when | where | how
+pick: kalra | why | how | when
+pick: kluhem | how | why | who
+pick: kula | whose | who | what
+idea: Same spot as the answer | A k-word sits exactly where the answer would go. Nothing moves to the front.
+more: English moves question words to the front: you eat bread becomes what do you eat? Talo doesn't. It swaps the answer for the k-word and leaves everything else in place.
+more: Step by step: think of the answer sentence, then replace the part you're asking about. *maği pųwan to* (you eat bread) becomes *maği kela to?* (what do you eat?). *venši baši mūju* (Dad will come tomorrow) becomes *venši baši kohra?* (when will Dad come?).
+more: So the thing-word *kela* goes right after the verb, the person-word *kulom* goes last (*ven kulom?*), and where and when go at the end (*a baši kamas?*). *kula* follows its noun: *dzom kula?*, whose house?
+more: The common mistake is putting the k-word first, English-style (*kela maği to?*). Put it where the answer would be.
+see: maği pųwan to. = You eat bread.
+gloss: maği = eat · pųwan = bread · to = you
+see: maği kela to? = What do you eat?
+gloss: maği = eat · kela = what · to = you
+see: venši baši mūju. = Dad will come tomorrow.
+see: venši baši kohra? = When will Dad come?
+see: ven kulom? = Who's coming?
+pick: "What does Dad eat?" | maği kela baši? | kela maği baši? | maği baši kela?
+pick: "Who's coming?" | ven kulom? | kulom ven? | ven kulom to?
+pick: "When will Dad come?" | venši baši kohra? | kohra venši baši? | venši kohra baši?
+type: What do you eat? | maği kela to?
+type: Who's coming? | ven kulom?
+type: Where's Dad? | a baši kamas?
+type: When will we eat? | mağiši hi kohra?
+type: Why are you crying? | dzën to kalra?
+type: How do you do it? | dze tsa to kluhem?
+type: Whose house? | dzom kula?
+type: Where's Mom? | a vuno kamas?
+type: What does the child drink? | lëdel kela fube?
+read: miro kulom to? | Who do you see?
+read: venši vuno kohra? | When will Mom come?
+read: dzën fube kalra? | Why is the child crying?
+read: kuwiču kula? | Whose key?
+read: e baši kamas? | Where was Dad?
+read: mağika kela dzu? | What did they eat?
+order: Where's the key? | a kuwiču kamas
+order: What do you want to eat? | vam maği kela to
+fix: maği pųwan to. → ask what | maği kela to?
+fix: venši baši mūju. → ask when | venši baši kohra?
+fix: a vuno an dzom. → ask where | a vuno kamas?
+free: Write three questions you could ask at the pause with k-words.
+say: maği kela to? = What do you eat?
+say: a baši kamas? = Where's Dad?
+say: mağiši hi kohra? = When will we eat?
+
+### Extra · Lesson 3
+type: Who's sleeping? | ona dur kulom?
+type: What did you eat? | mağika kela to?
+type: Where's the child? | a fube kamas?
+type: When will they come? | venši dzu kohra?
+type: Why are you late? | dzūši to kalra?
+type: Whose key? | kuwiču kula?
+type: Who ate the bread? | mağika pųwan kulom?
+read: lëdel kela to? | What do you drink? | What are you drinking?
+read: ven kulom mūju? | Who's coming tomorrow?
+read: a kuwiču kamas? | Where's the key?
+read: mağiši baši kohra? | When will Dad eat?
+read: dze tsa vuno kluhem? | How does Mom do it?
+order: Who's coming? | ven kulom
+order: Why is Dad late? | dzūši baši kalra
+fix: miro vuno to. → ask who | miro kulom to?
+fix: a fube an dzom. → ask where | a fube kamas?
+pick: "Whose house?" | dzom kula? | kula dzom? | dzom kulom?
+say: dzën to kalra? = Why are you crying?
+
