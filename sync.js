@@ -441,6 +441,54 @@
     return true;
   }
 
+  // ---------- 🩹 points counted twice after removing two copies of one phone ----------
+  // Before v2.2.3, 🗑️ added a removed phone's practice onto this one. Removing two phones that held the same history
+  // (e.g. the Safari page and the old Home Screen app) added it twice. scanDouble() reads the removed files from the
+  // repo's history and finds, per person, day and kind, what was added more than once (sum minus the largest).
+  // It only counts it if this phone actually holds that sum, so other phones see nothing to fix.
+  const FIXED = 'wl.sync.fixed';
+  async function scanDouble(days = 30) {
+    const since = new Date(Date.now() - days * 864e5).toISOString();
+    const r = await gh(`/commits?path=devices&since=${encodeURIComponent(since)}&per_page=100`);
+    if (!r.ok) throw new Error(explain(r));
+    const fixed = store.get(FIXED, {}) || {}, gone = [];
+    for (const c of await r.json()) {
+      if (!/^remove device/.test(c.commit?.message || '') || fixed[c.sha]) continue;
+      const dr = await gh('/commits/' + c.sha); if (!dr.ok) continue;
+      const d = await dr.json(), parent = d.parents?.[0]?.sha; if (!parent) continue;
+      for (const f of d.files || []) {
+        if (f.status !== 'removed' || !/^devices\/[^/]+\.json$/.test(f.filename)) continue;
+        const fr = await gh('/contents/' + enc(f.filename) + '?ref=' + parent, { headers: { Accept: 'application/vnd.github.raw+json' } });
+        if (!fr.ok) continue;
+        let j; try { j = await fr.json(); } catch { continue; }
+        if (j?.app === 'family-language-sync') gone.push({ commit: c.sha, label: j.device?.label || 'a phone', people: j.people || {} });
+      }
+    }
+    const act = store.get('wl.activity', {}) || {}, found = {};
+    for (const n of new Set(gone.flatMap(g => Object.keys(g.people)))) {
+      const per = {};   // day -> kind -> [counts]
+      for (const g of gone) for (const [d, kinds] of Object.entries(g.people[n]?.activity || {})) for (const [k, v] of Object.entries(kinds)) ((per[d] ||= {})[k] ||= []).push(v);
+      const cut = {}; let pts = 0;
+      for (const [d, kinds] of Object.entries(per)) for (const [k, vs] of Object.entries(kinds)) {
+        if (vs.length < 2) continue;
+        const sum = vs.reduce((a, b) => a + b, 0), extra = sum - Math.max(...vs);
+        if (extra > 0 && (act[n]?.[d]?.[k] || 0) >= sum) { (cut[d] ||= {})[k] = extra; pts += extra; }
+      }
+      if (pts) found[n] = { pts, days: Object.keys(cut).length, cut };
+    }
+    return { found, commits: [...new Set(gone.map(g => g.commit))], labels: gone.map(g => g.label) };
+  }
+  async function fixDouble(scan) {
+    const act = store.get('wl.activity', {}) || {};
+    for (const [n, x] of Object.entries(scan.found)) for (const [d, kinds] of Object.entries(x.cut)) for (const [k, extra] of Object.entries(kinds)) {
+      const t = act[n]?.[d]; if (!t) continue;
+      t[k] = Math.max(0, (t[k] || 0) - extra); if (!t[k]) delete t[k]; if (!Object.keys(t).length) delete act[n][d];
+    }
+    store.set('wl.activity', act);
+    const fixed = store.get(FIXED, {}) || {}; for (const c of scan.commits) fixed[c] = Date.now(); store.set(FIXED, fixed);
+    lastPushed = null; await syncNow();
+  }
+
   // ---------- 🔊 voice recordings, shared in batches ----------
   // Each phone uploads its new recordings (and deletions) as voices/<device id>-<number>.json, about 1.5 MB
   // at most each. Other phones download only the batch files they haven't seen. The newest recording of a word wins.
@@ -515,5 +563,5 @@
       .sort((a, b) => b.date.localeCompare(a.date));
   }
 
-  window.SYNC = { cfg, setCfg, on, test, syncNow, backupNow, backups, status, devices, device, forget, listDir, readJSON, writeJSON, removeDevice, copies, takeOver, sendItem, queue, flushOutbox, badge, voices, voiceState, sendReport, flushReports, reports, reportDone, setReportBadge };
+  window.SYNC = { cfg, setCfg, on, test, syncNow, backupNow, backups, status, devices, device, forget, listDir, readJSON, writeJSON, removeDevice, copies, takeOver, scanDouble, fixDouble, sendItem, queue, flushOutbox, badge, voices, voiceState, sendReport, flushReports, reports, reportDone, setReportBadge };
 })();

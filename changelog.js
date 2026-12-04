@@ -2,8 +2,11 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-03', version: 'v2.2.3',
+    day: '2026-12-03', version: 'v2.2.4',
     groups: [
+      ['🩹 Fix (v2.2.4)', [
+        '⚙️ Settings → Family sync → 🩹 Check for points counted twice: finds practice added twice when two old copies of the same phone were removed with 🗑️, and takes the extra points off.',
+      ]],
       ['🔧 Fixes (v2.2.3)', [
         '📋 Family → tap a person → tap any day on the week bars to see what they did that day: points by kind, which phone they came from, and their answers.',
         'A new phone or re-added Home Screen app brings back your sent lessons, so Learn shows them as sent or graded instead of open.',

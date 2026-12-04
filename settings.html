@@ -235,7 +235,24 @@
         ${SYNC.copies().map(c => `<div class="card" style="margin:8px 0 4px; padding:10px; border:2px solid var(--warn, #d97706)"><b>⚠️ Points counted twice</b>
           <div class="muted" style="font-size:14px; margin:4px 0 8px">This phone has the same practice as “${esc(c.label)}” on ${c.days} days, so it looks restored from its backup. Both get added up, so those days count double.</div>
           <button class="primary" data-takeover="${esc(c.id)}">Fix: this phone replaces “${esc(c.label)}”</button></div>`).join('')}
-        <div class="muted" style="font-size:12px; margin-top:4px">🗑️ removes an old device, like a Home Screen app you deleted. Its practice history moves onto this device first, so streaks stay the same.</div>`;
+        <div class="muted" style="font-size:12px; margin-top:4px">🗑️ removes an old device, like a Home Screen app you deleted. Its practice history moves onto this device first, so streaks stay the same.</div>
+        <div style="margin-top:8px"><button class="chip" id="dblScan">🩹 Check for points counted twice</button><div id="dblBox"></div></div>`;
+      $('#dblScan').onclick = async () => {
+        const box = $('#dblBox'); box.innerHTML = '<p class="muted">Checking removed phones…</p>';
+        let sc; try { sc = await SYNC.scanDouble(); } catch (e) { box.innerHTML = `<p class="bad">${esc(e.message)}</p>`; return; }
+        const ppl = Object.entries(sc.found);
+        if (!ppl.length) { box.innerHTML = '<p class="muted">✅ Nothing counted twice on this phone.</p>'; return; }
+        box.innerHTML = `<div class="card" style="margin-top:8px; padding:10px; border:2px solid var(--warn, #d97706)"><b>⚠️ Counted twice</b>
+          <div class="muted" style="font-size:14px; margin:4px 0 8px">Removing ${sc.labels.length} phones with the same history added it twice here:</div>
+          ${ppl.map(([n, x]) => `<div class="wrow"><span class="grow">${esc(n)} <span class="muted">· ${x.days} days</span></span><b>−${x.pts} points</b></div>`).join('')}
+          <button class="primary" id="dblFix" style="margin-top:8px">Fix: take the extra points off</button></div>`;
+        $('#dblFix').onclick = async () => {
+          if (!await WL.grownUp('Fix double points')) return;
+          $('#dblFix').disabled = true; $('#dblFix').textContent = 'Fixing…';
+          try { await SYNC.fixDouble(sc); toast('✅ Fixed: each day counts once'); } catch (e) { toast('Couldn’t fix: ' + e.message); }
+          drawSync();
+        };
+      };
       el.querySelectorAll('[data-takeover]').forEach(b => b.onclick = async () => {
         if (!await WL.grownUp('Fix double points')) return;
         b.disabled = true; b.textContent = 'Fixing…';
