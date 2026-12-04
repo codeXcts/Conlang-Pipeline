@@ -34,7 +34,10 @@
   function route() {
     const h = decodeURIComponent(location.hash.slice(1));
     let m;
-    if ((m = h.match(/^w(\d+)-l(\d+)$/))) return sheet(+m[1], +m[2]);
+    if ((m = h.match(/^w(\d+)-l(\d+)$/))) {
+      const L = SHEETS.lesson(+m[1], +m[2]);   // v2.2: app-first lessons have their own page
+      if (L && (L.extra || LESSONS.isApp(L.ls))) { location.replace('lesson.html#' + h); return; }
+      return sheet(+m[1], +m[2]); }
     if (h === 'review' || h.startsWith('review/')) { location.replace('grading.html' + (h.length > 6 ? '#' + h.slice(7) : '')); return; }
     $('#app').innerHTML = '<div class="empty-state">Open a lesson sheet from 📘 Learn.</div>';
   }

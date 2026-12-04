@@ -9,20 +9,60 @@
   const CUR = 'wl.lessons.current', SRC = 'wl.lessons.src';
   const store = WL.store;
 
+  // ---------- v2.2 app-first lesson lines ----------
+  // A lesson keeps its old shape ({ words, phrases, ex: [{ id, title, flags, qs }] }), so sheets, sending and grading work unchanged,
+  // plus steps: [{ t: 'idea'|'see'|'q'|'say', … }] in the order of the lines. Practice items become sheet questions:
+  // each run of one kind is an exercise (A, B, C…), each item a question with { kind, q, a, opts, hint, what }.
+  const KIND_TITLE = { pick: 'Pick the right one', type: 'Write in Talo', read: 'What does it mean?', order: 'Put the words in order',
+    fix: 'Change it', say: 'Read aloud', free: 'Answer in your own words' };
+  function newLs(n, title, day, extra) { return { n, title, day, words: [], phrases: [], ex: [], steps: [], extraOf: extra ? n : 0 }; }
+  const exId = i => i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(65 + Math.floor(i / 26) - 1) + String.fromCharCode(65 + i % 26);
+  function appLine(L, base, k, body) {
+    const S = L.steps, last = S[S.length - 1];
+    const split = s => s.split(/\s*\|\s*/).map(x => x.trim()).filter(Boolean);
+    const pair = s => { const i = s.indexOf(' = '); return i < 0 ? { jo: s, en: '' } : { jo: s.slice(0, i).trim(), en: s.slice(i + 3).trim() }; };
+    if (k === 'idea') { const i = body.indexOf('|'); S.push({ t: 'idea', title: i < 0 ? '' : body.slice(0, i).trim(), text: i < 0 ? body : body.slice(i + 1).trim(), more: '' }); return; }
+    if (k === 'more') { const id = [...S].reverse().find(x => x.t === 'idea'); if (id) id.more = (id.more ? id.more + ' ' : '') + body; return; }
+    if (k === 'see') { const p = pair(body); base.phrases.push(p); if (last?.t === 'see') last.items.push(p); else S.push({ t: 'see', items: [p] }); return; }
+    if (k === 'hint') { const q = [...S].reverse().find(x => x.t === 'q' || x.t === 'say'); const qq = q?.t === 'say' ? q.items[q.items.length - 1] : q?.q; if (qq) qq.hint = body; return; }
+    // a practice item: a sheet question in an exercise for this run of its kind
+    let ex = L.ex[L.ex.length - 1];
+    if (!ex || ex.kind !== k || L._lastKind !== k) { ex = { id: exId(L.ex.length), title: KIND_TITLE[k], kind: k, flags: k === 'say' ? { say: true } : k === 'order' ? { order: true } : {}, qs: [] }; L.ex.push(ex); }
+    L._lastKind = k;
+    const q = { n: ex.qs.length + 1, kind: k, q: '', a: '' };
+    if (k === 'say') { const p = pair(body); q.q = p.jo; q.en = p.en; base.phrases.push(p); }
+    else if (k === 'free') q.q = body;
+    else if (k === 'pick') { const f = split(body); q.q = f[0] || ''; q.a = f[1] || ''; q.opts = f.slice(1); }
+    else if (k === 'fix') { const f = split(body), m2 = (f[0] || '').match(/^(.*?)\s*→\s*(.+)$/); q.q = m2 ? m2[1].trim() : f[0] || ''; q.what = m2 ? m2[2].trim() : ''; q.a = f.slice(1).join(' — or: '); }
+    else { const f = split(body); q.q = f[0] || ''; q.a = f.slice(1).join(' — or: '); if (k === 'order') q.tiles = (f[1] || '').replace(/[.!?]+$/, '').split(/\s+/).filter(Boolean); }
+    ex.qs.push(q);
+    if (k === 'say') { if (last?.t === 'say') last.items.push(q); else S.push({ t: 'say', items: [q], ex: ex.id }); }
+    else S.push({ t: 'q', q, ex: ex.id });
+  }
+  const isApp = ls => !!(ls?.steps?.length);
+
   function parse(text) {
-    const weeks = []; let wk = null, ls = null, m;
+    const weeks = []; let wk = null, ls = null, tgt = null, m;
     for (const raw of text.split(/\r?\n/)) {
       const l = raw.trim();
       if (!l || (l.startsWith('#') && !/^#{2,3}\s/.test(l))) continue;
-      if ((m = l.match(/^##\s+Week\s+(\d+)\s*[·:\-–—]?\s*(.*)$/i))) { wk = { n: +m[1], title: m[2].trim(), goal: '', can: [], pdf: '', lessons: [], kids: [] }; weeks.push(wk); ls = null; continue; }
+      if ((m = l.match(/^##\s+Week\s+(\d+)\s*[·:\-–—]?\s*(.*)$/i))) { wk = { n: +m[1], title: m[2].trim(), goal: '', can: [], pdf: '', lessons: [], kids: [], todo: [] }; weeks.push(wk); ls = null; tgt = null; continue; }
       if (!wk) continue;
-      if ((m = l.match(/^###\s+Lesson\s+(\d+)\s*[·:\-–—]?\s*(.*?)\s*(?:\((\w+)\))?$/i))) { ls = { n: +m[1], title: m[2].trim(), day: m[3] || '', words: [], phrases: [], ex: [] }; wk.lessons.push(ls); continue; }
+      // v2.2 app-first lessons: "### Extra · Lesson N" holds that lesson's optional extra practice
+      if ((m = l.match(/^###\s+Extra\s*[·:\-–—]?\s*(?:Lesson\s+)?(\d+)\s*$/i))) {
+        const base = wk.lessons.find(x => x.n === +m[1]);
+        tgt = base ? (base.extra ||= newLs(base.n, base.title, base.day, true)) : null; ls = base || ls; continue; }
+      if ((m = l.match(/^###\s+Lesson\s+(\d+)\s*[·:\-–—]?\s*(.*?)\s*(?:\((\w+)\))?$/i))) { ls = newLs(+m[1], m[2].trim(), m[3] || ''); tgt = ls; wk.lessons.push(ls); continue; }
       if ((m = l.match(/^goal:\s*(.+)$/i))) { wk.goal = m[1]; continue; }
       if ((m = l.match(/^can:\s*(.+)$/i))) { wk.can.push(m[1]); continue; }
       if ((m = l.match(/^pdf:\s*(.+)$/i))) { wk.pdf = m[1].trim(); continue; }
+      if ((m = l.match(/^todo:\s*(.+)$/i))) { const [d, t, tm] = m[1].split(/\s+·\s+/); wk.todo.push(t != null ? { day: d.trim(), text: t.trim(), time: (tm || '').trim() } : { day: '', text: d.trim(), time: '' }); continue; }
+      if ((m = l.match(/^(idea|more|see|say|pick|type|read|order|fix|free|hint):\s*(.*)$/i))) {
+        if (!ls) { ls = newLs(0, '', ''); tgt = ls; wk.lessons.push(ls); }
+        appLine(tgt || ls, ls, m[1].toLowerCase(), m[2].trim()); continue; }
       // exercises (📝 sheet): "ex: A · Instruction [flags]" then "q: question | answer"
       if ((m = l.match(/^ex:\s*(.+)$/i))) {
-        if (!ls) { ls = { n: 0, title: '', day: '', words: [], phrases: [], ex: [] }; wk.lessons.push(ls); }
+        if (!ls) { ls = newLs(0, '', ''); tgt = ls; wk.lessons.push(ls); }
         let body = m[1].trim(), flags = {}, f = body.match(/\[([^\]]*)\]\s*$/);
         if (f) { body = body.slice(0, f.index).trim();
           for (const part of f[1].split(/\s+(?=\w+:)|\s+(?=(?:say|case|order|edit)\b)/)) {
@@ -40,9 +80,10 @@
         ex.qs.push({ n: ex.qs.length + 1, q, a }); continue;
       }
       if ((m = l.match(/^kids:\s*(.+?)\s+=\s+(.+)$/i))) { wk.kids.push({ jo: m[1], en: m[2] }); continue; }
-      if ((m = l.match(/^words:\s*(.+)$/i))) { (ls || (ls = { n: 0, title: '', day: '', words: [], phrases: [], ex: [] }, wk.lessons.push(ls), ls)).words.push(...m[1].split(/\s*,\s*/).filter(Boolean)); continue; }
-      if ((m = l.match(/^(.+?)\s+=\s+(.+)$/))) { if (!ls) { ls = { n: 0, title: '', day: '', words: [], phrases: [], ex: [] }; wk.lessons.push(ls); } ls.phrases.push({ jo: m[1], en: m[2] }); }
+      if ((m = l.match(/^words:\s*(.+)$/i))) { (ls || (ls = newLs(0, '', ''), tgt = ls, wk.lessons.push(ls), ls)).words.push(...m[1].split(/\s*,\s*/).filter(Boolean)); continue; }
+      if ((m = l.match(/^(.+?)\s+=\s+(.+)$/))) { if (!ls) { ls = newLs(0, '', ''); tgt = ls; wk.lessons.push(ls); } ls.phrases.push({ jo: m[1], en: m[2] }); }
     }
+    for (const w of weeks) for (const x of w.lessons) { delete x._lastKind; if (x.extra) delete x.extra._lastKind; }
     return weeks.sort((a, b) => a.n - b.n);
   }
   let weeks = parse(store.get(SRC, null) || BUILTIN);
@@ -71,6 +112,6 @@
   const toPhrase = (w, p) => ({ cat: `📘 Week ${w.n}`, phrase: p.jo.replace(/[.]$/, ''), meaning: p.en, wbw: '', note: '', tag: '', kind: 'lesson', week: w.n });
   const phrases = week => (week?.lessons || []).flatMap(ls => ls.phrases.map(p => toPhrase(week, p)));
   const allPhrases = () => weeks.flatMap(phrases);
-  window.LESSONS = { parse, load, refresh, current, currentN, setCurrent, words, phrases, allPhrases, KEY: CUR };
+  window.LESSONS = { isApp, KIND_TITLE, parse, load, refresh, current, currentN, setCurrent, words, phrases, allPhrases, KEY: CUR };
   refresh();
 })();

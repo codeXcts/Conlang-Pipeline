@@ -1,19 +1,6 @@
 # Lessons for the Family Language app (📘 Lessons tab).
-# Copied from canon/lessons/week-NN.html. The Learning chat adds one block per new week.
-#
-# Format:
-#   ## Week N · Title
-#   goal: one sentence
-#   can: one "by Sunday you can…" item (repeat the line for each)
-#   pdf: file name of the week's PDF, if it's uploaded next to the app (optional)
-#   ### Lesson N · Title (Mon)
-#   words: spellings from the word list, separated by commas
-#   jotsom = English             (a phrase or sentence; repeat for each)
-#   kids: jotsom = English       (for the "With the kids this week" box)
-#   ex: A · Instruction from the lesson [flags]   (an exercise; the 📝 sheet in the app)
-#     flags (optional): say = record your voice · case = capitals count (stress) · order = tap the words in order
-#                       edit = start from the question's words · pick: x, y = tap one of these
-#   q: question | answer from the PDF's answer key   (one per question, under its ex: line)
+# Weeks 1–3 rewritten for the app (v2.2 format), 2026-12-03. The Learning chat adds one block per new week.
+# Format: see requests/2026-12-03-tools-to-learning-app-lesson-format.md
 # Lines starting with # are notes and are skipped.
 
 ## Week 1 · Hello at the pause
@@ -23,113 +10,10 @@ can: put the stress in the right place on any word
 can: greet each person the right way: miroto the first time, tijente after that, adzer, anmūči
 can: say what someone eats, drinks, likes or sees: maği pųwan, lëdel ūfo baši
 can: use klubi, tēne to, rišen, wi, nie and hem! at the table
-pdf: Week01-Hello-at-the-pause.pdf
-
-### Lesson 1 · Sounds and greetings (Mon)
-words: baši, vuno, ūfo, pųwan, čavi, maği, jōva, cimu, hëg, dzom, tobas, žom
-miroto = good morning (the first time you see someone that day)
-tijente = hello (any later time)
-adzer = goodbye
-miroši to an jōva = see you at the pause
-a to nëtsu! = welcome home ("you're here!")
-anmūči = goodnight
-nōvinši ğal = sweet dreams
-
-ex: A · Read aloud, then write where the stress falls. [say case]
-q: hifo (wash) | HI-fo
-q: tudzas (help) | tu-DZAS
-q: dagu (tooth) | DA-gu
-q: wulto (door) | WUL-to
-q: čames (cup) | ča-MES
-q: dedza (friend) | DE-dza
-q: ēto (wait) | Ē-to
-q: frūtsu (delicious) | FRŪ-tsu
-ex: B · Which English sound?
-q: š | sh (ship)
-q: ğ | j (jam)
-q: j | y (yes)
-q: c | th (thin)
-q: ž | s in measure
-q: ë | uh (sofa)
-ex: C · What do you say?
-q: You walk into the kitchen and see Chilly for the first time today. | miroto
-q: You see him again at noon. | tijente
-q: Someone leaves the house. | adzer
-q: Someone comes home. | a to nëtsu!
-q: You tuck the 6-year-old into bed. (two things) | anmūči and nōvinši ğal
-q: You'll see someone at the midday pause. | miroši to an jōva
-
-### Lesson 2 · The verb comes first (Wed)
-words: maği, pųwan, lëdel, ūfo, miro, čavi, amu, baši, dol, vuno, sa, to, ža, tsa, hi, ro, tros, dzu
-maği pųwan. = (I) eat bread.
-lëdel ūfo. = (I) drink water.
-amu to. = (I) love you.
-miro sa to. = You see me.
-miro to sa. = I see you.
-maği pųwan baši. = Dad eats bread.
-lëdel ūfo vuno. = Mom drinks water.
-dol čavi ža. = She likes lemons.
-miro vuno baši. = Dad sees Mom.
-maği pųwan hi. = We eat bread. (you and I)
-maği pųwan ro. = We eat bread. (not you)
-
-ex: A · Read, then write the English.
-q: lëdel ūfo baši. | Dad drinks water.
-q: miro to vuno. | Mom sees you.
-q: dol pųwan dzu. | They like bread.
-q: amu sa ža. | She loves me. — or: He loves me.
-q: maği čavi. | (I) eat a lemon.
-ex: B · Who does it? Write the English.
-q: miro baši sa. | I see Dad.
-q: miro sa baši. | Dad sees me.
-q: amu vuno to. | You love Mom.
-ex: C · Put the words in order. [order]
-q: Mom eats bread: vuno · maği · pųwan | maği pųwan vuno
-q: Dad loves me: sa · amu · baši | amu sa baši
-q: We (not you) drink water: ūfo · lëdel · ro | lëdel ūfo ro
-ex: D · Write in Talo.
-q: (I) like bread. | dol pųwan
-q: Mom loves you. | amu to vuno
-q: You see Dad. | miro baši to
-q: We (you and I) eat bread. | maği pųwan hi
-q: They drink water. | lëdel ūfo dzu
-
-### Lesson 3 · At the table (Fri)
-words: i, u, tse, an, klubi, tēne, rišen, wi, nie, hem, pelda, rulke, frūtsu, zan
-pųwan i n'ūfo = bread and water
-baši i vuno = Dad and Mom
-čavi u m'uliva? = lemon or olive?
-maği pųwan tse baši. = (I) eat bread with Dad.
-maği pųwan tse l'abu. = (I) eat bread with the children.
-maği pųwan an dzom. = (I) eat bread at home.
-maği pųwan tse baši an dzom. = (I) eat bread with Dad at home.
-vo pa l'ekol. = (I) go to school.
-klubi = please
-tēne to = thank you
-rišen = sorry
-hem! = OK! deal!
-ğa pelda? = (are you) hungry?
-ğa rulke? = (are you) thirsty?
-wa, frūtsu! = wow, delicious!
-zan, klubi! = more, please!
-ex: A · Add the linking sound if one is needed. [edit]
-q: pųwan i ūfo | pųwan i n'ūfo
-q: tse abu | tse l'abu
-q: čavi u uliva | čavi u m'uliva
-q: baši i vuno | no change
-q: vo pa ekol | vo pa l'ekol
-ex: B · Say it in Talo. [say]
-q: please | klubi
-q: thank you | tēne to
-q: sorry | rišen
-q: OK! | hem!
-q: more, please! | zan, klubi!
-ex: C · Write in Talo.
-q: (I) eat bread with Mom. | maği pųwan tse vuno
-q: Dad drinks water at home. | lëdel ūfo baši an dzom
-q: We (you and I) eat bread and olives. | maği pųwan i n'uliva hi
-q: (I) eat with the children. | maği tse l'abu
-
+todo: Tue · Read Lesson 1's words aloud twice. Greet in Talo all day. · 5 min
+todo: Thu · At the pause meal, name three things in a sentence: maği pųwan… · 5 min
+todo: Sat · Act out the table talk from Lesson 3 with Chilly. · 10 min
+todo: Sun · Look at the can-do list. Redo the extra practice for anything you can't do yet. · 15 min
 kids: miroto = good morning (the first time you see someone that day)
 kids: tijente = hello (any later time)
 kids: anmūči = goodnight
@@ -138,6 +22,233 @@ kids: klubi = please
 kids: tēne to = thank you
 kids: amu to = (I) love you
 
+### Lesson 1 · Sounds and greetings (Mon)
+words: baši, vuno, ūfo, pųwan, čavi, maği, jōva, cimu, hëg, dzom, tobas, žom, miroto, tijente, adzer, anmūči
+idea: One letter, one sound | In Talo every letter always makes the same sound. Learn the unusual letters and you can read any word, even a new one.
+more: š: sh in ship (*baši*). ž: s in measure (*ža*). č: ch in chip (*čavi*). ğ: j in jam (*maği*). j: y in yes (*jōva*). c: th in thin (*cimu*). h: the hissy h of huge (*hem*). r: the French r at the back of the throat (*miro*). ë: uh, the a in sofa (*hëg*). ts and dz are one quick sound (*tsa*, *dzom*). i e a u o sound as in Spanish. A line on top (ā ē ī ō ū) means hold the vowel a little longer (*ūfo*).
+see: baši = Dad
+see: vuno = Mom
+see: maği = eat
+see: cimu = hand
+see: jōva = the pause (midday)
+pick: How do you say the c in *cimu*? | th, as in thin | k, as in kite | s, as in sun
+pick: How do you say the j in *jōva*? | y, as in yes | j, as in jam | zh, as in measure
+pick: Which letter sounds like the j in jam? | ğ | j | ž
+pick: How do you say *š*? | sh, as in ship | s, as in sun | ch, as in chip
+pick: How do you say *ž*? | s in measure | z in zoo | sh in ship
+pick: How do you say *ë*? | uh, the a in sofa | ee, as in see | eh, as in bed
+pick: How do you say *č*? | ch, as in chip | k, as in kite | ts, as in cats
+pick: What does the line on *ū* in *ūfo* mean? | hold the vowel a little longer | stress this syllable | the letter is silent
+idea: The silent ų | Some letters are silent: ą į ę ų ç ş. For now you need just one word: *pųwan* (bread) is said "pwan".
+pick: How do you say *pųwan*? | pwan | pu-wan | poon
+idea: Where the stress goes | Stress the last syllable if it ends in a consonant or has a long vowel. Otherwise stress the one before it: BA-ši, to-BAS, Ū-fo.
+more: Endings move the stress: MI-ro (see) becomes mi-RO-ka (saw). You'll meet the endings in Week 2. ča-MES (cup) ends in a consonant, so the stress is last. ČA-vi (lemon) ends in a short vowel, so it's the one before.
+pick: Where's the stress in *hifo* (wash)? | HI-fo | hi-FO
+pick: Where's the stress in *tudzas* (help)? | tu-DZAS | TU-dzas
+pick: Where's the stress in *dagu* (tooth)? | DA-gu | da-GU
+pick: Where's the stress in *wulto* (door)? | WUL-to | wul-TO
+pick: Where's the stress in *čames* (cup)? | ča-MES | ČA-mes
+pick: Where's the stress in *dedza* (friend)? | DE-dza | de-DZA
+pick: Where's the stress in *ēto* (wait)? | Ē-to | ē-TO
+pick: Where's the stress in *frūtsu* (delicious)? | FRŪ-tsu | frū-TSU
+pick: Where's the stress in *tobas* (table)? | to-BAS | TO-bas
+say: baši = Dad
+say: vuno = Mom
+say: ūfo = water
+say: pųwan = bread
+say: čavi = lemon
+say: hëg = warm
+say: dzom = house, home
+say: žom = hot
+idea: Greet by the time of day | Say *miroto* the first time you see someone that day, and *tijente* any time after that. Saying *miroto* twice to the same person is rude.
+see: miroto = good morning (the first time you see someone that day)
+see: tijente = hello (any later time)
+see: adzer = goodbye
+see: miroši to an jōva = see you at the pause
+see: a to nëtsu! = welcome home ("you're here!")
+see: anmūči = goodnight
+see: nōvinši ğal = sweet dreams
+pick: You walk into the kitchen and see Chilly for the first time today. | miroto | tijente | adzer
+pick: You see him again at noon. | tijente | miroto | anmūči
+pick: Someone leaves the house. | adzer | a to nëtsu! | tijente
+pick: Someone comes home. | a to nëtsu! | adzer | miroto
+pick: You'll see someone at the midday pause. | miroši to an jōva | anmūči | a to nëtsu!
+type: goodbye | adzer
+type: goodnight | anmūči
+hint: an- + mūči (early morning)
+type: good morning (the first time today) | miroto
+type: hello (later in the day) | tijente
+type: sweet dreams | nōvinši ğal
+read: a to nëtsu! | welcome home | you're here
+read: miroši to an jōva | see you at the pause
+free: You tuck the 6-year-old into bed. Write the two things you say.
+say: miroto = good morning
+say: tijente = hello
+say: anmūči = goodnight
+say: nōvinši ğal = sweet dreams
+
+### Extra · Lesson 1
+pick: Which letter sounds like the y in yes? | j | ğ | i
+pick: Which letter sounds like th in thin? | c | t | ts
+pick: Which letter sounds like sh in ship? | š | ž | č
+pick: How do you say the r in *miro*? | the French r, at the back of the throat | the English r | a rolled r
+pick: How do you say *dz* in *dzom*? | one quick sound, like ds in kids | d, then a separate z | j, as in jam
+pick: Where's the stress in *baši*? | BA-ši | ba-ŠI
+pick: Where's the stress in *ūfo*? | Ū-fo | ū-FO
+pick: Where's the stress in *maği*? | MA-ği | ma-ĞI
+pick: Where's the stress in *jōva*? | JŌ-va | jō-VA
+pick: Where's the stress in *adzer*? | a-DZER | A-dzer
+pick: Where's the stress in *miroto*? | mi-RO-to | MI-ro-to | mi-ro-TO
+pick: Where's the stress in *tijente*? | ti-JEN-te | TI-jen-te | ti-jen-TE
+pick: It's 7 am and you see Mom for the first time. | miroto | tijente
+pick: It's 3 pm and you see Mom for the second time. | tijente | miroto
+type: welcome home | a to nëtsu!
+type: see you at the pause | miroši to an jōva
+read: anmūči | goodnight
+read: nōvinši ğal | sweet dreams
+say: cimu = hand
+say: jōva = the pause
+say: tobas = table
+
+### Lesson 2 · The verb comes first (Wed)
+words: maği, pųwan, lëdel, ūfo, miro, čavi, amu, baši, dol, vuno, sa, to, ža, tsa, hi, ro, tros, dzu
+idea: Action first | English says who, then the action, then what. Talo turns it around: action, then what, then who. *maği pųwan baši*: Dad eats bread.
+see: maği pųwan baši. = Dad eats bread.
+see: lëdel ūfo vuno. = Mom drinks water.
+see: dol čavi ža. = She likes lemons.
+pick: "Mom drinks water" in Talo order is… | lëdel ūfo vuno | vuno lëdel ūfo | ūfo lëdel vuno
+order: Dad eats bread. | maği pųwan baši
+order: Mom eats bread. | maği pųwan vuno
+idea: Leave out "I" | When it's clear who does it, leave the person out. Usually that's "I" or "you". The English shows the missing word in (brackets).
+see: maği pųwan. = (I) eat bread.
+see: lëdel ūfo. = (I) drink water.
+see: amu to. = (I) love you.
+type: (I) eat bread. | maği pųwan | maği pųwan sa
+type: (I) drink water. | lëdel ūfo | lëdel ūfo sa
+type: (I) like bread. | dol pųwan | dol pųwan sa
+read: maği čavi. | (I) eat a lemon | I eat a lemon | (I) eat lemons
+idea: The small people words | *sa* I/me · *to* you · *ža* he/she · *tsa* it · *hi* we (you and I) · *ro* we (not you) · *tros* you all · *dzu* they.
+more: The thing comes before the person. So *miro sa to*: you see me, and *miro to sa*: I see you. The word right after the verb is the thing, and the one at the end is who does it.
+see: miro sa to. = You see me.
+see: miro to sa. = I see you.
+see: maği pųwan hi. = We eat bread. (you and I)
+see: maği pųwan ro. = We eat bread. (not you)
+pick: *miro sa to* means… | You see me. | I see you.
+pick: *miro baši sa* means… | I see Dad. | Dad sees me.
+pick: "We eat bread" when "we" includes the person you're talking to. | maği pųwan hi | maği pųwan ro
+pick: Which word means "they"? | dzu | tros | ro
+read: lëdel ūfo baši. | Dad drinks water.
+read: miro to vuno. | Mom sees you.
+read: dol pųwan dzu. | They like bread.
+read: amu sa ža. | She loves me. | He loves me.
+read: miro sa baši. | Dad sees me.
+read: amu vuno to. | You love Mom.
+order: Dad loves me. | amu sa baši
+order: We (not you) drink water. | lëdel ūfo ro
+order: You see Dad. | miro baši to
+type: Mom loves you. | amu to vuno
+type: You see Dad. | miro baši to
+type: We (you and I) eat bread. | maği pųwan hi
+type: They drink water. | lëdel ūfo dzu
+type: I see you. | miro to sa
+type: She likes lemons. | dol čavi ža
+hint: like: dol · lemon: čavi
+fix: maği pųwan sa. → they | maği pųwan dzu.
+fix: lëdel ūfo vuno. → we (not you) | lëdel ūfo ro.
+free: Write one true sentence about what someone in the family likes.
+say: maği pųwan baši. = Dad eats bread.
+say: amu to. = (I) love you.
+say: miro to sa. = I see you.
+
+### Extra · Lesson 2
+type: (I) love you. | amu to | amu to sa
+type: Dad drinks water. | lëdel ūfo baši
+type: Mom eats lemons. | maği čavi vuno
+type: You all drink water. | lëdel ūfo tros
+type: Dad sees Mom. | miro vuno baši
+type: She sees me. | miro sa ža
+read: dol čavi vuno. | Mom likes lemons.
+read: maği pųwan tros. | You all eat bread. | You eat bread.
+read: miro tsa baši. | Dad sees it.
+read: amu tsa ža. | She loves it. | He loves it.
+order: Mom sees Dad. | miro baši vuno
+order: They like bread. | dol pųwan dzu
+order: I see you. | miro to sa
+pick: *miro vuno baši* means… | Dad sees Mom. | Mom sees Dad.
+pick: Which word means "you all"? | tros | dzu | to
+fix: amu to sa. → he/she | amu to ža.
+fix: miro sa to. → they | miro sa dzu.
+say: miro vuno baši. = Dad sees Mom.
+
+### Lesson 3 · At the table (Fri)
+words: i, u, tse, an, pa, klubi, tēne, rišen, wi, nie, hem, pelda, rulke, frūtsu, zan
+idea: Where, when, with whom go last | Put "with whom" and "where" after the person (or at the end): *maği pųwan tse baši an dzom*: (I) eat bread with Dad at home.
+see: maği pųwan tse baši. = (I) eat bread with Dad.
+see: maği pųwan an dzom. = (I) eat bread at home.
+see: maği pųwan tse baši an dzom. = (I) eat bread with Dad at home.
+type: (I) eat bread with Mom. | maği pųwan tse vuno
+type: Dad drinks water at home. | lëdel ūfo baši an dzom
+type: (I) eat at home. | maği an dzom
+order: (I) eat bread with Dad at home. | maği pųwan tse baši an dzom
+order: Mom drinks water at home. | lëdel ūfo vuno an dzom
+idea: The linking sound | Before a word that starts with a vowel, the small words add a sound: *i* adds n', *u* adds m', *tse* and *pa* add l'. *pųwan i n'ūfo*: bread and water.
+more: Talo has ten small words like that, and they all add a sound before a vowel, the way English says *an apple* but *a pear*. Before a consonant nothing changes: *baši i vuno*.
+see: pųwan i n'ūfo = bread and water
+see: baši i vuno = Dad and Mom
+see: čavi u m'uliva? = lemon or olive?
+see: maği pųwan tse l'abu. = (I) eat bread with the children.
+see: vo pa l'ekol. = (I) go to school.
+fix: pųwan i ūfo → add the linking sound | pųwan i n'ūfo
+fix: tse abu → add the linking sound | tse l'abu
+fix: čavi u uliva → add the linking sound | čavi u m'uliva
+fix: vo pa ekol → add the linking sound | vo pa l'ekol
+pick: *baši i vuno*: which linking sound? | none (vuno starts with a consonant) | n' | l'
+type: bread and water | pųwan i n'ūfo
+type: Dad and Mom | baši i vuno
+type: We (you and I) eat bread and olives. | maği pųwan i n'uliva hi
+type: (I) eat with the children. | maği tse l'abu
+idea: Table words | *klubi* please · *tēne to* thank you · *rišen* sorry · *wi* yes · *nie* no · *hem!* OK!, deal! · *ğa pelda?* hungry? · *ğa rulke?* thirsty? · *wa, frūtsu!* wow, delicious! · *zan, klubi!* more, please!
+see: ğa pelda? = (are you) hungry?
+see: ğa rulke? = (are you) thirsty?
+see: wa, frūtsu! = wow, delicious!
+see: zan, klubi! = more, please!
+type: please | klubi
+type: thank you | tēne to
+type: sorry | rišen
+type: More, please! | zan, klubi!
+type: Wow, delicious! | wa, frūtsu!
+read: ğa rulke? | (are you) thirsty | thirsty
+read: ğa pelda? | (are you) hungry | hungry
+pick: Someone offers you more bread and you want it. | wi, klubi! | nie, tēne to | rišen
+read: wi, pelda. | Yes, (I'm) hungry. | Yes, hungry.
+read: pųwan, klubi. | Bread, please.
+type: Water, please. | ūfo, klubi.
+pick: You bumped into someone. | rišen | klubi | hem!
+free: Write what you'd say at the pause to ask for more and to thank the cook.
+say: zan, klubi! = more, please!
+say: tēne to = thank you
+say: wa, frūtsu! = wow, delicious!
+
+### Extra · Lesson 3
+type: (I) drink water with Dad. | lëdel ūfo tse baši
+type: Mom eats bread at home. | maği pųwan vuno an dzom
+type: Dad and Mom | baši i vuno
+type: water and bread | ūfo i pųwan
+type: lemon or olive? | čavi u m'uliva?
+type: (I) go to school. | vo pa l'ekol
+type: OK! | hem!
+type: yes | wi
+type: no | nie
+read: lëdel ūfo tse l'abu. | (I) drink water with the children.
+read: maği pųwan i n'uliva baši. | Dad eats bread and olives.
+read: hem! | OK | deal
+order: (I) eat bread with the children. | maği pųwan tse l'abu
+order: We (you and I) eat bread at home. | maği pųwan hi an dzom
+fix: ūfo i uliva → add the linking sound | ūfo i n'uliva
+fix: maği tse abu → add the linking sound | maği tse l'abu
+pick: *tse vuno*: which linking sound? | none | l' | n'
+say: maği pųwan tse l'abu. = (I) eat bread with the children.
+
 ## Week 2 · Now, then, later
 goal: Say when something happens by changing the verb's ending, then use the same trick to give orders, make suggestions, ask politely, and say "already" and "right now".
 can: put any plain verb into the past (-ka) or the future (-ši)
@@ -145,124 +256,10 @@ can: give a command (-šta): venšta! hifošta ze cimu!
 can: suggest (šta maği hi) and forbid (nie mağišta tsa!)
 can: ask politely: vamkaši fe ūfo
 can: say "already" and "right now": uce mağika, ona blo
-pdf: Week02-Now-then-later.pdf
-
-### Lesson 1 · Past and future (Mon)
-words: maği, lëdel, miro, ven, dur, dzu, edo, tju, hūtsu, jēha, mūju, zūti
-maği pųwan. = (I) eat bread.
-mağika pųwan. = (I) ate bread.
-mağiši pųwan. = (I) will eat bread.
-lëdelka ūfo baši. = Dad drank water.
-lëdelši ūfo vuno. = Mom will drink water.
-miroka sa to. = You saw me.
-venši baši. = Dad will come.
-durka dzu. = They slept.
-ğa mağika? = Did (you) eat?
-mağiši hi tju. = We'll eat soon.
-venka baši zūti. = Dad came yesterday.
-venši baši mūju. = Dad will come tomorrow.
-
-ex: A · Read, then write the English.
-q: mağika pųwan baši. | Dad ate bread.
-q: lëdelši ūfo vuno. | Mom will drink water.
-q: miroka sa to. | You saw me.
-q: venši baši. | Dad will come.
-q: durka dzu. | They slept.
-q: amuši to. | (I) will love you.
-ex: B · Make each one past. [edit]
-q: maği pųwan. | mağika pųwan
-q: lëdel ūfo baši. | lëdelka ūfo baši
-q: miro to sa. | miroka to sa
-q: ven vuno. | venka vuno
-q: dur. | durka
-ex: C · Make each one future. [edit]
-q: maği pųwan hi. | mağiši pųwan hi
-q: lëdel ūfo. | lëdelši ūfo
-q: amu to. | amuši to
-q: miro sa baši. | miroši sa baši
-ex: D · Write in Talo.
-q: (I) ate bread. | mağika pųwan
-q: Dad will drink water. | lëdelši ūfo baši
-q: Mom saw you. | miroka to vuno
-q: We (you and I) will eat bread. | mağiši pųwan hi
-q: They slept. | durka dzu
-q: Dad will come tomorrow. | venši baši mūju
-
-### Lesson 2 · Orders, let's and don't (Wed)
-words: hifo, ēto, fazom, mun, blo, ven, nie, klubi
-mirošta! = Look!
-mağišta! = Eat!
-venšta maği! = Come eat!
-hifošta ze cimu! = Wash (your) hands!
-fazomšta pųwan pa sa, klubi. = Pass me the bread, please.
-šta vo hi. = Let's go.
-šta maği hi. = Let's eat.
-nie mağišta tsa! = Don't eat it!
-nie munšta! = Don't talk!
-ëbjašta! = Be quiet!
-
-ex: A · Make each one a command. [edit]
-q: maği | mağišta
-q: hifo | hifošta
-q: ven | venšta
-q: ēto | ētošta
-q: miro | mirošta
-ex: B · Write "let's".
-q: Let's eat. | šta maği hi
-q: Let's drink water. | šta lëdel ūfo hi
-q: Let's play. | šta blo hi
-q: Let's go. | šta vo hi
-ex: C · Make each one "don't". [edit]
-q: mirošta! | nie mirošta!
-q: ētošta! | nie ētošta!
-q: venšta! | nie venšta!
-q: lëdelšta ūfo! | nie lëdelšta ūfo!
-ex: D · Write in Talo.
-q: Come eat! | venšta maği!
-q: Wash (your) hands! | hifošta ze cimu!
-q: Let's go! | šta vo hi!
-q: Don't eat it! | nie mağišta tsa!
-q: Pass me the bread, please. | fazomšta pųwan pa sa, klubi.
-q: Do it! (dze = do) | dzešta tsa!
-
-### Lesson 3 · Would, already, right now (Fri)
-words: vam, fe, fegu, fube, ona, uce, hūtsu
-vamkaši fe ūfo. = (I)'d like some water.
-vamkaši fegu. = (I)'d like meat.
-ona maği. = (I'm) eating.
-ona blo. = (I'm) playing.
-ona dur fube. = The child is sleeping.
-uce mağika. = (I've) already eaten.
-uce hifoka ze cimu. = (I've) already washed (my) hands.
-ğa uce mağika? = Have (you) already eaten?
-hūtsu! = Not yet!
-abu, venšta maği! = Kids, come eat!
-nie hifoka. = No, (I) haven't.
-hem! šta maği hi. = OK! Let's eat.
-ex: A · Read, then write the English.
-q: ona lëdel ūfo. | (I'm) drinking water.
-q: uce hifoka ze cimu. | (I've) already washed (my) hands.
-q: vamkaši fe pųwan. | (I)'d like some bread.
-q: ona dur fube. | The child is sleeping.
-q: ğa uce mağika? | Have (you) already eaten?
-ex: B · ona or uce? [pick: ona, uce]
-q: (I'm) playing. — blo | ona
-q: (I've) already eaten. — mağika | uce
-q: (I'm) drinking water. — lëdel ūfo | ona
-q: (I've) already washed (my) hands. — hifoka ze cimu | uce
-ex: C · Write in Talo.
-q: (I'm) eating. | ona maği
-q: (I've) already eaten. | uce mağika
-q: Dad's sleeping. | ona dur baši
-q: (I)'d like some water. | vamkaši fe ūfo
-q: Mom has already come. (ven = come) | uce venka vuno
-q: Not yet! | hūtsu!
-ex: D · At the pause. What do you say?
-q: You want to ask for bread politely. | fazomšta pųwan, klubi (or vamkaši fe pųwan)
-q: Chilly asks if you've eaten, and you haven't. | hūtsu!
-q: You tell the kids to come to the table. | abu, venšta maği!
-q: You tell a child to wash their hands. | hifošta ze cimu!
-
+todo: Tue · Say three things you did yesterday and three you'll do tomorrow (-ka, -ši). · 5 min
+todo: Thu · At the pause, give three orders to Chilly or the kids, and say klubi. · 5 min
+todo: Sat · Act out "Before the pause" from Lesson 3 with Chilly. · 10 min
+todo: Sun · Look at the can-do list. Redo the extra practice for anything you can't do yet. · 15 min
 kids: venšta! = Come!
 kids: hifošta ze cimu! = Wash (your) hands!
 kids: ğa hifoka ze cimu? = Washed (your) hands?
@@ -270,6 +267,213 @@ kids: wi, hifoka tsa. = Yes, (I) washed them.
 kids: mirošta! = Look!
 kids: ētošta! = Wait!
 kids: mağiši hi tju. = We'll eat soon.
+
+### Lesson 1 · Past and future (Mon)
+words: maği, lëdel, miro, ven, dur, dzu, edo, tju, hūtsu, jēha, mūju, zūti
+idea: One ending per time | The plain verb is now: *miro*: (I) see. Add *-ka* for the past: *miroka*: (I) saw. Add *-ši* for the future: *miroši*: (I) will see.
+more: The ending is the same for everyone: *mağika pųwan sa*, *mağika pųwan to*, *mağika pųwan hi*: I / you / we ate bread. The verb stays first, so the order is still verb · what · who. An ending pulls the stress along: MI-ro to mi-RO-ka, mi-RO-ši.
+see: maği pųwan. = (I) eat bread.
+see: mağika pųwan. = (I) ate bread.
+see: mağiši pųwan. = (I) will eat bread.
+pick: *-ka* means… | past (did) | future (will) | a command
+pick: *mağiši pųwan* means… | (I) will eat bread. | (I) ate bread. | (I) eat bread.
+pick: Where's the stress in *miroka*? | mi-RO-ka | MI-ro-ka | mi-ro-KA
+fix: maği pųwan. → past | mağika pųwan.
+fix: lëdel ūfo baši. → past | lëdelka ūfo baši.
+fix: miro to sa. → past | miroka to sa.
+fix: ven vuno. → past | venka vuno.
+fix: dur. → past | durka.
+fix: maği pųwan hi. → future | mağiši pųwan hi.
+fix: lëdel ūfo. → future | lëdelši ūfo.
+fix: amu to. → future | amuši to.
+fix: miro sa baši. → future | miroši sa baši.
+see: lëdelka ūfo baši. = Dad drank water.
+see: lëdelši ūfo vuno. = Mom will drink water.
+see: miroka sa to. = You saw me.
+see: durka dzu. = They slept.
+read: mağika pųwan baši. | Dad ate bread.
+read: lëdelši ūfo vuno. | Mom will drink water.
+read: miroka sa to. | You saw me.
+read: venši baši. | Dad will come.
+read: durka dzu. | They slept.
+read: amuši to. | (I) will love you.
+type: (I) ate bread. | mağika pųwan | mağika pųwan sa
+type: Dad will drink water. | lëdelši ūfo baši
+type: Mom saw you. | miroka to vuno
+type: We (you and I) will eat bread. | mağiši pųwan hi
+type: They slept. | durka dzu
+idea: When words go at the end | *edo* now · *tju* soon · *hūtsu* later · *jēha* today · *mūju* tomorrow · *zūti* yesterday. Put them at the end, after the person if there is one.
+see: venka baši zūti. = Dad came yesterday.
+see: venši baši mūju. = Dad will come tomorrow.
+see: mağiši hi tju. = We'll eat soon.
+see: ğa mağika? = Did (you) eat?
+type: Dad will come tomorrow. | venši baši mūju
+type: We (you and I) will eat soon. | mağiši hi tju
+type: Dad came yesterday. | venka baši zūti
+read: mağika pųwan jēha. | (I) ate bread today.
+read: miroši to hūtsu. | (I) will see you later. | See you later.
+order: Mom will come tomorrow. | venši vuno mūju
+order: (I) ate bread yesterday. | mağika pųwan zūti
+free: Write one thing you did yesterday and one thing you'll do tomorrow.
+say: mağika pųwan. = (I) ate bread.
+say: mağiši pųwan. = (I) will eat bread.
+say: venši baši mūju. = Dad will come tomorrow.
+
+### Extra · Lesson 1
+fix: miro vuno ža. → past | miroka vuno ža.
+fix: miro vuno baši. → future | miroši vuno baši.
+fix: ven dzu. → future | venši dzu.
+fix: amu to. → past | amuka to.
+type: (I) saw you. | miroka to | miroka to sa
+type: You will see me. | miroši sa to
+type: Mom came today. | venka vuno jēha
+type: They will sleep. | durši dzu
+type: (I) will drink water later. | lëdelši ūfo hūtsu
+read: durši baši. | Dad will sleep.
+read: venka dzu zūti. | They came yesterday.
+read: lëdelka ūfo hi. | We drank water.
+read: mağiši hi edo. | We'll eat now.
+order: Dad will drink water. | lëdelši ūfo baši
+order: You saw me. | miroka sa to
+pick: "(I) will see you tomorrow" | miroši to mūju | miroka to mūju | miro to mūju
+pick: Where does *zūti* go? | at the end | before the verb | right after the verb
+say: miroka to sa. = I saw you.
+
+### Lesson 2 · Orders, let's and don't (Wed)
+words: hifo, ēto, fazom, mun, blo, ven, nie, klubi
+idea: Commands with -šta | Add *-šta* to the verb to tell someone to do it: *miro* to *mirošta!*: Look! At home this is the normal, friendly way to ask. Add *klubi* at the end to say please.
+see: mirošta! = Look!
+see: mağišta! = Eat!
+see: venšta maği! = Come eat!
+see: hifošta ze cimu! = Wash (your) hands!
+see: fazomšta pųwan pa sa, klubi. = Pass me the bread, please.
+fix: maği → command | mağišta
+fix: hifo → command | hifošta
+fix: ven → command | venšta
+fix: ēto → command | ētošta
+fix: miro → command | mirošta
+fix: blo → command | blošta
+pick: *ētošta!* means… | Wait! | Eat! | Look!
+type: Come eat! | venšta maği!
+type: Wash (your) hands! | hifošta ze cimu!
+type: Pass me the bread, please. | fazomšta pųwan pa sa, klubi.
+hint: fazom: give · pa sa: to me
+type: Do it! | dzešta tsa!
+hint: dze: do
+idea: Let's and don't | Let's: *šta* + plain verb + *hi*: *šta vo hi*: let's go. Don't: *nie* + command: *nie mağišta tsa!*: don't eat it!
+see: šta vo hi. = Let's go.
+see: šta maği hi. = Let's eat.
+see: nie mağišta tsa! = Don't eat it!
+see: nie munšta! = Don't talk!
+see: ëbjašta! = Be quiet!
+pick: Why is there a *hi* in *šta maği hi*? | it means "we, you included" | it means "please" | it marks a question
+type: Let's eat. | šta maği hi
+type: Let's drink water. | šta lëdel ūfo hi
+type: Let's play. | šta blo hi
+type: Let's go! | šta vo hi!
+fix: mirošta! → negative | nie mirošta!
+fix: ētošta! → negative | nie ētošta!
+fix: venšta! → negative | nie venšta!
+fix: lëdelšta ūfo! → negative | nie lëdelšta ūfo!
+read: nie munšta! | Don't talk!
+read: ëbjašta! | Be quiet!
+order: Don't eat it! | nie mağišta tsa
+read: hifošta ze cimu! | Wash (your) hands!
+read: fazomšta pųwan pa sa, klubi. | Pass me the bread, please. | Give me the bread, please.
+order: Let's play. | šta blo hi
+free: Write three orders you could give the kids at the pause, with klubi.
+say: venšta maği! = Come eat!
+say: šta maği hi. = Let's eat.
+say: nie mağišta tsa! = Don't eat it!
+
+### Extra · Lesson 2
+fix: lëdel → command | lëdelšta
+fix: fazom → command | fazomšta
+fix: mun → command | munšta
+fix: blošta! → negative | nie blošta!
+fix: hifošta ze cimu! → negative | nie hifošta ze cimu!
+type: Look! | mirošta!
+type: Wait! | ētošta!
+type: Don't wait! | nie ētošta!
+type: Let's wash (our) hands. | šta hifo ze cimu hi
+type: Drink water, please. | lëdelšta ūfo, klubi.
+type: Don't talk! | nie munšta!
+read: šta blo hi. | Let's play.
+read: venšta, klubi. | Come, please. | Come here, please.
+read: nie lëdelšta ūfo! | Don't drink the water! | Don't drink water!
+order: Let's eat. | šta maği hi
+order: Pass me the bread. | fazomšta pųwan pa sa
+pick: "Don't look!" | nie mirošta! | mirošta nie! | šta miro nie!
+say: hifošta ze cimu! = Wash (your) hands!
+
+### Lesson 3 · Would, already, right now (Fri)
+words: vam, fe, fegu, fube, ona, uce, hūtsu
+idea: Would, to ask politely | *-kaši*: would. *vam* (want) to *vamkaši*: (I)'d like. It's the politest way to ask for something. *fe*: some: *vamkaši fe ūfo*: (I)'d like some water.
+see: vamkaši fe ūfo. = (I)'d like some water.
+see: vamkaši fegu. = (I)'d like meat.
+see: vam fegu. = (I) want meat.
+pick: Which is politer? | vamkaši fegu. | vam fegu.
+type: (I)'d like some water. | vamkaši fe ūfo | vamkaši fe ūfo sa
+type: (I)'d like some bread. | vamkaši fe pųwan | vamkaši fe pųwan sa
+type: (I)'d like meat. | vamkaši fegu | vamkaši fegu sa
+read: vamkaši fe pųwan. | (I)'d like some bread. | I would like some bread.
+idea: Right now and already | *ona* before the verb: happening right now: *ona maği*: (I'm) eating. *uce* before the verb: already done, and the verb takes *-ka*: *uce mağika*: (I've) already eaten.
+see: ona maği. = (I'm) eating.
+see: ona blo. = (I'm) playing.
+see: ona dur fube. = The child is sleeping.
+see: uce mağika. = (I've) already eaten.
+see: uce hifoka ze cimu. = (I've) already washed (my) hands.
+pick: (I'm) playing. ___ blo | ona | uce
+pick: (I've) already eaten. ___ mağika | uce | ona
+pick: (I'm) drinking water. ___ lëdel ūfo | ona | uce
+pick: (I've) already washed (my) hands. ___ hifoka ze cimu | uce | ona
+pick: After *uce*, the verb… | takes -ka | stays plain | takes -ši
+type: (I'm) eating. | ona maği
+type: (I've) already eaten. | uce mağika
+type: Dad's sleeping. | ona dur baši
+type: Mom has already come. | uce venka vuno
+hint: ven: come
+read: ona lëdel ūfo. | (I'm) drinking water.
+read: uce hifoka ze cimu. | (I've) already washed (my) hands.
+read: ona dur fube. | The child is sleeping. | The child's sleeping.
+idea: Asking and not yet | Start a question with *ğa*: *ğa uce mağika?*: Have (you) already eaten? Answer *wi* (yes) or *hūtsu!* (not yet).
+see: ğa uce mağika? = Have (you) already eaten?
+see: hūtsu! = Not yet!
+see: abu, venšta maği! = Kids, come eat!
+see: nie hifoka. = No, (I) haven't.
+see: hem! šta maği hi. = OK! Let's eat.
+read: ğa uce mağika? | Have (you) already eaten? | Did you already eat?
+type: Not yet! | hūtsu!
+type: Kids, come eat! | abu, venšta maği!
+order: Have (you) already eaten? | ğa uce mağika
+read: hūtsu! ona blo. | Not yet! (I'm) playing.
+fix: lëdel ūfo. → right now | ona lëdel ūfo.
+type: (I've) already washed (my) hands. | uce hifoka ze cimu
+read: vamkaši fe ūfo. | (I)'d like some water. | I would like some water.
+free: Chilly asks if you've eaten, and you haven't. Write your answer and ask him for some water politely.
+say: vamkaši fe ūfo. = (I)'d like some water.
+say: uce mağika. = (I've) already eaten.
+say: hūtsu! ona blo. = Not yet! (I'm) playing.
+
+### Extra · Lesson 3
+type: (I'm) playing. | ona blo
+type: (I'm) drinking water. | ona lëdel ūfo
+type: The child is sleeping. | ona dur fube
+type: (I've) already washed (my) hands. | uce hifoka ze cimu
+type: Have (you) already eaten? | ğa uce mağika?
+type: Did (you) eat? | ğa mağika?
+type: (I)'d like some meat. | vamkaši fe fegu
+read: ona maği baši. | Dad is eating. | Dad's eating.
+read: uce venka dzu. | They've already come. | They already came.
+read: vamkaši fegu. | (I)'d like meat. | I would like meat.
+read: ğa hifoka ze cimu? | Washed (your) hands? | Did you wash your hands?
+read: wi, hifoka tsa. | Yes, (I) washed them.
+pick: (I'm) sleeping. ___ dur | ona | uce
+pick: (I've) already drunk water. ___ lëdelka ūfo | uce | ona
+fix: maği. → already | uce mağika.
+fix: blo. → right now | ona blo.
+order: Mom is eating. | ona maği vuno
+say: abu, venšta maği! = Kids, come eat!
 
 ## Week 3 · Two verbs and odd verbs
 goal: Say what you can, want, have to, should, are about to and used to do, then use the few odd verbs.
@@ -279,158 +483,225 @@ can: say what you used to do (dolka) and let or make someone do something (flë,
 can: use the odd past forms: zla (went) and e (was)
 can: use the odd forms of mos, dos and gus (mōka, dōka, gūka)
 can: say "sit down!" and "pick it!" (tsošta, kušta)
-pdf: Week03-Two-verbs-and-odd-verbs.pdf
-
-### Lesson 1 · Can, want, have to, should (Mon)
-words: šar, vam, pafi, maği, lëdel, dur, vo, blo, lučo, dze
-šar dze tsa to! = You can do it!
-vam maği. = (I) want to eat.
-pafi vo. = (I) have to go.
-pafikaši lučo tsa. = (You) should try it.
-vam lëdel ūfo. = (I) want to drink water.
-pafi dur. = (I) have to sleep.
-šar blo sa. = I can play.
-nie vam maği. = (I) don't want to eat.
-ğa vam maği to? = Do you want to eat?
-vam maği baši. = Dad wants to eat.
-vamka maği. = (I) wanted to eat.
-pafika vo. = (I) had to go.
-pafiši vo. = (I) will have to go.
-pafikaši vo. = (I) should go.
-maği pųwan sa. = I eat bread.
-vam maği pųwan sa. = I want to eat bread.
-ğa vam maği? = Do (you) want to eat?
-ex: A · Read, then write the English.
-q: vam lëdel ūfo. | (I) want to drink water.
-q: pafi dur. | (I) have to sleep.
-q: šar blo sa. | I can play.
-q: nie vam maği. | (I) don't want to eat.
-q: pafikaši lučo tsa. | (You) should try it.
-q: vam maği baši. | Dad wants to eat.
-ex: B · Make each one past. [edit]
-q: vam maği. | vamka maği.
-q: pafi vo. | pafika vo.
-q: pafi dur. | pafika dur.
-q: vam lëdel ūfo. | vamka lëdel ūfo.
-ex: C · Write in Talo.
-q: (I) want to eat. | vam maği.
-q: (I) have to go. | pafi vo.
-q: You can do it! | šar dze tsa to!
-q: (I) don't want to sleep. | nie vam dur.
-q: Do you want to drink water? | ğa vam lëdel ūfo to?
-q: Dad has to go. | pafi vo baši.
-ex: D · Put the words in order. [order]
-q: Dad wants to eat: baši · vam · maği | vam maği baši
-q: (You) should try it: tsa · lučo · pafikaši | pafikaši lučo tsa
-q: I can play: sa · blo · šar | šar blo sa
-ex: E · Read each line aloud twice. [say]
-q: vam maği.
-q: pafi vo.
-q: šar dze tsa to!
-
-### Lesson 2 · About to, used to, make and let (Wed)
-words: vo, mos, flë, fube, fegu, dzom, pa, dur, blo
-vo maği hi. = We're about to eat.
-vo dur. = (I'm) about to sleep.
-dolka maği fegu. = (I) used to eat meat.
-dolka blo. = (I) used to play.
-flëšta dur fube! = Let the child sleep!
-flëši dur fube. = (I'll) let the child sleep.
-mōšta dur fube! = Make the child sleep!
-šta vo hi. = Let's go.
-vo pa dzom. = (I) go home.
-maği hi. = We eat.
-šta maği hi. = Let's eat.
-maği fegu. = (I) eat meat.
-dur fube. = The child sleeps.
-ex: A · Read, then write the English.
-q: vo maği hi. | We're about to eat.
-q: dolka blo. | (I) used to play.
-q: flëšta dur fube! | Let the child sleep!
-q: vo dur. | (I'm) about to sleep.
-q: dolka maği fegu. | (I) used to eat meat.
-q: mōšta dur fube! | Make the child sleep!
-ex: B · Which helper? vo, dolka or flë. [pick: vo, dolka, flë]
-q: (I'm) about to eat. ___ maği | vo
-q: (I) used to play. ___ blo | dolka
-q: (I) used to eat meat. ___ maği fegu | dolka
-ex: C · Write in Talo.
-q: We're about to eat. | vo maği hi.
-q: (I) used to eat meat. | dolka maği fegu.
-q: Let's go. | šta vo hi.
-q: Let the child sleep! | flëšta dur fube!
-q: (I) go home. | vo pa dzom.
-q: Make the child sleep! | mōšta dur fube!
-ex: D · Put the words in order. [order]
-q: We're about to eat: hi · maği · vo | vo maği hi
-q: (I) used to eat meat: fegu · dolka · maği | dolka maği fegu
-q: Let the child sleep!: fube · dur · flëšta | flëšta dur fube
-ex: E · Read each line aloud twice. [say]
-q: vo maği hi.
-q: dolka maği fegu.
-q: flëšta dur fube!
-
-### Lesson 3 · The odd verbs (Fri)
-words: zla, e, a, an, mos, dos, gus, nano, kuwiču, tsos, kus, clus, žlëš, dzom
-zla pa dzom. = (I) went home.
-zla ro. = We went.
-e baši an dzom. = Dad was at home.
-gus nano fube. = (I) have two children.
-gūka kuwiču. = (I) had the key.
-mōka tsa baši. = Dad made it.
-mōši tsa sa. = I'll make it.
-tsošta! = Sit down!
-kušta! = Pick it!
-zlaši hi. = We would go.
-vo pa dzom. = (I) go home.
-a baši an dzom. = Dad is at home.
-mos tsa baši. = Dad makes it.
-Šta vo hi. = Let's go.
-Nie vam vo. Vam blo. = (I) don't want to go. (I) want to play.
-Pafi vo. = (We) have to go.
-Hūtsu! Vo maği sa. = Not yet! I'm about to eat.
-Ğa uce mağika to? = Have you already eaten?
-Wi, mağika. = Yes, (I) ate.
-Tsošta! Pafi hifo ze cimu to. = Sit down! You have to wash (your) hands.
-Hem! = OK!
-ex: A · Read, then write the English.
-q: zla pa dzom. | (I) went home.
-q: e baši an dzom. | Dad was at home.
-q: gūka kuwiču. | (I) had the key.
-q: mōka tsa baši. | Dad made it.
-q: tsošta! | Sit down!
-q: zlaši hi. | We would go.
-ex: B · Make each one past. [edit]
-q: vo pa dzom. | zla pa dzom.
-q: gus nano fube. | gūka nano fube.
-q: mos tsa baši. | mōka tsa baši.
-q: a baši an dzom. | e baši an dzom.
-ex: C · Make each one a command. [edit]
-q: tsos | tsošta
-q: kus | kušta
-q: mos | mōšta
-q: dos | dōšta
-ex: D · Make each one future. [edit]
-q: mos tsa sa. | mōši tsa sa.
-q: gus kuwiču. | gūši kuwiču.
-q: tsos. | tsoši.
-ex: E · Write in Talo.
-q: (I) went home. | zla pa dzom.
-q: Dad was at home. | e baši an dzom.
-q: (I) have two children. | gus nano fube.
-q: Sit down! | tsošta!
-q: We would go. | zlaši hi.
-q: Dad made it. | mōka tsa baši.
-ex: F · Put the words in order. [order]
-q: Dad was at home: dzom · baši · an · e | e baši an dzom
-q: (I) had the key: kuwiču · gūka | gūka kuwiču
-ex: G · Read each line aloud twice. [say]
-q: zla pa dzom.
-q: gūka kuwiču.
-q: tsošta!
-
+todo: Tue · Say three things you want to do today and one you have to do (vam, pafi). · 5 min
+todo: Thu · At the pause, say one thing you're about to do and one you used to do (vo, dolka). · 5 min
+todo: Sat · Act out "Time to go" from Lesson 3 with Chilly. · 10 min
+todo: Sun · Look at the can-do list. Redo the extra practice for anything you can't do yet. · 15 min
 kids: šar dze tsa to! = You can do it!
 kids: šta vo hi. = Let's go.
 kids: tsošta! = Sit down!
 kids: flëšta dur fube! = Let the child sleep!
 kids: ğa vam maği? = Do (you) want to eat?
+
+### Lesson 1 · Can, want, have to, should (Mon)
+words: šar, vam, pafi, maği, lëdel, dur, vo, blo, lučo, dze
+idea: Helper first | The helper verb goes first, and the second verb stays plain: *vam maği*: (I) want to eat. Today's helpers: *šar* can · *vam* want to · *pafi* have to · *pafikaši* should.
+more: The helper never changes for the person. Say who at the end, only if it matters: *vam maği baši*: Dad wants to eat. *pafikaši* is *pafi* plus the would ending from Week 2; learn it as one word.
+see: vam maği. = (I) want to eat.
+see: pafi vo. = (I) have to go.
+see: šar blo sa. = I can play.
+see: pafikaši lučo tsa. = (You) should try it.
+see: šar dze tsa to! = You can do it!
+pick: "(I) want to eat" | vam maği | maği vam | vam mağika
+pick: Which helper means "have to"? | pafi | šar | vam
+pick: Which helper means "can"? | šar | pafi | vam
+type: (I) want to eat. | vam maği
+type: (I) have to go. | pafi vo
+type: You can do it! | šar dze tsa to!
+type: (I) want to drink water. | vam lëdel ūfo
+type: Dad has to go. | pafi vo baši
+type: I can play. | šar blo sa
+read: vam lëdel ūfo. | (I) want to drink water.
+read: pafi dur. | (I) have to sleep.
+read: šar blo sa. | I can play.
+read: vam maği baši. | Dad wants to eat.
+read: pafikaši lučo tsa. | (You) should try it.
+order: Dad wants to eat. | vam maği baši
+order: (You) should try it. | pafikaši lučo tsa
+order: I can play. | šar blo sa
+idea: Endings go on the helper | Past, future and would go on the helper, never on the second verb: *vamka maği*: (I) wanted to eat · *pafiši vo*: (I) will have to go · *pafikaši vo*: (I) should go.
+see: vamka maği. = (I) wanted to eat.
+see: pafika vo. = (I) had to go.
+see: pafiši vo. = (I) will have to go.
+pick: "(I) wanted to eat" | vamka maği | vam mağika | vamka mağika
+fix: vam maği. → past | vamka maği.
+fix: pafi vo. → past | pafika vo.
+fix: pafi dur. → past | pafika dur.
+fix: vam lëdel ūfo. → past | vamka lëdel ūfo.
+fix: pafi vo. → future | pafiši vo.
+fix: pafi vo. → should | pafikaši vo.
+idea: Not and questions | *nie* goes right before the helper: *nie vam maği*: (I) don't want to eat. *ğa* goes first for a question: *ğa vam maği?*: Do (you) want to eat?
+see: nie vam maği. = (I) don't want to eat.
+see: ğa vam maği to? = Do you want to eat?
+type: (I) don't want to sleep. | nie vam dur
+type: Do you want to drink water? | ğa vam lëdel ūfo to?
+read: nie vam maği. | (I) don't want to eat.
+fix: vam blo. → negative | nie vam blo.
+fix: šar vo sa. → question | ğa šar vo sa?
+free: Write two things you want to do this week and one you have to do.
+say: vam maği. = (I) want to eat.
+say: pafi vo. = (I) have to go.
+say: šar dze tsa to! = You can do it!
+
+### Extra · Lesson 1
+type: (I) have to sleep. | pafi dur
+type: (I) wanted to play. | vamka blo
+type: (I) had to go. | pafika vo
+type: (I) should go. | pafikaši vo
+type: (I) will have to sleep. | pafiši dur
+type: Mom wants to play. | vam blo vuno
+type: (I) can't sleep. | nie šar dur
+type: Do (you) want to eat? | ğa vam maği?
+read: šar maği pųwan sa. | I can eat bread.
+read: pafika dur baši. | Dad had to sleep.
+read: nie vam vo. | (I) don't want to go.
+read: pafikaši lëdel ūfo. | (You) should drink water. | (I) should drink water.
+order: (I) don't want to eat. | nie vam maği
+order: Do you want to eat? | ğa vam maği to
+pick: "(I) will have to go" | pafiši vo | pafi voši | pafiši voši
+fix: šar blo sa. → past | šarka blo sa.
+fix: vam lëdel ūfo. → would | vamkaši lëdel ūfo.
+say: pafikaši lučo tsa. = (You) should try it.
+
+### Lesson 2 · About to, used to, make and let (Wed)
+words: vo, mos, flë, fube, fegu, dzom, pa, dur, blo
+idea: About to | *vo* + a plain verb: about to: *vo maği hi*: we're about to eat. On its own, *vo* still means go: *vo pa dzom*: (I) go home.
+more: *vo maği hi* and *šta maği hi* look close. The first is a statement (we're about to eat); the second is a suggestion (let's eat).
+see: vo maği hi. = We're about to eat.
+see: vo dur. = (I'm) about to sleep.
+see: vo pa dzom. = (I) go home.
+pick: *vo maği hi* means… | We're about to eat. | Let's eat. | We went to eat.
+pick: *šta maği hi* means… | Let's eat. | We're about to eat. | We eat.
+type: We're about to eat. | vo maği hi
+type: (I'm) about to sleep. | vo dur
+type: (I) go home. | vo pa dzom
+read: vo blo dzu. | They're about to play.
+idea: Used to | *dolka*: used to. Use it just as it is: *dolka maği fegu*: (I) used to eat meat.
+see: dolka maği fegu. = (I) used to eat meat.
+see: dolka blo. = (I) used to play.
+type: (I) used to eat meat. | dolka maği fegu
+type: (I) used to play. | dolka blo
+read: dolka lëdel ūfo baši. | Dad used to drink water.
+idea: Let and make | *flë*: let, and it takes the ending like any helper: *flëšta dur fube!*: let the child sleep! *mos*: make; its odd forms are *mōka*, *mōši*, *mōšta*. The person comes last: helper · verb · who.
+see: flëšta dur fube! = Let the child sleep!
+see: flëši dur fube. = (I'll) let the child sleep.
+see: mōšta dur fube! = Make the child sleep!
+pick: (I'm) about to eat. ___ maği | vo | dolka | flë
+pick: (I) used to play. ___ blo | dolka | vo | flë
+pick: (I) used to eat meat. ___ maği fegu | dolka | vo | flë
+pick: Let the child sleep! ___ dur fube! | flëšta | mōšta | vo
+pick: Make the child sleep! ___ dur fube! | mōšta | flëšta | mosšta
+type: Let the child sleep! | flëšta dur fube!
+type: Make the child sleep! | mōšta dur fube!
+type: Let's go. | šta vo hi
+read: flëšta dur fube! | Let the child sleep!
+read: mōšta dur fube! | Make the child sleep!
+read: flëši dur fube. | (I'll) let the child sleep. | (I) will let the child sleep.
+order: We're about to eat. | vo maği hi
+order: (I) used to eat meat. | dolka maği fegu
+order: Let the child sleep! | flëšta dur fube
+fix: maği hi. → about to | vo maği hi.
+fix: maği fegu. → used to | dolka maği fegu.
+fix: flëšta dur fube! → future | flëši dur fube.
+free: Write one thing you used to do as a child and one thing you're about to do.
+say: vo maği hi. = We're about to eat.
+say: dolka maği fegu. = (I) used to eat meat.
+say: flëšta dur fube! = Let the child sleep!
+
+### Extra · Lesson 2
+type: They're about to sleep. | vo dur dzu
+type: Dad is about to eat. | vo maği baši
+type: (I) used to drink water. | dolka lëdel ūfo
+type: Let the child play! | flëšta blo fube!
+type: Make the child eat! | mōšta maği fube!
+type: (I'll) let the child play. | flëši blo fube
+read: vo lëdel ūfo vuno. | Mom is about to drink water. | Mom's about to drink water.
+read: dolka blo dzu. | They used to play.
+read: flëšta maği fube! | Let the child eat!
+read: mōšta blo fube! | Make the child play!
+order: Dad is about to sleep. | vo dur baši
+order: Let the child play! | flëšta blo fube
+pick: "(I) go home" | vo pa dzom | vo dzom | zla pa dzom
+fix: dur. → about to | vo dur.
+fix: blo. → used to | dolka blo.
+fix: flëšta blo fube! → negative | nie flëšta blo fube!
+say: vo dur. = (I'm) about to sleep.
+
+### Lesson 3 · The odd verbs (Fri)
+words: zla, e, a, an, mos, dos, gus, nano, kuwiču, tsos, kus, clus, žlëš, dzom
+idea: Went and was | Two verbs have odd pasts: *vo* (go) to *zla* (went), and *a* (be) to *e* (was). The future of *a* is *aši*.
+more: Only the verb changes: *an dzom*, *baši* and *tsa* stay exactly where they were. Would go and would be are built on the odd past: *zlaši*: would go, *eši*: would be.
+see: zla pa dzom. = (I) went home.
+see: zla ro. = We went.
+see: a baši an dzom. = Dad is at home.
+see: e baši an dzom. = Dad was at home.
+see: zlaši hi. = We would go.
+pick: The past of *vo* (go) is… | zla | voka | e
+pick: The past of *a* (be) is… | e | aka | zla
+pick: "We would go" | zlaši hi | voši hi | vokaši hi
+fix: vo pa dzom. → past | zla pa dzom.
+fix: a baši an dzom. → past | e baši an dzom.
+fix: a vuno an dzom. → future | aši vuno an dzom.
+type: (I) went home. | zla pa dzom
+type: Dad was at home. | e baši an dzom
+type: We would go. | zlaši hi
+read: zla ro. | We went.
+read: e vuno an dzom. | Mom was at home.
+idea: Long vowels | Three verbs get a long vowel before an ending: *mos* (make) to *mōka*, *mōši*, *mōšta* · *dos* (tell) to *dōka*, *dōši*, *dōšta* · *gus* (have) to *gūka*, *gūši*.
+see: gus nano fube. = (I) have two children.
+see: gūka kuwiču. = (I) had the key.
+see: mōka tsa baši. = Dad made it.
+see: mōši tsa sa. = I'll make it.
+fix: gus nano fube. → past | gūka nano fube.
+fix: mos tsa baši. → past | mōka tsa baši.
+fix: mos tsa sa. → future | mōši tsa sa.
+fix: gus kuwiču. → future | gūši kuwiču.
+fix: dos → command | dōšta
+type: (I) have two children. | gus nano fube
+type: Dad made it. | mōka tsa baši
+type: (I) had the key. | gūka kuwiču
+read: gūka kuwiču. | (I) had the key.
+read: mōka tsa baši. | Dad made it.
+idea: Dropping s | A verb that ends in s drops it before *-ši* and *-šta*: *tsos* (sit) to *tsošta!* · *kus* (pick) to *kušta!*
+more: Two rarer verbs: *clus* (plow) acts like *mos* (*clūka*, *clūši*, *clūšta*). *žlëš* (shiver) drops its final š: *žlëšta*.
+see: tsošta! = Sit down!
+see: kušta! = Pick it!
+fix: tsos → command | tsošta
+fix: kus → command | kušta
+fix: tsos. → future | tsoši.
+pick: "Sit down!" | tsošta! | tsosšta! | tsōšta!
+type: Sit down! | tsošta!
+idea: Time to go | Put the week together at the door.
+see: šta vo hi. = Let's go.
+see: nie vam vo. vam blo. = (I) don't want to go. (I) want to play.
+see: hūtsu! vo maği sa. = Not yet! I'm about to eat.
+see: ğa uce mağika to? = Have you already eaten?
+see: wi, mağika. = Yes, (I) ate.
+see: tsošta! pafi hifo ze cimu to. = Sit down! You have to wash (your) hands.
+order: Dad was at home. | e baši an dzom
+order: (I) had the key. | gūka kuwiču
+free: Write two things you did yesterday using zla, e, mōka or gūka.
+say: zla pa dzom. = (I) went home.
+say: gūka kuwiču. = (I) had the key.
+say: tsošta! = Sit down!
+
+### Extra · Lesson 3
+type: We went. | zla ro
+type: Mom was at home. | e vuno an dzom
+type: Dad will be at home. | aši baši an dzom
+type: I'll make it. | mōši tsa sa
+type: Make it! | mōšta tsa!
+type: (I) will have the key. | gūši kuwiču
+type: Pick it! | kušta!
+type: (I) went home yesterday. | zla pa dzom zūti
+read: zla pa dzom baši. | Dad went home.
+read: gūka nano fube. | (I) had two children.
+read: mōši tsa vuno. | Mom will make it.
+read: zlaši ro. | We would go.
+fix: vo pa dzom baši. → past | zla pa dzom baši.
+fix: mos tsa vuno. → past | mōka tsa vuno.
+fix: clus → past | clūka
+fix: žlëš → command | žlëšta
+pick: "Dad would be at home" | eši baši an dzom | aši baši an dzom | e baši an dzom
+pick: "(I) will have two children" | gūši nano fube | gusši nano fube | gūka nano fube
+say: e baši an dzom. = Dad was at home.

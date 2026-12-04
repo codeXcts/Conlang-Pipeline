@@ -32,7 +32,19 @@
   function sheetState(w, ls) {
     const s = SHEETS.get(WL.me(), w.n, ls.n), n = SHEETS.count(ls);
     if (!n) return { ic: '📘', t: `${ls.words.length} words · ${ls.phrases.length} phrases`, href: 'lessons.html' };
-    const href = `sheet.html#w${w.n}-l${ls.n}`;
+    const app = LESSONS.isApp(ls), href = app ? `lesson.html#w${w.n}-l${ls.n}` : `sheet.html#w${w.n}-l${ls.n}`;
+    if (app) {   // v2.2 app-first lesson
+      const pts = Math.max(5, Math.round(WL.goal(WL.me()) * 0.5));
+      if (!s.v && (s.sent || s.done || s.review || Object.keys(s.ans || {}).length)) { const h = (s.history || []).slice(-1)[0]; return { ic: '✅', t: `done in the earlier version${h ? ` · graded ${h.ok}/${h.n}` : ''}`, href }; }
+      if (s.review) { const sc = SHEETS.score(s, ls); return { ic: '✅', t: `graded ${sc.ok}/${sc.n}${s.review.note || Object.keys(s.review.notes || {}).length ? ' · 💬 Chilly left a note' : ''}`, href }; }
+      if (s.queued) return { ic: '⏳', t: 'done · waiting for signal to send', href };
+      if (s.sent) return { ic: '📬', t: 'done · sent, waiting for notes', href };
+      if (s.redo?.length) return { ic: '🔁', t: `redo the ${s.redo.length} you missed`, href };
+      if (s.done) return { ic: '☑️', t: 'done · not sent yet', href };
+      if (Object.keys(s.ans || {}).length) return { ic: '✏️', t: 'in progress · tap to keep going', href };
+      const u = SHEETS.unlock(WL.me(), w.n, ls.n); if (!u.open) return { ic: '🔒', t: u.why, href, locked: true };
+      return { ic: '▶️', t: `open · about 20 min · ⭐ +${pts} points`, href };
+    }
     if (s.review) { const sc = SHEETS.score(s, ls); return { ic: '✅', t: `sheet graded ${sc.ok}/${sc.n}`, href }; }
     if (s.queued) return { ic: '⏳', t: 'waiting for signal to send', href };
     if (s.sent) return { ic: '📬', t: 'sent, waiting to be graded', href };
@@ -42,6 +54,8 @@
     const u = SHEETS.unlock(WL.me(), w.n, ls.n); if (!u.open) return { ic: '🔒', t: u.why, href: 'lessons.html', locked: true };
     return { ic: '📝', t: `sheet open · ${n} questions`, href };
   }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-todo]'); if (!b) return;
+    const k = 'wl.todo.' + WL.me(), d = store.get(k, {}) || {}; if (d[b.dataset.todo]) delete d[b.dataset.todo]; else d[b.dataset.todo] = Date.now(); store.set(k, d); render(); });
   async function pdfExists(f) {
     if (!f || !/^https?:$/.test(location.protocol)) return false;
     try { const r = await fetch(f, { method: 'HEAD', cache: 'no-store' }); return r.ok; } catch { return false; }
@@ -55,8 +69,14 @@
       ${w ? `<div class="card"><div class="kick">This week · Week ${w.n}</div><b style="font-size:18px">${esc(w.title)}</b>
         <div style="margin-top:6px">${w.lessons.map(ls => { const st = sheetState(w, ls);
           return `<a class="lrow" href="${st.href}"><span class="lic">${st.ic}</span><div class="grow"><b>${ls.n ? `Lesson ${ls.n} · ` : ''}${esc(ls.title)}</b><small>${ls.day ? esc(ls.day) + ' · ' : ''}${esc(st.t)}</small></div><span>›</span></a>`; }).join('')}</div>
-        <div class="lchips"><a class="lchip" href="lessons.html">📘 Words and phrases</a><span id="pdf"></span><a class="lchip" href="lessons.html" id="earlier">Earlier weeks ›</a></div></div>`
+        <div class="lchips">${(() => { const xs = w.lessons.filter(x => x.extra), open = xs.filter(x => SHEETS.unlock(WL.me(), w.n, x.n + 100).open).length;
+          return xs.length ? `<a class="lchip" href="lesson.html#w${w.n}-extras">💪 Extra practice · ${open} open</a>` : ''; })()}<a class="lchip" href="lessons.html">📘 Words and phrases</a><span id="pdf"></span><a class="lchip" href="lessons.html" id="earlier">Earlier weeks ›</a></div></div>`
         : '<div class="card muted">No lessons yet. Put <code>lessons.txt</code> next to the app.</div>'}
+      ${w?.todo?.length ? (() => { const done = store.get('wl.todo.' + me, {}) || {};   // v2.2: the week's checklist (todo: lines), ticks on this phone
+        return `<div class="card"><div class="kick">This week's checklist</div>${w.todo.map((t, i) => { const k = `${w.n}-${i}`, on = !!done[k];
+          return `<button class="tog todo2" data-todo="${k}" style="display:flex; align-items:center; gap:12px; width:100%; min-height:48px; background:none; border:0; border-top:1px solid var(--line); padding:8px 0; text-align:left; color:var(--ink)">
+            <span style="width:28px; height:28px; border-radius:8px; border:2px solid ${on ? 'var(--good)' : 'var(--line)'}; background:${on ? 'var(--good)' : 'var(--panel)'}; color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none">${on ? '✓' : ''}</span>
+            <span class="grow">${t.day ? `<b>${esc(t.day)}</b> · ` : ''}${esc(t.text)}${t.time ? ` <span class="muted">· ${esc(t.time)}</span>` : ''}</span></button>`; }).join('')}</div>`; })() : ''}
       ${toGrade ? `<a class="todo" href="grading.html" style="margin-bottom:8px"><span class="ic">📝</span><span class="grow"><b>${toGrade} sheet${toGrade === 1 ? '' : 's'} to grade</b><small>Sent by the family</small></span><span>›</span></a>` : ''}
 
       ${WL.isKid(me) ? '' : (() => { const l = CHECK.last(me), run = CHECK.running(me), due = CHECK.isDue(me), nd = CHECK.nextDue(me);

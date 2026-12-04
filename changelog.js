@@ -2,8 +2,15 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-03', version: 'v2.1.2',
+    day: '2026-12-03', version: 'v2.2',
     groups: [
+      ['📘 Lessons, all in the app (v2.2)', [
+        'New lessons are done entirely in the app, with no PDF: the idea, examples, practice one question at a time with instant ✅/❌, read-aloud lines to tick, and a wrap-up with your score. Weeks will arrive in the new style from the Learning chat.',
+        'Writing in Talo is strict: every letter counts (ğ is not g). When a letter is off, the app shows which one and why.',
+        'A finished lesson is worth half your daily goal in points. 💪 Extra practice for each open lesson is optional: 1 point per question, and you can send it to Chilly if you like.',
+        'Every lesson still goes to Chilly, who can add notes. See them under "Your answers", and redo the ones you missed.',
+        'Learn shows the week\'s checklist (the little daily tasks) to tick off.',
+      ]],
       ['🌄 The app is called Talo (v2.1.2)', [
         'New name and icon: Talo, with olive hills and a sun. On iPhone, remove the app from the home screen and add it again (Share → Add to Home Screen) to see the new icon and name.',
         '📅 On Sundays (and Mondays for last week) Home shows a weekly recap card: how much the family practised and who led. Tap it for the whole week on the Family page, which now also counts stories read, Tonight\'s phrases said and new words. ✕ hides it for that week.',

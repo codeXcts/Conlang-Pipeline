@@ -21,8 +21,12 @@
   const path = (p, w, l) => 'sheets/' + base(p, w, l);
   const audioPath = (p, w, l) => 'sheets/audio/' + base(p, w, l);
 
+  // v2.2: lesson numbers 101, 102… are the optional extra practice of lessons 1, 2… (their own sheet file)
   function lesson(w, l) {
-    const wk = LESSONS.load().find(x => x.n === +w), ls = wk?.lessons.find(x => x.n === +l);
+    const wk = LESSONS.load().find(x => x.n === +w);
+    if (+l > 100) { const b = wk?.lessons.find(x => x.n === +l - 100), x = b?.extra;
+      return wk && x ? { wk, ls: { ...x, n: +l, title: `Extra practice · ${b.title}`, base: b }, extra: true } : null; }
+    const ls = wk?.lessons.find(x => x.n === +l);
     return wk && ls ? { wk, ls } : null;
   }
   const count = ls => (ls?.ex || []).reduce((n, e) => n + e.qs.length, 0);
@@ -62,7 +66,7 @@
     return { app: 'family-language-sheet', v: 1, person: p, week: +w, lesson: +l,
       title: L ? `Week ${w} · Lesson ${l} · ${L.ls.title}` : `Week ${w} · Lesson ${l}`,
       exs: (L?.ls.ex || []).map(ex => ({ id: ex.id, title: ex.title, flags: ex.flags,
-        qs: ex.qs.map(q => { const id = qid(ex, q); return { id, n: q.n, q: q.q, a: q.a, ans: s.ans[id] || '', auto: s.marks?.[id] || null,
+        qs: ex.qs.map(q => { const id = qid(ex, q); return { id, n: q.n, q: q.q + (q.what ? ` → ${q.what}` : ''), a: q.a, kind: q.kind || '', ans: s.ans[id] || '', auto: s.marks?.[id] || null,
           voice: !!(window.AUDIO && AUDIO.has(voiceKey(p, w, l, id))) }; }) })),
       sent: s.sent, from: (window.SYNC && SYNC.cfg()?.label) || '', review: null, history: s.history || [] };
   }
@@ -115,20 +119,22 @@
   }
   // ❌ answers feed the practise pile: their content words come first in Cards, a matching lesson phrase in Phrases
   const CONTENT = /^(noun|verb|adjective|adverb|number)\b/i;   // not pronouns, particles, prepositions…
+  function pileText(p, text) {
+    const phrases = window.LESSONS ? LESSONS.allPhrases() : [], nrm = s => norm(s); let n = 0;
+    const ph = phrases.find(x => nrm(x.phrase) === nrm(text)); if (ph) WL.pileAdd(p, 'phrases', ph.phrase);
+    for (const tok of String(text || '').replace(/\([^)]*\)/g, ' ').split(/[\s.,!?;:"“”·|—]+/)) {
+      if (!tok || tok.length < 2) continue;
+      const e = WL.find ? WL.find(tok)[0] : null;
+      if (e && e.meaning && CONTENT.test(e.pos || '') && !WL.pile(p).words[e.id]) { WL.pileAdd(p, 'words', e.id); n++; }
+    }
+    return n;
+  }
   function toPile(p, L, review) {
     if (!L) return 0;
-    const phrases = window.LESSONS ? LESSONS.allPhrases() : [], nrm = s => norm(s);
     let n = 0;
     for (const ex of L.ls.ex) for (const q of ex.qs) {
       if (review.marks?.[qid(ex, q)] !== 'no') continue;
-      for (const text of [q.q, q.a]) {
-        const ph = phrases.find(x => nrm(x.phrase) === nrm(text)); if (ph) WL.pileAdd(p, 'phrases', ph.phrase);
-        for (const tok of String(text || '').replace(/\([^)]*\)/g, ' ').split(/[\s.,!?;:"“”·|—]+/)) {
-          if (!tok || tok.length < 2) continue;
-          const e = WL.find ? WL.find(tok)[0] : null;
-          if (e && e.meaning && CONTENT.test(e.pos || '') && !WL.pile(p).words[e.id]) { WL.pileAdd(p, 'words', e.id); n++; }
-        }
-      }
+      for (const text of [q.q, q.a.split(/\s+—\s+or:\s+/)[0]]) n += pileText(p, text);
     }
     return n;
   }
@@ -166,6 +172,7 @@
   const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const dayIdx = (ls, k) => { const i = DAYS.findIndex(d => d.toLowerCase() === String(ls.day || '').slice(0, 3).toLowerCase()); return i >= 0 ? i : [0, 2, 4][k] ?? 0; };
   function unlock(p, w, l) {
+    if (+l > 100) return unlock(p, w, +l - 100);   // extra practice opens with its lesson
     const weeks = LESSONS.load(), cur = LESSONS.currentN(), wk = weeks.find(x => x.n === +w);
     if (!wk) return { open: true };
     const k = wk.lessons.findIndex(x => x.n === +l), ls = wk.lessons[k], s = get(p, w, l);
@@ -182,5 +189,5 @@
     return { open: false, why: +w === cur ? `Opens ${({ Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' })[DAYS[di]]}, or when ${prev.t} is sent` : `Opens when ${prev.t} is sent` };
   }
 
-  window.SHEETS = { unlock, gradeSeen, startRedo, outItem, all, get, put, qid, voiceKey, slug, path, audioPath, lesson, count, grade, variants, finalMark, send, saveFile, pullReviews, inbox, markSeen, score };
+  window.SHEETS = { pileText, norm, unlock, gradeSeen, startRedo, outItem, all, get, put, qid, voiceKey, slug, path, audioPath, lesson, count, grade, variants, finalMark, send, saveFile, pullReviews, inbox, markSeen, score };
 })();

@@ -404,7 +404,7 @@
   }
   // ---------- bottom tab bar + ☰ More ----------
   // v2.0: Home · Learn · Read & Listen · Family · More. Each tab also lights up for the pages that belong to it.
-  const TABS = [['home.html', '🏠', 'Home', []], ['learn.html', '📘', 'Learn', ['lessons.html', 'sheet.html', 'flashcards.html', 'quiz.html', 'pile.html', 'check.html', 'new.html']],
+  const TABS = [['home.html', '🏠', 'Home', []], ['learn.html', '📘', 'Learn', ['lessons.html', 'sheet.html', 'flashcards.html', 'quiz.html', 'pile.html', 'check.html', 'new.html', 'lesson.html']],
     ['reader.html', '📖', 'Read & Listen', []], ['progress.html', '👪', 'Family', []]];
   const MORE_STUDY = [['index.html', '🔎', 'Lookup'], ['phrasebook.html', '💬', 'Phrases'], ['pile.html', '📌', 'My pile'],
     ['record.html', '🎙', 'Record'], ['grading.html', '📝', 'Grading'], ['games.html', '🎈', 'Kids games']];
@@ -1557,7 +1557,7 @@
   // With family sync on, reports go to reports/<device>-<time>.json in the sync repo (queued when offline); otherwise
   // they stay on this phone. Chilly reads them in 🛠 Workshop → 🐞 Reports.
   const PAGE_NAMES = { 'home.html': 'Home', 'learn.html': 'Learn', 'reader.html': 'Read & Listen', 'progress.html': 'Family', 'index.html': 'Lookup',
-    'lessons.html': 'Lessons', 'sheet.html': 'Lesson sheet', 'flashcards.html': 'Cards', 'quiz.html': 'Quiz', 'phrasebook.html': 'Phrases', 'pile.html': 'My pile',
+    'lessons.html': 'Lessons', 'sheet.html': 'Lesson sheet', 'lesson.html': 'Lesson', 'flashcards.html': 'Cards', 'quiz.html': 'Quiz', 'phrasebook.html': 'Phrases', 'pile.html': 'My pile',
     'games.html': 'Kids', 'record.html': 'Record', 'grading.html': 'Grading', 'settings.html': 'Settings', 'workshop.html': 'Workshop', 'forms.html': 'Forms',
     'builder.html': 'Build', 'glosser.html': 'Gloss', 'insights.html': 'Insights', 'storywords.html': 'Story word list', 'reports.html': 'Reports', 'grammar.html': 'Grammar', 'check.html': 'Level check' };
   const SHAKE = 'wl.shake';
@@ -1699,7 +1699,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.1.2 · 2026-12-03';
+  const VERSION = 'v2.2 · 2026-12-03';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1709,7 +1709,7 @@
     famInfo, recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
     wordResult, wordStats, drillResult, drillStats, answer, unanswer, asked, answerLog, monday, strength, wordLevel, LEVELS, LEVEL_LABEL,
     people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,
-    wordSheet, analysisHTML, morphHTML, sayHTML, tappable, tokenRe,
+    wordSheet, analysisHTML, morphHTML, sayHTML, SAYHINT: SAY, GHOST, tappable, tokenRe,
     pace, setPace, PACES, look, setLook, LOOKS, applyLook, motion, setMotion, celebrate, newWords, recapDays, storiesReadIn, phrasesSaidIn, known, knownList, storyKnown, markStoryRead, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
     tonightPhrase, tonightCandidates, swapTonight, tick, ticksFor, saidToday, saidCount, tonightState, setTonight, info,
     reportSheet, enableShake, disableShake, shakeOn, shakeNeedsPermission, isSecret, shrinkImage, PAGE_NAMES, here, pageDetail: '',
