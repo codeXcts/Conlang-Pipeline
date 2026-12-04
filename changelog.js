@@ -2,8 +2,13 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-03', version: 'v2.2.2',
+    day: '2026-12-03', version: 'v2.2.3',
     groups: [
+      ['🔧 Fixes (v2.2.3)', [
+        '📋 Family → tap a person → tap any day on the week bars to see what they did that day: points by kind, which phone they came from, and their answers.',
+        'A new phone or re-added Home Screen app brings back your sent lessons, so Learn shows them as sent or graded instead of open.',
+        'A phone restored from another phone\'s backup no longer counts the same practice twice. ⚙️ Settings → Sync shows a ⚠️ fix button if it finds this.',
+      ]],
       ['🔧 Fix (v2.2.2)', [
         '"Answer in your own words" questions now say to answer in Talo, and show the special-letter keys (ë č ğ š ž ā …).',
       ]],

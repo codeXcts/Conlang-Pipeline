@@ -232,7 +232,16 @@
           <button class="chip" id="syNow">Sync now</button><button class="chip" id="syEdit">✏️ Change</button></div>
         <div class="muted" style="margin:4px 0 8px">${st.state === 'error' ? esc(st.error) : `Last synced ${ago(st.at)} · ${st.devices || 1} device${(st.devices || 1) === 1 ? '' : 's'}`}</div>
         ${SYNC.devices().map(d => `<div class="row" style="font-size:14px; padding:3px 0"><span class="grow">📱 ${esc(d.label)}${d.people?.length ? ` <span class="muted">· ${esc(d.people.join(', '))}</span>` : ''}</span><span class="muted">${ago(d.updated)}</span>${d.me ? '' : `<button class="chip" data-rmdev="${esc(d.id)}" title="Remove this device" style="margin-left:6px">🗑️</button>`}</div>`).join('')}
+        ${SYNC.copies().map(c => `<div class="card" style="margin:8px 0 4px; padding:10px; border:2px solid var(--warn, #d97706)"><b>⚠️ Points counted twice</b>
+          <div class="muted" style="font-size:14px; margin:4px 0 8px">This phone has the same practice as “${esc(c.label)}” on ${c.days} days, so it looks restored from its backup. Both get added up, so those days count double.</div>
+          <button class="primary" data-takeover="${esc(c.id)}">Fix: this phone replaces “${esc(c.label)}”</button></div>`).join('')}
         <div class="muted" style="font-size:12px; margin-top:4px">🗑️ removes an old device, like a Home Screen app you deleted. Its practice history moves onto this device first, so streaks stay the same.</div>`;
+      el.querySelectorAll('[data-takeover]').forEach(b => b.onclick = async () => {
+        if (!await WL.grownUp('Fix double points')) return;
+        b.disabled = true; b.textContent = 'Fixing…';
+        try { await SYNC.takeOver(b.dataset.takeover); toast('✅ Fixed: each day counts once'); } catch (e) { toast('Couldn’t fix: ' + e.message); }
+        drawSync();
+      });
       el.querySelectorAll('[data-rmdev]').forEach(b => b.onclick = async () => {
         const d = SYNC.devices().find(x => x.id === b.dataset.rmdev);
         if (!confirm(`Remove “${d?.label || 'this device'}” from sync?\n\nIts practice history moves onto this device first. If it's still in use, it will add itself back the next time it syncs.`)) return;
@@ -334,6 +343,11 @@
         if (mode === 'replace' && (!confirm('Replace everything on this device with the backup?') || !await WL.master('Replace this device'))) return;
         try {
           const n = await WL.backupRestore(b, mode);
+          // a backup from another phone that still syncs: this phone takes its place, so nothing counts twice
+          const from = b.device && b.device !== SYNC.device().id && SYNC.devices().find(x => x.id === b.device);
+          if (from && confirm(`Is this phone replacing “${from.label}”?\n\nYes: “${from.label}” leaves sync and its practice stays here, counted once.\nNo: keep both (only if that phone is still in use).`)) {
+            try { await SYNC.takeOver(from.id); } catch (err) { toast('Couldn’t remove the old phone: ' + err.message); }
+          }
           toast(`${mode === 'replace' ? 'Replaced' : 'Combined'}${n.pictures ? ` · ${n.pictures} pictures` : ''}${n.voices ? ` · ${n.voices} voices` : ''}`);
           setTimeout(() => location.reload(), 900);
         } catch (err) { toast('Could not load: ' + err.message); }

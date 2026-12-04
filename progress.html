@@ -162,13 +162,32 @@
   }
 
   // ---------- one person: rings, this week, tiles, words, sheets or games ----------
-  let showAllWords = false, showAllSheets = false;
+  let showAllWords = false, showAllSheets = false, pickDay = null;
+  // 📋 what someone did on one day: points by kind, which phone they came from, and their answers
+  const KIND = { sheet: '📘 Lessons', cards: '🃏 Cards', quiz: '❓ Quiz', listen: '🎧 Listening', phrases: '💬 Phrases', drills: '🔧 Ending drills',
+    grammar: '📐 Grammar', kids: '🎮 Kids games', record: '🎙 Recordings <span class="muted">(rings only)</span>', read: '📖 Reading <span class="muted">(no points)</span>' };
+  const MODE = { cards: 'Cards', quiz: 'Quiz', listen: 'Listening', gap: 'Gap fill', kids: 'Kids games', mission: 'Missions', drills: 'Drills', phrases: 'Phrases', grammar: 'Grammar' };
+  function dayHTML(n, key) {
+    const own = (WL.store.get('wl.activity', {}) || {})[n]?.[key] || {}, src = [];
+    if (Object.keys(own).length) src.push([(window.SYNC && SYNC.on() && SYNC.cfg()?.label) || 'this phone', own]);
+    for (const dev of Object.values(WL.store.get('wl.sync.remote', null)?.devices || {})) { const a = dev.people?.[n]?.activity?.[key]; if (a && Object.keys(a).length) src.push([dev.label || 'a phone', a]); }
+    const sum = {}; for (const [, a] of src) for (const [k, c] of Object.entries(a)) sum[k] = (sum[k] || 0) + c;
+    const label = key === WL.day() ? 'Today' : new Date(key + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+    const rows = Object.entries(sum).filter(([, c]) => c).sort((a, b) => b[1] - a[1]);
+    const ans = WL.answerLog(n).recent.filter(e => WL.day(new Date(e.t)) === key), by = {};
+    for (const e of ans) { const x = by[e.m] ||= { r: 0, w: 0 }; e.ok ? x.r++ : x.w++; }
+    return `<div class="card" id="dayCard"><div class="kick">📋 ${esc(label)}</div>
+      ${rows.length ? rows.map(([k, c]) => `<div class="wrow"><span class="grow">${KIND[k] || esc(k)}</span><b>+${c}</b></div>`).join('') : '<p class="muted">Nothing on this day.</p>'}
+      ${src.length > 1 ? `<div class="muted" style="font-size:13px; margin-top:6px">From ${src.map(([l, a]) => `📱 ${esc(l)} ${total(a)}`).join(' · ')}</div>` : ''}
+      ${ans.length ? `<div class="muted" style="font-size:13px; margin-top:6px">✍️ ${ans.length} answers: ${Object.entries(by).map(([m, x]) => `${esc(MODE[m] || m)} ${x.r}✓${x.w ? ` ${x.w}✗` : ''}`).join(' · ')}</div>` : ''}
+      <div class="row" style="margin-top:8px"><button class="chip" data-step="-1">‹ Day before</button><span class="grow"></span>${key < WL.day() ? '<button class="chip" data-step="1">Next day ›</button>' : ''}</div></div>`;
+  }
   async function person(n) {
     WL.pageDetail = n;
     const kid = isKid(n), k = kidOf(n), st = WL.streak(n), g = WL.goal(n), wg = WL.weekGoal(n), td = WL.todayCount(n, true), wk = WL.weekCount(n, true);
     const act = WL.activity(n, true), wd = FAM.weekDates(), vals = wd.map(d => total(act[WL.day(d)])), mx = Math.max(1, ...vals), today = WL.day();
     const bars = `<div class="wkbars">${wd.map((d, i) => { const key = WL.day(d), fut = key > today;
-      return `<div class="${key === today ? 'now' : ''}"><i class="${key === today ? 'today' : ''}" style="height:${fut ? 0 : Math.max(3, Math.round(vals[i] / mx * 64))}px"></i>${'MTWTFSS'[i]}</div>`; }).join('')}</div>`;
+      return `<div data-day="${fut ? '' : key}" class="${key === (pickDay || today) ? 'now' : ''}" style="${fut ? '' : 'cursor:pointer'}"><i class="${key === today ? 'today' : ''}" style="height:${fut ? 0 : Math.max(3, Math.round(vals[i] / mx * 64))}px"></i>${'MTWTFSS'[i]}</div>`; }).join('')}</div>`;
     const kl = WL.knownList(n);
     const tiles = kid ? [['🌟 ' + stickersOf(k), 'of 75 stickers'], ['🏅 ' + Object.keys(k?.badges || {}).length, 'of 15 badges'], ['📚 ' + kl.length, 'words known'], ['🎯 ' + missionsThisWeek(k), 'missions this week']]
       : [['🔥 ' + st.days, 'days in a row'], ['📚 ' + kl.length, 'words known'], ['📖 ' + Object.keys(WL.readLog(n).stories || {}).length, 'stories finished'], ['💬 ' + WL.saidCount(n), 'phrases said at home']];
@@ -194,15 +213,18 @@
       <div class="hdr"><a class="back" href="progress.html" aria-label="Back">←</a><h1>${WL.personAvatar(n)} ${esc(n)}</h1></div>
       <div class="card row" style="gap:14px">${WL.ringHTML(n, 72)}<div class="grow"><b style="font-size:18px">${td} of ${g} today</b><div class="muted">${wk} of ${wg} this week</div></div></div>
       <div class="card"><div class="kick">This week</div>${bars}</div>
+      ${dayHTML(n, pickDay || today)}
       <div class="ptiles">${tiles.map(([a, b]) => `<div><b>${a}</b><span class="muted">${b}</span></div>`).join('')}</div>
       ${words}
       ${kid ? '' : `<div class="row" style="justify-content:center"><button class="chip" data-avatar="${esc(n)}">Change ${esc(n)}'s emoji</button></div>`}`;
+    document.querySelectorAll('#dayCard [data-step]').forEach(b => b.onclick = () => { const d = new Date((pickDay || today) + 'T12:00:00'); d.setDate(d.getDate() + +b.dataset.step); pickDay = WL.day(d); person(n); });
+    document.querySelectorAll('.wkbars [data-day]').forEach(b => { if (b.dataset.day) b.onclick = () => { pickDay = b.dataset.day; person(n); }; });
     if ($('#allW')) $('#allW').onclick = () => { showAllWords = !showAllWords; person(n); };
     if ($('#allS')) $('#allS').onclick = () => { showAllSheets = !showAllSheets; person(n); };
   }
   document.addEventListener('wl:sync', drawSyncLine);
   for (const ev of ['wl:synced', 'wl:goal', 'wl:avatar', 'wl:tonight']) document.addEventListener(ev, () => { if (!document.querySelector('#phraseSheet.open')) render(); });
-  window.addEventListener('hashchange', () => { showAllWords = showAllSheets = false; render(); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', () => { showAllWords = showAllSheets = false; pickDay = null; render(); window.scrollTo(0, 0); });
   render();
   loadScores();
 })();

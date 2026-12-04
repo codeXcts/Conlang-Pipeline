@@ -363,6 +363,7 @@
   // so streaks and totals stay the same; then its file is deleted from GitHub.
   async function removeDevice(id) {
     if (id === device().id) throw new Error('That’s this device');
+    if (copies().some(c => c.id === id)) return takeOver(id);   // this phone already has its practice (restored backup): don't add it twice
     const rem = store.get(REM, null) || { devices: {}, shas: {} }, dev = rem.devices[id];
     if (dev) {
       const act = store.get('wl.activity', {}) || {};
@@ -384,6 +385,54 @@
     const f = (await listDir('devices')).find(x => x.name === id + '.json');
     if (f) {
       const r = await gh('/contents/' + enc(f.path), { method: 'DELETE', body: JSON.stringify({ message: 'remove device ' + (dev?.label || id), sha: f.sha }) });
+      if (!r.ok && r.status !== 404) throw new Error(explain(r));
+    }
+    delete rem.devices[id]; delete rem.shas[id]; store.set(REM, rem);
+    lastPushed = null;
+    await syncNow();
+    return true;
+  }
+
+  // ---------- 🪞 a phone restored from another phone's backup ----------
+  // The backup copies that phone's practice onto this one, but its file is still on GitHub, so both get added up
+  // and points count twice. copies() finds devices whose past days match this phone's own days exactly;
+  // takeOver() keeps the larger of each count (not the sum), then deletes the old phone's file.
+  function copies() {
+    const rem = store.get(REM, null) || { devices: {} }, own = store.get('wl.activity', {}) || {}, today = WL.day(), out = [];
+    for (const [id, dev] of Object.entries(rem.devices)) {
+      let same = 0;
+      for (const [n, p] of Object.entries(dev.people || {})) for (const [d, kinds] of Object.entries(p.activity || {})) {
+        if (d >= today || !own[n]?.[d] || !Object.keys(kinds).length) continue;
+        const a = own[n][d], ks = Object.keys(kinds);
+        if (ks.length === Object.keys(a).length && ks.every(k => a[k] === kinds[k])) same++;
+      }
+      if (same >= 3) out.push({ id, label: dev.label || id, days: same });
+    }
+    return out;
+  }
+  async function takeOver(id) {
+    if (id === device().id) throw new Error('That’s this device');
+    const rem = store.get(REM, null) || { devices: {}, shas: {} }, dev = rem.devices[id];
+    if (dev) {
+      const act = store.get('wl.activity', {}) || {};
+      for (const [n, p] of Object.entries(dev.people || {})) {
+        const A = act[n] || (act[n] = {});
+        for (const [d, kinds] of Object.entries(p.activity || {})) { const t = A[d] || (A[d] = {}); for (const [k, c] of Object.entries(kinds)) t[k] = Math.max(t[k] || 0, c); }
+        if (p.wstats) { const ws = store.get('wl.wstats.' + n, {}) || {};
+          for (const [w, e] of Object.entries(p.wstats)) { const o = ws[w] || (ws[w] = { r: 0, w: 0, src: {} }); o.r = Math.max(o.r || 0, e.r || 0); o.w = Math.max(o.w || 0, e.w || 0); o.src ||= {};
+            for (const [k, c] of Object.entries(e.src || {})) o.src[k] = Math.max(o.src[k] || 0, c);
+            if ((e.last || 0) > (o.last || 0)) { o.last = e.last; o.lastOk = e.lastOk; } }
+          store.set('wl.wstats.' + n, ws); }
+        if (p.drills) { const ds = store.get('wl.drill.stats.' + n, {}) || {};
+          for (const [k, e] of Object.entries(p.drills)) { const o = ds[k] || (ds[k] = { r: 0, w: 0 }); o.r = Math.max(o.r, e.r || 0); o.w = Math.max(o.w, e.w || 0); if ((e.last || 0) > (o.last || 0)) o.last = e.last; }
+          store.set('wl.drill.stats.' + n, ds); }
+        if (p.alog) store.set('wl.alog.' + n, WL.combineValue('wl.alog.x', store.get('wl.alog.' + n, null), p.alog));
+      }
+      store.set('wl.activity', act);
+    }
+    const f = (await listDir('devices')).find(x => x.name === id + '.json');
+    if (f) {
+      const r = await gh('/contents/' + enc(f.path), { method: 'DELETE', body: JSON.stringify({ message: 'replaced device ' + (dev?.label || id), sha: f.sha }) });
       if (!r.ok && r.status !== 404) throw new Error(explain(r));
     }
     delete rem.devices[id]; delete rem.shas[id]; store.set(REM, rem);
@@ -466,5 +515,5 @@
       .sort((a, b) => b.date.localeCompare(a.date));
   }
 
-  window.SYNC = { cfg, setCfg, on, test, syncNow, backupNow, backups, status, devices, device, forget, listDir, readJSON, writeJSON, removeDevice, sendItem, queue, flushOutbox, badge, voices, voiceState, sendReport, flushReports, reports, reportDone, setReportBadge };
+  window.SYNC = { cfg, setCfg, on, test, syncNow, backupNow, backups, status, devices, device, forget, listDir, readJSON, writeJSON, removeDevice, copies, takeOver, sendItem, queue, flushOutbox, badge, voices, voiceState, sendReport, flushReports, reports, reportDone, setReportBadge };
 })();

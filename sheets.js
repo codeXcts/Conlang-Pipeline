@@ -117,6 +117,33 @@
     if (fresh.length) store.set(KEY(p), a);
     return fresh;
   }
+  // 📲 a new phone (or a re-added Home Screen app) starts with no sheets: bring back this person's sent ones from the sync repo
+  // so Learn shows them as done / waiting / graded instead of "open". Only fills sheets this phone doesn't have yet.
+  async function restoreMine(p) {
+    if (!p || !window.SYNC || !SYNC.on() || !navigator.onLine) return 0;
+    let files; try { files = await SYNC.listDir('sheets'); } catch { return 0; }
+    const re = new RegExp('^' + slug(p).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-w(\\d+)-l(\\d+)\\.json$');
+    const a = all(p), paid = store.get('wl.lesson.paid', {}) || {}; let n = 0;
+    for (const f of files) {
+      const m = f.name.match(re); if (!m) continue;
+      const k = `${+m[1]}-${+m[2]}`, mine = a[k];
+      if (mine && (mine.sent || mine.done || Object.keys(mine.ans || {}).length)) continue;
+      let x; try { x = await SYNC.readJSON(f.path); } catch { continue; }
+      if (!x || x.app !== 'family-language-sheet' || x.person !== p || !x.sent) continue;
+      const ans = {}, marks = {}; let v2 = false;
+      for (const ex of x.exs || []) for (const q of ex.qs || []) { if (q.ans) ans[q.id] = q.ans; if (q.auto) marks[q.id] = q.auto; if ('kind' in q) v2 = true; }
+      const s = { ans, marks, done: x.sent, sent: x.sent, review: x.review || null, reviewSha: x.review ? f.sha : null, history: x.history || [], restored: Date.now(), t: x.sent };
+      if (v2 && LESSONS.isApp(lesson(+m[1], +m[2])?.ls)) s.v = 2;
+      a[k] = s; n++;
+      if (s.v === 2 && +m[2] < 100) paid[`${p}|${k}`] ||= x.sent;   // its points were paid on the old phone
+    }
+    if (n) { store.set(KEY(p), a); store.set('wl.lesson.paid', paid); document.dispatchEvent(new CustomEvent('wl:lessons')); }
+    return n;
+  }
+  // once per app start (and again if the person on this phone changes)
+  document.addEventListener('wl:synced', () => { const k = 'wl.sheets.restored', who = WL.me();
+    if (sessionStorage.getItem(k) === who) return; sessionStorage.setItem(k, who); restoreMine(who).catch(() => {}); });
+
   // ❌ answers feed the practise pile: their content words come first in Cards, a matching lesson phrase in Phrases
   const CONTENT = /^(noun|verb|adjective|adverb|number)\b/i;   // not pronouns, particles, prepositions…
   function pileText(p, text) {
@@ -189,5 +216,5 @@
     return { open: false, why: +w === cur ? `Opens ${({ Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' })[DAYS[di]]}, or when ${prev.t} is sent` : `Opens when ${prev.t} is sent` };
   }
 
-  window.SHEETS = { pileText, norm, unlock, gradeSeen, startRedo, outItem, all, get, put, qid, voiceKey, slug, path, audioPath, lesson, count, grade, variants, finalMark, send, saveFile, pullReviews, inbox, markSeen, score };
+  window.SHEETS = { restoreMine, pileText, norm, unlock, gradeSeen, startRedo, outItem, all, get, put, qid, voiceKey, slug, path, audioPath, lesson, count, grade, variants, finalMark, send, saveFile, pullReviews, inbox, markSeen, score };
 })();
