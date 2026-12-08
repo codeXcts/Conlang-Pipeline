@@ -407,7 +407,7 @@
   const TABS = [['home.html', '🏠', 'Home', []], ['learn.html', '📘', 'Learn', ['lessons.html', 'sheet.html', 'flashcards.html', 'quiz.html', 'pile.html', 'check.html', 'new.html', 'lesson.html']],
     ['reader.html', '📖', 'Read & Listen', []], ['progress.html', '👪', 'Family', []]];
   const MORE_STUDY = [['index.html', '🔎', 'Lookup'], ['phrasebook.html', '💬', 'Phrases'], ['pile.html', '📌', 'My pile'],
-    ['record.html', '🎙', 'Record'], ['grading.html', '📝', 'Grading'], ['games.html', '🎈', 'Kids games']];
+    ['record.html', '🎙', 'Record'], ['grading.html', '📝', 'Grading'], ['games.html', '🎈', 'Kids']];
   const WORKSHOP_PAGES = ['workshop.html', 'forms.html', 'builder.html', 'glosser.html', 'insights.html', 'storywords.html', 'reports.html', 'grammar.html'];
   // the kids app (games.html) has its own five tabs
   // drawn tab icons (v2.0.8): line icons that take the look's color
@@ -1699,7 +1699,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.3.3 · 2026-12-08';
+  const VERSION = 'v2.3.5 · 2026-12-08';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1754,7 +1754,7 @@
     ['grading', 'tools', '📝 Grading', '', 0, ['grading.html']],
     ['reports', 'tools', '🐞 Reports inbox', 'sending a report always works', 0, ['reports.html']],
     ['workshop', 'tools', '🛠 Workshop', 'words, forms, build, gloss, story words', 0, ['workshop.html', 'forms.html', 'builder.html', 'glosser.html', 'storywords.html']],
-    ['kidsgames', 'tools', '🎈 Kids games (from More)', '', 1, []],
+    ['kidsgames', 'tools', '🎈 Kids (from More)', '', 1, []],
     ['act.goal', 'act', 'Change the family goal', '', 0, []],
     ['act.settings', 'act', 'Family & data settings', 'people, kids, lessons, sync, backup, word list', 0, []],
     ['act.delete', 'act', 'Delete people or progress', '', 0, []],
@@ -1919,7 +1919,7 @@
     ['drills', '🔁', 'Endings drill', 'points', 10, 5, 'g'],
     ['grammar', '🧠', 'Grammar', 'points', 10, 5, 'g'],
     ['sheet', '📝', 'Worksheet', 'points', 10, 5, 'g'],
-    ['kids', '🎮', 'Kids games', 'points', 10, 5, 'k'],
+    ['kids', '🎈', 'Kids app', 'points', 10, 5, 'k'],
     ['tonight', '🌙', "Say Tonight's phrase", '', 1, 1, 'gk'],
     ['record', '🎙', 'Recordings', 'recordings', 1, 1, 'g'],
     ['points', '⭐', 'Daily points', 'any practice', 20, 5, 'gk'],
