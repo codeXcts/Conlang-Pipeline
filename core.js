@@ -1699,7 +1699,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.3.2 · 2026-12-08';
+  const VERSION = 'v2.3.3 · 2026-12-08';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1711,7 +1711,7 @@
     people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,
     wordSheet, analysisHTML, morphHTML, sayHTML, SAYHINT: SAY, GHOST, tappable, tokenRe,
     pace, setPace, PACES, look, setLook, LOOKS, applyLook, motion, setMotion, celebrate, newWords, recapDays, storiesReadIn, phrasesSaidIn, known, knownList, storyKnown, markStoryRead, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
-    tonightPhrase, tonightCandidates, swapTonight, tick, ticksFor, saidToday, saidCount, tonightState, setTonight, info,
+    tonightPhrase, tonightCandidates, swapTonight, tick, weekDays, ticksFor, saidToday, saidCount, tonightState, setTonight, info,
     reportSheet, enableShake, disableShake, shakeOn, shakeNeedsPermission, isSecret, shrinkImage, PAGE_NAMES, here, pageDetail: '',
   };
   document.addEventListener('DOMContentLoaded', mountNav);
@@ -1892,14 +1892,62 @@
   function setRule(n, key, r) { const p = perm(); const x = (p.people[n] ||= {}); (x.items ||= {})[key] = r; savePerm(p); }
   function setItems(n, items) { const p = perm(); (p.people[n] ||= {}).items = { ...items }; savePerm(p); }
   function setTell(n, on) { const p = perm(); (p.people[n] ||= {}).tell = !!on; savePerm(p); }
+  function setList(n, list) { const p = perm(); const x = (p.people[n] ||= {}); if (list && list.length) x.list = list; else delete x.list; savePerm(p); }
   function preset(kind, from) {
     if (kind === 'copy') return { ...(perm().people?.[from]?.items || {}) };
     return Object.fromEntries(FEATS.map(f => [f.key, kind === 'all' ? 'on' : f.def ? 'on' : 'off']));
   }
   WL.perm = { FEATS, GROUPS, F, get: perm, active, can, roleOf, ruleOf, ruleLabel, isOpen, admins, isAdminDevice, previewing, who, apply,
-    setPin, checkPin, registerDevice, forgetDevice, setRole, setRule, setItems, setTell, preset, devLabel, deviceId: () => store.get(DEV, null)?.id || '',
+    setPin, checkPin, registerDevice, forgetDevice, setRole, setRule, setItems, setTell, setList, preset, devLabel, deviceId: () => store.get(DEV, null)?.id || '',
     preview: n => { if (n) sessionStorage.setItem(PREV, n); else sessionStorage.removeItem(PREV); } };
   WL.can = can;
+})();
+
+// ---------- 🎯 Daily checklist goals + the family race by % (v2.3.3) ----------
+// Admins give each person a daily checklist (synced in wl.perm: people[name].list = [[item, target], …]).
+// A day's % = the average of each item's share done (capped at 100%). The race adds up Mon–Sun ÷ 7, so 7 full days = 100%.
+// Someone without a checklist races by their points goal: week points ÷ week goal.
+(() => {
+  // [key, icon, label, unit, starting target, step, who: g grown-ups / k kids / gk both]
+  const ITEMS = [
+    ['lesson', '📚', 'Finish a lesson', 'lessons', 1, 1, 'g'],
+    ['story', '📖', 'Read a story', 'to the end', 1, 1, 'gk'],
+    ['cards', '🃏', 'Cards', 'points', 10, 5, 'g'],
+    ['quiz', '🔤', 'Word quiz', 'points', 10, 5, 'g'],
+    ['phrases', '✍️', 'Phrase quiz', 'points', 10, 5, 'g'],
+    ['listen', '👂', 'Listening', 'points', 10, 5, 'g'],
+    ['drills', '🔁', 'Endings drill', 'points', 10, 5, 'g'],
+    ['grammar', '🧠', 'Grammar', 'points', 10, 5, 'g'],
+    ['sheet', '📝', 'Worksheet', 'points', 10, 5, 'g'],
+    ['kids', '🎮', 'Kids games', 'points', 10, 5, 'k'],
+    ['tonight', '🌙', "Say Tonight's phrase", '', 1, 1, 'gk'],
+    ['record', '🎙', 'Recordings', 'recordings', 1, 1, 'g'],
+    ['points', '⭐', 'Daily points', 'any practice', 20, 5, 'gk'],
+  ];
+  const I = Object.fromEntries(ITEMS.map(x => [x[0], { key: x[0], ic: x[1], label: x[2], unit: x[3], def: x[4], step: x[5], who: x[6] }]));
+  const PRESETS = { light: { name: '🌱 Light day', g: [['tonight', 1], ['points', 10]], k: [['kids', 5], ['tonight', 1]] },
+    learner: { name: '📘 Learner', g: [['lesson', 1], ['story', 1], ['cards', 10]], k: [['kids', 10], ['story', 1]] } };
+  const list = n => { const l = WL.perm?.get?.()?.people?.[n]?.list; return Array.isArray(l) && l.length ? l.filter(([k]) => I[k]) : null; };
+  const dayOf = t => WL.day(new Date(t));
+  function have(n, key, d = WL.day()) {
+    const raw = WL.activityRaw(n)[d] || {};
+    if (key === 'lesson') { try { return (WL.usage(n).done || []).filter(x => (x.k === 'lesson' || x.k === 'extra') && dayOf(x.t) === d).length; } catch { return 0; } }
+    if (key === 'story') return raw.read || 0;
+    if (key === 'tonight') return WL.ticksFor(d).some(x => x.name === n) ? 1 : 0;
+    if (key === 'points') return Object.values(WL.activity(n)[d] || {}).reduce((s, v) => s + v, 0);
+    return raw[key] || 0;
+  }
+  function today(n, d = WL.day()) { const l = list(n); return l ? l.map(([k, g]) => ({ ...I[k], target: g, have: have(n, k, d), done: have(n, k, d) >= g })) : null; }
+  function dayPct(n, d) { const t = today(n, d); return t ? Math.round(t.reduce((s, x) => s + Math.min(1, x.have / Math.max(1, x.target)), 0) / t.length * 100) : null; }
+  function week(n) {
+    const ds = WL.weekDays(), d0 = new Date(ds[0] + 'T12:00'), all = [...Array(7).keys()].map(i => { const x = new Date(d0); x.setDate(d0.getDate() + i); return WL.day(x); });
+    const l = list(n);
+    if (l) { const days = all.map(d => ds.includes(d) ? dayPct(n, d) : null); return { pct: Math.round(days.reduce((s, v) => s + (v || 0), 0) / 7), days, list: true }; }
+    const g = WL.weekGoal(n), pts = WL.weekCount(n); return { pct: g ? Math.round(pts / g * 100) : 0, days: all.map(d => ds.includes(d) ? null : null), list: false, pts, goal: g };
+  }
+  const summary = n => { const l = list(n); return l ? l.map(([k, g]) => `${I[k].ic} ${I[k].label}${g > 1 ? ' ' + g : ''}`).join(' · ') : ''; };
+  const set = (n, l) => WL.perm.setList(n, l);
+  WL.goals = { ITEMS, I, PRESETS, list, have, today, dayPct, week, summary, set };
 })();
 
 // ---------- 📈 Usage tracking (v2.2.8): active time, sessions, pages, and runs started / finished / left ----------

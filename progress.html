@@ -197,7 +197,7 @@
       <div class="hdr"><h1>👪 Family</h1><a class="srch" href="index.html" aria-label="Lookup">🔎</a></div>
       <div class="card row" style="gap:12px">${WL.famRingHTML(64)}<div class="grow"><div class="kick">Family goal this week ${WL.info("Everyone's practice this week adds up, kids included: every card, quiz answer, sheet answer and kids' game answer. Recordings and reading don't count here. 🔥 " + fam + ' day' + (fam === 1 ? '' : 's') + ' in a row someone in the family practised.')}</div>
         <b style="font-size:18px">${WL.famCount()} of ${WL.famGoal()}</b> <span class="muted">together${WL.famCount() >= WL.famGoal() ? ' · 🏆 done!' : ''}</span></div><button class="chip" id="famSet">Change</button></div>
-      <div class="card"><div class="kick">🏁 Family race · this week</div>${FAM.raceHTML()}</div>
+      <div class="card" id="race"><div class="kick">🏁 Family race · this week</div><p class="muted" style="font-size:13px; margin:2px 0 4px">By each person's own goal: their daily checklist (7 full days = 100%), or their points goal.</p>${FAM.raceHTML()}</div>
       ${ph ? `<div class="card" id="tph" style="cursor:pointer"><div class="kick">Tonight's phrase</div>
         <div style="margin-top:2px"><b style="font-size:18px">${esc(ph.jo)}</b> ${WL.ipaHTML(ph.jo)} <span class="muted">· ${esc(ph.en)}</span></div>${FAM.weekGridHTML()}</div>` : ''}
       <h2>Each of us</h2>

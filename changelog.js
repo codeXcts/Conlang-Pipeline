@@ -2,8 +2,13 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-08', version: 'v2.3.2',
+    day: '2026-12-08', version: 'v2.3.3',
     groups: [
+      ['🎯 Daily checklists (v2.3.3)', [
+        'Admins can give each person a daily checklist (🛠 Workshop → 👑 Admin → a person): a lesson, a story, cards, games and more',
+        "🏠 Home shows today's checklist and your place in the race; the kids' home has a big friendly version",
+        "🏁 The family race now counts each person's own goal: their checklist (7 full days = 100%), or their points goal if they don't have one",
+      ]],
       ['✨ Small upgrades (v2.3.2)', [
         'UI improvements to Workshop',
       ]],

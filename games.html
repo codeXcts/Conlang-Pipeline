@@ -806,6 +806,12 @@
     $('#app').innerHTML = `
       <div class="kcard krow" style="border-color:#8ecae6">${WL.ringHTML(me, 72)}<div class="grow"><b style="font-size:19px">${n >= g ? '🎯 Your ring is full!' : `${g - n} more to fill your ring!`}</b>
         <div class="muted" style="font-size:15px">${st.days ? `🔥 ${st.days} day${st.days === 1 ? '' : 's'} in a row · ` : ''}🌟 ${ownedN(p)} of 75 stickers</div></div></div>
+      ${(() => { const t = WL.goals?.today(me); if (!t) return ''; const pct = WL.goals.dayPct(me, WL.day()), left = t.filter(x => !x.done).length;
+        const race = FAM.race(), mi = race.findIndex(x => x.n === me);
+        return `<div class="kcard" style="border-color:#f4a261"><div class="kh" style="margin-top:0">${left ? (left === 1 ? '⭐ 1 more thing today!' : `⭐ ${left} things to do today`) : '🎉 Today is all done!'}</div>
+          ${t.map(x => `<div class="krow" style="margin-top:8px"><span style="font-size:38px">${x.ic}</span><div class="grow"><b style="font-size:19px">${esc(x.label)}</b>
+            <div style="display:flex; gap:5px; margin-top:4px; flex-wrap:wrap">${x.target <= 5 ? Array.from({ length: x.target }, (_, k) => `<span style="width:26px; height:26px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:800; background:${k < x.have ? '#16a36b' : 'var(--line)'}">${k < x.have ? '✓' : ''}</span>`).join('') : `<div class="meter" style="height:12px; flex:1"><i style="width:${Math.min(100, x.have / x.target * 100)}%"></i></div>`}</div></div>${x.done ? '<span style="font-size:30px">✅</span>' : ''}</div>`).join('')}
+          ${mi >= 0 ? `<div class="krow tap" data-go="family" style="margin-top:10px; cursor:pointer"><span style="font-size:30px">🏁</span><div class="grow"><b>${['🥇 1st', '🥈 2nd', '🥉 3rd'][mi] || '#' + (mi + 1)} in the family race</b><div class="muted">${race[mi].pct}% of your week</div></div><span style="font-size:24px">›</span></div>` : ''}</div>`; })()}
       ${m ? `<div class="kcard tap" style="border-color:var(--pop)" data-go="missions"><div class="kh" style="margin-top:0">🎯 Today's mission</div>
         <div class="krow"><span class="mi" style="font-size:54px">${m.pic ? PICS.picHTML(m.pic) : '⭐'}</span><div class="grow"><b style="font-size:26px">${esc(m.jo)}</b><div class="muted" style="font-size:15px">${esc(m.en)}</div></div></div>
         <button class="kidbtn g1" style="justify-content:center; margin:10px 0 0; font-size:20px; padding:12px">${m.done ? '✅ Done today!' : 'Do it with Mom or Dada ›'}</button></div>` : ''}
@@ -840,7 +846,7 @@
     const p = player(); kidLook(p?.look || null); topbar('🎮 Games');
     if (!WL.words().length) { $('#app').innerHTML = WL.noWordsHTML(); return; }
     const race = FAM.race(), mi = race.findIndex(x => x.n === me);
-    const line = mi === 0 && race[0].week ? `👑 ${esc(me)} is 1st this week!` : mi > 0 ? `${esc(me)} is ${['', '2nd', '3rd', '4th', '5th', '6th'][mi] || (mi + 1) + 'th'} this week! Catch ${esc(race[mi - 1].n)}!` : 'Who practised most this week?';
+    const line = mi === 0 && race[0].week ? `👑 ${esc(me)} is 1st this week!` : mi > 0 ? `${esc(me)} is ${['', '2nd', '3rd', '4th', '5th', '6th'][mi] || (mi + 1) + 'th'} this week! Catch ${esc(race[mi - 1].n)}!` : 'Who gets furthest on their own goal?';
     $('#app').innerHTML = `
       <button class="racebanner" data-go="family"><span style="font-size:52px">🏁</span><span style="flex:1"><span class="t">Family race</span><small>${line}</small></span><span style="font-size:30px; font-weight:900">›</span></button>
       ${weekIds.size ? `<div class="kh">⭐ This week's words come first</div>${weekStrip()}` : ''}
