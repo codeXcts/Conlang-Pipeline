@@ -1699,7 +1699,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.3.0 · 2026-12-07';
+  const VERSION = 'v2.3.1 · 2026-12-07';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,

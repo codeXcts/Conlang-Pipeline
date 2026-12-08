@@ -166,8 +166,10 @@
           : `<b>+${points()} points</b> when you finish${paid ? ' (already earned)' : ''}<div class="muted" style="font-size:13px">Half your daily goal · Chilly sees every answer</div>`}</div></div>
       ${s.redo?.length ? `<div class="card">🔁 Redo: the ${s.redo.length} you missed. The rest stay right.</div>` : ''}
       <button class="primary" id="go" style="width:100%; margin-top:6px">▶ ${started || s.redo?.length ? 'Keep going' : 'Start'}${ex ? '' : ' the lesson'}</button>
-      ${hasIdeas() ? `<div class="navrow"><button id="nts">📖 Lesson notes: all the ideas on one page</button></div>` : ''}`;
+      ${hasIdeas() ? `<div class="navrow"><button id="nts">📖 Lesson notes: all the ideas on one page</button></div>` : ''}
+      ${lessonWords().length ? `<div class="navrow"><button id="wds">📝 Words in this lesson (${lessonWords().length})</button></div>` : ''}`;
     if ($('#nts')) $('#nts').onclick = () => { location.hash = `w${W}-l${N}/notes`; };
+    if ($('#wds')) $('#wds').onclick = () => wordsSheet();
     document.querySelectorAll('[data-tog]').forEach(b => b.onclick = () => { const k = b.dataset.tog; s[k] = !s[k]; save(); start(); });
     $('#go').onclick = () => { save(); location.hash = `w${W}-l${N}/go`; };
   }
@@ -400,6 +402,19 @@
     let h = `<div class="card">${ideaHTML(S[k])}`;
     for (let j = k + 1; j < S.length && S[j].t === 'see'; j++) h += seeHTML(S[j].items);
     return h + '</div>';
+  }
+  // 📝 the lesson's words: each one tappable, all of them into Cards in one tap
+  function lessonWords() {
+    const base = N > 100 ? SHEETS.lesson(W, N - 100)?.ls : L.ls, out = [], seen = new Set();
+    for (const sp of base?.words || []) { const e = WL.find(sp)[0] || null, k = e ? e.id : 'x:' + sp; if (!seen.has(k)) { seen.add(k); out.push({ sp, e }); } }
+    return out;
+  }
+  function wordsSheet() {
+    const ws = lessonWords(), ids = ws.filter(x => x.e).map(x => x.e.id);
+    const html = `<div class="card" style="padding:4px 12px">${ws.map(x => `<div style="display:flex; gap:10px; align-items:baseline; padding:9px 0; border-bottom:1px solid var(--line)"><span class="tw l" data-w="${esc(x.e ? x.e.word : x.sp)}" style="font-weight:700; font-size:17px">${esc(x.e ? x.e.word : x.sp)}</span><span class="muted grow" style="font-size:14px">${esc(x.e ? (x.e.meaning || '').split(';')[0] : '(not in the word list)')}</span></div>`).join('')}</div>
+      <p class="muted" style="font-size:13px; text-align:center">Tap a word for its card and 🔤 how to say it</p>`;
+    const { sh, close } = sheet(`📝 Words · Week ${W} · Lesson ${baseN()}`, html, ids.length ? [['pkAdd', `🃏 Add all ${ids.length} to Cards`], ['pkBack', 'Close', 1]] : [['pkBack', 'Close', 1]]);
+    if (sh.querySelector('#pkAdd')) sh.querySelector('#pkAdd').onclick = () => { for (const id of ids) WL.pileAdd(me(), 'words', id); WL.toast(`🃏 ${ids.length} words added to your Cards`); close(); };
   }
   // one bottom sheet, reused: this lesson's rule, an earlier lesson's ideas, or the list of earlier lessons
   function sheet(kick, html, buttons) {

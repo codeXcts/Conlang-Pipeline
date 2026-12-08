@@ -103,7 +103,7 @@
       const L = WL.answerLog(p), wkA = Object.values(L.weeks[keys[0]] || {}), pvA = Object.values(L.weeks[prevMon] || {});
       const sum = a => a.reduce((o, v) => ({ r: o.r + (v.r || 0), w: o.w + (v.w || 0) }), { r: 0, w: 0 }), A = sum(wkA), P = sum(pvA);
       const sheets = Object.entries(SHEETS.all(p) || {}).filter(([, x]) => (x.done >= t0 && x.done < t1) || (x.review?.at >= t0 && x.review?.at < t1));
-      if (!tot && !stories && !said && !sheets.length) { out.push('', `## ${p}`, 'No practice this week.'); continue; }
+      if (!tot && !stories && !said && !sheets.length && !(WL.usage && keys.some(k => WL.usage(p).days[k]?.ms))) { out.push('', `## ${p}`, 'No practice this week.'); continue; }
       const kinds = {}; for (const k of keys) for (const [x, n] of Object.entries(act[k] || {})) kinds[x] = (kinds[x] || 0) + n;
       out.push('', `## ${WL.personAvatar(p)} ${p}`,
         `- Practised ${tot} (weekly goal ${WL.weekGoal(p)}${tot >= WL.weekGoal(p) ? ' 🏆' : ''}) · ${keys.filter(k => total(act[k])).length}/7 days · 🎯 daily goal ${keys.filter(k => total(act[k]) >= WL.goal(p)).length}× · 🔥 streak ${WL.streak(p).days}`,
@@ -116,6 +116,15 @@
       const mx = new Map(); for (const e of L.recent) { if (e.ok || !e.a || e.t < t0 || e.t >= t1 || !byId.has(e.k)) continue; const key = e.k + '|' + e.a; const o = mx.get(key) || { k: e.k, a: e.a, n: 0 }; o.n++; mx.set(key, o); }
       const top = [...mx.values()].sort((a, b) => b.n - a.n).slice(0, 5);
       if (top.length) out.push(`- Mix-ups: ${top.map(x => { const w = byId.get(x.k), a = byId.get(x.a); return `${w.word} (${short(w.meaning)}) → ${a ? a.word : x.a} ×${x.n}`; }).join(' · ')}`);
+      // 📈 how they used the app this week (active time, sessions, where the time went, what's left unfinished)
+      if (WL.usage) { const U = WL.usage(p), D = keys.map(k => U.days[k]).filter(Boolean), ms = D.reduce((a, x) => a + x.ms, 0), ses = D.reduce((a, x) => a + x.s, 0);
+        const fmm = v => { const m = Math.round(v / 60000); return m < 1 ? '<1 min' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
+        const pg = {}; for (const x of D) for (const [l, v] of Object.entries(x.pg || {})) pg[l] = (pg[l] || 0) + v;
+        const RK = { lesson: 'lessons', extra: 'extra practice', grammar: 'grammar', quiz: 'quizzes', cards: 'cards', story: 'stories', 'kids game': 'kids games' };
+        const fin = {}; for (const x of U.done) if (x.t >= t0 && x.t < t1) fin[x.k] = (fin[x.k] || 0) + 1;
+        if (ms) out.push(`- 📈 In the app: ${fmm(ms)} in ${ses} session${ses === 1 ? '' : 's'} (~${fmm(ms / Math.max(1, ses))} each) · most time: ${Object.entries(pg).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([l, v]) => `${l} ${fmm(v)}`).join(', ')}`);
+        if (Object.keys(fin).length) out.push(`- ✅ Finished: ${Object.entries(fin).map(([k, n]) => `${n} ${n === 1 ? ({ lesson: 'lesson', quiz: 'quiz', story: 'story', 'kids game': 'kids game' }[k] || RK[k] || k) : RK[k] || k}`).join(' · ')}`);
+        const open = U.open.filter(o => o.t < t1); if (open.length) out.push(`- ⏸ Left unfinished: ${open.slice(0, 4).map(o => `${RK[o.k] || o.k} ${o.id} (at ${o.step || 'the start'})`).join(' · ')}${open.length > 4 ? ` · +${open.length - 4} more` : ''}`); }
       if (kid) out.push(`- 🌟 ${(kid.stickers || []).length} stickers · 🏅 ${Object.values(kid.badges || {}).filter(d => keys.includes(d)).length} new badges this week`);
     }
     const lw = window.LESSONS && LESSONS.current(); if (lw) out.push(`\n📘 Current lessons: Week ${lw.n} · ${lw.title}`);

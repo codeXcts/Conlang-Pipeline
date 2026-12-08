@@ -79,6 +79,7 @@
       <div class="hdr"><a class="back" href="${backHref()}" aria-label="Back">←</a><h1>🧠 Grammar</h1>${WL.info('Short daily practice of the grammar points you find hardest. Every sentence is canon: lessons, sheet keys, stories, the rapid tests and grammar.md. Points you miss come back sooner; points you get right wait longer.\nAnswers count for your streak, rings and the family race.', 'About the grammar track')}</div>
       <div class="card row" style="gap:12px"><div class="grow"><b style="font-size:18px">${due ? `${due} due today` : 'All caught up'}</b><div class="muted">${G.POINTS.length} points · ${total} canon sentences · 🔥 ${sk.days} day${sk.days === 1 ? '' : 's'}</div></div>
         <button class="primary gbtn" id="go" style="padding:14px 18px; font-size:17px">${due ? '▶ Start' : '▶ Practise anyway'}</button></div>
+      ${isAdmin() ? `<a class="card row" href="#check" style="gap:12px; text-decoration:none; color:inherit"><span style="font-size:26px">🔍</span><div class="grow"><b>Grammar ↔ lessons check</b><small class="muted" style="display:block">which lessons use a point before teaching it · for the Learning chat</small></div><span>›</span></a>` : ''}
       <a class="card row" href="#book" style="gap:12px; text-decoration:none; color:inherit; border:2px solid var(--gr)"><span style="font-size:28px">📚</span><div class="grow"><b>Rule book</b><small class="muted" style="display:block">every rule, with examples · search</small></div><span>›</span></a>
       ${(() => { const open = G.POINTS.filter(P => G.isOpen(P.id)), shut = G.POINTS.filter(P => !G.isOpen(P.id));
         const row = P => { const x = st.pts[P.id], n = G.pointItems(P.id).length, d = plan.find(p => p.id === P.id), lk = !G.isOpen(P.id);
@@ -225,6 +226,46 @@
     WL.pageDetail = '';
   }
 
+  const isAdmin = () => !WL.perm?.active?.() || WL.perm.roleOf(WL.me()) === 'admin' || WL.perm.isAdminDevice();
+  // ---------- 🔍 Grammar ↔ lessons: every lesson sentence through the point detectors ----------
+  function lessonCheck() {
+    const weeks = window.LESSONS ? LESSONS.load() : [], before = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
+    const rows = [], used = {};
+    for (const w of weeks) for (const ls of w.lessons) {
+      if (!ls.n) continue;
+      const n = ls.n > 100 ? ls.n - 100 : ls.n, sents = [];
+      for (const p of ls.phrases || []) if (p.jo) sents.push({ jo: p.jo, en: p.en || '' });
+      for (const e of ls.ex || []) for (const q of e.qs || []) {
+        if (q.kind === 'read') sents.push({ jo: q.q, en: (q.a || '').split(' — or: ')[0] });
+        if (['type', 'order'].includes(q.kind)) sents.push({ jo: (q.a || '').split(' — or: ')[0], en: q.q });
+        if (q.kind === 'fix') { sents.push({ jo: q.q, en: '' }); sents.push({ jo: (q.a || '').split(' — or: ')[0], en: '' }); }
+      }
+      const found = {};
+      for (const x of sents) { if (!x.jo || /\|/.test(x.jo)) continue; let f = {}; try { f = G.features(x.jo, x.en) || {}; } catch {}
+        for (const P of G.POINTS) if (f[P.id] && !(found[P.id] ||= []).includes(x.jo)) found[P.id].push(x.jo); }
+      const issues = [];
+      for (const [id, ex] of Object.entries(found)) {
+        (used[id] ||= []).push([w.n, n]);
+        const t = G.byId[id].taught;
+        if (!t) issues.push({ id, why: 'not taught in any lesson yet', ex });
+        else if (before([w.n, n], t)) issues.push({ id, why: `taught later, in Week ${t[0]} · Lesson ${t[1]}`, ex });
+      }
+      if (issues.length) rows.push({ w: w.n, n, extra: ls.n > 100, title: ls.title, issues });
+    }
+    const never = G.POINTS.filter(P => !P.taught);
+    const txt = [`# Grammar ↔ lessons check (${new Date().toLocaleDateString()})`, 'From the Talo app: lesson sentences that use a grammar point before the lesson that teaches it.', '',
+      ...rows.flatMap(r => [`## Week ${r.w} · ${r.extra ? 'Extra ' : 'Lesson '}${r.n}: ${r.title}`, ...r.issues.map(i => `- ${G.byId[i.id].name}: ${i.why} (e.g. ${i.ex.slice(0, 2).join(' / ')})`), '']),
+      '## Points no lesson teaches yet', ...never.map(P => `- ${P.name} (${P.sec}): ${P.sub}${used[P.id] ? `; already used in ${used[P.id].length} lesson(s)` : ''}`)].join('\n');
+    $('#app').innerHTML = `<div class="hdr"><a class="back" href="#" aria-label="Back to Grammar">←</a><h1>🔍 Lessons check</h1></div>
+      <p class="muted" style="margin-top:0">Every lesson sentence, run through the grammar points. It flags a point used <b>before</b> the lesson that teaches it. Some of that is fine (a phrase learned whole); the rest is for the Learning chat.</p>
+      ${rows.length ? rows.map(r => `<div class="card"><div class="kick gr">Week ${r.w} · ${r.extra ? 'Extra' : 'Lesson'} ${r.n}</div><b>${esc(r.title)}</b>
+        ${r.issues.map(i => `<div style="margin-top:8px"><a href="#rule-${i.id}" style="color:inherit">${G.byId[i.id].ic} <b>${esc(G.byId[i.id].name)}</b></a> <span class="muted">· ${esc(i.why)}</span>
+          <div class="muted" style="font-size:13px">${i.ex.slice(0, 3).map(esc).join(' · ')}${i.ex.length > 3 ? ` · +${i.ex.length - 3} more` : ''}</div></div>`).join('')}</div>`).join('')
+        : '<div class="card">✅ Every lesson teaches a point before using it.</div>'}
+      <div class="card"><div class="kick gr">Not taught in any lesson yet</div>${never.map(P => `<div style="margin-top:6px"><a href="#rule-${P.id}" style="color:inherit">${P.ic} <b>${esc(P.name)}</b></a> <span class="muted">${P.sec}${used[P.id] ? ` · already used in ${used[P.id].length} lesson${used[P.id].length > 1 ? 's' : ''}` : ''}</span></div>`).join('') || '<p class="muted">None.</p>'}</div>
+      <button class="primary gbtn" id="ccopy" style="width:100%; padding:13px; font-size:16px">📋 Copy for the Learning chat</button>`;
+    $('#ccopy').onclick = () => navigator.clipboard?.writeText(txt).then(() => WL.toast('Copied. Paste it into the Learning chat.'), () => WL.download(`grammar-lessons-check-${WL.day()}.md`, txt, 'text/markdown'));
+  }
   const backHref = () => !WL.can || WL.can('workshop') ? 'workshop.html' : 'home.html';
 
   // ---------- 📚 Rule book: canon/grammar.md (grammar.md next to the app), plus the point cards ----------
@@ -313,6 +354,7 @@
   function route() {
     const h = location.hash.slice(1);
     if (h === 'book' || h.startsWith('book/')) return book(h.startsWith('book/') ? h.slice(5) : null);
+    if (h === 'check') return lessonCheck();
     if (h.startsWith('rule-')) return rule(h.slice(5));
     if (h === 'go' && S) return ask();
     if (h === 'done') return;

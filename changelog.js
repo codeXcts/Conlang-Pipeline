@@ -2,8 +2,13 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-07', version: 'v2.3.0',
+    day: '2026-12-07', version: 'v2.3.1',
     groups: [
+      ['✨ Small upgrades (v2.3.1)', [
+        '📝 Words in this lesson: every lesson\'s start screen lists its words, each tappable, with one tap to add them all to Cards.',
+        '📄 The full family report now includes how each person used the app that week: time, sessions, where the time went, what they finished, and what\'s left unfinished.',
+        '🧠 Grammar → 🔍 Lessons check (admins): which lessons use a grammar point before teaching it, and which points no lesson teaches yet. One tap copies it for the Learning chat.',
+      ]],
       ['🔎 Search everything (v2.3.0)', [
         'One search for everything: 🔎 Lookup now also finds phrases, lesson lines and idea cards, story lines, and grammar rules, above the word results. Tap any result to go there.',
         'A search bar at the top of Home.',
