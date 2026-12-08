@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4b3fc7">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Talo">
+<title>TalPals</title>
+<link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="v2.css">
+<link rel="stylesheet" href="themes.css">
+<script src="look.js"></script>
+<style>
+  #app { padding-bottom: 20px; }
+  .optin { text-align: center; padding: 18px 14px; }
+  .optin .pals { display: flex; justify-content: center; gap: 6px; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="hdr" style="padding:12px 12px 0"><h1 class="grow">🐾 TalPals</h1><span id="who" class="muted"></span></div>
+<main id="app"></main>
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="audio.js"></script>
+<script src="pictures.js"></script>
+<script src="pals.js"></script>
+<script>
+(() => {
+  // 🐾 TalPals for grown-ups (v2.3.6): the same pals as the Kids app, earned from your own learning. Off until you turn it on.
+  const { $, esc } = WL;
+  function render() {
+    const me = WL.me(); $('#who').textContent = me ? WL.personAvatar(me) + ' ' + me : '';
+    if (!window.TALPALS) { $('#app').innerHTML = '<div class="card">TalPals need the internet once to load. Try again when you are online.</div>'; return; }
+    if (!me) { $('#app').innerHTML = '<div class="card">Pick who you are on the Home page first.</div>'; return; }
+    if (!TALPALS.optedIn(me)) {
+      const A = TALPALS.ART;
+      $('#app').innerHTML = `<div class="card optin"><div class="pals">${['cappy', 'bat'].map(k => A.plush(A.P[k], 'happy', 110)).join('')}</div>
+        <h2 style="margin:4px 0">Collect pals too?</h2>
+        <p class="muted">Turn TalPals on for <b>${esc(me)}</b>. Your own learning earns rolls and coins: lessons, your daily and weekly goals, words becoming Known, and stories read to the end. Kids' games don't count for grown-ups.</p>
+        <button class="primary" id="on" style="font-size:18px; min-height:50px; width:100%">🐾 Turn on TalPals</button>
+        <p class="muted" style="margin-top:10px">You can turn it off any time in Workshop → 🐾 Pals. Your pals are kept.</p></div>`;
+      $('#on').onclick = () => { TALPALS.setOptIn(me, true); WL.toast('🐾 TalPals on'); render(); };
+      return;
+    }
+    TALPALS.mount($('#app'), { name: me, grown: true, base: '#', path: decodeURIComponent(location.hash.slice(1)) || 'board', map: x => x === 'home' ? '#board' : x === 'race' ? 'progress.html#race' : null });
+  }
+  window.addEventListener('hashchange', render);
+  document.addEventListener('wl:synced', () => !document.querySelector('.tp-sheet, .tp .full') && render());
+  render();
+})();
+</script>
+</body>
+</html>

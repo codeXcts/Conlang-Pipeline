@@ -407,9 +407,9 @@
   const TABS = [['home.html', '🏠', 'Home', []], ['learn.html', '📘', 'Learn', ['lessons.html', 'sheet.html', 'flashcards.html', 'quiz.html', 'pile.html', 'check.html', 'new.html', 'lesson.html']],
     ['reader.html', '📖', 'Read & Listen', []], ['progress.html', '👪', 'Family', []]];
   const MORE_STUDY = [['index.html', '🔎', 'Lookup'], ['phrasebook.html', '💬', 'Phrases'], ['pile.html', '📌', 'My pile'],
-    ['record.html', '🎙', 'Record'], ['grading.html', '📝', 'Grading'], ['games.html', '🎈', 'Kids']];
+    ['record.html', '🎙', 'Record'], ['grading.html', '📝', 'Grading'], ['games.html', '🎈', 'Kids'], ['talpals.html', '🐾', 'TalPals']];
   const WORKSHOP_PAGES = ['workshop.html', 'forms.html', 'builder.html', 'glosser.html', 'insights.html', 'storywords.html', 'reports.html', 'grammar.html'];
-  // the kids app (games.html) has its own five tabs
+  // the kids app (games.html) has its own three tabs
   // drawn tab icons (v2.0.8): line icons that take the look's color
   const TABICON = {
     'home.html': '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10"/>',
@@ -418,18 +418,18 @@
     'progress.html': '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M3.5 19c.5-3.2 2.7-5 5.5-5s5 1.8 5.5 5"/><path d="M15 14.3c.6-.2 1.3-.3 2-.3 2.2 0 3.8 1.4 4.2 4"/>',
     more: '<path d="M4 7h16M4 12h16M4 17h16"/>' };
   const tabIcon = k => `<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TABICON[k]}</svg>`;
-  const KTABS = [['games', '🎮', 'Games'], ['trophies', '🏆', 'Trophies'], ['home', '🏠', 'Home'], ['decorate', '🎨', 'Decorate'], ['missions', '🎯', 'Missions']];
+  const KTABS = [['games', '🎮', 'Games'], ['home', '🏠', 'Learn'], ['pals', '🐾', 'Pals']];   // v2.3.6: three tabs (Trophies + Decorate live in Pals, Missions is a card on Learn)
   const here = () => location.pathname.split('/').pop() || 'index.html';
   const dotHTML = n => n ? `<span class="tabdot">${n > 9 ? '9+' : n}</span>` : '';
   const reportsNew = () => +(store.get('wl.reports.badge', 0) || 0);
   function kidsTab() {
     const h = location.hash.replace(/^#/, '').split(/[-/]/)[0];
-    return { games: 'games', play: 'games', trophies: 'trophies', decorate: 'decorate', missions: 'missions' }[h] || 'home';
+    return { games: 'games', play: 'games', pals: 'pals', trophies: 'pals', decorate: 'pals' }[h] || 'home';
   }
   // v2.0.7: Read & Listen, Family and the ☰ More pages remember where you were (this app session); study tabs always start fresh
   const TABMEM = 'wl.tabmem', NAMES_MORE = { 'index.html': '🔎 Lookup', 'phrasebook.html': '💬 Phrases', 'record.html': '🎙 Record', 'grading.html': '📝 Grading',
     'workshop.html': '🛠 Workshop', 'settings.html': '⚙️ Settings', 'forms.html': '📐 Forms', 'builder.html': '🔧 Build', 'glosser.html': '🧩 Gloss', 'insights.html': '📊 Insights',
-    'storywords.html': '📜 Story word list', 'reports.html': '🐞 Reports', 'grammar.html': '🧩 Grammar track' };
+    'storywords.html': '📜 Story word list', 'reports.html': '🐞 Reports', 'grammar.html': '🧩 Grammar track', 'talpals.html': '🐾 TalPals' };
   const tabMem = () => { try { return JSON.parse(sessionStorage.getItem(TABMEM)) || {}; } catch { return {}; } };
   function rememberTab() {
     const h = here(), g = h === 'reader.html' ? 'reader.html' : h === 'progress.html' ? 'progress.html' : NAMES_MORE[h] ? 'more' : null;
@@ -1699,7 +1699,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.3.5 · 2026-12-08';
+  const VERSION = 'v2.3.6 · 2026-12-08';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1920,6 +1920,7 @@
     ['grammar', '🧠', 'Grammar', 'points', 10, 5, 'g'],
     ['sheet', '📝', 'Worksheet', 'points', 10, 5, 'g'],
     ['kids', '🎈', 'Kids app', 'points', 10, 5, 'k'],
+    ['dada', '🧑‍🍼', 'Lesson with Dada', 'lessons', 1, 1, 'k'],
     ['tonight', '🌙', "Say Tonight's phrase", '', 1, 1, 'gk'],
     ['record', '🎙', 'Recordings', 'recordings', 1, 1, 'g'],
     ['points', '⭐', 'Daily points', 'any practice', 20, 5, 'gk'],
@@ -1933,6 +1934,7 @@
     const raw = WL.activityRaw(n)[d] || {};
     if (key === 'lesson') { try { return (WL.usage(n).done || []).filter(x => (x.k === 'lesson' || x.k === 'extra') && dayOf(x.t) === d).length; } catch { return 0; } }
     if (key === 'story') return raw.read || 0;
+    if (key === 'dada') { try { const s = JSON.parse(localStorage.getItem('talo.pals.p.' + n) || '{}'); return (s.lessonLog || []).filter(x => x.d === d).length; } catch { return 0; } }
     if (key === 'tonight') return WL.ticksFor(d).some(x => x.name === n) ? 1 : 0;
     if (key === 'points') return Object.values(WL.activity(n)[d] || {}).reduce((s, v) => s + v, 0);
     return raw[key] || 0;

@@ -38,6 +38,8 @@
 <script src="stories.js"></script>
 <script src="family.js"></script>
 <script src="grammar.js"></script>
+<script src="pictures.js"></script>
+<script src="pals.js"></script>
 <script>
 (() => {
   const { $, esc, store } = WL;
@@ -63,7 +65,7 @@
         return `<a class="card" href="grammar.html" style="display:block; border:2px solid #5b3f8f; color:inherit; text-decoration:none"><div class="kick" style="color:#5b3f8f">${esc(WL.me())}'s track</div>
           <div class="lrow"><span class="lic">🧠</span><div class="grow"><b>Grammar</b><small>${due ? `${due} due today` : 'all caught up'}${weak ? ` · weakest: ${esc(weak.name.toLowerCase())}` : ' · who does what, helper verbs, liaisons, da clauses'}</small></div>${due ? `<span class="mdot" style="position:static; margin-right:6px; background:#5b3f8f">${due}</span>` : ''}<span>›</span></div></a>`; })()}
       <a class="card row" href="#admin" data-permfree style="gap:12px; text-decoration:none; color:inherit; border:2px solid #e0a400"><span style="font-size:30px">👑</span>
-        <div class="grow"><b>Admin</b><small class="muted" style="display:block">${!P.active() ? 'set up profiles: who sees what' : P.isAdminDevice() ? 'this is an admin phone · profiles and what each person sees' : 'needs the Admin PIN'}</small></div><span>›</span></a>
+        <div class="grow"><b>Admin</b><small class="muted" style="display:block">${!P.active() ? 'set up profiles: who sees what' : P.isAdminDevice() ? 'this is an admin phone · profiles and what each person sees' : 'needs the Admin PIN'}${window.TALPALS && TALPALS.pending() ? ` · 🔔 ${TALPALS.pending()} pal treat request${TALPALS.pending() > 1 ? 's' : ''}` : ''}</small></div><span>›</span></a>
       <a class="card row" href="pals.html" data-permfree style="gap:12px; text-decoration:none; color:inherit"><span style="font-size:30px">🧪</span>
         <div class="grow"><b>Testing</b><small class="muted" style="display:block">needs its own password</small></div><span>›</span></a>
       <div class="card"><div class="kick">Language</div>
@@ -131,6 +133,7 @@
       $('#pin').click(); return;
     }
     const sub = decodeURIComponent(location.hash.slice(7));   // #admin/<name>
+    if (sub === '~pals') return palsPanel(back.replace('href="#"', 'href="#admin"').replace('👑 Admin', '🐾 Pals'));
     if (sub) return panel(sub, back.replace('href="#"', 'href="#admin"').replace('👑 Admin', esc(sub)));
     const pr = P.get(), devs = Object.entries(pr.devices || {}), mine = P.deviceId();
     const sumOf = n => { const r = P.roleOf(n); if (r === 'admin') return 'everything · this panel'; const fs = P.FEATS.filter(f => (f.group === 'kids') === (r === 'kid'));
@@ -138,6 +141,7 @@
       return [off ? `${off} off` : 'all on', ...when.map(f => `${f.label.replace(/^\S+\s/, '')} ${P.ruleLabel(P.ruleOf(n, f.key))}`)].join(' · '); };
     $('#app').innerHTML = back + `<p class="muted" style="margin:0 0 10px">Who's who, and what each person sees. Changes sync to every phone.</p>
       <div class="card" data-permfree>${everyone().map(n => `<a class="lrow" href="#admin/${encodeURIComponent(n)}"><span class="lic">${WL.personAvatar(n)}</span><div class="grow"><b>${esc(n)}</b> ${roleChip(n)}<small>${esc(sumOf(n))}</small></div><span>›</span></a>`).join('')}</div>
+      ${window.TALPALS ? (() => { const n = TALPALS.pending(); return `<div class="card" data-permfree><div class="kick">🐾 Pals</div><a class="lrow" href="#admin/~pals"><span class="lic">🐾</span><div class="grow"><b>Pals</b><small>treat requests, games today, kids insights, players, control panel</small></div>${n ? `<span class="mdot" style="position:static; margin-right:6px">${n}</span>` : ''}<span>›</span></a></div>`; })() : ''}
       <div class="card" data-permfree><div class="kick">👑 Admin lock</div>
         <div class="lrow"><span class="lic">🔐</span><div class="grow"><b>Admin PIN</b><small>set · changing it signs out every other admin phone</small></div><button class="chip" id="chg">Change</button></div>
         ${devs.map(([id, d]) => `<div class="lrow"><span class="lic">📱</span><div class="grow"><b>${esc(d.label)}</b><small>${id === mine ? 'this phone · ' : ''}admin since ${new Date(d.t).toLocaleDateString()}</small></div><button class="chip" data-rm="${esc(id)}">${id === mine ? 'Stop' : 'Remove'}</button></div>`).join('')}
@@ -146,6 +150,12 @@
     document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const id = b.dataset.rm;
       if (!confirm(id === mine ? 'Stop using this phone as an admin phone? Passwords will be asked again here.' : 'Remove this admin phone? It will need the Admin PIN again.')) return;
       P.forgetDevice(id); if (id === mine) { for (const k of ['wl.gate.open', 'wl.grownup.unlocked']) sessionStorage.removeItem(k); location.href = 'home.html'; } else admin(); });
+  }
+  // 🐾 Pals (v2.3.6): Dada's side of Talo pals (pals.js draws it)
+  function palsPanel(back) {
+    $('#app').innerHTML = back + '<div id="palsAdmin" data-permfree></div>';
+    if (!window.TALPALS) { $('#palsAdmin').innerHTML = '<div class="card">Pals need the internet once to load.</div>'; return; }
+    TALPALS.ready().then(() => TALPALS.admin($('#palsAdmin')));
   }
   // one person's control panel
   function panel(n, top) {

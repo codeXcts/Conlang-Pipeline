@@ -39,6 +39,9 @@
   .prompt img.pic { width: 180px; height: 180px; object-fit: cover; border-radius: 18px; }
   .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .opts.words { grid-template-columns: 1fr; }
+  .opts.n2, .opts.n4 { grid-template-columns: repeat(2, 1fr); } .opts.words.n2, .opts.words.n4 { grid-template-columns: 1fr; }
+  .nsure { display: block; margin: 12px auto 0; font-size: 18px; font-weight: 800; border-radius: 16px; padding: 8px 18px; background: var(--panel); border: 2px dashed var(--line); }
+  .nsure[disabled] { visibility: hidden; }
   .opt { background: var(--panel); border: 3px solid var(--line); border-radius: 22px; padding: 10px 4px; min-height: 110px;
     display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; cursor: pointer; }
   .opts.words .opt { min-height: 70px; }
@@ -222,6 +225,7 @@
 <script src="stories.js"></script>
 <script src="sentences.js"></script>
 <script src="family.js"></script>
+<script src="pals.js"></script>
 <script>
 (() => {
   const { $, esc, store, toast } = WL;
@@ -412,19 +416,19 @@
     function ask() {
       if (i >= qs.length) return reward(score, qs.length, mode);
       const q = qs[i]; firstTry = true;
-      const opts = shuffle([q, ...shuffle(pool.filter(x => x !== q)).slice(0, 2)]);
+      const opts = shuffle([q, ...shuffle(pool.filter(x => x !== q)).slice(0, nOpts(q.w.id) - 1)]);
       $('#app').innerHTML = `
         <div class="hud"><button class="chip" id="quit">✖</button><span class="prog">${qs.map((_, k) => `<i class="${marks[k] ? 'ok' : ''}"></i>`).join('')}</span><span>⭐ ${score}</span></div>
         <div class="prompt">${weekIds.has(q.w.id) ? '<div class="muted" style="font-weight:800">⭐ This week\'s word</div>' : ''}${mode === 'find' ? `<div class="word">${esc(q.w.word)}</div>${window.AUDIO && AUDIO.has('w:' + q.w.id) ? `<button class="chip" id="hear" style="font-size:22px; margin-top:6px">🔊 Hear it</button>` : ''}` : PICS.picHTML(q.p)}</div>
-        <div class="opts ${mode === 'name' ? 'words' : ''}">${opts.map(o => `<div class="opt" data-id="${esc(o.w.id)}">${mode === 'find' ? PICS.picHTML(o.p) : esc(o.w.word)}</div>`).join('')}</div>
-        <div class="say" id="say"></div>`;
+        <div class="opts n${opts.length} ${mode === 'name' ? 'words' : ''}">${opts.map(o => `<div class="opt" data-id="${esc(o.w.id)}">${mode === 'find' ? PICS.picHTML(o.p) : esc(o.w.word)}</div>`).join('')}</div>
+        ${nsBtn()}<div class="say" id="say"></div>`;
       $('#quit').onclick = home;
       const hear = () => window.AUDIO && AUDIO.play('w:' + q.w.id);
       if ($('#hear')) { $('#hear').onclick = hear; setTimeout(hear, 350); }
       $('#app').querySelectorAll('.opt').forEach(el => el.onclick = () => {
-        if (el.classList.contains('wrong') || $('.opt.right')) return;
+        if ($('.opt.wrong') || $('.opt.right')) return;
         if (el.dataset.id === q.w.id) {
-          el.classList.add('right'); sfx.yes(); confetti(30);
+          el.classList.add('right'); sfx.yes(); confetti(30); if ($('#nsure')) $('#nsure').disabled = true;
           if (window.AUDIO) setTimeout(() => AUDIO.play('w:' + q.w.id), 600);
           if (firstTry) { score++; marks[i] = true; }
           WL.wordResult(me, q.w.id, firstTry, 'kids');
@@ -433,10 +437,11 @@
           if (mode === 'name' || !firstTry) $('#say').innerHTML += `<div class="muted" style="font-size:18px">${esc(q.w.word)} = ${esc(PICS.firstGloss(q.w.meaning))}</div>`;
           i++; setTimeout(ask, 1400);
         } else {
-          el.classList.add('wrong'); sfx.no(); firstTry = false;
-          $('#say').innerHTML = '<span>Try again! 💪</span>';
+          el.classList.add('wrong'); sfx.no(); $('#app').querySelector(`.opt[data-id="${CSS.escape(q.w.id)}"]`)?.classList.add('right');
+          missed(q); i++; setTimeout(ask, 2300);
         }
       });
+      $('#nsure').onclick = () => { if ($('.opt.right')) return; $('#app').querySelector(`.opt[data-id="${CSS.escape(q.w.id)}"]`)?.classList.add('right'); missed(q, true); i++; setTimeout(ask, 2300); };
     }
     ask();
   }
@@ -479,6 +484,16 @@
   const hud = (qs, marks, score) => `<div class="hud"><button class="chip" id="quit">✖</button><span class="prog">${qs.map((_, k) => `<i class="${marks[k] ? 'ok' : ''}"></i>`).join('')}</span><span>⭐ ${score}</span></div>`;
   const hearBtn = q => window.AUDIO && AUDIO.has('w:' + q.w.id) ? `<button class="chip" id="hear" style="font-size:20px; margin-top:6px">🔊 Hear it</button>` : '';
   const cheer = () => `<span>${CHEERS[Math.floor(Math.random() * CHEERS.length)]}</span>`;
+  // v2.3.6: one try. A wrong tap or 🤔 Not sure shows the answer and moves on; the word comes back sooner.
+  // How many choices: new words 2, learning 3, known 4 (each game caps it to what fits).
+  const nOpts = (id, max = 4) => Math.min(max, ({ known: 4, solid: 4, learning: 3 })[WL.wordLevel(me, id)] || 2);
+  const nsBtn = () => '<button class="nsure" id="nsure">🤔 Not sure</button>';
+  function missed(q, ns) {
+    WL.wordResult(me, q.w.id, false, 'kids', ns ? { ns: 1 } : undefined); WL.log(me, 'kids');
+    if (window.AUDIO) setTimeout(() => AUDIO.play('w:' + q.w.id), 500);
+    if ($('#nsure')) $('#nsure').disabled = true;
+    $('#say').innerHTML = `<span>${ns ? 'That\'s okay!' : 'Not quite!'} 💛</span><div class="muted" style="font-size:18px">It's <b>${esc(q.w.word)}</b> = ${esc(PICS.firstGloss(q.w.meaning))}</div>`;
+  }
   const enough = (list, n) => { if (list.length < n) { toast(`Need ${n} picture words for this game`); home(); return false; } return true; };
 
   // ---------- ✏️ Spell it! ----------
@@ -537,24 +552,26 @@
       if (i >= qs.length) return reward(score, qs.length, 'first');
       const q = qs[i], L = letters(q.w.word), c = L[0]; let firstTry = true;
       // other letters that don't look like this one (no s / š mix-ups for little ones)
-      const opts = shuffle([c, ...shuffle(alpha.filter(x => plain(x) !== plain(c))).slice(0, 3)]);
+      const opts = shuffle([c, ...shuffle(alpha.filter(x => plain(x) !== plain(c))).slice(0, nOpts(q.w.id) - 1)]);
       $('#app').innerHTML = `${hud(qs, marks, score)}
         <div class="prompt">${PICS.picHTML(q.p)}<div class="word" id="ans">${'_ '.repeat(Math.min(L.length, 7)).trim()}</div>${hearBtn(q)}</div>
         <div class="tiles big">${opts.map(x => `<button class="tile" data-c="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-        <div class="say" id="say"></div>`;
+        ${nsBtn()}<div class="say" id="say"></div>`;
       $('#quit').onclick = home;
       if ($('#hear')) $('#hear').onclick = () => AUDIO.play('w:' + q.w.id);
       $('#app').querySelectorAll('.tile').forEach(t => t.onclick = () => {
         if ($('#ans').dataset.done) return;
         if (t.dataset.c === c) {
-          $('#ans').dataset.done = 1; $('#ans').innerHTML = `<span class="hl">${esc(c)}</span>${esc(L.slice(1).join(''))}`;
+          $('#ans').dataset.done = 1; $('#ans').innerHTML = `<span class="hl">${esc(c)}</span>${esc(L.slice(1).join(''))}`; $('#nsure').disabled = true;
           sfx.yes(); confetti(30); if (firstTry) { score++; marks[i] = true; }
           WL.wordResult(me, q.w.id, firstTry, 'kids'); WL.log(me, 'kids');
           if (window.AUDIO) setTimeout(() => AUDIO.play('w:' + q.w.id), 500);
           $('#say').innerHTML = cheer() + `<div class="muted" style="font-size:18px">${esc(q.w.word)} = ${esc(PICS.firstGloss(q.w.meaning))}</div>`;
           i++; setTimeout(ask, 1700);
-        } else { t.classList.remove('wrong'); void t.offsetWidth; t.classList.add('wrong'); sfx.no(); firstTry = false; $('#say').innerHTML = '<span>Try again! 💪</span>'; }
+        } else { t.classList.add('wrong'); sfx.no(); reveal(); missed(q); i++; setTimeout(ask, 2300); }
       });
+      const reveal = () => { $('#ans').dataset.done = 1; $('#ans').innerHTML = `<span class="hl">${esc(c)}</span>${esc(L.slice(1).join(''))}`; };
+      $('#nsure').onclick = () => { if ($('#ans').dataset.done) return; reveal(); missed(q, true); i++; setTimeout(ask, 2300); };
     }
     ask();
   }
@@ -569,26 +586,27 @@
     function ask() {
       if (i >= qs.length) return reward(score, qs.length, 'pop');
       const q = qs[i]; let firstTry = true;
-      const opts = shuffle([q, ...shuffle(pool.filter(x => x !== q)).slice(0, 2)]);
-      const lanes = shuffle([2, 35, 68]), delays = shuffle([0, -2.5, -5]), cols = shuffle([...COLORS]);
+      const opts = shuffle([q, ...shuffle(pool.filter(x => x !== q)).slice(0, nOpts(q.w.id, 3) - 1)]);
+      const lanes = shuffle(opts.length === 2 ? [12, 58] : [2, 35, 68]), delays = shuffle([0, -2.5, -5]), cols = shuffle([...COLORS]);
       $('#app').innerHTML = `${hud(qs, marks, score)}
         <div class="prompt" style="padding:12px 10px"><div class="word">${esc(q.w.word)}</div>${hearBtn(q)}</div>
         <div class="sky">${opts.map((o, k) => `<div class="balloon" data-id="${esc(o.w.id)}" style="left:${lanes[k]}%; animation-delay:${delays[k]}s; animation-duration:${7 + k * .6}s">
           <div class="bb" style="background:${cols[k]}">${PICS.picHTML(o.p)}</div></div>`).join('')}</div>
-        <div class="say" id="say"></div>`;
+        ${nsBtn()}<div class="say" id="say"></div>`;
       $('#quit').onclick = home;
       const hear = () => window.AUDIO && AUDIO.play('w:' + q.w.id);
       if ($('#hear')) { $('#hear').onclick = hear; setTimeout(hear, 350); }
       $('#app').querySelectorAll('.balloon').forEach(el => el.onclick = () => {
-        if ($('.balloon.popped')) return;
+        if ($('.balloon.popped') || $('#say').dataset.done) return;
         if (el.dataset.id === q.w.id) {
-          el.classList.add('popped'); sfx.pop(); setTimeout(() => sfx.yes(), 150); confetti(30);
+          el.classList.add('popped'); $('#nsure').disabled = true; sfx.pop(); setTimeout(() => sfx.yes(), 150); confetti(30);
           if (firstTry) { score++; marks[i] = true; }
           WL.wordResult(me, q.w.id, firstTry, 'kids'); WL.log(me, 'kids');
           $('#say').innerHTML = cheer() + (firstTry ? '' : `<div class="muted" style="font-size:18px">${esc(q.w.word)} = ${esc(PICS.firstGloss(q.w.meaning))}</div>`);
           i++; setTimeout(ask, 1500);
-        } else { el.classList.remove('wrong'); void el.offsetWidth; el.classList.add('wrong'); sfx.no(); firstTry = false; $('#say').innerHTML = '<span>Not that one! 💪</span>'; }
+        } else { $('#say').dataset.done = 1; el.classList.add('wrong'); sfx.no(); missed(q); i++; setTimeout(ask, 2300); }
       });
+      $('#nsure').onclick = () => { if ($('.balloon.popped') || $('#say').dataset.done) return; $('#say').dataset.done = 1; missed(q, true); i++; setTimeout(ask, 2300); };
     }
     ask();
   }
@@ -603,18 +621,18 @@
     function ask() {
       if (i >= qs.length) return reward(score, qs.length, 'feed');
       const q = qs[i]; let firstTry = true;
-      const opts = shuffle([q, ...shuffle(foods.filter(x => x !== q)).slice(0, 2)]);
+      const opts = shuffle([q, ...shuffle(foods.filter(x => x !== q)).slice(0, nOpts(q.w.id, 3) - 1)]);
       $('#app').innerHTML = `${hud(qs, marks, score)}
         <div class="prompt feedme"><div class="bubble" id="bub">${esc(q.w.word)}</div><div class="eater" id="eater">${av}</div>${hearBtn(q)}</div>
-        <div class="opts plate">${opts.map(o => `<div class="opt" data-id="${esc(o.w.id)}">${PICS.picHTML(o.p)}</div>`).join('')}</div>
-        <div class="say" id="say"></div>`;
+        <div class="opts plate n${opts.length}">${opts.map(o => `<div class="opt" data-id="${esc(o.w.id)}">${PICS.picHTML(o.p)}</div>`).join('')}</div>
+        ${nsBtn()}<div class="say" id="say"></div>`;
       $('#quit').onclick = home;
       const hear = () => window.AUDIO && AUDIO.play('w:' + q.w.id);
       if ($('#hear')) { $('#hear').onclick = hear; setTimeout(hear, 350); }
       $('#app').querySelectorAll('.opt').forEach(el => el.onclick = () => {
-        if (el.classList.contains('wrong') || $('.opt.right')) return;
+        if ($('.opt.wrong') || $('.opt.right')) return;
         if (el.dataset.id === q.w.id) {
-          el.classList.add('right'); sfx.yes();
+          el.classList.add('right'); sfx.yes(); $('#nsure').disabled = true;
           // the food flies into the animal's mouth
           const from = el.getBoundingClientRect(), to = $('#eater').getBoundingClientRect(), fly = el.querySelector('.pic').cloneNode(true);
           fly.className = 'pic flying'; Object.assign(fly.style, { left: from.left + from.width / 2 - 32 + 'px', top: from.top + from.height / 2 - 32 + 'px' });
@@ -628,12 +646,14 @@
           $('#say').innerHTML = cheer() + `<div class="muted" style="font-size:18px">${esc(q.w.word)} = ${esc(PICS.firstGloss(q.w.meaning))}</div>`;
           i++; setTimeout(ask, 2300);
         } else {
-          el.classList.add('wrong'); sfx.no(); firstTry = false;
+          el.classList.add('wrong'); sfx.no();
           $('#eater').classList.remove('shake'); void $('#eater').offsetWidth; $('#eater').classList.add('shake');
-          $('#bub').textContent = 'nie!'; clearTimeout(feed.t); feed.t = setTimeout(() => { if ($('#bub') && !$('.opt.right')) $('#bub').textContent = q.w.word; }, 1000);
-          $('#say').innerHTML = '<span>Try again! 💪</span>';
+          $('#bub').textContent = 'nie!'; clearTimeout(feed.t); feed.t = setTimeout(() => { if ($('#bub')) $('#bub').textContent = q.w.word; }, 1000);
+          $('#app').querySelector(`.opt[data-id="${CSS.escape(q.w.id)}"]`)?.classList.add('right');
+          missed(q); i++; setTimeout(ask, 2300);
         }
       });
+      $('#nsure').onclick = () => { if ($('.opt.right')) return; $('#app').querySelector(`.opt[data-id="${CSS.escape(q.w.id)}"]`)?.classList.add('right'); missed(q, true); i++; setTimeout(ask, 2300); };
     }
     ask();
   }
@@ -663,18 +683,18 @@
     function ask() {
       if (i >= qs.length) return reward(score, qs.length, 'paint');
       const q = qs[i]; let firstTry = true;
-      const pots = shuffle([q.c, ...shuffle(colors.filter(c => c !== q.c)).slice(0, 3)]);
+      const pots = shuffle([q.c, ...shuffle(colors.filter(c => c !== q.c)).slice(0, nOpts(q.c.w.id) - 1)]);
       $('#app').innerHTML = `${hud(qs, marks, score)}
         <div class="prompt" style="padding:10px"><div class="word">${esc(q.c.w.word)}</div>${hearBtn({ w: q.c.w })}${svg(q.d, q.j)}</div>
         <div class="pots">${pots.map(c => `<button class="pot" data-id="${esc(c.w.id)}" style="background:${c.hex}" aria-label="paint"></button>`).join('')}</div>
-        <div class="say" id="say"></div>`;
+        ${nsBtn()}<div class="say" id="say"></div>`;
       $('#quit').onclick = home;
       const hear = () => window.AUDIO && AUDIO.play('w:' + q.c.w.id);
       if ($('#hear')) { $('#hear').onclick = hear; setTimeout(hear, 350); }
       $('#app').querySelectorAll('.pot').forEach(b => b.onclick = () => {
         if ($('#say').dataset.done) return;
         if (b.dataset.id === q.c.w.id) {
-          $('#say').dataset.done = 1; filled[q.d][q.j] = q.c.hex;
+          $('#say').dataset.done = 1; filled[q.d][q.j] = q.c.hex; $('#nsure').disabled = true;
           $('.paintpic').outerHTML = svg(q.d, -1); sfx.yes(); b.classList.add('right');
           if (firstTry) { score++; marks[i] = true; }
           WL.wordResult(me, q.c.w.id, firstTry, 'kids'); WL.log(me, 'kids');
@@ -682,8 +702,10 @@
           if (last) { confetti(70); sfx.win(); }
           $('#say').innerHTML = (last ? '<span>Beautiful! 🖼️</span>' : cheer()) + `<div class="muted" style="font-size:18px">${esc(q.c.w.word)} = ${esc(PICS.firstGloss(q.c.w.meaning))}</div>`;
           i++; setTimeout(ask, last ? 2400 : 1300);
-        } else { b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); sfx.no(); firstTry = false; $('#say').innerHTML = '<span>Try another color! 🎨</span>'; }
+        } else { $('#say').dataset.done = 1; b.classList.add('wrong'); sfx.no(); paintRight(); missed({ w: q.c.w }); i++; setTimeout(ask, 2400); }
       });
+      const paintRight = () => { filled[q.d][q.j] = q.c.hex; $('.paintpic').outerHTML = svg(q.d, -1); $('#app').querySelector(`.pot[data-id="${CSS.escape(q.c.w.id)}"]`)?.classList.add('right'); };
+      $('#nsure').onclick = () => { if ($('#say').dataset.done) return; $('#say').dataset.done = 1; paintRight(); missed({ w: q.c.w }, true); i++; setTimeout(ask, 2400); };
     }
     ask();
   }
@@ -701,12 +723,12 @@
       $('#app').innerHTML = `${hud(qs, marks, score)}
         <div class="prompt">${PICS.picHTML(q.p)}<div class="word" id="ynw">${esc(q.show.w.word)}?</div>${hearBtn(q.show)}</div>
         <div class="yn"><button class="kidbtn g3" data-a="1"><span class="ic">✅</span><span>wi</span></button><button class="kidbtn g5" data-a="0"><span class="ic">❌</span><span>nie</span></button></div>
-        <div class="say" id="say"></div>`;
+        ${nsBtn()}<div class="say" id="say"></div>`;
       $('#quit').onclick = home;
       const hear = () => window.AUDIO && AUDIO.play('w:' + q.show.w.id);
       if ($('#hear')) { $('#hear').onclick = hear; setTimeout(hear, 350); }
       $('#app').querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
-        if ($('#say').dataset.done) return; $('#say').dataset.done = 1;
+        if ($('#say').dataset.done) return; $('#say').dataset.done = 1; $('#nsure').disabled = true;
         const right = (b.dataset.a === '1') === same;
         b.classList.add(right ? 'pick-ok' : 'pick-no');
         if (right) { sfx.yes(); confetti(30); score++; marks[i] = true; } else sfx.no();
@@ -716,6 +738,9 @@
         $('#say').innerHTML = (right ? cheer() : `<span>${same ? 'wi, it is!' : 'nie, it isn’t!'} 💪</span>`) + `<div class="muted" style="font-size:18px">${esc(q.w.word)} = ${esc(PICS.firstGloss(q.w.meaning))}</div>`;
         i++; setTimeout(ask, right ? 1500 : 2400);
       });
+      $('#nsure').onclick = () => { if ($('#say').dataset.done) return; $('#say').dataset.done = 1;
+        if (!same) $('#ynw').innerHTML = `<s class="muted">${esc(q.show.w.word)}</s> ${esc(q.w.word)}`;
+        missed(q, true); i++; setTimeout(ask, 2400); };
     }
     ask();
   }
@@ -753,15 +778,20 @@
   let weekIds = new Set();
   function computeWeek() {
     weekIds = new Set();
+    try { if (window.TALPALS && me) for (const id of TALPALS.recentWords(me)) weekIds.add(id); } catch {}   // Lessons with Dada from the last 7 days
     const w = window.LESSONS && LESSONS.current(); if (!w) return;
     for (const x of LESSONS.words(w)) if (x.e) weekIds.add(x.e.id);
     for (const p of w.kids) for (const t of WL.tokensOf(p.jo)) { const r = WL.rootOf(t); if (r) weekIds.add(r.id); }
   }
   const weekPool = () => pool.filter(x => weekIds.has(x.w.id));
   // half a round (or more) from this week's words, the rest from everything
+  // v2.3.6: the rest leans on words that are fading (low memory) or shaky, so they come back sooner
   function pickQs(list, n) {
-    const wk = shuffle(list.filter(x => weekIds.has(x.w.id))).slice(0, Math.ceil(n / 2));
-    const rest = shuffle(list.filter(x => !wk.includes(x))).slice(0, n - wk.length);
+    let st = new Map(); try { st = WL.strength(me); } catch {}
+    const need = x => { const s = st.get(x.w.id); return s ? (s.R * (.4 + s.s) - (s.shaky ? .3 : 0)) : .55; };
+    const lean = arr => arr.map(x => [need(x) + Math.random() * .6, x]).sort((a, b) => a[0] - b[0]).map(y => y[1]);
+    const wk = lean(list.filter(x => weekIds.has(x.w.id))).slice(0, Math.ceil(n / 2));
+    const rest = lean(list.filter(x => !wk.includes(x))).slice(0, n - wk.length);
     return shuffle([...wk, ...rest]);
   }
   const weekStrip = () => { const wp = weekPool(); return wp.length ? `<div class="wk">${wp.slice(0, 12).map(x => `<button data-hear="${esc(x.w.id)}">${PICS.picHTML(x.p)}<b>${esc(x.w.word)}</b></button>`).join('')}</div>` : ''; };
@@ -798,7 +828,7 @@
   // ---------- 🏠 Home ----------
   function kHome() {
     const p = player(); kidLook(p?.look || null);
-    topbar(p ? `${p.avatar} Tijente, ${esc(p.name)}!` : '🏠 Home', { pick: true });
+    topbar(p ? `${p.avatar} Tijente, ${esc(p.name)}!` : '🏠 Learn', { pick: true });
     if (!WL.words().length) { $('#app').innerHTML = WL.noWordsHTML(); return; }
     if (needPlayer()) return;
     const n = WL.todayCount(me, true), g = WL.goal(me), st = WL.streak(me), m = todayMission(), ph = WL.tonightPhrase(), said = WL.saidToday(me);
@@ -812,7 +842,14 @@
           ${t.map(x => `<div class="krow" style="margin-top:8px"><span style="font-size:38px">${x.ic}</span><div class="grow"><b style="font-size:19px">${esc(x.key === 'kids' ? 'Learn & play' : x.label)}</b>
             <div style="display:flex; gap:5px; margin-top:4px; flex-wrap:wrap">${x.target <= 5 ? Array.from({ length: x.target }, (_, k) => `<span style="width:26px; height:26px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:800; background:${k < x.have ? '#16a36b' : 'var(--line)'}">${k < x.have ? '✓' : ''}</span>`).join('') : `<div class="meter" style="height:12px; flex:1"><i style="width:${Math.min(100, x.have / x.target * 100)}%"></i></div>`}</div></div>${x.done ? '<span style="font-size:30px">✅</span>' : ''}</div>`).join('')}
           ${mi >= 0 ? `<div class="krow tap" data-go="family" style="margin-top:10px; cursor:pointer"><span style="font-size:30px">🏁</span><div class="grow"><b>${['🥇 1st', '🥈 2nd', '🥉 3rd'][mi] || '#' + (mi + 1)} in the family race</b><div class="muted">${race[mi].pct}% of your week</div></div><span style="font-size:24px">›</span></div>` : ''}</div>`; })()}
-      ${m ? `<div class="kcard tap" style="border-color:var(--pop)" data-go="missions"><div class="kh" style="margin-top:0">🎯 Today's mission</div>
+      ${(() => { const pst = palsStatus(); if (!pst || !pst.all) return '';
+        return `<div class="kcard tap" data-go="${pst.next ? 'dada-' + pst.next.n : 'dada'}" style="border-color:#e76f51"><div class="krow"><span style="font-size:46px">🧑‍🍼</span><div class="grow">
+          <b style="font-size:20px">${pst.due ? 'Lesson with Dada today!' : pst.doneToday ? '✅ Lesson done today!' : pst.next ? `Next Lesson with Dada: ${whenDay(pst.nextDay)}` : 'All lessons done! 🎉'}</b>
+          <div class="muted" style="font-size:15px">${pst.next ? `Lesson ${pst.next.n} · ${esc(pst.next.title)}${pst.due ? ' · then games open' : ''}` : 'Do one again any time'} · 🎲 rolls for your pals</div></div><span style="font-size:28px">›</span></div></div>`; })()}
+      ${window.TALPALS ? (() => { const ps = TALPALS.summary(me);
+        return `<div class="kcard krow tap" data-go="pals" style="border-color:#c4502f"><span style="display:block; width:84px">${TALPALS.palHTML(me, 84)}</span><div class="grow"><b style="font-size:20px">🐾 My pals</b>
+          <div class="muted" style="font-size:15px">${ps.rolls ? `🎲 ${ps.rolls} roll${ps.rolls === 1 ? '' : 's'} to use! · ` : ''}🪙 ${ps.coins} · ${ps.pals} pal${ps.pals === 1 ? '' : 's'}</div></div><span style="font-size:28px">›</span></div>`; })() : ''}
+      ${m ? `<div class="kcard tap" style="border-color:var(--pop)" data-go="missions"><div class="kh" style="margin-top:0">🎯 Mission ${Math.max(1, missionList().findIndex(x => x.key === m.key) + 1)} of ${missionList().length}</div>
         <div class="krow"><span class="mi" style="font-size:54px">${m.pic ? PICS.picHTML(m.pic) : '⭐'}</span><div class="grow"><b style="font-size:26px">${esc(m.jo)}</b><div class="muted" style="font-size:15px">${esc(m.en)}</div></div></div>
         <button class="kidbtn g1" style="justify-content:center; margin:10px 0 0; font-size:20px; padding:12px">${m.done ? '✅ Done today!' : 'Do it with Mom or Dada ›'}</button></div>` : ''}
       <div class="kcard"><div class="kh" style="margin-top:0">🌙 Tonight</div>
@@ -845,11 +882,19 @@
   function kGames() {
     const p = player(); kidLook(p?.look || null); topbar('🎮 Games');
     if (!WL.words().length) { $('#app').innerHTML = WL.noWordsHTML(); return; }
+    const pst = palsStatus();
+    if (pst && !pst.open) {   // a Lesson with Dada is due: games wait for it
+      $('#app').innerHTML = `<div class="kcard" style="text-align:center; border-color:#e76f51"><div style="font-size:70px">🔒</div><div class="kh">Lesson with Dada first!</div>
+        <p style="font-size:17px">Today is a lesson day. Do <b>Lesson ${pst.next.n} · ${esc(pst.next.title)}</b> with Dada, then the games open.</p>
+        <button class="kidbtn g1" data-go="dada-${pst.next.n}" style="justify-content:center">🧑‍🍼 Start the lesson</button></div>`;
+      bindCommon(); return;
+    }
     const race = FAM.race(), mi = race.findIndex(x => x.n === me);
     const line = mi === 0 && race[0].week ? `👑 ${esc(me)} is 1st this week!` : mi > 0 ? `${esc(me)} is ${['', '2nd', '3rd', '4th', '5th', '6th'][mi] || (mi + 1) + 'th'} this week! Catch ${esc(race[mi - 1].n)}!` : 'Who gets furthest on their own goal?';
     $('#app').innerHTML = `
       <button class="racebanner" data-go="family"><span style="font-size:52px">🏁</span><span style="flex:1"><span class="t">Family race</span><small>${line}</small></span><span style="font-size:30px; font-weight:900">›</span></button>
       ${weekIds.size ? `<div class="kh">⭐ This week's words come first</div>${weekStrip()}` : ''}
+      ${pst && pst.next && !pst.due && pst.nextDay ? `<p class="muted" style="text-align:center">🔓 Games are open until ${whenDay(pst.nextDay)}'s Lesson with Dada.</p>` : ''}
       <div class="games" style="margin-top:12px">${GAMES.map(([id, cls, ic, t, sub, wk, isNew]) => `<button class="kidbtn ${cls}" data-g="${id}">${isNew ? '<span class="star new">NEW</span>' : wk && weekPool().length ? '<span class="star">⭐</span>' : ''}<span class="ic">${ic}</span><span>${t}<small>${sub}</small></span></button>`).join('')}</div>
       <p class="muted" style="text-align:center">${pool.length} words have pictures.</p>`;
     bindCommon();
@@ -861,6 +906,21 @@
       ({ find: () => quiz('find'), name: () => quiz('name'), mem: memory, spell, first: firstLetter, pop: balloons, feed, paint, yn: wiNie, sent: sentence })[b.dataset.g]();
     });
   }
+
+  // ---------- 🐾 Pals (v2.3.6): the board, my pals, the shop, this week's picture, and Lessons with Dada (pals.js) ----------
+  function kPals(path) {
+    const p = player(); kidLook(p?.look || null);
+    topbar(p ? `🐾 ${esc(p.name)}'s pals` : '🐾 Pals', { pick: true });
+    if (needPlayer()) return;
+    if (!window.TALPALS) { $('#app').innerHTML = '<div class="kcard" style="text-align:center"><div style="font-size:60px">🐾</div><p>The pals need the internet once to move in. Try again when you are online.</p></div>'; return; }
+    TALPALS.mount($('#app'), { name: me, base: '#pals/', path,
+      map: x => x === 'home' ? '#home' : x === 'lessons' ? '#dada' : x.startsWith('lesson/') ? '#dada-' + x.slice(7) : x === 'race' ? '#family' : null,
+      roomExtra: () => `<a class="pcard" href="#stickers"><div class="row"><span style="font-size:30px">🏆</span><div class="grow"><b>Stickers &amp; badges</b><div class="muted">${ownedN(p)} of 75 stickers</div></div><span>›</span></div></a>
+        <a class="pcard" href="#decorate"><div class="row"><span style="font-size:30px">🎨</span><div class="grow"><b>Decorate</b><div class="muted">your sticker room</div></div><span>›</span></div></a>` });
+  }
+  const palsStatus = () => { try { return window.TALPALS && me ? TALPALS.status(me) : null; } catch { return null; } };
+  const DAYN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const whenDay = d => !d ? '' : d === today() ? 'today' : d === WL.day(new Date(Date.now() + 864e5)) ? 'tomorrow' : DAYN[new Date(d + 'T12:00:00').getDay()];
 
   // ---------- 🏆 Trophies: stickers, badges, right answers ----------
   let setIdx = 0;
@@ -1182,11 +1242,16 @@
   // ---------- routing between the kids tabs ----------
   function route() {
     stopStory(); window.onpointermove = window.onpointerup = null;
+    document.querySelectorAll('.tp-sheet').forEach(e => e.remove());   // a Pals pop-up never follows you to another tab
     const h = decodeURIComponent(location.hash.slice(1));
     WL.pageDetail = h.startsWith('story') ? (FAM.stories().find(s => FAM.storyId(s) === h.slice(6))?.title || '') : '';
     if (h === 'grown') { if (sessionStorage.getItem('wl.grownup.unlocked')) return pictures();   // opened from the unlocked 🛠 Workshop
       WL.grownUp('Pictures & voices').then(ok => { if (ok) pictures(); else { history.replaceState(null, '', location.pathname + '#home'); route(); } }); return; }
     if (h.startsWith('story')) return kStory(h.slice(6));
+    if (h === 'dada' || h.startsWith('dada-')) return kPals(h === 'dada' ? 'lessons' : 'lesson/' + h.slice(5));
+    if (h === 'pals/stickers') return kTrophies();
+    if (h === 'pals/decorate') return kDecorate();
+    if (h === 'pals' || h.startsWith('pals/')) return kPals(h.slice(5));
     ({ games: kGames, trophies: kTrophies, decorate: kDecorate, missions: kMissions, family: kFamily, race: kFamily }[h] || kHome)();
     scrollTo(0, 0);
   }
@@ -1259,6 +1324,8 @@
   });
   document.addEventListener('wl:words', start);
   document.addEventListener('wl:lessons', () => { computeWeek(); buildSentences(); });
+  if (window.TALPALS) TALPALS.ready().then(() => { computeWeek(); if (/^#?(home|games)?$/.test(location.hash)) route(); });
+  document.addEventListener('talpals:lesson', () => computeWeek());
   start();
 })();
 </script>

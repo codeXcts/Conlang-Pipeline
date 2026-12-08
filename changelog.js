@@ -2,8 +2,16 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-08', version: 'v2.3.5',
+    day: '2026-12-08', version: 'v2.3.6',
     groups: [
+      ['🐾 Talo pals (v2.3.6)', [
+        '🎈 The Kids app has three tabs now: 🎮 Games · 🏠 Learn · 🐾 Pals. Stickers, badges and Decorate live inside Pals; today\'s mission is a card on Learn',
+        '🐾 Pals: roll on the board to hatch pals, paint the weekly picture, dress pals up in the shop. First pals: Cappy (ūfo) and Feyra (mağila)',
+        '🧑‍🍼 Lessons with Dada: picture, story, act it out, check. Finishing one gives rolls for the pals. Lesson days are Tue · Thu · Sat; games stay open until the next one is due',
+        '🎮 Games are one try now: a wrong answer or 🤔 Not sure shows the answer and moves on. New words get 2 choices, learning words 3, known words 4, and fading words come back sooner',
+        '👩 Grown-ups can collect pals too: ☰ More → 🐾 TalPals (off until you turn it on). Your own learning earns rolls and coins',
+        '👑 Dada\'s side: 🛠 Workshop → 👑 Admin → 🐾 Pals for treat requests, kids insights, players and the control panel',
+      ]],
       ['✨ Small upgrades (v2.3.5)', [
         '🎈 "Kids games" is now just "Kids": it\'s more than games',
       ]],

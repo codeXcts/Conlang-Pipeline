@@ -92,8 +92,13 @@
         kid: kids.find(k => k.name === n) || null,
       };
     }
-    return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), shared: { lessons: store.get('wl.lessons.current', null), secret: store.get('wl.gate.secret', null), trash: store.get('wl.trash', null), famgoal: store.get('wl.famgoal', null), perm: store.get('wl.perm', null), stories: { added: (store.get('wl.reader.texts', []) || []).filter(t => !t.builtin), removed: store.get('wl.reader.removed', {}) || {} }, tonight: { pick: store.get('wl.tonight.pick', null), ticks: store.get('wl.tonight.ticks', null) } }, people };
+    return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), shared: { lessons: store.get('wl.lessons.current', null), secret: store.get('wl.gate.secret', null), trash: store.get('wl.trash', null), famgoal: store.get('wl.famgoal', null), perm: store.get('wl.perm', null), side: sideData(), stories: { added: (store.get('wl.reader.texts', []) || []).filter(t => !t.builtin), removed: store.get('wl.reader.removed', {}) || {} }, tonight: { pick: store.get('wl.tonight.pick', null), ticks: store.get('wl.tonight.ticks', null) } }, people };
   }
+  // side data (v2.3.4): other 'talo.*' records that every phone should share; each has its own t and the newest wins
+  const SIDE_RE = /^talo\.pals\.(p\..+|cfg|optin)$/;   // v2.3.6: one save per player (talo.pals.p.<name>), settings, who opted in
+  function sideData() { const out = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (SIDE_RE.test(k)) out[k] = store.get(k, null); } } catch {} return out; }
+  function mergeSide(side) { for (const [k, v] of Object.entries(side || {})) { if (!SIDE_RE.test(k) || !v || typeof v !== 'object') continue; const mine = store.get(k, null);
+    if (!mine || (v.t || 0) > (mine.t || 0)) store.set(k, v); } }
   const fingerprint = s => JSON.stringify({ ...s, updated: 0 });
 
   // ---------- merge another device into this one ----------
@@ -116,6 +121,7 @@
     if (theirS && (!myS || (theirS.t || 0) > (myS.t || 0))) store.set('wl.gate.secret', theirS);
     const theirP = d.shared?.perm, myP = store.get('wl.perm', null);   // 👑 profiles & permissions: newest wins
     if (theirP && (!myP || (theirP.t || 0) > (myP.t || 0))) store.set('wl.perm', theirP);
+    mergeSide(d.shared?.side);
     const theirF = d.shared?.famgoal, myF = store.get('wl.famgoal', null);
     // a grown-up's hand-set goal beats the automatic one for the same week; otherwise the newest wins
     const famBetter = (a, b) => !b || (a.wk && a.wk === b.wk && !!a.manual !== !!b.manual ? !!a.manual : (a.wk || '') !== (b.wk || '') ? (a.wk || '') > (b.wk || '') : (a.t || 0) > (b.t || 0));
@@ -566,5 +572,5 @@
       .sort((a, b) => b.date.localeCompare(a.date));
   }
 
-  window.SYNC = { cfg, setCfg, on, test, syncNow, backupNow, backups, status, devices, device, forget, listDir, readJSON, writeJSON, removeDevice, copies, takeOver, scanDouble, fixDouble, sendItem, queue, flushOutbox, badge, voices, voiceState, sendReport, flushReports, reports, reportDone, setReportBadge };
+  window.SYNC = { sideData, mergeSide, cfg, setCfg, on, test, syncNow, backupNow, backups, status, devices, device, forget, listDir, readJSON, writeJSON, removeDevice, copies, takeOver, scanDouble, fixDouble, sendItem, queue, flushOutbox, badge, voices, voiceState, sendReport, flushReports, reports, reportDone, setReportBadge };
 })();
