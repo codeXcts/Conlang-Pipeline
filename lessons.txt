@@ -222,6 +222,7 @@ say: miro vuno baši. = Dad sees Mom.
 ### Lesson 3 · At the table (Fri)
 words: i, u, tse, an, pa, klubi, tēne, rišen, wi, nie, hem, pelda, rulke, frūtsu, zan
 idea: Where, when, with whom go last | Extras like "with whom" and "where" go after the doer, at the end of the sentence.
+ref: Week 1 · Lesson 2 · verb first
 more: English adds these bits almost anywhere: at home I eat, I eat at home. In Talo they have one place: the end, after the person.
 more: Step by step: build the main sentence first (verb · what · who), then add *tse* (with) + person, then *an* (at, in) + place. *maği pųwan baši* + *tse vuno* + *an dzom* becomes *maği pųwan baši tse vuno an dzom*.
 more: If the doer is left out, the extras simply follow the thing: *maği pųwan tse baši an dzom*, (I) eat bread with Dad at home.
@@ -327,6 +328,7 @@ kids: mağiši hi tju. = We'll eat soon.
 ### Lesson 1 · Past and future (Mon)
 words: maği, lëdel, miro, ven, dur, dzu, edo, tju, hūtsu, jēha, mūju, zūti
 idea: One ending per time | The plain verb is now. Add *-ka* for the past and *-ši* for the future.
+ref: Week 1 · Lesson 2 · verb first
 more: English changes verbs in many ways: eat, ate, will eat, and see, saw, will see, and it changes again for he (eats). Talo uses one small ending per time, the same for every verb and every person.
 more: Step by step: take the plain verb (*miro*, see), add the ending (*miro* + *ka*), and keep the rest of the sentence exactly as it was. *miro to sa* (I see you) becomes *miroka to sa* (I saw you) and *miroši to sa* (I will see you).
 more: The ending is the same for everyone: *mağika pųwan sa*, *mağika pųwan to*, *mağika pųwan hi*: I, you, we ate bread. And the verb stays first.
@@ -339,6 +341,7 @@ see: mağiši pųwan. = (I) will eat bread.
 pick: *-ka* means… | past (did) | future (will) | a command
 pick: *mağiši pųwan* means… | (I) will eat bread. | (I) ate bread. | (I) eat bread.
 pick: Where's the stress in *miroka*? | mi-RO-ka | MI-ro-ka | mi-ro-KA
+ref: Week 1 · Lesson 1 · where the stress goes
 fix: maği pųwan. → past | mağika pųwan.
 fix: lëdel ūfo baši. → past | lëdelka ūfo baši.
 fix: miro to sa. → past | miroka to sa.
@@ -364,6 +367,7 @@ type: Mom saw you. | miroka to vuno
 type: We (you and I) will eat bread. | mağiši pųwan hi
 type: They slept. | durka dzu
 idea: When words go at the end | Six time words go at the very end of the sentence: *edo* now · *tju* soon · *hūtsu* later · *jēha* today · *mūju* tomorrow · *zūti* yesterday.
+ref: Week 1 · Lesson 3 · extras go last
 more: English puts time words almost anywhere: yesterday Dad came, Dad came yesterday. In Talo they sit at the end, after the person if there is one.
 more: Step by step: build the sentence with the right ending first, then add the time word: *venka baši* (Dad came) + *zūti* becomes *venka baši zūti*.
 more: The time word doesn't replace the ending: you still say *venka* with zūti and *venši* with mūju. The ending and the time word agree.
@@ -409,6 +413,7 @@ say: miroka to sa. = I saw you.
 ### Lesson 2 · Orders, let's and don't (Wed)
 words: hifo, ēto, fazom, mun, blo, ven, nie, klubi
 idea: Commands with -šta | Add *-šta* to a verb to tell someone to do it: *miro* (see) becomes *mirošta!*, look!
+ref: Week 2 · Lesson 1 · past and future endings
 more: English makes a command by dropping the you: Look! Eat! Talo adds an ending instead, just like the past and future.
 more: Step by step: take the plain verb, add *-šta*, and keep the rest in order: command · what · (who). *maği pųwan* becomes *mağišta pųwan!*, eat the bread!
 more: At home a command is the normal, friendly way to ask, not rude. Add *klubi* at the end to soften it: *fazomšta pųwan pa sa, klubi*, pass me the bread, please.
@@ -434,6 +439,7 @@ hint: fazom: give · pa sa: to me
 type: Do it! | dzešta tsa!
 hint: dze: do
 idea: Let's and don't | For let's, say *šta* + the plain verb + *hi*. For don't, put *nie* before a command.
+ref: Week 1 · Lesson 2 · small people words
 more: English makes let's and don't with extra words in front: let's go, don't go. Talo does the same, with its own small words.
 more: Let's, step by step: *šta* first, then the plain verb (no ending), then whatever goes with it, then *hi* (we, you included). *šta vo hi* is let's go; *šta lëdel ūfo hi* is let's drink water.
 more: Don't, step by step: make the command (*mağišta*) and put *nie* in front: *nie mağišta tsa!*, don't eat it!
@@ -488,6 +494,7 @@ say: hifošta ze cimu! = Wash (your) hands!
 ### Lesson 3 · Would, already, right now (Fri)
 words: vam, fe, fegu, fube, ona, uce, hūtsu
 idea: Would, to ask politely | *-kaši* means would. *vam* (want) becomes *vamkaši*, (I)'d like, the polite way to ask for something.
+ref: Week 2 · Lesson 1 · past and future endings
 more: English softens a request with would: I'd like some water. Talo does it with the ending *-kaši*, which is just the past and future endings side by side. Learn it as one piece.
 more: Step by step: *vam fegu* (I want meat) becomes *vamkaši fegu* ((I)'d like meat). Add *fe* (some) for an amount: *vamkaši fe ūfo*, (I)'d like some water.
 more: *vam* on its own is fine at home, but *vamkaši* is politer, good with guests or when you want to be gentle.
@@ -503,6 +510,7 @@ type: (I)'d like some bread. | vamkaši fe pųwan | vamkaši fe pųwan sa
 type: (I)'d like meat. | vamkaši fegu | vamkaši fegu sa
 read: vamkaši fe pųwan. | (I)'d like some bread. | I would like some bread.
 idea: Right now and already | *ona* before the verb means happening right now. *uce* before the verb means already done, and then the verb takes *-ka*.
+ref: Week 2 · Lesson 1 · past and future endings
 more: English says I'm eating and I've already eaten. Talo puts one small word in front of the verb instead.
 more: Right now: *ona* + the plain verb. *ona maği* is (I'm) eating; *ona dur fube* is the child is sleeping.
 more: Already: *uce* + the verb with *-ka*. *uce mağika* is (I've) already eaten. The *-ka* is needed, because it's done.
@@ -528,19 +536,22 @@ read: ona lëdel ūfo. | (I'm) drinking water.
 read: uce hifoka ze cimu. | (I've) already washed (my) hands.
 read: ona dur fube. | The child is sleeping. | The child's sleeping.
 idea: Asking and not yet | Start a yes/no question with *ğa*. Answer *wi* (yes) or *hūtsu!* (not yet).
+ref: Week 1 · Lesson 3 · table words
 more: English turns a sentence around to ask: you ate becomes did you eat? Talo just puts *ğa* in front and changes nothing else.
-more: Step by step: *uce mağika* (I've already eaten) becomes *ğa uce mağika?*, have (you) already eaten?
+more: Step by step: *uce mağika* (I've already eaten) becomes *ğa r'uce mağika?*, have (you) already eaten?
+more: See the r'? Before a vowel, *ğa* adds r', just like the other linking words.
+ref: Week 1 · Lesson 3 · the linking sound
 more: To answer, *wi* is yes and *nie* is no. *hūtsu!* means not yet, perfect when the kids are asked if they washed their hands. You'll learn more answers in Week 4.
-see: ğa uce mağika? = Have (you) already eaten?
+see: ğa r'uce mağika? = Have (you) already eaten?
 gloss: ğa = (yes/no question) · uce = already · mağika = eat (past)
 see: hūtsu! = Not yet!
 see: abu, venšta maği! = Kids, come eat!
 see: nie hifoka. = No, (I) haven't.
 see: hem! šta maği hi. = OK! Let's eat.
-read: ğa uce mağika? | Have (you) already eaten? | Did you already eat?
+read: ğa r'uce mağika? | Have (you) already eaten? | Did you already eat?
 type: Not yet! | hūtsu!
 type: Kids, come eat! | abu, venšta maği!
-order: Have (you) already eaten? | ğa uce mağika
+order: Have (you) already eaten? | ğa r'uce mağika
 read: hūtsu! ona blo. | Not yet! (I'm) playing.
 fix: lëdel ūfo. → right now | ona lëdel ūfo.
 type: (I've) already washed (my) hands. | uce hifoka ze cimu
@@ -555,7 +566,7 @@ type: (I'm) playing. | ona blo
 type: (I'm) drinking water. | ona lëdel ūfo
 type: The child is sleeping. | ona dur fube
 type: (I've) already washed (my) hands. | uce hifoka ze cimu
-type: Have (you) already eaten? | ğa uce mağika?
+type: Have (you) already eaten? | ğa r'uce mağika?
 type: Did (you) eat? | ğa mağika?
 type: (I)'d like some meat. | vamkaši fe fegu
 read: ona maği baši. | Dad is eating. | Dad's eating.
@@ -591,6 +602,8 @@ kids: ğa vam maği? = Do (you) want to eat?
 ### Lesson 1 · Can, want, have to, should (Mon)
 words: šar, vam, pafi, maği, lëdel, dur, vo, blo, lučo, dze
 idea: Helper first | A helper verb goes first, and the second verb stays plain: *vam maği*, (I) want to eat.
+ref: Week 1 · Lesson 2 · verb first
+ref: Week 2 · Lesson 3 · the would ending
 more: English piles up little helper words before a verb (can, want to, have to, should), and some of them change for he and she: he wants, he has to.
 more: Talo puts the helper first, then the main verb with no ending, then (only if you need it) who. Today's helpers: *šar* can · *vam* want to · *pafi* have to · *pafikaši* should.
 more: The helper never changes for the person: *vam maği* is (I) want to eat, and *vam maği baši* is Dad wants to eat. There's no to in between.
@@ -621,6 +634,7 @@ order: Dad wants to eat. | vam maği baši
 order: (You) should try it. | pafikaši lučo tsa
 order: I can play. | šar blo sa
 idea: Endings go on the helper | Past, future and would go on the helper, never on the second verb.
+ref: Week 2 · Lesson 1 · past and future endings
 more: English puts the time on the helper too: I wanted to eat, not I want to ate. Talo works the same way, which makes it easy.
 more: Step by step: add the ending to the first verb only. *vam maği* becomes *vamka maği* ((I) wanted to eat). *pafi vo* becomes *pafiši vo* ((I) will have to go).
 more: The second verb stays plain no matter what: *maği*, *vo*, *dur*.
@@ -637,7 +651,10 @@ fix: pafi dur. → past | pafika dur.
 fix: vam lëdel ūfo. → past | vamka lëdel ūfo.
 fix: pafi vo. → future | pafiši vo.
 fix: pafi vo. → should | pafikaši vo.
+ref: Week 2 · Lesson 3 · the would ending
 idea: Not and questions | *nie* goes right before the helper. *ğa* goes first for a question.
+ref: Week 2 · Lesson 2 · let's and don't
+ref: Week 2 · Lesson 3 · asking with ğa
 more: English splits these up: I don't want to eat, do you want to eat? Talo just adds one small word in front.
 more: Not: *nie* + the helper. *vam maği* becomes *nie vam maği*, (I) don't want to eat.
 more: Question: *ğa* at the very front. *vam maği to* becomes *ğa vam maği to?*, do you want to eat?
@@ -663,6 +680,7 @@ type: (I) have to sleep. | pafi dur
 type: (I) wanted to play. | vamka blo
 type: (I) had to go. | pafika vo
 type: (I) should go. | pafikaši vo
+ref: Week 2 · Lesson 3 · the would ending
 type: (I) will have to sleep. | pafiši dur
 type: Mom wants to play. | vam blo vuno
 type: (I) can't sleep. | nie šar dur
@@ -681,6 +699,7 @@ say: pafikaši lučo tsa. = (You) should try it.
 ### Lesson 2 · About to, used to, make and let (Wed)
 words: vo, mos, flë, fube, fegu, dzom, pa, dur, blo
 idea: About to | *vo* + a plain verb means about to: *vo maği hi*, we're about to eat.
+ref: Week 2 · Lesson 2 · let's and don't
 more: *vo* means go. Like English "going to", it can also mean something is just about to happen.
 more: Step by step: *vo* first, then the plain verb, then the rest. *maği hi* (we eat) becomes *vo maği hi* (we're about to eat).
 more: On its own, *vo* still means go: *vo pa dzom* is (I) go home. If another verb follows, it's about to.
@@ -710,6 +729,8 @@ type: (I) used to eat meat. | dolka maği fegu
 type: (I) used to play. | dolka blo
 read: dolka lëdel ūfo baši. | Dad used to drink water.
 idea: Let and make | *flë* means let and *mos* means make. Both work like helpers: they come first and take the ending.
+ref: Week 2 · Lesson 2 · commands
+ref: Week 3 · Lesson 1 · helper first
 more: English says let the child sleep and make the child sleep. Talo uses the same shape: helper · verb · who.
 more: Step by step: *flëšta* (let, as a command) + *dur* (sleep) + *fube* (the child): *flëšta dur fube!*, let the child sleep!
 more: *mos* is one of the odd verbs: its forms get a long vowel, *mōka*, *mōši*, *mōšta*. So make the child sleep! is *mōšta dur fube!* More on odd verbs on Friday.
@@ -763,6 +784,7 @@ say: vo dur. = (I'm) about to sleep.
 ### Lesson 3 · The odd verbs (Fri)
 words: zla, e, a, an, mos, dos, gus, nano, kuwiču, tsos, kus, clus, žlëš, dzom
 idea: Went and was | Two verbs have odd pasts: *vo* (go) becomes *zla* (went), and *a* (be) becomes *e* (was).
+ref: Week 2 · Lesson 1 · past and future endings
 more: English has lots of odd pasts: go, went; be, was; have, had. Talo has only a handful, and these two are the most common.
 more: Step by step: swap the verb and keep everything else where it was. *vo pa dzom* becomes *zla pa dzom*; *a baši an dzom* becomes *e baši an dzom*.
 more: The future of *a* is *aši*. Would go and would be are built on the odd past: *zlaši* (would go), *eši* (would be).
@@ -786,6 +808,8 @@ type: We would go. | zlaši hi
 read: zla ro. | We went.
 read: e vuno an dzom. | Mom was at home.
 idea: Long vowels | Three verbs get a long vowel before an ending: *mos* (make), *dos* (tell) and *gus* (have).
+ref: Week 2 · Lesson 1 · past and future endings
+ref: Week 1 · Lesson 1 · where the stress goes
 more: These are old verbs that kept an older pattern. The plain form is short, but with an ending the vowel gets a line on top: *mōka*, not *moska*.
 more: Step by step: drop the s, make the vowel long, then add the ending. *mos* becomes *mōka*, *mōši*, *mōšta*. *dos* becomes *dōka*, *dōši*, *dōšta*. *gus* becomes *gūka*, *gūši*.
 more: The stress still follows the usual rule: MŌ-ka, GŪ-ka.
@@ -807,6 +831,7 @@ type: (I) had the key. | gūka kuwiču
 read: gūka kuwiču. | (I) had the key.
 read: mōka tsa baši. | Dad made it.
 idea: Dropping s | A verb that ends in s drops it before *-ši* and *-šta*: *tsos* (sit) becomes *tsošta!*, sit down!
+ref: Week 2 · Lesson 2 · commands
 more: Before these two endings, the s simply falls away.
 more: Step by step: take off the final s, then add the ending. *tsos* becomes *tsoši* (will sit) and *tsošta!* (sit down!). *kus* (pick) becomes *kušta!*
 more: Two rarer verbs: *clus* (plow) acts like *mos* (*clūka*, *clūši*, *clūšta*). *žlëš* (shiver) drops its final š: *žlëšta*.
@@ -822,6 +847,9 @@ fix: tsos. → future | tsoši.
 pick: "Sit down!" | tsošta! | tsosšta! | tsōšta!
 type: Sit down! | tsošta!
 idea: Time to go | Put the week together: helpers, about to, already and the odd verbs, in one short scene at the door.
+ref: Week 3 · Lesson 1 · helper first
+ref: Week 3 · Lesson 2 · about to
+ref: Week 2 · Lesson 3 · right now and already
 more: Read the lines aloud, then try covering the English. Each line uses something from this week or last.
 more: Spot the helpers (*vam*, *pafi*), the about-to *vo*, and the question with *ğa*.
 see: šta vo hi. = Let's go.
@@ -829,7 +857,7 @@ gloss: šta = let's · vo = go · hi = we (you and I)
 see: nie vam vo. vam blo. = (I) don't want to go. (I) want to play.
 gloss: nie = not, no · vam = want · vo = go · vam = want · blo = play
 see: hūtsu! vo maği sa. = Not yet! I'm about to eat.
-see: ğa uce mağika to? = Have you already eaten?
+see: ğa r'uce mağika to? = Have you already eaten?
 see: wi, mağika. = Yes, (I) ate.
 see: tsošta! pafi hifo ze cimu to. = Sit down! You have to wash (your) hands.
 order: Dad was at home. | e baši an dzom
@@ -880,6 +908,8 @@ kids: hūtsu! = not yet!
 ### Lesson 1 · Not, never, none (Mon)
 words: nie, ūwin, nu, maği, fegu, pųwan, lëdel, ūfo, dol, miva, dur, vam
 idea: Not | *nie* goes right before the verb: *nie maği fegu*, (I) don't eat meat.
+ref: Week 2 · Lesson 2 · let's and don't
+ref: Week 3 · Lesson 1 · nie before the helper
 more: English needs do to say not: I don't eat, he doesn't eat. Talo just puts *nie* in front of the verb.
 more: Step by step: build the sentence, then put *nie* at the front. *dol miva sa* (I like beans) becomes *nie dol miva sa* (I don't like beans).
 more: With an ending, the ending stays and *nie* still goes first: *nie mağika* ((I) didn't eat), *nie mağiši* ((I) won't eat). With a helper, *nie* goes before the helper: *nie vam maği*.
@@ -892,6 +922,7 @@ see: nie mağika. = (I) didn't eat.
 see: nie vam dur. = (I) don't want to sleep.
 pick: "(I) don't eat meat" | nie maği fegu | maği nie fegu | maği fegu nie
 pick: "(I) don't want to eat" | nie vam maği | vam nie maği | vam maği nie
+ref: Week 3 · Lesson 1 · nie before the helper
 fix: maği fegu. → negative | nie maği fegu.
 fix: dol miva sa. → negative | nie dol miva sa.
 fix: lëdelka ūfo baši. → negative | nie lëdelka ūfo baši.
@@ -956,6 +987,7 @@ say: ūwin dur fube. = The child never sleeps.
 ### Lesson 2 · Yes/no questions and answers (Wed)
 words: ğa, ne, wi, nie, hūtsu, hem, pelda, rulke, dzūši
 idea: Asking with ğa | Put *ğa* first to make a yes/no question: *ğa mağika?*, did (you) eat? You can also just raise your voice.
+ref: Week 2 · Lesson 3 · asking with ğa
 more: English moves words around to ask: you ate becomes did you eat? Talo moves nothing. It adds *ğa* at the front, or just lets the voice go up at the end.
 more: Step by step: say the sentence as a statement, then put *ğa* in front. *venši baši* (Dad will come) becomes *ğa venši baši?*
 more: Everything after *ğa* stays in the normal order: verb first, person last. *ğa vam maği to?* is do you want to eat?
@@ -965,7 +997,7 @@ gloss: ğa = (yes/no question) · mağika = eat (past)
 see: ğa pelda? = (Are you) hungry?
 gloss: ğa = (yes/no question) · pelda = hungry
 see: ğa vam maği to? = Do you want to eat?
-see: ğa uce mağika? = Have (you) already eaten?
+see: ğa r'uce mağika? = Have (you) already eaten?
 fix: mağika. → question | ğa mağika?
 fix: venši baši. → question | ğa venši baši?
 fix: vam lëdel ūfo to. → question | ğa vam lëdel ūfo to?
@@ -994,6 +1026,8 @@ type: Dad's late, right? | dzūši baši, ne?
 type: You ate, right? | mağika to, ne?
 read: venši vuno, ne? | Mom will come, right? | Mom's coming, right?
 idea: Answering | *wi* is yes, *nie* is no. Or answer by repeating the verb, with or without *nie*.
+ref: Week 2 · Lesson 1 · past and future endings
+ref: Week 2 · Lesson 3 · asking with ğa
 more: English answers with yes I did, no I didn't. Talo likes to repeat the verb itself as the answer.
 more: Step by step: take the verb from the question and say it back. *ğa mağika?* (did you eat?) gets *mağika* (yes, I ate) or *nie mağika* (no, I didn't).
 more: You can add *wi* to a yes: *wi, mağika*. And *hūtsu!* means not yet, when something will happen but hasn't.
@@ -1004,7 +1038,7 @@ see: nie mağika. = No, (I) didn't eat.
 gloss: nie = not, no · mağika = eat (past)
 see: hūtsu! = Not yet!
 pick: *ğa mağika?* You did eat. Answer by repeating the verb. | mağika | maği | mağiši
-pick: *ğa uce mağika?* You haven't eaten yet. | hūtsu! | wi | mağika
+pick: *ğa r'uce mağika?* You haven't eaten yet. | hūtsu! | wi | mağika
 type: Answer *ğa mağika?* with "No, (I) didn't eat." | nie mağika | nie, nie mağika
 type: Answer *ğa durka?* with "Yes, (I) slept." | wi, durka | durka
 fix: ğa venka baši? → answer yes by repeating the verb | venka
@@ -1018,7 +1052,7 @@ say: wi, mağika. = Yes, (I) ate.
 
 ### Extra · Lesson 2
 type: (Are you) hungry? | ğa pelda?
-type: Have (you) already eaten? | ğa uce mağika?
+type: Have (you) already eaten? | ğa r'uce mağika?
 type: Did they sleep? | ğa durka dzu?
 type: Can you play? | ğa šar blo to?
 type: Mom's late, right? | dzūši vuno, ne?
@@ -1033,7 +1067,7 @@ fix: šar dze tsa to. → question | ğa šar dze tsa to?
 fix: ğa miroka sa to? → answer yes by repeating the verb | miroka
 pick: "Did you eat?" (raising your voice is fine too) | ğa mağika to? | mağika ğa to? | to ğa mağika?
 pick: *ğa venši baši?* Dad isn't coming yet. | hūtsu! | hem! | wi
-say: ğa uce mağika? = Have (you) already eaten?
+say: ğa r'uce mağika? = Have (you) already eaten?
 
 ### Lesson 3 · The k-words (Fri)
 words: kela, kulom, kamas, kohra, kalra, kluhem, kula, dzën
@@ -1058,6 +1092,8 @@ pick: kalra | why | how | when
 pick: kluhem | how | why | who
 pick: kula | whose | who | what
 idea: Same spot as the answer | A k-word sits exactly where the answer would go. Nothing moves to the front.
+ref: Week 1 · Lesson 2 · verb first
+ref: Week 1 · Lesson 3 · extras go last
 more: English moves question words to the front: you eat bread becomes what do you eat? Talo doesn't. It swaps the answer for the k-word and leaves everything else in place.
 more: Step by step: think of the answer sentence, then replace the part you're asking about. *maği pųwan to* (you eat bread) becomes *maği kela to?* (what do you eat?). *venši baši mūju* (Dad will come tomorrow) becomes *venši baši kohra?* (when will Dad come?).
 more: So the thing-word *kela* goes right after the verb, the person-word *kulom* goes last (*ven kulom?*), and where and when go at the end (*a baši kamas?*). *kula* follows its noun: *dzom kula?*, whose house?
@@ -1117,3 +1153,534 @@ fix: a fube an dzom. → ask where | a fube kamas?
 pick: "Whose house?" | dzom kula? | kula dzom? | dzom kulom?
 say: dzën to kalra? = Why are you crying?
 
+## Week 5 · Things and people
+goal: Name things without "a" or "the", count them, describe them, point them out, and say whose they are, including my dad and your mom.
+can: make more than one with ze, and say abu for children
+can: count to 12, build bigger numbers, and ask how many with kela
+can: put describing words after the noun, and the small before-group in front
+can: say this and that (nuge, nōmar)
+can: say whose something is with da, and join the owner onto family words (bašisa, vunoto)
+todo: Tue · Count things around the house in Talo up to 12. · 5 min
+todo: Thu · At the pause, describe three things on the table. · 5 min
+todo: Sat · Point at things with Chilly and say whose each one is. · 10 min
+todo: Sun · Look at the can-do list. Redo the extra practice for anything you can't do yet. · 15 min
+kids: tus, nano, tru = one, two, three
+kids: fel, jëmo, dzago = four, five, six
+kids: gus kela žųwe to? = how many toys do you have?
+kids: vunoto = your mom
+kids: bašito = your dad
+kids: a nuge da sa. = this is mine.
+
+### Lesson 1 · One, more, how many (Mon)
+words: ze, tus, nano, tru, fel, jëmo, dzago, sëžo, ğen, nam, kem, olër, adzo, fube, abu, žųwe, ğëco, kela
+idea: No a, no the | Talo has no word for a or the. *pųwan* is bread, a bread or the bread.
+more: English makes you choose every time: a cup, the cup. Talo just says *čames* and lets the moment make it clear.
+more: Step by step: take your English sentence, cross out a and the, then put what's left in Talo order. Dad sees the cat becomes see, cat, Dad: *miro minu baši*.
+ref: Week 1 · Lesson 2 · verb first
+more: The common mistake is hunting for a word for the. There isn't one, so say nothing.
+see: miro minu baši. = Dad sees the cat.
+gloss: miro = see · minu = cat · baši = Dad
+see: gus kabo. = (I) have a dog.
+gloss: gus = have · kabo = dog
+see: lëdel lamde fube. = The child drinks the milk.
+pick: "Dad sees the cat" | miro minu baši | miro ze minu baši | baši miro minu
+type: (I) have a dog. | gus kabo | gus kabo sa
+type: (I) see the house. | miro dzom | miro dzom sa
+read: lëdel lamde fube. | The child drinks the milk. | The child drinks milk.
+read: maği šenmo vuno. | Mom eats an apple. | Mom eats the apple. | Mom is eating an apple.
+idea: More than one: ze | Put *ze* before a noun to make it plural. The noun itself never changes.
+more: English changes the end of the word (cat, cats), with odd ones like foot, feet. Talo puts one small word in front instead: *minu* is a cat, *ze minu* is cats.
+more: *ze* is one of the linking words. Before a vowel it adds l': *ze l'uliva*, olives. You've already been saying *hifošta ze cimu!*
+ref: Week 1 · Lesson 3 · the linking sound
+more: One word is odd. *fube* is child, but children is *abu*, with no *ze*.
+more: The common mistake is saying *ze fube*. Say *abu*.
+see: ze minu = cats
+gloss: ze = more than one · minu = cat
+see: ze l'uliva = olives
+gloss: ze = more than one · l'uliva = olive
+see: ze cimu = hands
+see: fube = child
+see: abu = children
+fix: minu → more than one | ze minu
+fix: kabo → more than one | ze kabo
+fix: uliva → more than one | ze l'uliva
+fix: fube → more than one | abu
+pick: "olives" | ze l'uliva | ze uliva | uliva ze
+pick: "children" | abu | ze fube | ze abu
+type: shoes | ze pjas
+type: (I) see the birds. | miro ze žafa | miro ze žafa sa
+idea: Counting | A number goes right before the noun and replaces *ze*: *tru ğëco*, three eggs.
+more: One to twelve: *tus, nano, tru, fel, jëmo, dzago, sëžo, ğen, nam, kem, olër, adzo*.
+more: Bigger numbers are easy. Ten and three is *kem tru*, 13. Two tens is *nano kem*, 20. Two tens and three is *nano kem tru*, 23. A hundred is *san*.
+more: With a number, no *ze*, and children go back to *fube*: *tru fube*, three children.
+more: To ask how many, put *kela* where the number would go: *gus kela ğëco to?*
+ref: Week 4 · Lesson 3 · the k-words
+see: tru ğëco = three eggs
+gloss: tru = three · ğëco = egg
+see: nano fube = two children
+gloss: nano = two · fube = child
+see: gus kela ğëco to? = How many eggs do you have?
+see: nano kem tru = twenty-three
+pick: *jëmo* is… | 5 | 4 | 7
+pick: *sëžo* is… | 7 | 6 | 8
+pick: "13" | kem tru | tru kem | tus tru
+type: three | tru
+type: eight | ğen
+type: twelve | adzo
+type: twenty | nano kem
+type: three eggs | tru ğëco
+type: (I) have two children. | gus nano fube | gus nano fube sa
+order: How many toys do you have? | gus kela žųwe to
+read: miro fel žafa. | (I) see four birds.
+free: Count three kinds of things you can see right now.
+say: tus, nano, tru, fel = one, two, three, four
+say: gus kela žųwe to? = How many toys do you have?
+say: nano fube = two children
+
+### Extra · Lesson 1
+pick: *nam* is… | 9 | 8 | 11
+pick: *olër* is… | 11 | 12 | 10
+pick: "four apples" | fel šenmo | fel ze šenmo | ze fel šenmo
+type: six | dzago
+type: ten | kem
+type: five lemons | jëmo čavi
+type: three children | tru fube
+type: cups | ze čames
+type: How many eggs do you have? | gus kela ğëco to?
+read: kem fel | 14 | fourteen
+read: tru kem | 30 | thirty
+read: maği nano ğëco baši. | Dad eats two eggs.
+read: ona blo abu. | The children are playing.
+order: Mom sees three cats. | miro tru minu vuno
+fix: ze žųwe → three of them | tru žųwe
+fix: miro kabo. → more than one dog | miro ze kabo.
+say: kem tru = thirteen
+
+### Lesson 2 · Describing, this and that (Wed)
+words: hëg, duwiso, frūtsu, fotsu, vëno, hada, bru, fi, olkle, dzëne, zlëfi, hem, mal, lerbi, nuge, nōmar
+idea: Describers come after | Most describing words follow the noun: *pųwan hëg*, warm bread.
+more: English puts them in front: warm bread, red car. Talo mostly does what French does and puts them behind: *vųwatur fotsu*, a red car.
+more: Step by step: say the thing first, then what it's like. Cold water is water, cold: *ūfo duwiso*.
+more: In a sentence the pair stays together, and the doer still comes last: *lëdel ūfo duwiso vuno*, Mom drinks cold water.
+more: The common mistake is English order, *hëg pųwan*. In front, it turns into a whole sentence (the bread is warm). That's next week.
+see: pųwan hëg = warm bread
+gloss: pųwan = bread · hëg = warm
+see: ūfo duwiso = cold water
+gloss: ūfo = water · duwiso = cold
+see: vųwatur fotsu = a red car
+see: lëdel ūfo duwiso vuno. = Mom drinks cold water.
+pick: "warm bread" | pųwan hëg | hëg pųwan
+pick: "a red car" | vųwatur fotsu | fotsu vųwatur
+type: cold water | ūfo duwiso
+type: a blue cup | čames vëno
+type: white bread | pųwan hada
+order: Dad eats warm bread. | maği pųwan hëg baši
+read: miro žafa vëno. | (I) see a blue bird.
+idea: The before-group | A few very common describers go in front: size, age, good and bad, and pretty.
+more: French does this too, with petit, vieux, bon. In Talo the group is small enough to learn whole.
+more: Size: *bru* big, *fi* small. Age: *olkle* old, *dzëne* young, *zlëfi* new. Good and bad: *hem* good, *mal* bad. Looks: *lerbi* pretty.
+more: A thing can have one of each: *fi čames vëno*, a small blue cup.
+more: The common mistake is putting colors in front too. Colors always follow.
+see: bru dzom = a big house
+gloss: bru = big · dzom = house
+see: fi čames vëno = a small blue cup
+gloss: fi = small · čames = cup · vëno = blue
+see: zlëfi žųwe = a new toy
+see: lerbi šëmmi = a pretty flower
+pick: Which goes before the noun? | bru | vëno | hëg
+pick: "a small dog" | fi kabo | kabo fi
+pick: "a pretty red flower" | lerbi šëmmi fotsu | fotsu lerbi šëmmi | šëmmi lerbi fotsu
+type: a big house | bru dzom
+type: a new toy | zlëfi žųwe
+type: an old book | olkle liber
+type: a good meal | hem mağila
+read: miro fi minu hada. | (I) see a small white cat.
+read: gus zlëfi vųwatur baši. | Dad has a new car.
+order: a big red ball | bru balon fotsu
+idea: This and that | *nuge* is this and *nōmar* is that. Both go in front of the noun.
+more: Step by step: *nuge* or *nōmar* first, then the noun, with any after-describer behind it: *nuge čames vëno*, this blue cup.
+more: They go ahead of everything else in the phrase except *ze*: *ze nōmar bru dzom*, those big houses.
+more: Here and there are different words: *nëtsu* is here, *nājol* is there.
+see: nuge pųwan = this bread
+gloss: nuge = this · pųwan = bread
+see: nōmar dzom = that house
+gloss: nōmar = that · dzom = house
+see: ze nuge šenmo = these apples
+type: this cup | nuge čames
+type: that dog | nōmar kabo
+type: these apples | ze nuge šenmo
+order: this small blue cup | nuge fi čames vëno
+fix: nuge dzom → that | nōmar dzom
+pick: "that house" | nōmar dzom | nuge dzom
+type: this red car | nuge vųwatur fotsu
+free: Describe two things on the table, one with a color and one with a size.
+say: pųwan hëg = warm bread
+say: bru dzom = a big house
+say: nuge čames = this cup
+
+### Extra · Lesson 2
+pick: "old" | olkle | dzëne | zlëfi
+pick: "bad" | mal | hem | fi
+pick: "that big tree" | nōmar bru bler | bru nōmar bler | nōmar bler bru
+type: a young dog | dzëne kabo
+type: a good dog | hem kabo
+type: delicious bread | pųwan frūtsu
+type: this red apple | nuge šenmo fotsu
+type: that small house | nōmar fi dzom
+type: those cats | ze nōmar minu
+read: bru bler | a big tree
+read: lerbi šorma vëno | a pretty blue dress
+read: maği šenmo fotsu fube. | The child eats a red apple.
+order: a new white car | zlëfi vųwatur hada
+order: Mom drinks warm milk. | lëdel lamde hëg vuno
+fix: fi minu → big | bru minu
+fix: čames vëno → this | nuge čames vëno
+say: lerbi šëmmi = a pretty flower
+
+### Lesson 3 · Whose is it? (Fri)
+words: da, a, nuge, baši, vuno, bogu, žaso, ōzul, dzūli, ğadi, ğaza, lofa, luba, jōsin, abu
+idea: Of: da | For things, and for people who aren't family, use *da*: *dzom da baši*, Dad's house.
+more: English uses 's or my and your. Talo puts the thing first, then *da*, then the owner: house of Dad.
+more: Step by step: thing, *da*, owner. My bread is *pųwan da sa*, your cup is *čames da to*.
+ref: Week 1 · Lesson 2 · small people words
+more: *da* links before a vowel, like *ze*: *žųwe da l'abu*, the children's toy.
+ref: Week 1 · Lesson 3 · the linking sound
+more: The common mistake is putting the owner first, as in Dad's house. Thing first.
+see: dzom da baši = Dad's house
+gloss: dzom = house · da = of · baši = Dad
+see: pųwan da sa = my bread
+gloss: pųwan = bread · da = of · sa = I, me
+see: žųwe da l'abu = the children's toy
+see: a nuge da sa. = This is mine.
+see: a nuge žųwe da baši. = This toy is Dad's.
+pick: "Dad's house" | dzom da baši | baši da dzom | da baši dzom
+type: my bread | pųwan da sa
+type: your cup | čames da to
+type: Mom's car | vųwatur da vuno
+type: the children's toy | žųwe da l'abu
+type: This is mine. | a nuge da sa
+fix: čames da sa → yours | čames da to
+order: This toy is Dad's. | a nuge žųwe da baši
+read: miro vųwatur da vuno. | (I) see Mom's car.
+idea: Family is part of you | With family there's no *da*. The owner joins onto the word: *bašisa*, my dad.
+more: In Talo your family isn't something you own like a cup. They're part of you, so the little people word sticks straight onto them.
+more: Step by step: family word, then *sa*, *to*, *ža*, *hi* or another people word, written as one. *vuno* and *to* make *vunoto*, your mom. *abu* and *sa* make *abusa*, my children.
+ref: Week 1 · Lesson 2 · small people words
+more: The stress moves because the word got longer: BA-ši but ba-ŠI-sa.
+ref: Week 1 · Lesson 1 · where the stress goes
+more: The common mistake is *baši da sa*. For family, always join.
+see: bašisa = my dad (ba-ŠI-sa)
+gloss: baši = Dad · sa = my
+see: vunoto = your mom (vu-NO-to)
+gloss: vuno = Mom · to = your
+see: jōsinhi = our family
+see: abusa = my children
+see: bogusa = my brother
+see: žasoto = your sister
+pick: "my dad" | bašisa | baši da sa | sa baši
+pick: "your cup" | čames da to | čamesto
+pick: Where's the stress in *bašisa*? | ba-ŠI-sa | BA-ši-sa | ba-ši-SA
+type: my mom | vunosa
+type: your dad | bašito
+type: my brother | bogusa
+type: your sister | žasoto
+type: our family | jōsinhi
+type: my children | abusa
+fix: vunosa → your | vunoto
+read: amu vunoža ža. | She loves her mom. | He loves his mom.
+read: ven ōzulsa mūju. | My grandpa is coming tomorrow. | My grandfather will come tomorrow. | My grandpa comes tomorrow.
+order: My dad eats bread. | maği pųwan bašisa
+type: Grandpa's dog | kabo da l'ōzul
+read: žųwe da to | your toy
+free: Write who is in your family, using the joined words.
+say: bašisa = my dad
+say: vunoto = your mom
+say: a nuge da sa. = This is mine.
+
+### Extra · Lesson 3
+pick: "our house" | dzom da hi | dzomhi | hi da dzom
+pick: "his grandma" | dzūliža | dzūli da ža
+type: my grandpa | ōzulsa
+type: your grandma | dzūlito
+type: my son | ğadisa
+type: your daughter | ğazato
+type: my husband | lofasa
+type: Dad's book | liber da baši
+type: their dog | kabo da dzu
+read: lubasa | my wife
+read: dzom da l'ōzulsa | my grandpa's house
+read: miro bašisa sa. | I see my dad.
+order: Where's your mom? | a vunoto kamas
+order: my small dog | fi kabo da sa
+fix: vuno da sa → say it the family way | vunosa
+fix: bogusa → his or her brother | boguža
+say: jōsinhi = our family
+
+## Week 6 · Is, has, there is
+goal: Say what something is like, where it is and what it is, then say there is and I have.
+can: say someone is hungry or tired with no word for "is": pelda fube
+can: put endings, nie and ğa on a describing word
+can: say where someone is and what they are with a, e and aši
+can: say there is and there isn't with nājol
+can: say what you have, had and will have with gus
+todo: Tue · Say how three people at home feel (hungry, tired, happy). · 5 min
+todo: Thu · At the pause, say where three people or things are. · 5 min
+todo: Sat · Hide a toy and play "is there…?" with Chilly or the kids. · 10 min
+todo: Sun · Look at the can-do list. Redo the extra practice for anything you can't do yet. · 15 min
+kids: ğa pelda? = are you hungry?
+kids: ğa rulke? = are you thirsty?
+kids: ğa hël? = are you tired?
+kids: žom! = it's hot!
+kids: a žųwe kamas? = where's the toy?
+kids: nājol fe lamde. = there's some milk.
+
+### Lesson 1 · Describers are verbs (Mon)
+words: pelda, rulke, hël, wīhu, ūvë, omto, žom, hëg, duwiso, urğo, pëbas, mağila, ūfo, šo, te
+idea: No word for is | A describing word works as its own verb. Put it first: *žom ūfo*, the water is hot.
+more: English needs is: the water is hot. Talo doesn't. The describer takes the verb's spot at the front, and whatever it describes comes after.
+ref: Week 1 · Lesson 2 · verb first
+more: Step by step: what's it like, then who or what. Tired is my dad: *hël bašisa*.
+more: As with other verbs, you can leave out who when it's clear: *pelda* alone is (I'm) hungry.
+ref: Week 1 · Lesson 2 · leaving out I
+more: Compare *ūfo duwiso*, cold water, with *duwiso ūfo*, the water is cold. After the noun it just describes. In front it's a whole sentence.
+ref: Week 5 · Lesson 2 · describers come after
+see: žom ūfo. = The water is hot.
+gloss: žom = hot · ūfo = water
+see: pelda fube. = The child is hungry.
+gloss: pelda = hungry · fube = child
+see: hël bašisa. = My dad is tired.
+see: rulke. = (I'm) thirsty.
+see: šo hël vunosa. = My mom is very tired.
+pick: "The water is hot." | žom ūfo | ūfo žom
+pick: "hot water" | ūfo žom | žom ūfo
+type: The child is hungry. | pelda fube
+type: (I'm) thirsty. | rulke | rulke sa
+type: My dad is tired. | hël bašisa
+type: The meal is ready. | omto mağila
+read: wīhu abu. | The children are happy.
+read: ūvë fube. | The child is sad.
+read: te žom ūfo. | The water is too hot.
+order: My mom is very tired. | šo hël vunosa
+idea: Endings go on the describer | Because it's a verb, it takes *-ka* and *-ši*: *žomka ūfo*, the water was hot.
+more: English changes is to was or will be. Talo changes the describer itself, with the endings you already know.
+ref: Week 2 · Lesson 1 · past and future endings
+more: Step by step: *hël bašisa* becomes *hëlka bašisa* (my dad was tired) or *hëlši bašisa* (my dad will be tired).
+more: The common mistake is reaching for *e* (was). *e* is only for where something is and what something is. For what it's like, use the ending.
+see: žomka ūfo. = The water was hot.
+gloss: žomka = hot (past) · ūfo = water
+see: peldaši fube. = The child will be hungry.
+gloss: peldaši = hungry (future) · fube = child
+see: omtoka mağila. = The meal was ready.
+fix: žom ūfo. → past | žomka ūfo.
+fix: pelda fube. → past | peldaka fube.
+fix: hël bašisa. → future | hëlši bašisa.
+fix: omto mağila. → future | omtoši mağila.
+type: The water was cold. | duwisoka ūfo
+type: (I) was hungry. | peldaka | peldaka sa
+idea: Not and questions | *nie* and *ğa* work just as they do with verbs.
+more: Not: *nie* in front. *nie omto mağila*, the meal isn't ready.
+ref: Week 4 · Lesson 1 · not
+more: Question: *ğa* first. *ğa pelda to?*, are you hungry? You've been saying this since Week 1.
+ref: Week 4 · Lesson 2 · asking with ğa
+more: Before a vowel, *ğa* adds r': *ğa r'omto mağila?*, is the meal ready?
+ref: Week 1 · Lesson 3 · the linking sound
+see: nie omto mağila. = The meal isn't ready.
+gloss: nie = not, no · omto = ready · mağila = meal
+see: ğa r'omto mağila? = Is the meal ready?
+gloss: ğa = (yes/no question) · r'omto = ready · mağila = meal
+see: nie pelda. = (I'm) not hungry.
+type: (I'm) not hungry. | nie pelda | nie pelda sa
+type: Are you tired? | ğa hël to?
+type: Is the meal ready? | ğa r'omto mağila?
+pick: "Is the meal ready?" | ğa r'omto mağila? | ğa omto mağila? | omto ğa mağila?
+fix: wīhu to. → question | ğa wīhu to?
+read: nie urğo bašisa. | My dad isn't full.
+read: pëbas to, ne? | You're sleepy, right? | You are sleepy, right?
+type: The children are sad. | ūvë abu
+free: Write how you feel now and how you felt this morning.
+say: pelda fube. = The child is hungry.
+say: ğa r'omto mağila? = Is the meal ready?
+say: šo hël. = (I'm) very tired.
+
+### Extra · Lesson 1
+type: (I'm) full. | urğo | urğo sa
+type: The child is sleepy. | pëbas fube
+type: The bread is warm. | hëg pųwan
+type: The children were happy. | wīhuka abu
+type: (I) will be tired. | hëlši | hëlši sa
+type: The water isn't cold. | nie duwiso ūfo
+type: Are you thirsty? | ğa rulke to? | ğa rulke?
+read: hëg pųwan. | The bread is warm.
+read: pųwan hëg | warm bread
+read: frūtsuka mağila. | The meal was delicious.
+read: ğa r'ūvë fube? | Is the child sad?
+order: The water was too hot. | te žomka ūfo
+order: My brother is not ready. | nie omto bogusa
+fix: pelda to. → past | peldaka to.
+fix: rulke fube. → negative | nie rulke fube.
+pick: "Dad was tired" | hëlka baši | e hël baši | hël baši
+say: wīhu abu. = The children are happy.
+
+### Lesson 2 · Where it is, what it is (Wed)
+words: a, e, an, dzom, cloja, tašun, ekol, nëtsu, nājol, ğūįwo, žāįju, pulcu, magīter, medsen, minu, uliva
+idea: Where: a | *a* means is, for where something is: *a baši an dzom*, Dad is at home.
+more: Last lesson had no is. There are just two jobs where Talo does use a word for it: where something is, and what something is.
+more: Step by step: *a*, then who, then the place: *a vuno an cloja*, Mom is in the kitchen.
+more: The past is *e* and the future is *aši*: *e baši an dzom*, Dad was at home.
+ref: Week 3 · Lesson 3 · went and was
+more: When you leave out who, *a* meets *an* and links with d': *a d'an dzom*, (I'm) at home.
+ref: Week 1 · Lesson 3 · the linking sound
+see: a baši an dzom. = Dad is at home.
+gloss: a = is · baši = Dad · an = at, in · dzom = home
+see: a vuno an cloja. = Mom is in the kitchen.
+gloss: a = is · vuno = Mom · an = at, in · cloja = kitchen
+see: a d'an dzom. = (I'm) at home.
+see: aši abu an ekol. = The children will be at school.
+type: Dad is in the kitchen. | a baši an cloja
+type: Mom was at home. | e vuno an dzom
+type: The children are in the yard. | a d'abu an tašun
+type: (I'm) at home. | a d'an dzom
+fix: a baši an dzom. → future | aši baši an dzom.
+order: Where's my mom? | a vunosa kamas
+idea: A place word alone | With a place word like *ğūįwo* (inside), you can skip *a*: *ğūįwo baši*, Dad's inside.
+more: *ğūįwo* inside, *žāįju* outside, *nëtsu* here, *nājol* there. The little hook under į means it's silent.
+ref: Week 1 · Lesson 1 · silent letters
+more: The place word takes the front spot, then who: *žāįju abu*, the children are outside.
+more: Saying it with *a* is fine too: *a baši nājol*, Dad is there. The short way is the everyday way.
+see: ğūįwo baši. = Dad's inside.
+gloss: ğūįwo = inside · baši = Dad
+see: žāįju abu. = The children are outside.
+gloss: žāįju = outside · abu = children
+see: a to nëtsu! = You're here!
+type: Dad's inside. | ğūįwo baši | a baši ğūįwo
+type: The children are outside. | žāįju abu | a d'abu žāįju
+read: nëtsu minu. | The cat is here. | The cat's here.
+read: a baši nājol. | Dad is there. | Dad's there.
+pick: "outside" | žāįju | ğūįwo | nëtsu
+idea: What it is | *a* also says what someone or something is. The order is *a*, what, who.
+more: English says Grandpa is a farmer. Talo says is, farmer, Grandpa: *a pulcu ōzul*.
+more: Step by step: *a* first, then the kind of thing, and the one you're talking about last.
+more: Before a vowel, add d': *a d'uliva tsa*, it's an olive. To ask what something is: *a kela tsa?*
+ref: Week 4 · Lesson 3 · the k-words
+see: a pulcu ōzul. = Grandpa is a farmer.
+gloss: a = is · pulcu = farmer · ōzul = Grandpa
+see: a minu tsa. = It's a cat.
+gloss: a = is · minu = cat · tsa = it
+see: a d'uliva tsa. = It's an olive.
+see: a kela tsa? = What is it?
+pick: "Grandpa is a farmer." | a pulcu ōzul | a ōzul pulcu | ōzul a pulcu
+type: Mom is a teacher. | a magīter vuno
+type: It's a cat. | a minu tsa
+type: What is it? | a kela tsa?
+fix: a pulcu ōzul. → past | e pulcu ōzul.
+order: My dad is a doctor. | a medsen bašisa
+type: Grandpa was a farmer. | e pulcu ōzul
+type: The cat is in the kitchen. | a minu an cloja
+read: e vuno an ekol. | Mom was at school.
+read: aši baši an cloja. | Dad will be in the kitchen.
+order: Mom is at school. | a vuno an ekol
+pick: "Dad will be at home." | aši baši an dzom | a baši an dzom | e baši an dzom
+fix: a minu tsa. → past | e minu tsa.
+free: Write where three people in your family are right now.
+say: a baši an dzom. = Dad is at home.
+say: ğūįwo baši. = Dad's inside.
+say: a kela tsa? = What is it?
+
+### Extra · Lesson 2
+type: Dad was in the yard. | e baši an tašun
+type: Mom will be at school. | aši vuno an ekol
+type: The cat is outside. | žāįju minu | a minu žāįju
+type: It's a dog. | a kabo tsa
+type: Grandma was a teacher. | e magīter dzūli
+type: Where was your brother? | e boguto kamas?
+read: a d'an ekol. | (I'm) at school.
+read: a medsen žanasa. | My aunt is a doctor.
+read: a d'uliva tsa. | It's an olive.
+order: The children are in the kitchen. | a d'abu an cloja
+pick: "(I'm) at home." | a d'an dzom | a an dzom | a dzom an
+pick: "The bread is warm." | hëg pųwan | a hëg pųwan | a pųwan hëg
+pick: "Dad is in the kitchen." | a baši an cloja | baši a an cloja
+fix: ğūįwo baši. → outside | žāįju baši.
+fix: a minu tsa. → what is it? | a kela tsa?
+say: žāįju abu. = The children are outside.
+
+### Lesson 3 · There is and I have (Fri)
+words: nājol, gus, fe, nu, pųwan, lamde, dzom, tašun, žafa, kuwiču, kabo, minu, ğëco, fube, vųwatur
+idea: There is: nājol | Put *nājol* in the verb spot to say there is or there are: *nājol pųwan an dzom*.
+more: *nājol* also means there. At the front of a sentence it means there is.
+more: Step by step: *nājol*, then the thing, then the place if you want one: *nājol tru žafa an tašun*, there are three birds in the yard.
+ref: Week 5 · Lesson 1 · counting
+more: *fe* means some: *nājol fe lamde*, there's some milk.
+see: nājol pųwan an dzom. = There's bread at home.
+gloss: nājol = there is · pųwan = bread · an = at, in · dzom = home
+see: nājol fe lamde. = There's some milk.
+gloss: nājol = there is · fe = some · lamde = milk
+see: nājol tru žafa an tašun. = There are three birds in the yard.
+type: There's bread at home. | nājol pųwan an dzom
+type: There's some milk. | nājol fe lamde
+type: There's a cat in the yard. | nājol minu an tašun
+order: There are three birds in the yard. | nājol tru žafa an tašun
+read: nājol nano ğëco. | There are two eggs.
+idea: Is there? There isn't | Ask with *ğa*, and say none with *nu*. Past is *nājolka*.
+more: Question: *ğa nājol fe pųwan?*, is there any bread?
+ref: Week 4 · Lesson 2 · asking with ğa
+more: None: *nu* before the thing, with no *nie*. *nājol nu lamde*, there's no milk.
+ref: Week 4 · Lesson 1 · never and none
+more: It takes endings like any verb: *nājolka* there was, *nājolši* there will be.
+ref: Week 2 · Lesson 1 · past and future endings
+see: ğa nājol fe pųwan? = Is there any bread?
+gloss: ğa = (yes/no question) · nājol = there is · fe = some · pųwan = bread
+see: nājol nu lamde. = There's no milk.
+gloss: nājol = there is · nu = no, none · lamde = milk
+see: nājolka nu pųwan. = There was no bread.
+type: Is there any bread? | ğa nājol fe pųwan?
+type: There's no milk. | nājol nu lamde
+type: There was no bread. | nājolka nu pųwan
+fix: nājol fe lamde. → none | nājol nu lamde.
+fix: nājol pųwan. → future | nājolši pųwan.
+idea: Have: gus | *gus* is have: *gus kuwiču*, (I) have the key.
+more: Step by step: *gus*, then the thing, then who: *gus kabo ōzul*, Grandpa has a dog.
+more: It's one of the long-vowel verbs: *gūka* had, *gūši* will have.
+ref: Week 3 · Lesson 3 · long vowels
+more: Don't mix up the two. *nājol* says something exists. *gus* says someone has it.
+see: gus kabo ōzul. = Grandpa has a dog.
+gloss: gus = have · kabo = dog · ōzul = Grandpa
+see: gūka vųwatur fotsu. = (I) had a red car.
+gloss: gūka = had · vųwatur = car · fotsu = red
+see: ğa gus kuwiču to? = Do you have the key?
+type: Grandpa has a dog. | gus kabo ōzul
+type: Do you have the key? | ğa gus kuwiču to?
+type: (I) don't have a car. | nie gus vųwatur | nie gus vųwatur sa
+type: (I'll) have a cat. | gūši minu | gūši minu sa
+pick: "There's a key." | nājol kuwiču | gus kuwiču
+pick: "Dad has a key." | gus kuwiču baši | nājol kuwiču baši
+fix: gus minu. → past | gūka minu.
+type: There's an apple. | nājol šenmo
+type: (I) have some milk. | gus fe lamde | gus fe lamde sa
+read: nājolši fe pųwan. | There will be some bread.
+read: gūši vųwatur baši. | Dad will have a car.
+order: Is there any milk? | ğa nājol fe lamde
+fix: gus kuwiču. → question | ğa gus kuwiču?
+pick: "We have two children." | gus nano fube ro | nājol nano fube ro
+free: Write what there is in your kitchen and one thing you have.
+say: nājol fe lamde. = There's some milk.
+say: ğa nājol fe pųwan? = Is there any bread?
+say: gus kuwiču. = (I) have the key.
+
+### Extra · Lesson 3
+type: There are two dogs in the yard. | nājol nano kabo an tašun
+type: There was some milk. | nājolka fe lamde
+type: There will be bread. | nājolši pųwan
+type: Is there any milk? | ğa nājol fe lamde?
+type: Mom has two eggs. | gus nano ğëco vuno
+type: (I) had a dog. | gūka kabo | gūka kabo sa
+type: Do you have some bread? | ğa gus fe pųwan to?
+type: They have no car. | gus nu vųwatur dzu
+read: nājol nu ğëco. | There are no eggs. | There's no egg.
+read: gus tru fube ro. | We have three children.
+read: ğa gus minu to? | Do you have a cat?
+order: There's no bread at home. | nājol nu pųwan an dzom
+order: Dad had the key. | gūka kuwiču baši
+pick: "My brother has a new car." | gus zlëfi vųwatur bogusa | gus vųwatur zlëfi bogusa
+fix: ğa nājol fe pųwan? → answer none | nājol nu pųwan
+say: gus kabo ōzul. = Grandpa has a dog.
