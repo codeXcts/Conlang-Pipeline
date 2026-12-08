@@ -2,8 +2,12 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-07', version: 'v2.2.9',
+    day: '2026-12-07', version: 'v2.3.0',
     groups: [
+      ['🔎 Search everything (v2.3.0)', [
+        'One search for everything: 🔎 Lookup now also finds phrases, lesson lines and idea cards, story lines, and grammar rules, above the word results. Tap any result to go there.',
+        'A search bar at the top of Home.',
+      ]],
       ['🧠 Bigger grammar (v2.2.9)', [
         'The Grammar track grows from 4 points to 15: past/future/would, commands and let\'s, right now and already, not/never/none, yes/no questions, question words, pronouns and the two "we", whose (da and family), more than one, comparing, and describers as verbs. Every sentence is still canon.',
         'New exercise: 🔍 Find the mistake. One word is wrong on purpose, or nothing is.',

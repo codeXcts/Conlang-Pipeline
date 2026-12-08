@@ -29,6 +29,7 @@
 <script src="sheets.js"></script>
 <script src="family.js"></script>
 <script src="check.js"></script>
+<script src="grammar.js"></script>
 <script>
 (() => {
   const { $, esc } = WL;
@@ -74,6 +75,7 @@
         ${x.id === 'story' && !x.done ? '<button class="chip" data-skip>Skip</button>' : ''}<span>›</span></a>`;
     };
     $('#app').innerHTML = `
+      <a href="index.html" data-perm="lookup" style="display:flex; align-items:center; gap:8px; padding:11px 14px; margin-bottom:10px; border:1px solid var(--line); border-radius:999px; background:var(--panel); color:var(--muted); text-decoration:none; font-size:15px">🔎 <span>Search words, phrases, lessons, stories, grammar…</span></a>
       <div class="card hi">${WL.ringHTML(me, 64)}<div class="grow"><h2>${hello}, ${esc(me)} ${WL.personAvatar(me)}</h2>
         <div class="muted" style="font-size:14px">${st.days ? `<span class="flame" data-days="${st.days}">🔥</span> ${st.days}-day streak${st.today ? '' : ' · practise today to keep it'}` : 'Practise today to start a streak'}<br>${n >= g ? '🎯 Today\'s goal done!' : `${g - n} more to fill today's ring`}</div></div></div>
 
@@ -82,24 +84,29 @@
         const keys = WL.recapDays(); if (WL.store.get('wl.recap.hide', '') === keys[0]) return '';
         const ppl = WL.familyNames().map(n => ({ n, t: keys.reduce((s, k) => s + Object.values(WL.activity(n)[k] || {}).reduce((a, b) => a + b, 0), 0) })).filter(x => x.t).sort((a, b) => b.t - a.t);
         const tot = ppl.reduce((s, x) => s + x.t, 0), st = WL.familyNames().reduce((s, n) => s + WL.storiesReadIn(n, keys), 0);
-        return `<div class="card row" style="gap:12px; position:relative; border:2px solid #e0a400"><a href="progress.html#recap" class="grow row" style="gap:12px; text-decoration:none; color:inherit"><span style="font-size:30px">📅</span>
+        return `<div class="card row" data-perm="recap" style="gap:12px; position:relative; border:2px solid #e0a400"><a href="progress.html#recap" class="grow row" style="gap:12px; text-decoration:none; color:inherit"><span style="font-size:30px">📅</span>
           <div class="grow"><div class="kick">${dow === 0 ? 'This week' : 'Last week'} · recap</div><b>${tot} practised together</b><small class="muted" style="display:block">${ppl[0] ? `👑 ${esc(ppl[0].n)}` : 'A quiet week'}${st ? ` · 📖 ${st} stor${st > 1 ? 'ies' : 'y'} read` : ''} · tap for the whole week</small></div><span>›</span></a>
           <div style="display:flex; flex-direction:column; gap:6px"><a class="chip" href="progress.html#report" aria-label="Full family report" style="min-width:44px; text-align:center; text-decoration:none">📄</a><button class="chip" data-hiderecap aria-label="Hide the recap this week" style="min-width:44px">✕</button></div></div>`; })()}
-      ${CHECK.homeCard(me)}
-      <div class="card">
+      <div data-perm="check">${CHECK.homeCard(me)}</div>
+      <div class="card" data-perm="tonight">
         <div class="kick">Tonight · about 15 minutes ${WL.info("Three steps, most nights:\n1. Review: cards, fill-the-gap phrases and a word quiz, only words you've met. Set its length in 📘 Learn → My pace.\n2. Story time: read or listen to the story that suits you best (or skip it).\n3. Tonight's phrase: use it for real at home, then tick your name.\nAny practice keeps your streak.")}</div>
         ${S.map(stepHTML).join('')}
         ${next ? `<button class="primary" id="keep" style="width:100%; padding:14px; font-size:17px; margin-top:6px">▶ ${S.some(x => x.done) ? 'Keep going' : 'Start'}: ${esc(next.go)}</button>`
           : '<div style="margin-top:8px; font-size:17px"><b>🎉 Tonight is done!</b> <span class="muted">See you tomorrow.</span></div>'}
       </div>
 
-      ${w ? `<div class="card"><div class="kick">This week · Week ${w.n}</div><b style="font-size:18px">${esc(w.title)}</b>
+      ${w ? `<div class="card" data-perm="week"><div class="kick">This week · Week ${w.n}</div><b style="font-size:18px">${esc(w.title)}</b>
         ${nx?.done ? `<div class="todo off"><span class="ic">🎉</span><span class="grow"><b>All this week's sheets are sent</b><small>See them in 📘 Learn</small></span></div>`
           : nx ? (nx.off ? `<div class="todo off"><span class="ic">${nx.ic}</span><span class="grow"><b>${esc(nx.t)}</b><small>${esc(nx.sub)}</small></span></div>`
             : `<a class="todo" href="sheet.html#w${nx.w.n}-l${nx.ls.n}"><span class="ic">${nx.ic}</span><span class="grow"><b>${esc(nx.t)}</b><small>${esc(nx.sub)}</small></span><span>›</span></a>`) : ''}</div>` : ''}
       ${toGrade ? `<a class="todo" href="grading.html" style="margin-bottom:8px"><span class="ic">📝</span><span class="grow"><b>${toGrade} sheet${toGrade === 1 ? '' : 's'} to grade</b><small>Sent by the family</small></span><span>›</span></a>` : ''}
 
-      <a class="card row" href="progress.html" style="gap:12px; text-decoration:none; color:inherit">${WL.famRingHTML(52)}<div class="grow"><div class="kick">Family goal this week</div>
+      ${(() => { // 🧠 Grammar track: on Home for whoever the 👑 Admin turns it on for (off for everyone else until then)
+        if (!window.GRAMMAR || !WL.perm?.active() || !WL.can('grammar') || !WL.words().length) return '';
+        const due = GRAMMAR.dueCount(), gs = GRAMMAR.state(), weak = GRAMMAR.POINTS.filter(P => gs.pts[P.id]).sort((a, b) => GRAMMAR.strength(gs.pts[a.id]) - GRAMMAR.strength(gs.pts[b.id]))[0];
+        return `<a class="card row" data-perm="grammar" href="grammar.html" style="gap:12px; text-decoration:none; color:inherit; border:2px solid #5b3f8f"><span style="font-size:30px">🧠</span>
+          <div class="grow"><div class="kick" style="color:#5b3f8f">Grammar track</div><b>${due ? `${due} due today` : 'All caught up'}</b><small class="muted" style="display:block">${weak ? `weakest: ${esc(weak.name.toLowerCase())}` : 'who does what, helper verbs, liaisons'}</small></div><span>›</span></a>`; })()}
+      <a class="card row" data-perm="famgoal" href="progress.html" style="gap:12px; text-decoration:none; color:inherit">${WL.famRingHTML(52)}<div class="grow"><div class="kick">Family goal this week</div>
         <b>${WL.famCount()} of ${WL.famGoal()}</b> <span class="muted">together</span></div><span>›</span></a>
 
       ${(() => { const last = WL.store.get('wl.backup.last', 0), snooze = WL.store.get('wl.backup.snooze', 0), wk = 7 * 864e5;

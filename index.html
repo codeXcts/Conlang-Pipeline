@@ -116,7 +116,7 @@
   </div>
 </header>
 <div id="sbar"><div class="row">
-    <input id="q" type="search" placeholder="Search a word or meaning…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <input id="q" type="search" placeholder="Search words, phrases, lessons, stories, grammar…" autocomplete="off" autocapitalize="off" spellcheck="false">
   </div></div>
 <div class="hdr2">
   <div id="recent" class="recent" hidden></div>
@@ -171,6 +171,9 @@
 <script src="lessons.js"></script>
 <script src="phrases.js"></script>
 <script src="pictures.js"></script>
+<script src="stories.js"></script>
+<script src="family.js"></script>
+<script src="grammar.js"></script>
 <script>
 (() => {
   const KEY = 'wordlookup.v1';
@@ -432,6 +435,45 @@
         <br><a href="progress.html">👪 See the whole family</a></div></div></div>`;
   }
 
+  // ---------- 🔎 Search everything (v2.3.0): phrases, lessons, stories and grammar, above the words ----------
+  const evOpen = {};
+  function everywhere(raw) {
+    const q = WL.fold(raw.toLowerCase().trim()); if (q.length < 2) return '';
+    const has = t => t && WL.fold(String(t).toLowerCase()).includes(q);
+    const hl = t => highlight(String(t), raw);
+    const S = [];
+    // 💬 phrases: the phrase list and every lesson line
+    const ph = [], seenP = new Set();
+    for (const p of (window.PHRASES ? PHRASES.load() : [])) if ((has(p.phrase) || has(p.meaning)) && !seenP.has(p.phrase)) { seenP.add(p.phrase); ph.push({ h: 'phrasebook.html', t: p.phrase, s: p.meaning, m: p.cat }); }
+    for (const w of (window.LESSONS ? LESSONS.load() : [])) for (const ls of w.lessons) for (const p of ls.phrases) if ((has(p.jo) || has(p.en)) && !seenP.has(p.jo)) { seenP.add(p.jo); ph.push({ h: `lesson.html#w${w.n}-l${ls.n}`, t: p.jo, s: p.en, m: `Week ${w.n} · Lesson ${ls.n}` }); }
+    S.push(['💬 Phrases', ph]);
+    // 📘 lessons: titles and idea cards
+    const le = [];
+    for (const w of (window.LESSONS ? LESSONS.load() : [])) for (const ls of w.lessons) {
+      if (!ls.n) continue;
+      if (has(ls.title)) le.push({ h: `lesson.html#w${w.n}-l${ls.n}`, t: ls.title, s: '', m: `Week ${w.n} · Lesson ${ls.n}` });
+      for (const st of ls.steps || []) if (st.t === 'idea' && (has(st.title) || has(st.text) || (st.paras || []).some(has))) le.push({ h: `lesson.html#w${w.n}-l${ls.n}/notes`, t: '💡 ' + (st.title || 'Idea'), s: ([st.text, ...(st.paras || [])].find(has) || st.text).replace(/\*/g, ''), m: `Week ${w.n} · Lesson ${ls.n}` });
+    }
+    S.push(['📘 Lessons', le]);
+    // 📖 stories: every line
+    const sto = [];
+    for (const st of (window.FAM ? FAM.stories() : [])) for (const l of st.lines || []) if (has(l.jo) || has(l.en)) sto.push({ h: `reader.html#${encodeURIComponent(FAM.storyId(st))}`, t: l.jo, s: l.en, m: st.title });
+    S.push(['📖 Stories', sto]);
+    // 🧠 grammar: the practice points and the rule book (grammar.md, once the Grammar page has read it)
+    const gr = [];
+    for (const P of (window.GRAMMAR ? GRAMMAR.POINTS : [])) { const txt = P.rule.replace(/<[^>]+>/g, ''); if (has(P.name) || has(P.sub) || has(txt)) gr.push({ h: `grammar.html#rule-${P.id}`, t: `${P.ic} ${P.name}`, s: P.sub, m: P.sec }); }
+    const md = WL.store.get('wl.grammar.md', '') || ''; let sec = null, title = '';
+    for (const l of md.split(/\r?\n/)) { const m = l.match(/^##\s+(\d+)\.\s+(.*)$/); if (m) { sec = m[1]; title = m[2]; continue; } if (/^##\s/.test(l)) { sec = null; continue; }
+      if (sec != null && has(l) && !/^\s*-?\s*Not chosen/.test(l)) gr.push({ h: `grammar.html#book/${sec}`, t: `§${sec} ${title}`, s: l.replace(/\*\*|\*|\[Locked\]|\[Draft\]|^\s*[-|]\s*/g, '').replace(/\|/g, ' · ').trim().slice(0, 160), m: 'Rule book' }); }
+    S.push(['🧠 Grammar', gr]);
+    const shownS = S.filter(([, a]) => a.length); if (!shownS.length) return '';
+    return `<div class="card" id="everywhere" style="display:block; margin-bottom:10px"><div class="kick">Everywhere · ${shownS.map(([n, a]) => `${n.split(' ')[0]} ${a.length}`).join(' · ')}</div>
+      ${shownS.map(([name, a]) => { const all = evOpen[name], list = all ? a : a.slice(0, 3);
+        return `<div style="margin-top:8px"><b style="font-size:14px">${name}</b>${list.map(x => `<a href="${x.h}" style="display:block; padding:7px 0; border-top:1px solid var(--line); text-decoration:none; color:inherit"><div style="font-weight:600">${hl(x.t)}</div>${x.s ? `<div class="muted" style="font-size:14px">${hl(x.s)}</div>` : ''}<small class="muted">${esc(x.m || '')}</small></a>`).join('')}
+          ${a.length > 3 ? `<button class="chip" data-ev="${esc(name)}" style="margin-top:4px">${all ? 'Show less' : `Show all ${a.length}`}</button>` : ''}</div>`; }).join('')}</div>`;
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-ev]'); if (!b) return; evOpen[b.dataset.ev] = !evOpen[b.dataset.ev]; render(); });
+
   function render(reset) {
     if (reset) shown = PAGE;
     const list = $('#list');
@@ -446,13 +488,14 @@
     const raw = $('#q').value.trim();
     const defined = lib.words.filter(w => w.meaning).length;
     $('#count').textContent = `${res.length} shown · ${defined}/${lib.words.length} defined`;
+    const ev = raw ? everywhere(raw) : '';
     if (!res.length) {
-      list.innerHTML = `<div class="empty-state"><p>No match for “${esc(raw)}”.</p>
+      list.innerHTML = ev + `<div class="empty-state"><p>No word matches “${esc(raw)}”${ev ? ' (but see above)' : ''}.</p>
         <p class="muted">Try “Both”, untick “Hide blank”, or turn on “Ignore accents”.</p></div>`;
       return;
     }
     if (whatsNewOpen) { whatsNew(); return; }
-    list.innerHTML = (raw ? '' : newBar() + todayHTML()) + res.slice(0, shown).map(w => card(w, raw)).join('') +
+    list.innerHTML = (raw ? ev + (ev ? '<div class="kick" style="margin:6px 0">📚 Words</div>' : '') : newBar() + todayHTML()) + res.slice(0, shown).map(w => card(w, raw)).join('') +
       (res.length > shown ? `<button id="more">Show more (${res.length - shown} left)</button>` : '');
   }
 
