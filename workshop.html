@@ -15,6 +15,19 @@
 <link rel="stylesheet" href="v2.css">
 <link rel="stylesheet" href="themes.css">
 <script src="look.js"></script>
+<style>
+  .st3 { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; flex: none; }
+  .st3 button { border: 0; border-radius: 0; padding: 7px 10px; font-size: 13px; min-height: 36px; background: var(--panel); color: var(--muted); }
+  .st3 button.on { background: var(--accent); color: #fff; font-weight: 700; } .st3 button.when { background: #e0a400; color: #fff; font-weight: 700; }
+  .prow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .prow:first-of-type { border-top: 0; }
+  .role { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px; vertical-align: 2px; }
+  .r-admin { background: #f2c14e; color: #2b2618; } .r-grown { background: var(--accent-soft); color: var(--accent); } .r-kid { background: #d9ecd0; color: #3d6b2a; }
+  .popt { display: flex; gap: 10px; align-items: center; border: 2px solid var(--line); border-radius: 14px; padding: 12px; margin: 8px 0; background: var(--panel); width: 100%; text-align: left; color: var(--ink); }
+  .popt.on { border-color: var(--accent); background: var(--accent-soft); }
+  .psheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 86vh; overflow: auto; background: var(--panel); border-radius: 22px 22px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.25); padding: 12px 18px calc(24px + env(safe-area-inset-bottom)); z-index: 90; }
+  .pdim { position: fixed; inset: 0; background: rgba(20,18,42,.35); z-index: 89; }
+</style>
 </head>
 <body>
 <main id="app"></main>
@@ -37,6 +50,7 @@
   }
   // 🛠 Workshop: Chilly's tools for building the language and the family's content
   function render() {
+    if (location.hash.startsWith('#admin')) return admin();
     const n = WL.words().length, def = WL.defined().length;
     const recW = window.AUDIO ? WL.defined().filter(w => AUDIO.has('w:' + w.id)).length : 0;
     const st = window.FAM ? FAM.stories() : [], stRec = st.filter(s => FAM.recorded(s) === s.lines.length).length;
@@ -48,6 +62,8 @@
         const due = GRAMMAR.dueCount(), st = GRAMMAR.state(), weak = GRAMMAR.POINTS.filter(P => st.pts[P.id]).sort((a, b) => GRAMMAR.strength(st.pts[a.id]) - GRAMMAR.strength(st.pts[b.id]))[0];
         return `<a class="card" href="grammar.html" style="display:block; border:2px solid #5b3f8f; color:inherit; text-decoration:none"><div class="kick" style="color:#5b3f8f">${esc(WL.me())}'s track</div>
           <div class="lrow"><span class="lic">🧠</span><div class="grow"><b>Grammar</b><small>${due ? `${due} due today` : 'all caught up'}${weak ? ` · weakest: ${esc(weak.name.toLowerCase())}` : ' · who does what, helper verbs, liaisons, da clauses'}</small></div>${due ? `<span class="mdot" style="position:static; margin-right:6px; background:#5b3f8f">${due}</span>` : ''}<span>›</span></div></a>`; })()}
+      <a class="card row" href="#admin" data-permfree style="gap:12px; text-decoration:none; color:inherit; border:2px solid #e0a400"><span style="font-size:30px">👑</span>
+        <div class="grow"><b>Admin</b><small class="muted" style="display:block">${!P.active() ? 'set up profiles: who sees what' : P.isAdminDevice() ? 'this is an admin phone · profiles and what each person sees' : 'needs the Admin PIN'}</small></div><span>›</span></a>
       <div class="card"><div class="kick">Language</div>
         ${row('index.html', '📚', 'All words', `${n.toLocaleString()} words · search, cards and quiz on the whole list`)}
         ${row('forms.html', '📐', 'Forms', 'every ending of a word')}
@@ -69,6 +85,115 @@
   }
   document.addEventListener('wl:badge', () => (sessionStorage.getItem(UNLOCK) || WL.gateOpen()) && render());
   document.addEventListener('wl:words', () => (sessionStorage.getItem(UNLOCK) || WL.gateOpen()) && render());
+  // ---------- 👑 Admin: profiles and what each person sees (second password: the Admin PIN) ----------
+  const P = WL.perm;
+  const ROLE = { admin: ['r-admin', '👑 Admin'], grown: ['r-grown', 'Grown-up'], kid: ['r-kid', 'Kid'] };
+  const roleChip = n => { const [c, l] = ROLE[P.roleOf(n)]; return `<span class="role ${c}">${l}</span>`; };
+  const everyone = () => [...WL.people(), ...(store.get('wl.kids.players', []) || []).map(k => k.name).filter(n => !WL.people().includes(n))].filter(n => !WL.isGone?.(n));
+  function pinDialog({ title, text, twice, label }) {
+    return new Promise(res => {
+      const d = document.createElement('dialog');
+      d.innerHTML = `<h3 style="margin-top:0">👑 ${esc(title)}</h3><p class="muted" style="margin-top:0">${text}</p>
+        <input type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Admin PIN" style="width:100%; font-size:20px">
+        ${twice ? '<input type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Same PIN again" style="width:100%; font-size:20px; margin-top:8px">' : ''}
+        <label style="display:block; margin-top:10px; font-size:14px">Name this phone<input id="lbl" value="${esc(label || P.devLabel())}" style="width:100%; font-size:16px; margin-top:4px"></label>
+        <p class="muted" id="err" style="min-height:1.2em; margin:6px 0 0; color:var(--bad)"></p>
+        <div class="row" style="margin-top:8px; justify-content:flex-end"><button data-x>Cancel</button><button class="primary" data-go>OK</button></div>`;
+      document.body.appendChild(d); const [a, b] = d.querySelectorAll('input[type=password]');
+      const end = v => { d.close(); d.remove(); res(v); };
+      d.querySelector('[data-x]').onclick = () => end(null);
+      d.addEventListener('cancel', () => res(null));
+      d.querySelector('[data-go]').onclick = () => {
+        const v = a.value.trim();
+        if (!/^\d{4,8}$/.test(v)) { d.querySelector('#err').textContent = '4 to 8 numbers'; return; }
+        if (twice && b.value.trim() !== v) { d.querySelector('#err').textContent = "The two PINs don't match"; b.value = ''; b.focus(); return; }
+        end({ pin: v, label: d.querySelector('#lbl').value.trim() });
+      };
+      [a, b].filter(Boolean).forEach(i => i.onkeydown = e => { if (e.key === 'Enter') d.querySelector('[data-go]').click(); });
+      d.showModal(); a.focus();
+    });
+  }
+  async function admin() {
+    const back = `<div class="hdr"><a class="back" href="#" aria-label="Back to the Workshop">←</a><h1>👑 Admin</h1></div>`;
+    if (!P.active()) {
+      $('#app').innerHTML = back + `<div class="card" data-permfree><p style="margin-top:0"><b>Set up profiles</b></p><p class="muted">Choose an Admin PIN (4–8 numbers). You'll need it, after the Workshop password, to open this section on any phone that isn't an admin phone. This phone becomes an admin phone: no passwords anywhere in the app (except in kids-only mode).</p>
+        <p class="muted">${esc(WL.me())} becomes the 👑 admin. Until you change their panels, everyone else gets the <b>Learner</b> set: the Grammar track, Grading, Reports inbox, Workshop and family settings are off for them.</p>
+        <button class="primary" id="mk" style="width:100%">🔐 Set the Admin PIN</button></div>`;
+      $('#mk').onclick = async () => { const r = await pinDialog({ title: 'Choose an Admin PIN', text: 'Only you should know it. It is never shown again.', twice: true }); if (!r) return; await P.setPin(r.pin, r.label); WL.toast('👑 Admin PIN set · this is an admin phone'); admin(); };
+      return;
+    }
+    if (!P.isAdminDevice()) {
+      $('#app').innerHTML = back + `<div class="empty-state"><p style="font-size:44px">👑</p><p>The Admin section needs the <b>Admin PIN</b>.</p><p class="muted">Entering it makes this an admin phone: no passwords anywhere after that.</p><p><button class="primary" id="pin">Enter the Admin PIN</button></p></div>`;
+      $('#pin').onclick = async () => { const r = await pinDialog({ title: 'Admin PIN', text: 'Enter the Admin PIN.' }); if (!r) return;
+        if (await P.checkPin(r.pin)) { P.registerDevice(P.get().pin.h, r.label); WL.toast('👑 This is now an admin phone'); admin(); } else WL.toast('❌ That isn\'t the Admin PIN'); };
+      $('#pin').click(); return;
+    }
+    const sub = decodeURIComponent(location.hash.slice(7));   // #admin/<name>
+    if (sub) return panel(sub, back.replace('href="#"', 'href="#admin"').replace('👑 Admin', esc(sub)));
+    const pr = P.get(), devs = Object.entries(pr.devices || {}), mine = P.deviceId();
+    const sumOf = n => { const r = P.roleOf(n); if (r === 'admin') return 'everything · this panel'; const fs = P.FEATS.filter(f => (f.group === 'kids') === (r === 'kid'));
+      const off = fs.filter(f => P.ruleOf(n, f.key) === 'off').length, when = fs.filter(f => typeof P.ruleOf(n, f.key) === 'object');
+      return [off ? `${off} off` : 'all on', ...when.map(f => `${f.label.replace(/^\S+\s/, '')} ${P.ruleLabel(P.ruleOf(n, f.key))}`)].join(' · '); };
+    $('#app').innerHTML = back + `<p class="muted" style="margin:0 0 10px">Who's who, and what each person sees. Changes sync to every phone.</p>
+      <div class="card" data-permfree>${everyone().map(n => `<a class="lrow" href="#admin/${encodeURIComponent(n)}"><span class="lic">${WL.personAvatar(n)}</span><div class="grow"><b>${esc(n)}</b> ${roleChip(n)}<small>${esc(sumOf(n))}</small></div><span>›</span></a>`).join('')}</div>
+      <div class="card" data-permfree><div class="kick">👑 Admin lock</div>
+        <div class="lrow"><span class="lic">🔐</span><div class="grow"><b>Admin PIN</b><small>set · changing it signs out every other admin phone</small></div><button class="chip" id="chg">Change</button></div>
+        ${devs.map(([id, d]) => `<div class="lrow"><span class="lic">📱</span><div class="grow"><b>${esc(d.label)}</b><small>${id === mine ? 'this phone · ' : ''}admin since ${new Date(d.t).toLocaleDateString()}</small></div><button class="chip" data-rm="${esc(id)}">${id === mine ? 'Stop' : 'Remove'}</button></div>`).join('')}
+        <div class="lrow"><span class="lic">🔑</span><div class="grow"><b>Family secret answer</b><small>still opens grown-up pages on other phones</small></div><a class="chip" href="settings.html#secret">Open</a></div></div>`;
+    $('#chg').onclick = async () => { const r = await pinDialog({ title: 'New Admin PIN', text: 'Every other admin phone will need the new PIN.', twice: true }); if (!r) return; await P.setPin(r.pin, r.label); WL.toast('🔐 Admin PIN changed'); admin(); };
+    document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const id = b.dataset.rm;
+      if (!confirm(id === mine ? 'Stop using this phone as an admin phone? Passwords will be asked again here.' : 'Remove this admin phone? It will need the Admin PIN again.')) return;
+      P.forgetDevice(id); if (id === mine) { for (const k of ['wl.gate.open', 'wl.grownup.unlocked']) sessionStorage.removeItem(k); location.href = 'home.html'; } else admin(); });
+  }
+  // one person's control panel
+  function panel(n, top) {
+    const role = P.roleOf(n), kid = role === 'kid', pr = P.get().people?.[n] || {};
+    const groups = Object.entries(P.GROUPS).filter(([g]) => (g === 'kids') === kid);
+    const others = everyone().filter(x => x !== n && (P.roleOf(x) === 'kid') === kid && P.roleOf(x) !== 'admin');
+    const ctl = f => { const r = P.ruleOf(n, f.key), later = typeof r === 'object' && r;
+      return `<span class="st3"><button data-set="${f.key}" data-v="off" class="${r === 'off' ? 'on' : ''}">Off</button><button data-set="${f.key}" data-v="on" class="${r === 'on' ? 'on' : ''}">On</button><button data-later="${f.key}" class="${later ? 'when' : ''}">${later ? esc(P.ruleLabel(r)) : 'Later…'}</button></span>`; };
+    $('#app').innerHTML = top.replace('</h1>', ` ${roleChip(n)}</h1><button class="chip" id="prev">👀 Preview</button>`) + `
+      ${kid ? '' : `<div class="card" data-permfree><div class="kick">Role</div><div class="seg" style="display:flex">${[['admin', '👑 Admin'], ['grown', 'Grown-up']].map(([k, l]) => `<button data-role="${k}" aria-pressed="${role === k}">${l}</button>`).join('')}</div>
+        <p class="muted" style="font-size:13px; margin:8px 0 0">Admins see everything. Their phones still need the Admin PIN to become admin phones.</p></div>`}
+      ${role === 'admin' ? '' : `<div class="card" data-permfree><div class="row" style="gap:6px; flex-wrap:wrap"><span class="muted" style="font-size:13px">Start from:</span><button class="chip" data-pre="learner">Learner</button><button class="chip" data-pre="all">Everything</button>${others.map(o => `<button class="chip" data-copy="${esc(o)}">Copy ${esc(o)}</button>`).join('')}</div>
+          <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:14px"><input type="checkbox" id="tell" style="width:auto; flex:none" ${pr.tell === false ? '' : 'checked'}> 🎉 Tell ${esc(n)} when something opens for them</label></div>
+        ${groups.map(([g, name]) => `<div class="card" data-permfree><div class="kick">${name}</div>${P.FEATS.filter(f => f.group === g).map(f => `<div class="prow"><div class="grow"><b>${esc(f.label)}</b>${f.note ? `<small class="muted" style="display:block; font-size:13px">${esc(f.note)}</small>` : ''}</div>${ctl(f)}</div>`).join('')}</div>`).join('')}
+        <p class="muted" style="font-size:13px; text-align:center">🛠 Workshop → 👑 Admin is always admins only.</p>`}`;
+    const redraw = () => panel(n, top);
+    document.querySelectorAll('[data-role]').forEach(b => b.onclick = () => {
+      if (b.dataset.role !== 'admin' && P.admins().length === 1 && P.admins()[0] === n) return WL.toast('Keep at least one 👑 admin');
+      P.setRole(n, b.dataset.role); redraw(); });
+    document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { P.setRule(n, b.dataset.set, b.dataset.v); redraw(); });
+    document.querySelectorAll('[data-later]').forEach(b => b.onclick = () => laterSheet(n, P.F[b.dataset.later], redraw));
+    document.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => { if (confirm(`Reset ${n}'s panel to ${b.textContent}?`)) { P.setItems(n, P.preset(b.dataset.pre)); redraw(); } });
+    document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { if (confirm(`Copy ${b.dataset.copy}'s panel to ${n}?`)) { P.setItems(n, P.preset('copy', b.dataset.copy)); redraw(); } });
+    if ($('#tell')) $('#tell').onchange = e => P.setTell(n, e.target.checked);
+    $('#prev').onclick = () => { P.preview(n); location.href = kid ? 'games.html' : 'home.html'; };
+  }
+  // "Later…": open it when the lessons reach a week, or on a date
+  function laterSheet(n, f, done) {
+    const r = P.ruleOf(n, f.key), weeks = (window.LESSONS ? LESSONS.load() : []).map(w => w.n), cur = +(window.LESSONS?.currentN?.() || store.get('wl.lessons.current', null)?.week || 0);
+    const pick = [...new Set([...weeks, ...Array.from({ length: 8 }, (_, i) => (weeks[weeks.length - 1] || cur || 0) + i + 1)])].filter(x => x > Math.max(0, cur - 1)).slice(0, 9);
+    const dim = document.createElement('div'), sh = document.createElement('div'); dim.className = 'pdim'; sh.className = 'psheet'; sh.setAttribute('data-permfree', '');
+    sh.innerHTML = `<div style="width:40px; height:5px; border-radius:3px; background:var(--line); margin:0 auto 10px"></div>
+      <div class="kick">${esc(f.label)} for ${esc(n)}</div><h3 style="margin:4px 0 6px">When should it open?</h3>
+      <button class="popt ${r === 'off' ? 'on' : ''}" data-v="off"><span style="font-size:22px">🚫</span><div class="grow"><b>Off</b></div></button>
+      <button class="popt ${r === 'on' ? 'on' : ''}" data-v="on"><span style="font-size:22px">✅</span><div class="grow"><b>On now</b></div></button>
+      <div class="popt ${r?.w ? 'on' : ''}"><span style="font-size:22px">📘</span><div class="grow"><b>When the lessons reach…</b><small class="muted" style="display:block">"This week" is Week ${cur || '?'} now</small>
+        <div class="row" style="gap:6px; margin-top:6px; flex-wrap:wrap">${pick.map(w => `<button class="chip" data-w="${w}" aria-pressed="${r?.w === w}">Week ${w}</button>`).join('')}</div></div></div>
+      <div class="popt ${r?.d ? 'on' : ''}"><span style="font-size:22px">📅</span><div class="grow"><b>On a date</b><div class="row" style="gap:6px; margin-top:6px"><input type="date" id="dt" value="${esc(r?.d || '')}" style="font-size:16px"><button class="chip" id="dok">Set</button></div></div></div>
+      <div class="row" style="justify-content:flex-end; margin-top:6px"><button class="primary" id="cls">Done</button></div>`;
+    document.body.append(dim, sh);
+    const close = () => { dim.remove(); sh.remove(); done(); };
+    const set = v => { P.setRule(n, f.key, v); close(); };
+    dim.onclick = close; sh.querySelector('#cls').onclick = close;
+    sh.querySelectorAll('[data-v]').forEach(b => b.onclick = () => set(b.dataset.v));
+    sh.querySelectorAll('[data-w]').forEach(b => b.onclick = () => set({ w: +b.dataset.w }));
+    sh.querySelector('#dok').onclick = () => { const v = sh.querySelector('#dt').value; if (v) set({ d: v }); };
+  }
+  window.addEventListener('hashchange', () => (sessionStorage.getItem(UNLOCK) || WL.gateOpen()) && render());
+  document.addEventListener('wl:perm', () => location.hash.startsWith('#admin') && !document.querySelector('.psheet') && render());
+
   gate('The Workshop', render);
   if (window.SYNC) SYNC.badge();
 })();

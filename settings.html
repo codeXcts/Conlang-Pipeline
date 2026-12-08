@@ -74,7 +74,8 @@
     }[id]?.() || ''; } catch { return ''; } };
 
   function render() {
-    const id = cur(), S = SECTIONS.find(x => x[0] === id && (x[0] !== 'lessons' || window.LESSONS));
+    const okS = x => x[3] === 'you' || !WL.can || WL.can('act.settings');   // 👑 Family & data settings switch
+    const id = cur(), S = SECTIONS.find(x => x[0] === id && (x[0] !== 'lessons' || window.LESSONS) && okS(x));
     window.scrollTo(0, 0);
     if (!S) return hub();
     const [, ic, title, , locked] = S;
@@ -108,7 +109,7 @@
   const lockRow = () => unlocked() ? '<div class="row" style="margin-top:14px"><button class="grow" id="lockAll">🔒 Lock grown-up pages</button></div>' : '';
   function bindLock() { const b = $('#lockAll'); if (b) b.onclick = () => { for (const k of ['wl.gate.open', UNLOCK, 'wl.kidsmode.until']) sessionStorage.removeItem(k); toast('🔒 Locked'); render(); }; }
   function hub() {
-    const group = (g, name) => `<div class="card"><div class="kick">${name}</div>${SECTIONS.filter(x => x[3] === g && (x[0] !== 'lessons' || window.LESSONS)).map(([id, ic, t, , locked]) =>
+    const group = (g, name) => g !== 'you' && WL.can && !WL.can('act.settings') ? '' : `<div class="card"><div class="kick">${name}</div>${SECTIONS.filter(x => x[3] === g && (x[0] !== 'lessons' || window.LESSONS)).map(([id, ic, t, , locked]) =>
       `<a class="lrow" href="#${id}"><span class="lic">${ic}</span><div class="grow"><b>${esc(t)}</b><small>${esc(sub(id))}</small></div>${locked && !unlocked() ? '<span style="margin-right:6px" aria-label="locked">🔒</span>' : ''}<span>›</span></a>`).join('')}</div>`;
     $('#app').innerHTML = `<div class="hdr"><h1>Settings</h1></div>${group('you', 'Just for you')}${group('family', 'Family')}${group('data', 'Data')}
       ${unlocked() ? lockRow() : '<p class="muted" style="text-align:center">🔒 pages ask for the secret answer once, then stay open until you lock them.</p>'}`;

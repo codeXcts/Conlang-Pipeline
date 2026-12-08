@@ -2,23 +2,8 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-07', version: 'v2.3.0',
+    day: '2026-12-07', version: 'v2.2.7',
     groups: [
-      ['🔎 Search everything (v2.3.0)', [
-        'One search for everything: 🔎 Lookup now also finds phrases, lesson lines and idea cards, story lines, and grammar rules, above the word results. Tap any result to go there.',
-        'A search bar at the top of Home.',
-      ]],
-      ['🧠 Bigger grammar (v2.2.9)', [
-        'The Grammar track grows from 4 points to 15: past/future/would, commands and let\'s, right now and already, not/never/none, yes/no questions, question words, pronouns and the two "we", whose (da and family), more than one, comparing, and describers as verbs. Every sentence is still canon.',
-        'New exercise: 🔍 Find the mistake. One word is wrong on purpose, or nothing is.',
-        '📚 Rule book: every rule from the grammar, searchable, with tappable words. Each point links to its full section.',
-        'Points open as the lessons teach them, and a finished lesson shows which points it just opened. Admins have them all.',
-      ]],
-      ['📈 Usage tracking (v2.2.8)', [
-        '🔒 Insights → 📈 Usage: how each person uses Talo. Active time per day, sessions and their length, where the time goes, time of day, and each recent session\'s path through the app.',
-        'Started vs finished for lessons, extra practice, grammar, quizzes, cards, stories and kids games, with the screen people usually stop at and what\'s left unfinished.',
-        'Counts every synced phone. Only active time counts (screen on and in use).',
-      ]],
       ['👑 Profiles (v2.2.7)', [
         '🛠 Workshop → 👑 Admin: set an Admin PIN, then choose what each person sees. Every switch is Off, On, or Later (when the lessons reach a week, or on a date), and 🎉 tells them when it opens.',
         'Admins see everything. Everyone else follows their own panel: Home cards, Learn, stories, tools, and what they\'re allowed to change. Kids get their own switches for the kids app.',

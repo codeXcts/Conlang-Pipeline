@@ -88,7 +88,6 @@
         known: store.get('wl.known.' + n, null),
         alog: store.get('wl.alog.' + n, null),
         grammar: store.get('wl.grammar.' + n, null),
-        usage: store.get('wl.usage.' + n, null),
         kid: kids.find(k => k.name === n) || null,
       };
     }
@@ -202,7 +201,7 @@
           mergeDevice(d);
           // keep only what's needed for streaks and the device list
           rem.devices[id] = { label: d.device?.label || id, updated: d.updated,
-            people: Object.fromEntries(Object.entries(d.people || {}).map(([n, p]) => [n, { activity: p.activity || {}, wstats: p.wstats || null, drills: p.drills || null, alog: p.alog || null, usage: p.usage || null }])) };
+            people: Object.fromEntries(Object.entries(d.people || {}).map(([n, p]) => [n, { activity: p.activity || {}, wstats: p.wstats || null, drills: p.drills || null, alog: p.alog || null }])) };
           rem.shas[id] = f.sha;
         }
         // forget devices whose files were deleted on GitHub

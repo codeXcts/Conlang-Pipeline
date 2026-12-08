@@ -1264,7 +1264,7 @@
       t.oncomplete = res; t.onerror = () => rej(t.error); });
     d.close();
   }
-  const ownKey = k => (k.startsWith('wl.') || k.startsWith('wordlookup.')) && !k.startsWith('wl.sync.') && k !== 'wl.kidsmode' && k !== 'wl.admin.device' && k !== 'wl.perm.opened' && !k.startsWith('wl.usage.');
+  const ownKey = k => (k.startsWith('wl.') || k.startsWith('wordlookup.')) && !k.startsWith('wl.sync.') && k !== 'wl.kidsmode' && k !== 'wl.admin.device' && k !== 'wl.perm.opened';
   async function backupExport({ pictures = true, voices = true } = {}) {
     const data = {};
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (ownKey(k)) data[k] = localStorage.getItem(k); }
@@ -1699,7 +1699,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.3.0 · 2026-12-07';
+  const VERSION = 'v2.2.7 · 2026-12-07';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1900,87 +1900,4 @@
     setPin, checkPin, registerDevice, forgetDevice, setRole, setRule, setItems, setTell, preset, devLabel, deviceId: () => store.get(DEV, null)?.id || '',
     preview: n => { if (n) sessionStorage.setItem(PREV, n); else sessionStorage.removeItem(PREV); } };
   WL.can = can;
-})();
-
-// ---------- 📈 Usage tracking (v2.2.8): active time, sessions, pages, and runs started / finished / left ----------
-// Per person, per phone (wl.usage.<person>); each phone syncs its own copy and WL.usage(p) adds them up.
-// Active time = the screen is showing and someone touched, typed or scrolled in the last 2 minutes (audio playing counts too).
-(() => {
-  const { store } = WL;
-  const UK = p => 'wl.usage.' + p, TICK = 5000, IDLE = 120000, GAP = 15 * 60000, KEEP_DAYS = 120, KEEP_SES = 80;
-  const page = () => location.pathname.split('/').pop() || 'index.html';
-  const QH = { '#phrases': 'Phrases', '#listen': 'Listening', '#drills': 'Endings drill', '#mix-words': 'Tonight review', '#mix-phrases': 'Tonight review', '#pile': 'Phrases' };
-  function label() {
-    const p = page(), n = WL.PAGE_NAMES?.[p] || p.replace('.html', ''), h = location.hash.split('/')[0];
-    if (p === 'quiz.html') return 'Quiz · ' + (QH[h] || (h.startsWith('#lesson') ? 'Lesson phrases' : h.startsWith('#mix') ? 'Tonight review' : 'Words'));
-    if (p === 'games.html') { const k = h.slice(1) || 'home'; return 'Kids · ' + (k.startsWith('story') ? 'Story time' : k); }
-    if (p === 'workshop.html' && h.startsWith('#admin')) return 'Admin';
-    if (p === 'reader.html') return h ? 'Reading a story' : 'Read & Listen';
-    if (p === 'lesson.html') return /\/look$/.test(h) ? 'Lesson · review' : /\/(go)$/.test(location.hash) ? 'Lesson' : 'Lesson · start';
-    return n;
-  }
-  const who = () => WL.perm?.previewing?.() ? '' : page() === 'games.html' ? store.get('wl.kids.me', '') : WL.me();
-  const get = p => store.get(UK(p), null) || { days: {}, ses: [], fl: {}, open: {} };
-  let lastInput = Date.now(), buf = 0, cur = '', dirty = false;
-  const mark = () => { lastInput = Date.now(); };
-  ['pointerdown', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach(e => addEventListener(e, mark, { passive: true, capture: true }));
-  const playing = () => [...document.querySelectorAll('audio, video')].some(a => !a.paused) || !!window.AUDIO?.playing?.();
-  function add(ms) {
-    const p = who(); if (!p || ms <= 0) return;
-    const u = get(p), now = Date.now(), d = WL.day(), L = label();
-    // a new session after 15 minutes away: runs still open from the last one count as "left" where they were
-    let s = u.ses[u.ses.length - 1];
-    if (!s || now - s.t1 > GAP) {
-      if (s) for (const [k, o] of Object.entries(u.open || {})) { if (o.t > s.t1 || o.counted === s.t0) continue; const f = (u.fl[o.k] ||= { st: 0, fin: 0, q: {} }); f.q[o.step || 'start'] = (f.q[o.step || 'start'] || 0) + 1; o.left = (o.left || 0) + 1; o.counted = s.t0; }
-      s = { t0: now - ms, t1: now, ms: 0, pg: {}, path: [] }; u.ses.push(s); if (u.ses.length > KEEP_SES) u.ses.splice(0, u.ses.length - KEEP_SES);
-      const D = u.days[d] ||= { ms: 0, s: 0, pg: {} }; D.s++;
-    }
-    s.t1 = now; s.ms += ms; s.pg[L] = (s.pg[L] || 0) + ms; if (s.path[s.path.length - 1] !== L) { s.path.push(L); if (s.path.length > 40) s.path.shift(); }
-    const D = u.days[d] ||= { ms: 0, s: 0, pg: {} }; D.ms += ms; D.pg[L] = (D.pg[L] || 0) + ms;
-    const h = new Date().getHours(); (D.hr ||= {})[h] = (D.hr[h] || 0) + ms;
-    const ks = Object.keys(u.days).sort(); if (ks.length > KEEP_DAYS) for (const k of ks.slice(0, ks.length - KEEP_DAYS)) delete u.days[k];
-    u.dev = window.SYNC?.device?.()?.label || u.dev || '';
-    store.set(UK(p), u);
-  }
-  function tick() {
-    if (document.visibilityState !== 'visible') return;
-    if (Date.now() - lastInput < IDLE || playing()) { buf += TICK; dirty = true; }
-    if (buf >= 15000) flush();
-  }
-  function flush() { if (buf) { add(buf); buf = 0; } dirty = false; }
-  setInterval(tick, TICK);
-  addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') flush(); else mark(); });
-  addEventListener('hashchange', flush);
-
-  // runs: WL.flow.start('lesson', 'w3-l1', 'Idea 1 of 4') · WL.flow.step(…) · WL.flow.end(…)
-  const fk = (k, id) => k + '|' + (id || '');
-  const flow = {
-    start(k, id, step) { const p = who(); if (!p) return; const u = get(p), key = fk(k, id), f = (u.fl[k] ||= { st: 0, fin: 0, q: {} });
-      if (!u.open[key]) { f.st++; u.open[key] = { k, id: id || '', t: Date.now(), step: step || 'start' }; } else if (step) u.open[key].step = step;
-      store.set(UK(p), u); },
-    step(k, id, step) { const p = who(); if (!p) return; const u = get(p), o = u.open[fk(k, id)]; if (!o) return flow.start(k, id, step); if (o.step !== step) { o.step = step; store.set(UK(p), u); } },
-    end(k, id) { const p = who(); if (!p) return; const u = get(p), f = (u.fl[k] ||= { st: 0, fin: 0, q: {} });
-      let key = fk(k, id); if (!u.open[key]) { const alt = Object.keys(u.open).filter(x => u.open[x].k === k).sort((a, b) => u.open[b].t - u.open[a].t)[0]; if (alt) key = alt; }   // a run renamed on the way (kids games)
-      if (!u.open[key]) f.st++; f.fin++; const o = u.open[key]; delete u.open[key];
-      (u.done ||= []).push({ k, id: id || '', t: Date.now(), ms: o ? Date.now() - o.t : 0, left: o?.left || 0 }); if (u.done.length > 120) u.done.splice(0, u.done.length - 120);
-      store.set(UK(p), u); },
-  };
-  // everything for one person: this phone + every synced phone
-  function usage(p) {
-    const parts = [{ ...get(p), dev: get(p).dev || 'This phone' }];
-    for (const [id, dev] of Object.entries(store.get('wl.sync.remote', null)?.devices || {})) { const x = dev.people?.[p]?.usage; if (x && id !== store.get('wl.sync.device', null)?.id) parts.push({ ...x, dev: dev.label || id }); }
-    const out = { days: {}, ses: [], fl: {}, open: [], done: [], devs: {} };
-    for (const u of parts) {
-      for (const [d, D] of Object.entries(u.days || {})) { const o = out.days[d] ||= { ms: 0, s: 0, pg: {}, hr: {} }; o.ms += D.ms || 0; o.s += D.s || 0;
-        for (const [k, v] of Object.entries(D.pg || {})) o.pg[k] = (o.pg[k] || 0) + v; for (const [k, v] of Object.entries(D.hr || {})) o.hr[k] = (o.hr[k] || 0) + v;
-        out.devs[u.dev] = (out.devs[u.dev] || 0) + (D.ms || 0); }
-      out.ses.push(...(u.ses || []).map(s => ({ ...s, dev: u.dev })));
-      for (const [k, f] of Object.entries(u.fl || {})) { const o = out.fl[k] ||= { st: 0, fin: 0, q: {} }; o.st += f.st || 0; o.fin += f.fin || 0; for (const [q, n] of Object.entries(f.q || {})) o.q[q] = (o.q[q] || 0) + n; }
-      out.open.push(...Object.values(u.open || {}).map(o => ({ ...o, dev: u.dev })));
-      out.done.push(...(u.done || []).map(o => ({ ...o, dev: u.dev })));
-    }
-    out.ses.sort((a, b) => a.t0 - b.t0); out.done.sort((a, b) => a.t - b.t);
-    return out;
-  }
-  WL.flow = flow; WL.usage = usage; WL.usageLabel = label;
 })();

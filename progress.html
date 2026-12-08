@@ -205,6 +205,7 @@
     $('#app').querySelectorAll('[data-p]').forEach(c => c.onclick = e => { if (e.target.closest('.ring')) return; location.hash = 'p=' + encodeURIComponent(c.dataset.p); });
     if ($('#tph')) $('#tph').onclick = () => FAM.phraseSheet({ onClose: render });
     $('#famSet').onclick = async () => {
+      if (WL.can && !WL.can('act.goal')) return WL.toast('🔒 Only an admin can change the family goal here');
       if (!await WL.grownUp('Family goal')) return;
       const d = document.createElement('dialog'), cur = WL.famGoal(), fi = WL.famInfo(), opts = [150, 300, 600, 800, 1000, 1500, 2000, 2500, 3000];
       d.innerHTML = `<h3 style="margin-top:0">👪 Family goal for each week</h3><p class="muted">How many answers the whole family aims for together, Monday to Sunday. Now: ${WL.famCount()} of ${cur}.</p>
