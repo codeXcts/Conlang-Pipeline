@@ -63,6 +63,7 @@
 <script src="audio.js"></script>
 <script src="lessons.js"></script>
 <script src="sheets.js"></script>
+<script src="grammar.js"></script>
 <script>
 (() => {
   const { $, esc, toast } = WL;
@@ -371,7 +372,9 @@
         <div class="muted" style="font-size:13px">${s.sent || s.queued ? "You'll see his notes here and on Learn" : ex ? 'Optional: he can look at your answers too' : ''}</div></div>
         ${!s.sent && !s.queued ? '<button class="chip" id="send">📬 Send</button>' : ''}</div>
       <div class="navrow">${!ex && L.ls.extra ? '<button id="xtra">💪 Extra practice</button>' : ex ? '<button id="again">↺ Again</button>' : ''}<button class="primary" id="home">Back to Learn</button></div>
-      ${hasIdeas() ? '<div class="navrow"><button id="nts">📖 Lesson notes</button></div>' : ''}`;
+      ${hasIdeas() ? '<div class="navrow"><button id="nts">📖 Lesson notes</button></div>' : ''}
+      ${(() => { const P = window.GRAMMAR && !ex ? GRAMMAR.POINTS.filter(x => x.taught && x.taught[0] === W && x.taught[1] === N) : [];   // 🧠 the grammar points this lesson opens
+        return P.length && (!WL.can || WL.can('grammar')) ? `<div class="card" style="margin-top:10px"><div class="kick">🧠 Now open in Grammar</div><div class="row" style="gap:6px; flex-wrap:wrap; margin-top:6px">${P.map(x => `<a class="chip" href="grammar.html#rule-${x.id}">${x.ic} ${esc(x.name)}</a>`).join('')}</div></div>` : ''; })()}`;
     if ($('#nts')) $('#nts').onclick = () => { location.hash = `w${W}-l${N}/notes`; };
     if ($('#send')) $('#send').onclick = () => sendNow();
     if ($('#xtra')) $('#xtra').onclick = () => { location.hash = `w${W}-l${N + 100}`; };

@@ -41,6 +41,16 @@
   .fb { margin-top: 12px; } .fb.fok { border-color: var(--good); } .fb.fno { border-color: var(--bad); } .nw { white-space: nowrap; }
   input.wr { width: 100%; font-size: 20px; }
   .kick.gr { color: var(--gr); }
+  .gp.lock { opacity: .55; } .gp.lock .ic { filter: grayscale(1); }
+  /* 📚 Rule book */
+  .bk h2 { font-size: 20px; margin: 18px 0 6px; color: var(--gr); } .bk h3 { font-size: 16px; margin: 14px 0 4px; }
+  .bk p, .bk li { font-size: 15.5px; line-height: 1.55; } .bk ul { padding-left: 20px; margin: 6px 0; } .bk li { margin: 3px 0; }
+  .bk table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; display: block; overflow-x: auto; } .bk td, .bk th { border-bottom: 1px solid var(--line); padding: 5px 6px; text-align: left; vertical-align: top; } .bk th { font-size: 12px; color: var(--muted); }
+  .bk i.tw { font-style: italic; color: var(--gr); cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+  .bk .lk { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px; background: var(--good-soft); color: var(--good); vertical-align: 1px; }
+  .bk .dr { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px; background: #f6e7b8; color: #7a5b00; vertical-align: 1px; }
+  .bk mark { background: #ffe58a; color: inherit; border-radius: 3px; }
+  .toc a { display: block; padding: 8px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; } .toc a:first-child { border-top: 0; }
 </style>
 </head>
 <body>
@@ -66,13 +76,16 @@
     const st = G.state(me()), plan = G.plan(me()), due = plan.reduce((a, x) => a + x.n, 0);
     const total = G.corpus().filter(it => it.pts.length).length, sk = WL.streak(me());
     $('#app').innerHTML = `
-      <div class="hdr"><a class="back" href="workshop.html" aria-label="Back to the Workshop">←</a><h1>🧠 Grammar</h1>${WL.info('Short daily practice of the grammar points you find hardest. Every sentence is canon: lessons, sheet keys, stories, the rapid tests and grammar.md. Points you miss come back sooner; points you get right wait longer.\nAnswers count for your streak, rings and the family race.', 'About the grammar track')}</div>
+      <div class="hdr"><a class="back" href="${backHref()}" aria-label="Back">←</a><h1>🧠 Grammar</h1>${WL.info('Short daily practice of the grammar points you find hardest. Every sentence is canon: lessons, sheet keys, stories, the rapid tests and grammar.md. Points you miss come back sooner; points you get right wait longer.\nAnswers count for your streak, rings and the family race.', 'About the grammar track')}</div>
       <div class="card row" style="gap:12px"><div class="grow"><b style="font-size:18px">${due ? `${due} due today` : 'All caught up'}</b><div class="muted">${G.POINTS.length} points · ${total} canon sentences · 🔥 ${sk.days} day${sk.days === 1 ? '' : 's'}</div></div>
         <button class="primary gbtn" id="go" style="padding:14px 18px; font-size:17px">${due ? '▶ Start' : '▶ Practise anyway'}</button></div>
-      <div class="card"><div class="kick gr">Your points</div>
-        ${G.POINTS.map(P => { const x = st.pts[P.id], n = G.pointItems(P.id).length, d = plan.find(p => p.id === P.id);
-          return `<a class="gp" href="#rule-${P.id}"><span class="ic">${P.ic}</span><div class="grow"><b>${esc(P.name)}</b>
-            <small>${esc(P.sub)} · ${n} sentences · ${d ? `${d.n} due` : x?.due ? whenTxt(x.due) : 'new'}</small>${strBar(G.strength(x))}</div><span>›</span></a>`; }).join('')}</div>`;
+      <a class="card row" href="#book" style="gap:12px; text-decoration:none; color:inherit; border:2px solid var(--gr)"><span style="font-size:28px">📚</span><div class="grow"><b>Rule book</b><small class="muted" style="display:block">every rule, with examples · search</small></div><span>›</span></a>
+      ${(() => { const open = G.POINTS.filter(P => G.isOpen(P.id)), shut = G.POINTS.filter(P => !G.isOpen(P.id));
+        const row = P => { const x = st.pts[P.id], n = G.pointItems(P.id).length, d = plan.find(p => p.id === P.id), lk = !G.isOpen(P.id);
+          return `<a class="gp ${lk ? 'lock' : ''}" href="#rule-${P.id}"><span class="ic">${P.ic}</span><div class="grow"><b>${esc(P.name)}</b>
+            <small>${esc(P.sub)} · ${n} sentences · ${lk ? '🔒 ' + esc(G.lockWhy(P.id)) : d ? `${d.n} due` : x?.due ? whenTxt(x.due) : 'new'}</small>${lk ? '' : strBar(G.strength(x))}</div><span>›</span></a>`; };
+        return `<div class="card"><div class="kick gr">Your points · ${open.length} of ${G.POINTS.length}</div>${open.map(row).join('') || '<p class="muted">No points open yet: they open as the lessons teach them.</p>'}</div>
+          ${shut.length ? `<div class="card"><div class="kick gr">Coming with the lessons</div>${shut.map(row).join('')}</div>` : ''}`; })()}`;
     $('#go').onclick = () => start(null, !due);
   }
 
@@ -87,9 +100,11 @@
       <div class="card rule"><div class="kick gr">The rule · grammar ${P.sec}</div>${P.rule}</div>
       <div class="card"><div class="kick gr">From canon</div><div id="exs">${exHTML(ex.slice(0, 4))}</div>
         ${its.length > 4 ? `<button class="chip" id="all" style="margin-top:6px">All ${its.length} ›</button>` : ''}</div>
-      <button class="primary gbtn" id="go" style="width:100%; padding:14px; font-size:17px">▶ Practise ${esc(P.name.toLowerCase())}${d ? ` (${d.n} due)` : ''}</button>`;
+      ${G.isOpen(id) ? `<button class="primary gbtn" id="go" style="width:100%; padding:14px; font-size:17px">▶ Practise ${esc(P.name.toLowerCase())}${d ? ` (${d.n} due)` : ''}</button>`
+        : `<div class="card" style="text-align:center">🔒 ${esc(G.lockWhy(id))}. You can read the rule now.</div>`}
+      <div style="text-align:center; margin-top:10px"><a class="chip" href="#book/${P.sec.replace('§', '')}">📚 More in the rule book (${P.sec})</a>${P.taught ? ` <a class="chip" href="lesson.html#w${P.taught[0]}-l${P.taught[1]}">📘 Week ${P.taught[0]} · Lesson ${P.taught[1]}</a>` : ''}</div>`;
     if ($('#all')) $('#all').onclick = () => { $('#exs').innerHTML = exHTML([...ex, ...its.filter(x => !x.en)]); $('#all').remove(); };
-    $('#go').onclick = () => start(id, !d);
+    if ($('#go')) $('#go').onclick = () => start(id, !d);
   }
   function ruleDialog(id) {
     const P = G.byId[id], d = document.createElement('dialog'); d.className = 'tip';
@@ -106,7 +121,7 @@
     S = { qs, i: 0, results: [], only }; WL.flow?.start('grammar', only || 'mix');
     history.replaceState(null, '', '#go'); ask();
   }
-  const TNAME = { spot: 'Spot it', why: 'Why', gap: 'Fix the gap', order: 'Order', write: 'Write it' };
+  const TNAME = { spot: 'Spot it', why: 'Why', gap: 'Fix the gap', order: 'Order', write: 'Write it', oops: 'Find the mistake' };
   function ask() {
     if (S.i >= S.qs.length) return done();
     const q = S.qs[S.i], P = G.byId[q.pt]; let answered = false;
@@ -118,6 +133,9 @@
     let body = '';
     if (q.type === 'spot') body = `<div class="card" style="padding:20px 12px; margin-top:8px; text-align:center"><div class="muted" style="font-size:16px; margin-bottom:10px">${q.ask}</div>
         <div class="sent">${q.T.map((t, i) => `<button class="tok" data-i="${i}">${esc(t)}</button>`).join('')}</div>${q.it.en ? `<div class="muted" style="margin-top:10px">${esc(q.it.en)}</div>` : ''}</div>`;
+    if (q.type === 'oops') body = `<div class="card" style="padding:20px 12px; margin-top:8px; text-align:center"><div class="muted" style="font-size:16px; margin-bottom:10px">${q.ask}</div>
+        <div class="sent">${q.T.map((t, i) => `<button class="tok" data-i="${i}">${esc(t)}</button>`).join('')}</div>${q.it.en ? `<div class="muted" style="margin-top:10px">${esc(q.it.en)}</div>` : ''}
+        <button class="chip" id="nomis" style="margin-top:12px; font-size:16px; padding:8px 18px">✓ No mistake</button></div>`;
     if (q.type === 'why') body = `<div class="card" style="padding:20px 12px; margin-top:8px; text-align:center"><div class="sent">${sentHTML(q.mark)}</div>
         ${q.it.en ? `<div class="muted" style="margin-top:6px">${esc(q.it.en)}</div>` : ''}<div class="muted" style="font-size:16px; margin-top:8px">${q.ask}</div></div>
         <div class="choices">${q.opts.map((o, k) => `<button data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
@@ -150,6 +168,12 @@
     if (q.type === 'spot') $('#app').querySelectorAll('.tok').forEach(b => b.onclick = () => {
       const i = +b.dataset.i, ok = i === q.ans; b.classList.add(ok ? 'ok' : 'no'); if (!ok) $(`.tok[data-i="${q.ans}"]`).classList.add('ok');
       finish(ok, q.T[i]); });
+    if (q.type === 'oops') {
+      const mark = i => { if (q.bad != null) $(`.tok[data-i="${q.bad}"]`)?.classList.add('no'); };
+      $('#app').querySelectorAll('.tok').forEach(b => b.onclick = () => { const i = +b.dataset.i, ok = q.bad != null && i === q.bad;
+        if (!ok) b.classList.add('no'); mark(); if (ok) b.classList.add('ok'); $('#nomis').disabled = true; finish(ok, q.T[i], ok ? '' : q.bad == null ? 'It was right as it was.' : ''); });
+      $('#nomis').onclick = () => { const ok = q.bad == null; mark(); $('#nomis').disabled = true; finish(ok, 'no mistake', ok ? '' : `The wrong word was <b>${esc(q.T[q.bad])}</b>.`); };
+    }
     if (q.type === 'why' || q.type === 'gap') $('#app').querySelectorAll('.choices button').forEach(b => b.onclick = () => {
       const o = q.opts[+b.dataset.k], ok = o === q.right;
       $('#app').querySelectorAll('.choices button').forEach(x => { if (q.opts[+x.dataset.k] === q.right) x.classList.add('right'); });
@@ -195,14 +219,100 @@
         <small>${x.r}/${x.n} · ${x.ivl <= 1 ? 'again tomorrow' : `next in ${x.ivl} days`}</small>${strBar(x.s)}</div></div>`).join('')}</div>` : ''}
       ${missed.length ? `<div class="card"><div class="kick gr">Missed</div>${missed.map(x => `<div class="ex"><div class="jo">${esc(x.q.it.jo)}</div>
         <div class="en">${esc(ans(x))}${x.q.right && x.q.type !== 'order' ? ` · right: ${esc(x.q.right)}` : ''}</div></div>`).join('')}</div>` : ''}
-      <a class="primary gbtn" href="workshop.html" style="display:block; text-align:center; padding:14px; border-radius:12px; text-decoration:none">🏠 Back to the Workshop</a>
+      <a class="primary gbtn" href="${backHref()}" style="display:block; text-align:center; padding:14px; border-radius:12px; text-decoration:none">🏠 ${backHref() === 'workshop.html' ? 'Back to the Workshop' : 'Back home'}</a>
       <div style="text-align:center; margin-top:10px"><a href="#" class="chip">🧠 Grammar home</a></div>`;
     S = null; history.replaceState(null, '', '#done');
     WL.pageDetail = '';
   }
 
+  const backHref = () => !WL.can || WL.can('workshop') ? 'workshop.html' : 'home.html';
+
+  // ---------- 📚 Rule book: canon/grammar.md (grammar.md next to the app), plus the point cards ----------
+  let BOOK = null, bookNotes = false, bookQ = '';
+  async function loadBook() {
+    if (BOOK) return BOOK;
+    let t = '';
+    try { const r = await fetch('grammar.md', { cache: 'no-cache' }); if (r.ok) { t = await r.text(); WL.store.set('wl.grammar.md', t); } } catch {}
+    if (!t) t = WL.store.get('wl.grammar.md', '') || '';
+    return BOOK = parseBook(t);
+  }
+  function parseBook(md) {
+    const ch = []; let cur = null;
+    for (const raw of md.split(/\r?\n/)) {
+      const m = raw.match(/^##\s+(\d+)\.\s+(.*)$/);
+      if (m) { cur = { n: m[1], title: m[2].trim(), lines: [] }; ch.push(cur); continue; }
+      if (/^##\s+/.test(raw)) { cur = null; continue; }   // Changelog and other unnumbered sections are for the chats
+      if (cur) cur.lines.push(raw);
+    }
+    return ch;
+  }
+  const fold = t => WL.fold(String(t).toLowerCase());
+  function inline(t) {
+    let h = esc(t);
+    if (!bookNotes) h = h.replace(/\s*\((?:Chilly|Lexicon|Phonology|Coordinator|Grammar|Locked per)\b[^()]*\)/g, '').replace(/\s*Not chosen:[^.]*(\.|$)/g, '');
+    h = h.replace(/\[Locked\]/g, '<span class="lk">Locked</span>').replace(/\[Draft\]/g, '<span class="dr">Draft</span>')
+      .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*([^*]+)\*/g, (_, a, w) => `${a}<i class="tw">${w}</i>`).replace(/`([^`]+)`/g, '<code>$1</code>');
+    if (bookQ) { const q = esc(bookQ).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); h = h.replace(new RegExp(`(${q})(?![^<]*>)`, 'gi'), '<mark>$1</mark>'); }
+    return h;
+  }
+  function blocks(lines) {
+    const out = []; let i = 0;
+    while (i < lines.length) {
+      const l = lines[i];
+      if (!l.trim()) { i++; continue; }
+      if (/^\|/.test(l)) { const rows = []; while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]); out.push({ t: 'table', rows: rows.filter(r => !/^\|[\s:|-]+\|?\s*$/.test(r)).map(r => r.replace(/^\||\|\s*$/g, '').split('|').map(c => c.trim())) }); continue; }
+      if (/^\s*-\s/.test(l)) { const items = []; while (i < lines.length && /^\s*-\s/.test(lines[i])) { const m = lines[i].match(/^(\s*)-\s(.*)$/); items.push({ d: m[1].length > 0 ? 1 : 0, t: m[2] }); i++; } out.push({ t: 'list', items }); continue; }
+      if (/^###\s/.test(l)) { out.push({ t: 'h3', text: l.replace(/^###\s+/, '') }); i++; continue; }
+      out.push({ t: 'p', text: l }); i++;
+    }
+    return out;
+  }
+  const txtOf = b => b.t === 'table' ? b.rows.flat().join(' ') : b.t === 'list' ? b.items.map(x => x.t).join(' ') : b.text;
+  const keep = b => bookNotes || !/^\s*(Not chosen|Rejected by Chilly)/.test(txtOf(b));
+  function blockHTML(b) {
+    if (b.t === 'h3') return `<h3>${inline(b.text)}</h3>`;
+    if (b.t === 'p') return `<p>${inline(b.text)}</p>`;
+    if (b.t === 'list') return `<ul>${b.items.filter(x => bookNotes || !/^Not chosen/.test(x.t)).map(x => `<li${x.d ? ' style="margin-left:16px"' : ''}>${inline(x.t)}</li>`).join('')}</ul>`;
+    const [h, ...rows] = b.rows; return `<table><tr>${h.map(c => `<th>${inline(c)}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+  }
+  async function book(sec) {
+    $('#app').innerHTML = `<div class="hdr"><a class="back" href="#" aria-label="Back to Grammar">←</a><h1>📚 Rule book</h1></div><p class="muted">Loading…</p>`;
+    const ch = await loadBook();
+    const pts = G.POINTS;
+    const draw = () => {
+      const q = fold(bookQ.trim());
+      let body = '';
+      if (!ch.length) body = `<div class="card"><p style="margin-top:0"><b>The full grammar isn't on this phone yet.</b></p><p class="muted">Put <code>grammar.md</code> (canon/grammar.md from the project) next to the app on the website. Until then, here are the point cards.</p></div>`;
+      if (q) {
+        const hits = [];
+        for (const P of pts) if (fold(P.name + ' ' + P.sub + ' ' + P.rule.replace(/<[^>]+>/g, '')).includes(q)) hits.push(`<a class="card" href="#rule-${P.id}" style="display:block; color:inherit; text-decoration:none"><div class="kick gr">${P.ic} ${esc(P.name)} · ${P.sec}</div><div class="rule" style="font-size:15px">${P.rule}</div></a>`);
+        for (const c of ch) { const bs = blocks(c.lines).filter(keep).filter(b => fold(txtOf(b)).includes(q)); if (bs.length) hits.push(`<div class="card bk"><div class="kick gr">§${c.n} · ${esc(c.title)}</div>${bs.map(blockHTML).join('')}</div>`); }
+        body += hits.join('') || `<p class="muted" style="text-align:center">Nothing found for “${esc(bookQ)}”.</p>`;
+      } else if (sec != null && ch.find(c => c.n === String(sec))) {
+        const c = ch.find(x => x.n === String(sec)), i = ch.indexOf(c);
+        const P = pts.filter(x => x.sec === '§' + c.n);
+        body += `${P.length ? `<div class="row" style="gap:6px; flex-wrap:wrap; margin-bottom:8px">${P.map(x => `<a class="chip" href="#rule-${x.id}">${x.ic} Practise: ${esc(x.name)}</a>`).join('')}</div>` : ''}
+          <div class="card bk"><h2 style="margin-top:4px">§${c.n} ${esc(c.title)}</h2>${blocks(c.lines).filter(keep).map(blockHTML).join('')}</div>
+          <div class="row" style="justify-content:space-between">${i > 0 ? `<a class="chip" href="#book/${ch[i - 1].n}">‹ §${ch[i - 1].n}</a>` : '<span></span>'}${i < ch.length - 1 ? `<a class="chip" href="#book/${ch[i + 1].n}">§${ch[i + 1].n} ›</a>` : ''}</div>`;
+      } else {
+        body += `<div class="card"><div class="kick gr">Quick rules · the practice points</div><div class="toc">${pts.map(P => `<a href="#rule-${P.id}">${P.ic} <b>${esc(P.name)}</b> <span class="muted">${P.sec}</span></a>`).join('')}</div></div>
+          ${ch.length ? `<div class="card"><div class="kick gr">The full grammar (canon)</div><div class="toc">${ch.map(c => `<a href="#book/${c.n}"><b>§${c.n}</b> ${esc(c.title)} <span class="muted">›</span></a>`).join('')}</div></div>` : ''}`;
+      }
+      $('#bkBody').innerHTML = body;
+      $('#bkBody').querySelectorAll('i.tw').forEach(el => el.onclick = () => { const w = el.textContent.split(/\s+/)[0].replace(/[.,!?;:"“”()…]/g, ''); if (w) WL.wordSheet(w); });
+    };
+    $('#app').innerHTML = `<div class="hdr"><a class="back" href="${sec != null ? '#book' : '#'}" aria-label="Back">←</a><h1>📚 Rule book</h1></div>
+      <input id="bkQ" type="search" placeholder="Search the rules (nie, plural, liaison…)" value="${esc(bookQ)}" style="width:100%; font-size:17px; margin-bottom:8px">
+      <label class="muted" style="display:flex; gap:8px; align-items:center; font-size:13px; margin-bottom:10px"><input type="checkbox" id="bkN" ${bookNotes ? 'checked' : ''} style="width:auto"> Show design notes (dates, "not chosen")</label>
+      <div id="bkBody"></div>`;
+    $('#bkQ').oninput = e => { bookQ = e.target.value; draw(); };
+    $('#bkN').onchange = e => { bookNotes = e.target.checked; draw(); };
+    draw();
+  }
+
   function route() {
     const h = location.hash.slice(1);
+    if (h === 'book' || h.startsWith('book/')) return book(h.startsWith('book/') ? h.slice(5) : null);
     if (h.startsWith('rule-')) return rule(h.slice(5));
     if (h === 'go' && S) return ask();
     if (h === 'done') return;
@@ -211,12 +321,12 @@
   function render() { WL.pageDetail = ''; route(); }
   window.addEventListener('hashchange', () => { if (location.hash === '#go' || location.hash === '#done') return; route(); });
   async function gate() {
-    if (sessionStorage.getItem(UNLOCK) || WL.gateOpen()) return render();
+    if (sessionStorage.getItem(UNLOCK) || WL.gateOpen() || (WL.perm?.active?.() && WL.can('grammar'))) return render();
     $('#app').innerHTML = `<div class="empty-state"><p style="font-size:44px">🔒</p><p>The grammar track is in the Workshop, for grown-ups.</p><p><button class="primary" id="unlock">Unlock</button></p></div>`;
     $('#unlock').onclick = async () => { if (await WL.grownUp('The Workshop')) { sessionStorage.setItem(UNLOCK, '1'); render(); } };
     $('#unlock').click();
   }
-  document.addEventListener('wl:words', () => { if (!S && (sessionStorage.getItem(UNLOCK) || WL.gateOpen())) route(); });
+  document.addEventListener('wl:words', () => { if (!S && !location.hash.startsWith('#book') && (sessionStorage.getItem(UNLOCK) || WL.gateOpen())) route(); });
   gate();
 })();
 </script>
