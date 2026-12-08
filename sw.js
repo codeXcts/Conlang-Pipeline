@@ -3,7 +3,7 @@
  * voice packs: fetched fresh when online, the saved copy is used when offline.
  * Bump VERSION if you ever want to force every phone to drop its old copy.
  */
-const VERSION = 'family-language-v2.2.4';
+const VERSION = 'family-language-v2.2.5';
 const SHELL = [
   './', 'home.html', 'index.html', 'lessons.html', 'forms.html', 'flashcards.html', 'quiz.html', 'glosser.html', 'builder.html', 'phrasebook.html', 'reader.html', 'games.html',
   'core.js', 'core.css', 'phrases.js', 'sentences.js', 'stories.js', 'lessons.js', 'changelog.js', 'pictures.js', 'audio.js', 'sync.js',

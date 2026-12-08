@@ -2,6 +2,18 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-07', version: 'v2.2.5',
+    groups: [
+      ['🐞 From your reports (v2.2.5)', [
+        'Lessons: ← Back works on every screen, questions too. If you go back, "Where I was ⏭" jumps you to where you left off.',
+        'A finished lesson has 👀 Go through the slides: move freely, or tap the bar at the top to jump.',
+        'When a lesson mentions an earlier lesson ("Week 2"), tap it to see that lesson\'s ideas. 📖 Rule and Lesson notes also have 📚 Earlier lessons.',
+        '🔒 Insights: tap any word for its card, a story to read it, a row to practise it, a week bar for that week. New 🃏 buttons put the words you need into Cards.',
+        'Kids → 🎨 Decorate: a sticker no longer gets stuck on the screen (two fingers, or leaving mid-drag), and placed stickers stay fully on the page.',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-03', version: 'v2.2.4',
     groups: [
       ['🩹 Fix (v2.2.4)', [

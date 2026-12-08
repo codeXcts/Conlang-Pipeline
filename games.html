@@ -768,6 +768,8 @@
 
   // ---------- the top bar: title, sound, and 🔒 (kids-only device) or ✕ (a grown-up's phone) ----------
   function topbar(title, opts = {}) {
+    // leaving a screen mid-drag: drop any sticker still following the finger (Mom's report, 12/5)
+    document.querySelectorAll('.ghost').forEach(g => g.remove()); window.onpointermove = window.onpointerup = window.onpointercancel = null;
     $('#ktop').innerHTML = `<h1>${opts.pick ? `<button id="pickKid">${title}</button>` : title}</h1>
       <button class="tb" id="mute" aria-label="Sound on or off">${muted ? '🔇' : '🔊'}</button>
       ${WL.kidsMode() ? '<a class="tb lockb" href="#" data-grownup aria-label="Grown-ups">🔒</a>' : '<a class="tb" href="home.html" aria-label="Leave Kids">✕</a>'}`;
@@ -915,6 +917,7 @@
     const inCv = (x, y) => { const r = cv.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom ? { x: (x - r.left) / r.width * 100, y: (y - r.top) / r.height * 100 } : null; };
     const start = (e, emoji, idx) => {
       e.preventDefault();
+      if (drag || !e.isPrimary) return;   // a second finger used to leave a sticker stuck on the screen
       const g = document.createElement('div'); g.className = 'ghost'; g.textContent = emoji; document.body.appendChild(g);
       g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
       drag = { emoji, idx, g, x0: e.clientX, y0: e.clientY, moved: false };
@@ -924,8 +927,8 @@
     cv.querySelectorAll('.placed').forEach(s => s.addEventListener('pointerdown', e => start(e, s.textContent, +s.dataset.i)));
     const move = e => { if (!drag) return; drag.g.style.left = e.clientX + 'px'; drag.g.style.top = e.clientY + 'px'; if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 8) drag.moved = true; };
     const end = e => {
-      if (!drag) return; const d = drag; drag = null; d.g.remove();
-      const at = inCv(e.clientX, e.clientY);
+      if (!drag) return; const d = drag; drag = null; document.querySelectorAll('.ghost').forEach(g => g.remove());
+      const at0 = inCv(e.clientX, e.clientY), at = at0 && { x: Math.min(94, Math.max(6, at0.x)), y: Math.min(92, Math.max(8, at0.y)) };   // keep it fully on the page
       if (d.idx == null) {
         // a tap on the palette drops it somewhere on the page
         const pos = d.moved ? at : { x: 12 + Math.random() * 76, y: 12 + Math.random() * 76 };
@@ -933,7 +936,7 @@
       } else if (d.moved) { if (at) { p.page[d.idx].x = Math.round(at.x); p.page[d.idx].y = Math.round(at.y); sfx.tick(); } else { p.page.splice(d.idx, 1); sfx.no(); } }
       save(); kDecorate();
     };
-    window.onpointermove = move; window.onpointerup = end; window.onpointercancel = () => { if (drag) { drag.g.remove(); drag = null; kDecorate(); } };
+    window.onpointermove = move; window.onpointerup = end; window.onpointercancel = () => { document.querySelectorAll('.ghost').forEach(g => g.remove()); if (drag) { drag = null; kDecorate(); } };
   }
 
   // ---------- 🎯 Missions: real-life tasks with Mom or Dada ----------

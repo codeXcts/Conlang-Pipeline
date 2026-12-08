@@ -42,6 +42,13 @@
   @media (prefers-color-scheme: dark) { .acc.mid { background: #3d3412; color: #f0c84b; } }
   details.card > summary { cursor: pointer; font-weight: 700; padding: 4px 0; } details h4 { margin: 12px 0 2px; }
   .lock { text-align: center; padding: 50px 10px; }
+  /* every piece of data can be tapped (Dada's report, 12/6) */
+  [data-w], [data-go], [data-learn], [data-more] { cursor: pointer; }
+  [data-w] { text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+  .sum a { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 4px; text-align: center; font-size: 12px; color: var(--muted); text-decoration: none; }
+  .sum a b { display: block; font-size: 21px; color: var(--ink); }
+  .tapnote { font-size: 12px; color: var(--muted); text-align: center; margin: -2px 0 8px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .acts button { flex: 1; min-width: 140px; }
 </style>
 </head>
 <body>
@@ -65,6 +72,7 @@
   const KIND = { cards: '🃏 cards', quiz: '🔤 quiz', phrases: '✍️ phrases', listen: '👂 listening', read: '📖 stories', drills: '🔧 endings', kids: '🎈 games', sheet: '📝 lesson sheets', grammar: '🧠 grammar', record: '🎙 recordings (rings only)' };
   const ENAME = { past: 'past -ka', fut: 'future -ši', cmd: 'command -šta', would: 'would -kaši', noun: 'noun -al/-la', desc: 'describer -on/-na', doer: 'doer -il/-li', dim: 'little -be',
     opp: 'opposite ul-', again: 'again mo-/om-', my: 'my -sa', your: 'your -to', his: 'his/her -ža', ourI: 'our -hi', ourX: 'our -ro', yall: "you all's -tros", their: 'their -dzu' };
+  const KGO = { cards: 'flashcards.html', quiz: 'quiz.html', phrases: 'quiz.html#phrases', listen: 'quiz.html#listen', read: 'reader.html', drills: 'quiz.html#drills', sheet: 'learn.html', grammar: 'grammar.html', record: 'record.html' };
   const short = m => (m || '').split(/[;(]/)[0].trim();
   const pct = (r, n) => n ? Math.round(r / n * 100) : null;
   const colr = p => p < 60 ? 'var(--bad)' : p < 85 ? '#e0a400' : 'var(--good)';
@@ -110,11 +118,11 @@
     const mx = new Map();
     for (const e of R) { if (e.ok || !e.a || !byId.has(e.k)) continue; const k = e.k + '|' + WL.fold(String(e.a)); const o = mx.get(k) || { k: e.k, a: e.a, n: 0, t: 0, m: e.m, d: e.d, h: e.h }; o.n++; o.t = Math.max(o.t, e.t); mx.set(k, o); }
     const mixups = [...mx.values()].sort((a, b) => b.n - a.n || b.t - a.t).slice(0, 8);
-    const said = a => { const w = byId.get(a); return w ? `<b>${esc(w.word)}</b> <span class="muted">${esc(short(w.meaning))}</span>` : `<b>${esc(a)}</b>`; };
+    const said = a => { const w = byId.get(a); return w ? `<b data-w="${esc(w.word)}">${esc(w.word)}</b> <span class="muted">${esc(short(w.meaning))}</span>` : `<b>${esc(a)}</b>`; };
     // ---- endings & grammar
     const rows = [];
-    for (const [k, o] of Object.entries(WL.drillStats(p))) if (o.r + o.w) rows.push([ENAME[k] || k, o.r, o.r + o.w]);
-    for (const g of GRAMMAR.report(p)) if (g.n) rows.push([`${g.P.ic} ${g.P.name}`, Math.round(g.acc * g.n), g.n]);
+    for (const [k, o] of Object.entries(WL.drillStats(p))) if (o.r + o.w) rows.push([ENAME[k] || k, o.r, o.r + o.w, 'quiz.html#drills']);
+    for (const g of GRAMMAR.report(p)) if (g.n) rows.push([`${g.P.ic} ${g.P.name}`, Math.round(g.acc * g.n), g.n, 'grammar.html']);
     rows.sort((a, b) => a[1] / a[2] - b[1] / b[2]);
     const gMissed = GRAMMAR.report(p).flatMap(g => g.missed.slice(0, 2).map(m => ({ ...m, P: g.P }))).sort((a, b) => b.w - a.w).slice(0, 4);
     // ---- slipping: words whose level has dropped since they were last practised, or that keep being forgotten
@@ -139,56 +147,74 @@
     const act = WL.activity(p), kinds = {}; for (const v of Object.values(act)) for (const [k, n] of Object.entries(v)) kinds[k] = (kinds[k] || 0) + n;
     const phrases = phraseReport(p);
 
-    const item = x => `<div class="it"><div><b>${esc(x.e.word)}</b> <span class="muted">${esc(short(x.e.meaning))}</span></div><div class="sc">${x.n ? `${x.r}/${x.n}` : ''}${x.ivl ? ` · 🃏 ${x.ivl}d` : ''}</div>${x.shaky ? `<div class="why">${esc(slipWhy(x))}</div>` : ''}</div>`;
+    const item = x => `<div class="it"><div><b data-w="${esc(x.e.word)}">${esc(x.e.word)}</b> <span class="muted">${esc(short(x.e.meaning))}</span></div><div class="sc">${x.n ? `${x.r}/${x.n}` : ''}${x.ivl ? ` · 🃏 ${x.ivl}d` : ''}</div>${x.shaky ? `<div class="why">${esc(slipWhy(x))}</div>` : ''}</div>`;
     const sorted = k => lvl(k).sort((a, b) => a.s - b.s);
+    const pp = WL.people().includes(p) ? `progress.html#p=${encodeURIComponent(p)}` : 'progress.html';
+    const learnBtn = (ids, label) => ids.length ? `<button data-learn="${esc(ids.join(','))}">${label}</button>` : '';
 
     $('#app').innerHTML = `
-      <div class="sum"><div><b>🔥 ${st.days}</b>day streak</div><div><b>${now.a}</b>answers this week</div>
-        <div><b>${accNow == null ? '–' : accNow + '%'}</b>right${accNow != null && accPrev != null && accNow !== accPrev ? ` · <span class="${accNow > accPrev ? 'good' : 'bad'}">${accNow > accPrev ? '▲' : '▼'}${Math.abs(accNow - accPrev)}</span>` : ''}</div></div>
+      <div class="sum"><a href="${pp}"><b>🔥 ${st.days}</b>day streak</a><a href="${pp}"><b>${now.a}</b>answers this week</a>
+        <a href="#" data-go="weeks"><b>${accNow == null ? '–' : accNow + '%'}</b>right${accNow != null && accPrev != null && accNow !== accPrev ? ` · <span class="${accNow > accPrev ? 'good' : 'bad'}">${accNow > accPrev ? '▲' : '▼'}${Math.abs(accNow - accPrev)}</span>` : ''}</a></div>
+      <div class="tapnote">Tap anything: a word opens its card, a row opens where to practise it.</div>
 
       <div class="card"><div class="kick">Words · ${str.length} met</div>${lvBar(lvl, str.length)}
-        <div class="leg">${WL.LEVELS.map(k => `<span style="--c:${LC[k]}">${WL.LEVEL_LABEL[k]} <b>${lvl(k).length}</b></span>`).join('')}</div>
+        <div class="leg">${WL.LEVELS.map(k => `<span style="--c:${LC[k]}" data-go="lv-${k}">${WL.LEVEL_LABEL[k]} <b>${lvl(k).length}</b></span>`).join('')}</div>
         <p class="note">${WL.info('Met = seen in a lesson, story, game or card, not practised yet. Learning → Known → Solid come from how long a word stays: the Cards interval or right answers in games, quiz and listening. Forgetting in Cards lowers it, and it fades when a word isn\'t practised.', 'About word levels')} One score per word from every source. It fades when a word isn't practised.</p></div>
 
-      <div class="card"><div class="kick">Last 8 weeks</div>
-        <div class="wk">${W.map(x => `<i class="${x.a ? '' : 'zero'}" style="height:${x.a / maxA * 100}%" title="${x.a}"></i>`).join('')}
+      <div class="card" id="weeks"><div class="kick">Last 8 weeks</div>
+        <div class="wk">${W.map(x => `<i class="${x.a ? '' : 'zero'}" style="height:${x.a / maxA * 100}%" title="${x.a}" data-go="wk-${x.m}"></i>`).join('')}
           ${line ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${line}" fill="none" stroke="var(--ink)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>` : ''}</div>
         <div class="wkl">${W.map((x, i) => `<span>${i === 7 ? 'now' : i % 3 === 0 ? new Date(x.m + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : ''}</span>`).join('')}</div>
-        <p class="note">Bars = answers · line = % right${secNow ? ` · ${secNow} s per answer${firstSec && firstSec !== now ? ` (was ${(firstSec.ms / firstSec.n / 1000).toFixed(1)} s)` : ''}` : ''}. Counted from v2.0.2 on.</p></div>
+        <p class="note">Bars = answers · line = % right${secNow ? ` · ${secNow} s per answer${firstSec && firstSec !== now ? ` (was ${(firstSec.ms / firstSec.n / 1000).toFixed(1)} s)` : ''}` : ''}. Counted from v2.0.2 on. Tap a bar for that week.</p><div id="wkpick"></div></div>
 
       <div class="card"><div class="kick">Seeing vs saying</div>
-        ${svs.length ? svs.map(([l, g]) => bar(l, g.r, g.n)).join('') + (see.n >= 5 && say.n >= 5 && pct(see.r, see.n) - pct(say.r, say.n) >= 10 ? `<p class="note">${esc(p)} recognises words better than producing them.</p>` : '') : '<p class="note">Not enough answers yet (5 of a kind needed).</p>'}</div>
+        ${svs.length ? svs.map(([l, g]) => `<a href="${l === 'Hearing it' ? 'quiz.html#listen' : l === 'Meaning → word' || l === 'Typed it' ? 'quiz.html' : 'flashcards.html'}" style="display:block; color:inherit; text-decoration:none">${bar(l, g.r, g.n)}</a>`).join('') + (see.n >= 5 && say.n >= 5 && pct(see.r, see.n) - pct(say.r, say.n) >= 10 ? `<p class="note">${esc(p)} recognises words better than producing them.</p>` : '') : '<p class="note">Not enough answers yet (5 of a kind needed).</p>'}</div>
 
       <div class="card"><div class="kick">Mix-ups</div>
-        ${mixups.length ? mixups.map(x => { const w = byId.get(x.k); return `<div class="mx"><span><b>${esc(w.word)}</b> ${esc(short(w.meaning))} → ${x.h === 'type' ? 'typed' : 'said'} ${said(x.a)}</span><span>×${x.n}</span>
-          <small>${MODE[x.m] || x.m}${x.d === 'w2m' ? ', word → meaning' : x.d === 'm2w' ? ', meaning → word' : ''}${x.h === 'pick' ? ', picked' : x.h === 'type' ? ', typed' : ''} · last: ${ago(x.t)}</small></div>`; }).join('') : '<p class="note">No mix-ups yet.</p>'}</div>
+        ${mixups.length ? mixups.map(x => { const w = byId.get(x.k); return `<div class="mx"><span><b data-w="${esc(w.word)}">${esc(w.word)}</b> ${esc(short(w.meaning))} → ${x.h === 'type' ? 'typed' : 'said'} ${said(x.a)}</span><span>×${x.n}</span>
+          <small>${MODE[x.m] || x.m}${x.d === 'w2m' ? ', word → meaning' : x.d === 'm2w' ? ', meaning → word' : ''}${x.h === 'pick' ? ', picked' : x.h === 'type' ? ', typed' : ''} · last: ${ago(x.t)}</small></div>`; }).join('') : '<p class="note">No mix-ups yet.</p>'}
+        ${mixups.length ? `<div class="acts">${learnBtn([...new Set(mixups.flatMap(x => [x.k, byId.has(x.a) ? x.a : null]).filter(Boolean))], `🃏 Practise these in Cards`)}</div>` : ''}</div>
 
       <div class="card"><div class="kick">Endings & grammar</div>
-        ${rows.length ? rows.map(([l, r, n]) => bar(esc(l), r, n)).join('') + '<p class="note">Ending drills and the grammar track, weakest first.</p>' : '<p class="note">No ending drills or grammar practice yet.</p>'}
-        ${gMissed.length ? `<div style="margin-top:8px">${gMissed.map(m => `<div class="mx"><span>${m.P.ic} ${esc(m.jo)}</span><span>✗${m.w}</span>${m.miss ? `<small>last answer: ${esc(m.miss)}</small>` : ''}</div>`).join('')}</div>` : ''}</div>
+        ${rows.length ? rows.map(([l, r, n, href]) => `<a href="${href}" style="display:block; color:inherit; text-decoration:none">${bar(esc(l), r, n)}</a>`).join('') + '<p class="note">Ending drills and the grammar track, weakest first.</p>' : '<p class="note">No ending drills or grammar practice yet.</p>'}
+        ${gMissed.length ? `<div style="margin-top:8px">${gMissed.map(m => `<a class="mx" href="grammar.html" style="color:inherit; text-decoration:none"><span>${m.P.ic} ${esc(m.jo)}</span><span>✗${m.w}</span>${m.miss ? `<small>last answer: ${esc(m.miss)}</small>` : ''}</a>`).join('')}</div>` : ''}</div>
 
       <div class="card"><div class="kick">Slipping</div>
-        ${slipping.length ? slipping.slice(0, 8).map(x => `<div class="mx"><span><b class="fade">${esc(x.e.word)}</b> ${esc(short(x.e.meaning))}</span><span class="fade">${RANK[x.peak] > RANK[x.level] ? `${x.peak} → ${x.level}` : 'shaky'}</span><small>${esc(slipWhy(x))}</small></div>`).join('')
+        ${slipping.length ? slipping.slice(0, 8).map(x => `<div class="mx"><span><b class="fade" data-w="${esc(x.e.word)}">${esc(x.e.word)}</b> ${esc(short(x.e.meaning))}</span><span class="fade">${RANK[x.peak] > RANK[x.level] ? `${x.peak} → ${x.level}` : 'shaky'}</span><small>${esc(slipWhy(x))}</small></div>`).join('')
           + `<button style="width:100%; margin-top:8px" id="slip">🃏 Review ${Math.min(20, slipping.length)} in ${esc(p)}'s Cards</button>` : '<p class="note">Nothing slipping. 👍</p>'}</div>
 
-      ${stories.length ? `<div class="card"><div class="kick">Story readiness</div>${stories.map(x => `<div class="st"><b>${esc(x.s.title)}</b> <span class="muted">· ${x.k.pct}% of words${x.k.pct >= 90 ? ' ✓' : ''}</span>
-        ${x.k.pct < 90 && x.need ? `<div class="chips">${x.need.slice(0, 3).map(w => `<span>+ ${esc(w.word)}</span>`).join('')}${x.need.length > 3 ? `<span>+ ${x.need.length - 3} more</span>` : ''}</div><p class="note">${x.need.length === 1 ? 'This word takes' : `These ${x.need.length} words take`} it to 90%.</p>` : ''}</div>`).join('')}</div>` : ''}
+      ${stories.length ? `<div class="card"><div class="kick">Story readiness</div>${stories.map((x, si) => `<div class="st"><a href="reader.html#${encodeURIComponent(FAM.storyId(x.s))}" style="color:inherit"><b>${esc(x.s.title)}</b></a> <span class="muted">· ${x.k.pct}% of words${x.k.pct >= 90 ? ' ✓' : ''} · <a href="reader.html#${encodeURIComponent(FAM.storyId(x.s))}">📖 Read</a></span>
+        ${x.k.pct < 90 && x.need ? `<div class="chips">${x.need.map((w, i) => `<span data-w="${esc(w.word)}" ${i >= 3 ? `data-st="${si}" hidden` : ''}>+ ${esc(w.word)}</span>`).join('')}${x.need.length > 3 ? `<span data-more="${si}">+ ${x.need.length - 3} more</span>` : ''}</div><p class="note">${x.need.length === 1 ? 'This word takes' : `These ${x.need.length} words take`} it to 90%.</p>
+          <div class="acts">${learnBtn(x.need.map(w => w.id), `🃏 Learn ${x.need.length === 1 ? 'it' : `these ${x.need.length}`} in Cards`)}</div>` : ''}</div>`).join('')}</div>` : ''}
 
       ${L ? `<div class="card"><div class="kick">This week's lesson · Week ${L.n}</div>${lvBar(lwl, lw.length)}
         <p class="note" style="margin-top:0">${lw.length} words: ${WL.LEVELS.map(k => `${lwl(k).length} ${k}`).join(' · ')}</p>
-        ${lwl('met').length ? `<p class="note">Not practised yet: ${lwl('met').map(x => esc(x.e.word)).join(', ')}</p>` : ''}</div>` : ''}
+        ${lwl('met').length ? `<p class="note">Not practised yet: ${lwl('met').map(x => `<span data-w="${esc(x.e.word)}">${esc(x.e.word)}</span>`).join(', ')}</p>
+          <div class="acts">${learnBtn(lwl('met').map(x => x.e.id), `🃏 Practise the ${lwl('met').length} new ones`)}<button data-go="learn.html">📘 Open Learn</button></div>` : '<div class="acts"><button data-go="learn.html">📘 Open Learn</button></div>'}</div>` : ''}
 
-      <details class="card"><summary>Every word by level (${str.length})</summary><div class="wl">
-        ${['solid', 'known', 'learning', 'met'].map(k => `<h4>${WL.LEVEL_LABEL[k]} (${lvl(k).length})</h4>${sorted(k).slice(0, 150).map(item).join('') || '<p class="muted">None.</p>'}${lvl(k).length > 150 ? `<p class="muted">…and ${lvl(k).length - 150} more</p>` : ''}`).join('')}</div></details>
+      <details class="card" id="allw"><summary>Every word by level (${str.length})</summary><div class="wl">
+        ${['solid', 'known', 'learning', 'met'].map(k => `<h4 id="lv-${k}">${WL.LEVEL_LABEL[k]} (${lvl(k).length})</h4>${sorted(k).slice(0, 150).map(item).join('') || '<p class="muted">None.</p>'}${lvl(k).length > 150 ? `<p class="muted">…and ${lvl(k).length - 150} more</p>` : ''}`).join('')}</div></details>
       <details class="card"><summary>Phrases (${phrases.length})</summary><div class="wl">
-        ${phrases.sort((a, b) => a.acc - b.acc).map(r => `<div class="it"><div><b>${esc(r.ph)}</b></div><div class="sc">${r.s.right}/${r.s.seen}</div><div class="why">${r.level}${r.pile ? ' · in practice pile' : ''}</div></div>`).join('') || '<p class="muted">None yet.</p>'}</div></details>
+        ${phrases.sort((a, b) => a.acc - b.acc).map(r => `<div class="it" data-ph="${esc(r.ph)}" style="cursor:pointer"><div><b>${esc(r.ph)}</b></div><div class="sc">${r.s.right}/${r.s.seen}</div><div class="why">${r.level}${r.pile ? ' · in practice pile' : ' · tap to add to the pile'}</div></div>`).join('') || '<p class="muted">None yet.</p>'}</div></details>
       ${kid ? `<details class="card"><summary>Kids games</summary><p>${kid.avatar || ''} ${(kid.stickers || []).length} stickers · ${Object.keys(kid.badges || {}).length} badges</p>
         <p class="muted">${Object.entries(kid.stats?.games || {}).map(([g, c]) => `${esc(g)} ${c}`).join(' · ') || 'No finished games counted yet.'}</p></details>` : ''}
-      <div class="card"><div class="kick">All practice</div><p class="note" style="margin-top:0">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${KIND[k] || k} ${n}`).join(' · ') || 'Nothing yet.'}</p></div>
+      <div class="card"><div class="kick">All practice</div><p class="note" style="margin-top:0">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => KGO[k] ? `<a href="${KGO[k]}">${KIND[k] || k} ${n}</a>` : `${KIND[k] || k} ${n}`).join(' · ') || 'Nothing yet.'}</p></div>
 
       <button class="primary" id="copy" style="width:100%; padding:13px; font-size:16px">📋 Copy report for the Learning chat</button>
       <p class="note">${window.SYNC && SYNC.on() ? 'Includes every synced device.' : ''}</p>`;
 
+    const A = $('#app');
+    A.querySelectorAll('[data-w]').forEach(el => el.onclick = e => { e.preventDefault(); e.stopPropagation(); WL.wordSheet(el.dataset.w); });
+    A.querySelectorAll('[data-more]').forEach(el => el.onclick = () => { A.querySelectorAll(`[data-st="${el.dataset.more}"]`).forEach(x => x.hidden = false); el.remove(); });
+    A.querySelectorAll('[data-learn]').forEach(b => b.onclick = () => { const ids = b.dataset.learn.split(',').filter(Boolean); for (const id of ids) WL.pileAdd(p, 'words', id); if (WL.people().includes(p)) WL.setMe(p); toast(`🃏 ${ids.length} added to ${p}'s Cards`); location.href = 'flashcards.html#pile'; });
+    A.querySelectorAll('[data-ph]').forEach(el => el.onclick = () => { WL.pileAdd(p, 'phrases', el.dataset.ph); toast(`✍️ Added to ${p}'s phrase pile`); render(); });
+    A.querySelectorAll('[data-go]').forEach(el => el.onclick = e => { e.preventDefault(); const g = el.dataset.go;
+      if (g === 'weeks') return $('#weeks').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (g.startsWith('lv-')) { $('#allw').open = true; return setTimeout(() => $('#' + g)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); }
+      if (g.startsWith('wk-')) { const x = W.find(y => 'wk-' + y.m === g), m = LOG.weeks[x.m] || {};
+        const modes = Object.entries(m).map(([k, v]) => `${MODE[k] || k}: ${v.r}/${v.r + v.w}`).join(' · ');
+        $('#wkpick').innerHTML = `<div class="fb chk" style="margin-top:8px"><b>Week of ${new Date(x.m + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</b>: ${x.a} answers${x.a ? `, ${pct(x.r, x.a)}% right` : ''}${modes ? `<div class="muted" style="font-size:13px; margin-top:4px">${esc(modes)}</div>` : ''}${WL.people().includes(p) ? `<div style="margin-top:6px"><a href="${pp}">See each day ›</a></div>` : ''}</div>`; return; }
+      location.href = g; });
     if ($('#slip')) $('#slip').onclick = () => { for (const x of slipping.slice(0, 20)) WL.pileAdd(p, 'words', x.id); if (WL.people().includes(p)) WL.setMe(p); location.href = 'flashcards.html#pile'; };
     $('#copy').onclick = () => {
       const txt = [`# ${p}: Talo progress (${new Date().toLocaleDateString()})`,
