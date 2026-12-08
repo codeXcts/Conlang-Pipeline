@@ -83,10 +83,65 @@
       <div class="muted" style="font-size:14px">Family practice: <b>${famTot}</b>${rows[0] ? ` · 👑 ${esc(rows[0].name)}` : ''}</div>
       ${rows.length ? `<table><tr><th></th><th>Practised</th><th>Days</th><th>🎯</th>${anyS ? '<th>📖</th>' : ''}${anyP ? '<th>🌙</th>' : ''}${anyB ? '<th>🏅</th>' : ''}</tr>${rows.map(r => `<tr><td>${r.av} ${esc(r.name)}</td><td>${r.tot}${r.weekOk ? ' 🏆' : ''}</td><td>${r.on}/7</td><td>${r.goals}</td>${anyS ? `<td>${r.stories || ''}</td>` : ''}${anyP ? `<td>${r.said || ''}</td>` : ''}${anyB ? `<td>${r.badges || ''}</td>` : ''}</tr>`).join('')}</table>
       <div class="muted" style="font-size:13px; margin-top:6px">🎯 days the daily goal was met${anyS ? ' · 📖 stories read' : ''}${anyP ? " · 🌙 days Tonight's phrase was said" : ''}${anyB ? ' · 🏅 new badges' : ''} · 🏆 weekly goal reached${newW ? ` · 🆕 ${newW} new words arrived` : ''} · 📆 ${esc(monthName)} so far: ${rows.map(r => `${esc(r.name)} ${r.month}`).join(' · ')}</div>` : '<p class="muted">No practice that week.</p>'}
-      <button id="copyRecap" style="width:100%; margin-top:10px">📋 Copy for the family chat</button></div>`;
+      <div class="row" style="gap:8px; margin-top:10px"><button id="copyRecap" style="flex:1">📋 Copy for the family chat</button><button id="fullRep" style="flex:1">📄 Full report</button></div></div>`;
     // on Sunday and Monday the recap sits at the top; other days it's folded at the bottom
     const dow = new Date().getDay();
     return dow === 0 || dow === 1 ? `<div id="recapTop">${body}</div>` : `<details><summary style="cursor:pointer; font-weight:700; margin:4px 0">📅 Last week's recap</summary>${body}</details>`;
+  }
+
+  // ---------- 📄 the full family report: everything about the recap week, generated in one place ----------
+  const KINDN = { cards: '🃏 cards', quiz: '🔤 quiz', phrases: '✍️ phrases', listen: '👂 listening', read: '📖 stories', drills: '🔧 endings', kids: '🎈 games', sheet: '📝 lessons', grammar: '🧠 grammar', record: '🎙 recordings', mission: '🎯 missions' };
+  const MODEN = { cards: 'Cards', quiz: 'Quiz', listen: 'Listening', gap: 'Fill the gap', kids: 'Kids games', mission: 'Missions', drills: 'Endings', phrases: 'Typed phrases', grammar: 'Grammar' };
+  function fullReport() {
+    const wk = recapWeek(), keys = wk.map(d => WL.day(d)), t0 = new Date(keys[0] + 'T00:00').getTime(), t1 = t0 + 7 * 864e5;
+    const fmt = d => d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), dn = d => d.toLocaleDateString(undefined, { weekday: 'short' });
+    const prevMon = WL.day(new Date(t0 - 7 * 864e5 + 36e5)), byId = new Map(WL.words().map(w => [w.id, w])), short = m => (m || '').split(/[;(]/)[0].trim();
+    const kids = store.get('wl.kids.players', []) || [], out = [recapText, '', `Generated ${new Date().toLocaleString()} on this phone${window.SYNC && SYNC.on() ? ', with every synced phone' : ''}.`];
+    for (const p of everyone()) {
+      const act = WL.activity(p), tot = keys.reduce((a, k) => a + total(act[k]), 0), kid = kids.find(k => k.name === p);
+      const stories = WL.storiesReadIn(p, keys), said = WL.phrasesSaidIn(p, keys);
+      const L = WL.answerLog(p), wkA = Object.values(L.weeks[keys[0]] || {}), pvA = Object.values(L.weeks[prevMon] || {});
+      const sum = a => a.reduce((o, v) => ({ r: o.r + (v.r || 0), w: o.w + (v.w || 0) }), { r: 0, w: 0 }), A = sum(wkA), P = sum(pvA);
+      const sheets = Object.entries(SHEETS.all(p) || {}).filter(([, x]) => (x.done >= t0 && x.done < t1) || (x.review?.at >= t0 && x.review?.at < t1));
+      if (!tot && !stories && !said && !sheets.length) { out.push('', `## ${p}`, 'No practice this week.'); continue; }
+      const kinds = {}; for (const k of keys) for (const [x, n] of Object.entries(act[k] || {})) kinds[x] = (kinds[x] || 0) + n;
+      out.push('', `## ${WL.personAvatar(p)} ${p}`,
+        `- Practised ${tot} (weekly goal ${WL.weekGoal(p)}${tot >= WL.weekGoal(p) ? ' 🏆' : ''}) · ${keys.filter(k => total(act[k])).length}/7 days · 🎯 daily goal ${keys.filter(k => total(act[k]) >= WL.goal(p)).length}× · 🔥 streak ${WL.streak(p).days}`,
+        `- Day by day: ${wk.map((d, i) => `${dn(d)} ${total(act[keys[i]])}`).join(' · ')}`,
+        Object.keys(kinds).length ? `- By kind: ${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${KINDN[k] || k} ${n}`).join(' · ')}` : '',
+        A.r + A.w ? `- Answers: ${A.r + A.w}, ${Math.round(A.r / (A.r + A.w) * 100)}% right${P.r + P.w ? ` (week before: ${Math.round(P.r / (P.r + P.w) * 100)}%)` : ''} · ${Object.entries(L.weeks[keys[0]] || {}).map(([m, v]) => `${MODEN[m] || m} ${v.r}/${v.r + v.w}`).join(' · ')}` : '',
+        stories || said ? `- 📖 ${stories} stor${stories === 1 ? 'y' : 'ies'} read · 🌙 Tonight's phrase said ${said}×` : '');
+      for (const [k, x] of sheets) { const [w, l] = k.split('-').map(Number), Lz = SHEETS.lesson(w, l), sc = Lz ? SHEETS.score(x, Lz.ls) : null;
+        out.push(`- 📘 Week ${w} · ${l > 100 ? `Extra ${l - 100}` : `Lesson ${l}`}${Lz ? ` (${Lz.ls.base?.title || Lz.ls.title})` : ''}: ${x.done ? 'done' : 'started'}${sc && sc.n ? `, ${sc.ok}/${sc.n}` : ''}${x.review ? `, graded by ${x.review.by || 'a grown-up'}` : x.sent ? ', sent' : ''}`); }
+      const mx = new Map(); for (const e of L.recent) { if (e.ok || !e.a || e.t < t0 || e.t >= t1 || !byId.has(e.k)) continue; const key = e.k + '|' + e.a; const o = mx.get(key) || { k: e.k, a: e.a, n: 0 }; o.n++; mx.set(key, o); }
+      const top = [...mx.values()].sort((a, b) => b.n - a.n).slice(0, 5);
+      if (top.length) out.push(`- Mix-ups: ${top.map(x => { const w = byId.get(x.k), a = byId.get(x.a); return `${w.word} (${short(w.meaning)}) → ${a ? a.word : x.a} ×${x.n}`; }).join(' · ')}`);
+      if (kid) out.push(`- 🌟 ${(kid.stickers || []).length} stickers · 🏅 ${Object.values(kid.badges || {}).filter(d => keys.includes(d)).length} new badges this week`);
+    }
+    const lw = window.LESSONS && LESSONS.current(); if (lw) out.push(`\n📘 Current lessons: Week ${lw.n} · ${lw.title}`);
+    return { title: `📄 Family report · ${fmt(wk[0])}–${fmt(wk[6])}`, text: out.filter(x => x !== '').join('\n').replace(/\n## /g, '\n\n## '), file: `talo-family-report-${keys[0]}.md` };
+  }
+  let repOpen = false;
+  async function showReport() {
+    if (repOpen) return; repOpen = true;
+    try { await openReport(); } finally { repOpen = false; }
+  }
+  async function openReport() {
+    if (!await WL.grownUp('Family report')) { history.replaceState(null, '', location.pathname); return; }
+    const r = fullReport(), d = document.createElement('dialog');
+    d.style.cssText = 'width:min(560px, 94vw); max-height:86vh; padding:16px; border-radius:18px; border:0';
+    d.innerHTML = `<div class="row"><b class="grow" style="font-size:18px">${esc(r.title)}</b><button data-x aria-label="Close">✕</button></div>
+      <pre style="white-space:pre-wrap; font: 14px/1.45 inherit; font-family:inherit; margin:10px 0; max-height:62vh; overflow:auto">${esc(r.text)}</pre>
+      <div class="row" style="gap:8px; flex-wrap:wrap"><button class="primary" data-copy style="flex:1">📋 Copy</button>${navigator.share ? '<button data-share style="flex:1">📤 Share</button>' : ''}<button data-save style="flex:1">💾 Save file</button></div>`;
+    document.body.appendChild(d); d.showModal(); bindReport(d, r);
+    await new Promise(res => d.addEventListener('close', res, { once: true }));
+  }
+  function bindReport(d, r) {
+    const close = () => { d.close(); d.remove(); if (location.hash === '#report') history.replaceState(null, '', location.pathname); };
+    d.querySelector('[data-x]').onclick = close;
+    d.querySelector('[data-copy]').onclick = () => navigator.clipboard?.writeText(r.text).then(() => WL.toast('Report copied.'), () => WL.download(r.file, r.text, 'text/markdown'));
+    d.querySelector('[data-save]').onclick = () => WL.download(r.file, r.text, 'text/markdown');
+    if (d.querySelector('[data-share]')) d.querySelector('[data-share]').onclick = () => navigator.share({ title: r.title, text: r.text }).catch(() => {});
   }
 
   // ---------- 📈 lesson sheet scores, week by week ----------
@@ -144,6 +199,8 @@
       <div style="margin-top:14px">${recap.replace('<div id="recapTop">', '<div>')}</div>
       <div class="card row" id="syncLine" style="font-size:14px; margin-top:8px"></div>`;
     drawSyncLine();
+    if ($('#fullRep')) $('#fullRep').onclick = () => showReport();
+    if (location.hash === '#report') setTimeout(showReport, 60);
     if (location.hash === '#recap') setTimeout(() => $('#recap')?.scrollIntoView({ block: 'start' }), 60);
     $('#app').querySelectorAll('[data-p]').forEach(c => c.onclick = e => { if (e.target.closest('.ring')) return; location.hash = 'p=' + encodeURIComponent(c.dataset.p); });
     if ($('#tph')) $('#tph').onclick = () => FAM.phraseSheet({ onClose: render });

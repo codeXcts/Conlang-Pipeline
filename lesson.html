@@ -191,6 +191,9 @@
     const right = !review && pos < far ? `<button class="chip" id="where" style="white-space:nowrap">Where I was ⏭</button>` : `<span class="muted" style="font-size:13px; white-space:nowrap">${esc(review ? '👀 ' + label : label)}</span>`;
     return `<div class="lnav"><a class="x" href="#w${W}-l${N}" aria-label="Pause">✕</a><div class="grow"><div class="segs"${review ? ' style="padding:8px 0"' : ''}>${Array.from({ length: segs }, (_, i) => seg(i)).join('')}</div></div>${right}</div>`;
   }
+  // ref: lines from the lesson file (Learning places them on purpose)
+  const refChips = st => (st.refs || []).filter(r => SHEETS.lesson(r.w, r.l || 1)).map(r => `<a href="#" class="chip ref" data-ref="${r.w}-${r.l}" style="text-decoration:none">📖 Week ${r.w}${r.l ? ` · Lesson ${r.l}` : ''}${r.note ? `: ${esc(r.note)}` : ''}</a>`).join('');
+  const refRow = st => refChips(st) ? `<div class="row" style="flex-wrap:wrap; gap:6px; margin:8px 0">${refChips(st)}</div>` : '';
   function label(pos) {
     const st = screens[pos];
     if (st.t === 'idea') return `Idea ${screens.slice(0, pos + 1).filter(x => x.t === 'idea').length} of ${screens.filter(x => x.t === 'idea').length}`;
@@ -219,6 +222,7 @@
         <div class="card">${st.items.map(q => { const id = qidOf(st, q), k = 'say' + id, on = s.ans[id] === 'said';
           return `<div class="chkrow"><span class="box ${on ? 'on' : ''}" data-said="${esc(id)}" role="checkbox" aria-checked="${on}">${on ? '✓' : ''}</span><div class="grow"><b style="font-size:19px">${tw(q.q)}</b><div>${!s.cover || revealed.has(k) ? `<span class="en">${esc(q.en || '')}</span>` : `<span class="cover" data-rev="${k}">tap to see</span>`}</div></div>${window.AUDIO ? AUDIO.html(SHEETS.voiceKey(me(), W, N, id), true) : ''}</div>`; }).join('')}</div>` + nav(nextName());
     } else html += question(st, pos, nextName());
+    if (st.t !== 'q' && refRow(st)) html = html.replace(/<div class="navrow">(?![\s\S]*<div class="navrow">)/, refRow(st) + '<div class="navrow">');
     $('#app').innerHTML = html;
     bind(st, pos);
   }
@@ -244,7 +248,7 @@
     }
     if (done) h += feedback(q, id);
     const hintBtn = (ruleFor(st) != null ? `<button class="chip" id="rule">📖 Rule</button>` : '') + (s.hints && q.hint && !done ? `<button class="chip" id="hint">💡 Hint</button>` : '');
-    h += `<div id="hintbox"></div>`;
+    h += `<div id="hintbox"></div>` + refRow(st);
     const backBtn = pos > 0 ? '<button id="back">← Back</button>' : '';
     h += done || review ? `<div class="navrow">${backBtn}${hintBtn}<button class="primary" id="next">${nextName}</button></div>`
       : q.kind === 'pick' ? (hintBtn || backBtn ? `<div class="navrow">${backBtn}${hintBtn}</div>` : '')

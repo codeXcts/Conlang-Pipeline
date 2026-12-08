@@ -2,8 +2,13 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-07', version: 'v2.2.5',
+    day: '2026-12-07', version: 'v2.2.6',
     groups: [
+      ['📄 Family report (v2.2.6)', [
+        'The weekly recap card now sits at the top of Home on Sundays and Mondays, so it\'s easy to spot.',
+        '📄 Full report (Family → recap, or 📄 on the Home card, grown-ups): the whole week for everyone in one place. Day by day, kinds of practice, % right, lessons and scores, stories, mix-ups. Copy, share or save it.',
+        'Lessons can now link to the earlier lesson a rule comes from (a 📖 Week · Lesson button), once the Learning chat adds them.',
+      ]],
       ['🐞 From your reports (v2.2.5)', [
         'Lessons: ← Back works on every screen, questions too. If you go back, "Where I was ⏭" jumps you to where you left off.',
         'A finished lesson has 👀 Go through the slides: move freely, or tap the bar at the top to jump.',

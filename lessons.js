@@ -25,6 +25,9 @@
     if (k === 'more') { const id = [...S].reverse().find(x => x.t === 'idea'); if (id) { id.paras.push(body); id.more = id.paras.join(' '); } return; }
     if (k === 'gloss') { if (last?.t === 'see') last.items[last.items.length - 1].gloss = body; return; }
     if (k === 'see') { const p = pair(body); base.phrases.push(p); if (last?.t === 'see') last.items.push(p); else S.push({ t: 'see', items: [p] }); return; }
+    // ref: Week 2 · Lesson 3 · the would ending  → a 📖 link on the screen above to that earlier lesson's ideas
+    if (k === 'ref') { const n = body.match(/\d+/g) || [], note = body.split(/\s*·\s*/).slice(2).join(' · ') || (body.match(/^\D*\d+\D+\d+\s*[:\-–—]\s*(.+)$/) || [])[1] || '';
+      if (last && n.length) (last.refs ||= []).push({ w: +n[0], l: n[1] ? +n[1] : 0, note: note.trim() }); return; }
     if (k === 'hint') { const q = [...S].reverse().find(x => x.t === 'q' || x.t === 'say'); const qq = q?.t === 'say' ? q.items[q.items.length - 1] : q?.q; if (qq) qq.hint = body; return; }
     // a practice item: a sheet question in an exercise for this run of its kind
     let ex = L.ex[L.ex.length - 1];
@@ -58,7 +61,7 @@
       if ((m = l.match(/^can:\s*(.+)$/i))) { wk.can.push(m[1]); continue; }
       if ((m = l.match(/^pdf:\s*(.+)$/i))) { wk.pdf = m[1].trim(); continue; }
       if ((m = l.match(/^todo:\s*(.+)$/i))) { const [d, t, tm] = m[1].split(/\s+·\s+/); wk.todo.push(t != null ? { day: d.trim(), text: t.trim(), time: (tm || '').trim() } : { day: '', text: d.trim(), time: '' }); continue; }
-      if ((m = l.match(/^(idea|more|gloss|see|say|pick|type|read|order|fix|free|hint):\s*(.*)$/i))) {
+      if ((m = l.match(/^(idea|more|gloss|see|say|pick|type|read|order|fix|free|hint|ref):\s*(.*)$/i))) {
         if (!ls) { ls = newLs(0, '', ''); tgt = ls; wk.lessons.push(ls); }
         appLine(tgt || ls, ls, m[1].toLowerCase(), m[2].trim()); continue; }
       // exercises (📝 sheet): "ex: A · Instruction [flags]" then "q: question | answer"
