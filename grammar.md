@@ -1,6 +1,6 @@
 # Grammar
 Owner: Grammar chat
-Last updated: 2026-12-02
+Last updated: 2026-12-08
 Status: Draft
 
 Upstream: lore is Stable; phonology is Stable (2026-11-11). Grammar items stay [Draft] until Chilly confirms them.
@@ -41,7 +41,8 @@ Culture tie-ins (from the Lore request, now resolved): see §12.
 - [Locked] **No liaison before a silent ç** (Chilly via Phonology, 2026-11-17), like French *h aspiré*: *ğa çafo?* · *ze çule* · *pa çazar*.
 - Stress doesn't change: the hidden sound just starts the next word's first syllable (*ğa r'ēğe* = "ğa rē-ğe").
 - **Everything else is left alone:** a vowel-final content word before a vowel-initial word keeps both vowels, with a tiny break, like Spanish or Italian (*maği ūfo*, *baši i ofra* apart from the liaison on *i*).
-- Not chosen: liaison on every vowel-final word; one fixed linking sound (z or n); merging identical vowels.
+- [Locked] **Same vowel meets same vowel: they merge in speech** (Chilly, 2026-12-08; replaces the break for this case). When a word ends in the same vowel the next word starts with (short or long), it's said as one vowel; if either is long, the merged vowel is long. Spelling doesn't change, and each word keeps its stress: *nano ofra* (two evenings) said /nanofʁa/ · *kųwu ūfo* (all the water) → one long /ū/. Only vowels that are actually said: a word ending in a silent letter ends in a consonant sound, so nothing merges (*banę ēğe*). The liaison words (*a, e, ğa, i, u, da, ze, o, pa, ği, tse*) still take their hidden sound instead: *da l'a*, *pa l'abu*.
+- Not chosen: liaison on every vowel-final word; one fixed linking sound (z or n); a break between identical vowels (the old rule, until 2026-12-08); merging only the exact same letter.
 
 [Locked] From canon/lore.md: FSI category 2 difficulty; real irregularity and history; strangeness budget of 2–3 unusual features shared by the whole language; dinner-table family use.
 

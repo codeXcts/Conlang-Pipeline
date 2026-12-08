@@ -2,6 +2,14 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-08', version: 'v2.3.2',
+    groups: [
+      ['✨ Small upgrades (v2.3.2)', [
+        'UI improvements to Workshop',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-07', version: 'v2.3.1',
     groups: [
       ['✨ Small upgrades (v2.3.1)', [
