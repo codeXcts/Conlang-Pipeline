@@ -211,6 +211,8 @@
   }
   function next() {
     cur = queue.shift(); shown = false;
+    if (cur) WL.flow?.step('cards', cfg.who, `card ${sessionDone + 1} (${queue.length + 1} left)`);
+    else if (sessionDone) WL.flow?.end('cards', cfg.who);
     if (!cur) {
       $('#app').innerHTML = `<div class="empty-state"><p style="font-size:44px">✅</p>
         <p><b>All done${sessionDone ? ` — ${sessionDone} cards` : ''}!</b></p>

@@ -78,6 +78,7 @@
     stopAll();
     const s = FAM.stories().find(x => FAM.storyId(x) === id);
     if (!s) { history.replaceState(null, '', location.pathname); return list(); }
+    WL.flow?.start('story', s.title);
     open = s; WL.pageDetail = s.title;
     const me = WL.me(), set = WL.known(me), k = WL.storyKnown(s, me, set), rec = FAM.recorded(s), by = FAM.readBy(s);
     const size = SIZES[store.get(SIZE, 0) || 0] || 19, en = store.get(EN, true) !== false, done = (WL.readLog(me).stories || {})[id];
@@ -111,7 +112,7 @@
       location.hash = ''; };
     if ($('#playAll')) $('#playAll').onclick = () => playing ? stopAll() : playAll(s);
     if ($('#readIt')) $('#readIt').onclick = () => {
-      WL.markStoryRead(me, id); WL.setTonight(me, 'storyTitle', s.title); WL.setTonight(me, 'story', 'done'); WL.log(me, 'read');
+      WL.markStoryRead(me, id); WL.flow?.end('story', s.title); WL.setTonight(me, 'storyTitle', s.title); WL.setTonight(me, 'story', 'done'); WL.log(me, 'read');
       toast('📖 Story finished! Its words are now in your known words.'); WL.celebrate(); read(id);
       $('#app').insertAdjacentHTML('beforeend', '<a href="home.html"><button class="primary" style="width:100%; padding:14px; margin-top:8px">▶ Back to Tonight</button></a>');
     };

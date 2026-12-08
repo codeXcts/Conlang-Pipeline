@@ -88,10 +88,11 @@
         known: store.get('wl.known.' + n, null),
         alog: store.get('wl.alog.' + n, null),
         grammar: store.get('wl.grammar.' + n, null),
+        usage: store.get('wl.usage.' + n, null),
         kid: kids.find(k => k.name === n) || null,
       };
     }
-    return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), shared: { lessons: store.get('wl.lessons.current', null), secret: store.get('wl.gate.secret', null), trash: store.get('wl.trash', null), famgoal: store.get('wl.famgoal', null), stories: { added: (store.get('wl.reader.texts', []) || []).filter(t => !t.builtin), removed: store.get('wl.reader.removed', {}) || {} }, tonight: { pick: store.get('wl.tonight.pick', null), ticks: store.get('wl.tonight.ticks', null) } }, people };
+    return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), shared: { lessons: store.get('wl.lessons.current', null), secret: store.get('wl.gate.secret', null), trash: store.get('wl.trash', null), famgoal: store.get('wl.famgoal', null), perm: store.get('wl.perm', null), stories: { added: (store.get('wl.reader.texts', []) || []).filter(t => !t.builtin), removed: store.get('wl.reader.removed', {}) || {} }, tonight: { pick: store.get('wl.tonight.pick', null), ticks: store.get('wl.tonight.ticks', null) } }, people };
   }
   const fingerprint = s => JSON.stringify({ ...s, updated: 0 });
 
@@ -113,6 +114,8 @@
     if (theirL && (!myL || (theirL.t || 0) > (myL.t || 0))) store.set('wl.lessons.current', theirL);
     const theirS = d.shared?.secret, myS = store.get('wl.gate.secret', null);
     if (theirS && (!myS || (theirS.t || 0) > (myS.t || 0))) store.set('wl.gate.secret', theirS);
+    const theirP = d.shared?.perm, myP = store.get('wl.perm', null);   // 👑 profiles & permissions: newest wins
+    if (theirP && (!myP || (theirP.t || 0) > (myP.t || 0))) store.set('wl.perm', theirP);
     const theirF = d.shared?.famgoal, myF = store.get('wl.famgoal', null);
     // a grown-up's hand-set goal beats the automatic one for the same week; otherwise the newest wins
     const famBetter = (a, b) => !b || (a.wk && a.wk === b.wk && !!a.manual !== !!b.manual ? !!a.manual : (a.wk || '') !== (b.wk || '') ? (a.wk || '') > (b.wk || '') : (a.t || 0) > (b.t || 0));
@@ -199,7 +202,7 @@
           mergeDevice(d);
           // keep only what's needed for streaks and the device list
           rem.devices[id] = { label: d.device?.label || id, updated: d.updated,
-            people: Object.fromEntries(Object.entries(d.people || {}).map(([n, p]) => [n, { activity: p.activity || {}, wstats: p.wstats || null, drills: p.drills || null, alog: p.alog || null }])) };
+            people: Object.fromEntries(Object.entries(d.people || {}).map(([n, p]) => [n, { activity: p.activity || {}, wstats: p.wstats || null, drills: p.drills || null, alog: p.alog || null, usage: p.usage || null }])) };
           rem.shas[id] = f.sha;
         }
         // forget devices whose files were deleted on GitHub

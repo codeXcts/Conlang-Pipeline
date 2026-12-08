@@ -49,6 +49,15 @@
   .sum a b { display: block; font-size: 21px; color: var(--ink); }
   .tapnote { font-size: 12px; color: var(--muted); text-align: center; margin: -2px 0 8px; }
   .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .acts button { flex: 1; min-width: 140px; }
+  /* 📈 Usage view */
+  .vtabs { display: flex; gap: 6px; margin: 4px 0 10px; } .vtabs button { flex: 1; }
+  .ubars { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; align-items: end; height: 90px; margin-top: 6px; }
+  .ubars i { display: block; background: var(--accent); border-radius: 4px 4px 0 0; min-height: 2px; opacity: .8; cursor: pointer; } .ubars i.zero { background: var(--line); } .ubars i.sel { opacity: 1; outline: 2px solid var(--ink); }
+  .ubl { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; font-size: 10px; color: var(--muted); text-align: center; }
+  .hrs { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; align-items: end; height: 44px; margin-top: 6px; } .hrs i { display: block; background: #e0a400; border-radius: 2px; min-height: 1px; }
+  .hrl { display: grid; grid-template-columns: repeat(4, 1fr); font-size: 10px; color: var(--muted); }
+  .runs { width: 100%; border-collapse: collapse; font-size: 14px; } .runs td, .runs th { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; } .runs th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .path { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; } .path span { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; background: var(--panel); }
 </style>
 </head>
 <body>
@@ -81,7 +90,8 @@
 
   function everyone() {
     const kids = store.get('wl.kids.players', []) || [];
-    return [...new Set([...WL.people(), ...kids.map(k => k.name)])].filter(n => !WL.isGone?.(n));
+    const all = [...new Set([...WL.people(), ...kids.map(k => k.name)])].filter(n => !WL.isGone?.(n));
+    return WL.can && !WL.can('insightsAll') ? all.filter(n => n === WL.perm.who()) : all;   // 👑 off = only their own
   }
   function phraseReport(p) {
     const stats = store.get('wl.quiz.phr.stats.' + p, null) || {}, pile = WL.pile(p).phrases;
@@ -92,13 +102,67 @@
   }
   const mondays = n => { const out = [], d = new Date(); for (let i = n - 1; i >= 0; i--) { const x = new Date(d); x.setDate(d.getDate() - 7 * i); out.push(WL.monday(x)); } return out; };
 
+  // ---------- 📈 Usage: time, sessions, pages, and runs started / finished / left ----------
+  const fm = ms => { const m = Math.round(ms / 60000); return m < 1 ? (ms > 0 ? '<1 min' : '0') : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + ' min' : ''}`.trim(); };
+  const RUNK = { lesson: '📘 Lessons', extra: '💪 Extra practice', grammar: '🧠 Grammar', quiz: '🔤 Quizzes', cards: '🃏 Cards', story: '📖 Stories', 'kids game': '🎈 Kids games' };
+  let uDay = null;
+  function usageView(p) {
+    const U = WL.usage(p), today = new Date(), dk = n => { const d = new Date(today); d.setDate(d.getDate() - n); return WL.day(d); };
+    const days14 = Array.from({ length: 14 }, (_, i) => dk(13 - i)), sumDays = ks => ks.reduce((a, k) => ({ ms: a.ms + (U.days[k]?.ms || 0), s: a.s + (U.days[k]?.s || 0), on: a.on + (U.days[k]?.ms ? 1 : 0) }), { ms: 0, s: 0, on: 0 });
+    const wk = sumDays(days14.slice(7)), pw = sumDays(days14.slice(0, 7)), last30 = Array.from({ length: 30 }, (_, i) => dk(i));
+    const maxD = Math.max(1, ...days14.map(k => U.days[k]?.ms || 0));
+    const pages = {}, hrs = Array(24).fill(0); for (const k of last30) { const D = U.days[k]; if (!D) continue; for (const [l, v] of Object.entries(D.pg || {})) pages[l] = (pages[l] || 0) + v; for (const [h, v] of Object.entries(D.hr || {})) hrs[+h] += v; }
+    const ptot = Object.values(pages).reduce((a, b) => a + b, 0), top = Object.entries(pages).sort((a, b) => b[1] - a[1]), maxH = Math.max(1, ...hrs);
+    const arrow = (a, b) => b && a !== b ? ` <span class="${a > b ? 'good' : 'bad'}">${a > b ? '▲' : '▼'}</span>` : '';
+    const runs = Object.entries(U.fl).filter(([, f]) => f.st || f.fin).sort((a, b) => b[1].st - a[1].st);
+    const avgFin = k => { const d = U.done.filter(x => x.k === k && x.ms > 0 && x.ms < 4 * 36e5); return d.length ? d.reduce((a, x) => a + x.ms, 0) / d.length : 0; };
+    const stops = f => Object.entries(f.q || {}).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([q, n]) => `${esc(q)}${n > 1 ? ` ×${n}` : ''}`).join(' · ');
+    const ses = U.ses.slice(-12).reverse(), when = t => new Date(t).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    const dayCard = uDay && U.days[uDay] ? (() => { const D = U.days[uDay], S = U.ses.filter(x => WL.day(new Date(x.t0)) === uDay);
+      return `<div class="fb chk" style="margin-top:8px"><b>${new Date(uDay + 'T12:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</b>: ${fm(D.ms)} in ${D.s} session${D.s === 1 ? '' : 's'}
+        <div class="muted" style="font-size:13px; margin-top:4px">${Object.entries(D.pg).sort((a, b) => b[1] - a[1]).map(([l, v]) => `${esc(l)} ${fm(v)}`).join(' · ')}</div>
+        ${S.map(x => `<div style="margin-top:6px; font-size:13px">🕒 ${new Date(x.t0).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} · ${fm(x.ms)}${x.dev ? ` · 📱 ${esc(x.dev)}` : ''}<div class="path">${x.path.map(l => `<span>${esc(l)}</span>`).join('')}</div></div>`).join('')}</div>`; })() : '';
+    const html = `
+      <div class="sum"><a href="#" data-u="days"><b>${fm(wk.ms)}</b>last 7 days${arrow(wk.ms, pw.ms)}</a><a href="#" data-u="ses"><b>${wk.s}</b>sessions${arrow(wk.s, pw.s)}</a><a href="#" data-u="days"><b>${wk.s ? fm(wk.ms / wk.s) : '–'}</b>per session</a></div>
+      <div class="card" id="u-days"><div class="kick">Time in Talo · 14 days</div>
+        <div class="ubars">${days14.map(k => `<i class="${U.days[k]?.ms ? '' : 'zero'} ${uDay === k ? 'sel' : ''}" data-day="${k}" style="height:${(U.days[k]?.ms || 0) / maxD * 100}%" title="${fm(U.days[k]?.ms || 0)}"></i>`).join('')}</div>
+        <div class="ubl">${days14.map((k, i) => `<span>${i % 2 ? '' : new Date(k + 'T12:00').toLocaleDateString(undefined, { weekday: 'narrow' })}</span>`).join('')}</div>
+        <p class="note">Active time only (screen on and in use). ${wk.on}/7 days used this week${pw.on ? `, ${pw.on}/7 the week before` : ''}. Tap a day for its sessions.</p>${dayCard}</div>
+      <div class="card"><div class="kick">Where the time goes · 30 days</div>
+        ${top.length ? top.slice(0, 12).map(([l, v]) => `<div class="b2"><span>${esc(l)}</span><div class="t"><i style="width:${v / top[0][1] * 100}%; background:var(--accent)"></i></div><span>${Math.round(v / ptot * 100)}%</span></div>`).join('') + `<p class="note">${fm(ptot)} in all.</p>` : '<p class="note">Nothing recorded yet. Tracking started with v2.2.8.</p>'}
+        <div class="kick" style="margin-top:10px">Time of day</div><div class="hrs">${hrs.map((v, h) => `<i style="height:${v / maxH * 100}%" title="${h}:00 · ${fm(v)}"></i>`).join('')}</div><div class="hrl"><span>midnight</span><span>6 am</span><span>noon</span><span>6 pm</span></div></div>
+      <div class="card"><div class="kick">Started vs finished</div>
+        ${runs.length ? `<table class="runs"><tr><th></th><th>Started</th><th>Done</th><th>Usually stops at</th></tr>${runs.map(([k, f]) => `<tr><td>${RUNK[k] || esc(k)}</td><td>${f.st}</td><td>${f.fin}${f.st ? ` <span class="muted">(${Math.min(100, Math.round(f.fin / f.st * 100))}%)</span>` : ''}${avgFin(k) ? `<div class="muted" style="font-size:12px">~${fm(avgFin(k))} each</div>` : ''}</td><td style="font-size:13px">${stops(f) || '<span class="muted">–</span>'}</td></tr>`).join('')}</table>
+          <p class="note">"Stops at" counts the screen someone was on when they left for 15+ minutes. A run they came back to and finished still counts here.</p>` : '<p class="note">No lessons, quizzes or games recorded yet.</p>'}
+        ${U.open.length ? `<div class="kick" style="margin-top:10px">Left unfinished</div>${U.open.sort((a, b) => b.t - a.t).slice(0, 8).map(o => `<div class="mx"><span>${RUNK[o.k] || esc(o.k)} <b>${esc(o.id)}</b></span><span class="muted">${ago(o.t)}</span><small>at ${esc(o.step || 'the start')}${o.dev ? ` · 📱 ${esc(o.dev)}` : ''}</small></div>`).join('')}` : ''}</div>
+      <div class="card" id="u-ses"><div class="kick">Recent sessions</div>
+        ${ses.length ? ses.map(x => `<div class="mx" style="display:block"><div class="row"><b class="grow">${when(x.t0)}</b><span>${fm(x.ms)}</span></div><small>${x.dev ? `📱 ${esc(x.dev)}` : ''}</small><div class="path">${x.path.map(l => `<span>${esc(l)}</span>`).join('')}</div></div>`).join('') : '<p class="note">None yet.</p>'}</div>
+      ${Object.keys(U.devs).length > 1 ? `<div class="card"><div class="kick">Phones</div><p class="note" style="margin-top:0">${Object.entries(U.devs).sort((a, b) => b[1] - a[1]).map(([d, v]) => `📱 ${esc(d)} ${fm(v)}`).join(' · ')}</p></div>` : ''}
+      <button class="primary" id="ucopy" style="width:100%; padding:13px; font-size:16px">📋 Copy usage report</button>`;
+    const txt = () => [`# ${p}: how Talo is used (${new Date().toLocaleDateString()})`,
+      `Last 7 days: ${fm(wk.ms)} in ${wk.s} sessions (${wk.s ? fm(wk.ms / wk.s) : '–'} each), ${wk.on}/7 days. Week before: ${fm(pw.ms)}, ${pw.s} sessions.`,
+      '', '## Where the time goes (30 days)', ...top.slice(0, 12).map(([l, v]) => `- ${l}: ${fm(v)} (${Math.round(v / ptot * 100)}%)`),
+      '', '## Started vs finished', ...runs.map(([k, f]) => `- ${(RUNK[k] || k).replace(/^\S+\s/, '')}: ${f.st} started, ${f.fin} finished${stops(f) ? `; stops at: ${stops(f).replace(/&[^;]+;/g, '')}` : ''}`),
+      '', '## Left unfinished', ...U.open.map(o => `- ${o.k} ${o.id}: at ${o.step || 'start'} (${ago(o.t)})`),
+      '', '## Recent sessions', ...ses.map(x => `- ${when(x.t0)}, ${fm(x.ms)}: ${x.path.join(' → ')}`)].join('\n');
+    return { html, bind: A => {
+      A.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { uDay = uDay === b.dataset.day ? null : b.dataset.day; render(); });
+      A.querySelectorAll('[data-u]').forEach(b => b.onclick = e => { e.preventDefault(); $('#u-' + b.dataset.u)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      $('#ucopy').onclick = () => navigator.clipboard?.writeText(txt()).then(() => toast('Usage report copied.'), () => WL.download(`usage-${p}-${WL.day()}.md`, txt(), 'text/markdown'));
+    } };
+  }
+
   function render() {
     const ppl = everyone();
     if (!ppl.length) { $('#app').innerHTML = '<div class="empty-state">No one has practised yet.</div>'; return; }
     let p = sessionStorage.getItem('wl.insights.who'); if (!ppl.includes(p)) p = ppl.includes(WL.me()) ? WL.me() : ppl[0];
     const sel = $('#who'); sel.hidden = false;
     sel.innerHTML = ppl.map(n => `<option ${n === p ? 'selected' : ''}>${esc(n)}</option>`).join('');
-    sel.onchange = e => { sessionStorage.setItem('wl.insights.who', e.target.value); render(); };
+    sel.onchange = e => { sessionStorage.setItem('wl.insights.who', e.target.value); uDay = null; render(); };
+    const view = sessionStorage.getItem('wl.insights.view') || 'learn';
+    const vt = `<div class="vtabs"><button class="chip" data-view="learn" aria-pressed="${view === 'learn'}">📚 Learning</button><button class="chip" data-view="usage" aria-pressed="${view === 'usage'}">📈 Usage</button></div>`;
+    const bindV = () => document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { sessionStorage.setItem('wl.insights.view', b.dataset.view); render(); window.scrollTo(0, 0); });
+    if (view === 'usage') { const u = usageView(p); $('#app').innerHTML = vt + u.html; u.bind($('#app')); bindV(); return; }
 
     const words = WL.words(), byId = new Map(words.map(w => [w.id, w]));
     const str = [...WL.strength(p).values()], LOG = WL.answerLog(p), R = LOG.recent;
@@ -152,7 +216,7 @@
     const pp = WL.people().includes(p) ? `progress.html#p=${encodeURIComponent(p)}` : 'progress.html';
     const learnBtn = (ids, label) => ids.length ? `<button data-learn="${esc(ids.join(','))}">${label}</button>` : '';
 
-    $('#app').innerHTML = `
+    $('#app').innerHTML = vt + `
       <div class="sum"><a href="${pp}"><b>🔥 ${st.days}</b>day streak</a><a href="${pp}"><b>${now.a}</b>answers this week</a>
         <a href="#" data-go="weeks"><b>${accNow == null ? '–' : accNow + '%'}</b>right${accNow != null && accPrev != null && accNow !== accPrev ? ` · <span class="${accNow > accPrev ? 'good' : 'bad'}">${accNow > accPrev ? '▲' : '▼'}${Math.abs(accNow - accPrev)}</span>` : ''}</a></div>
       <div class="tapnote">Tap anything: a word opens its card, a row opens where to practise it.</div>
@@ -203,7 +267,7 @@
       <button class="primary" id="copy" style="width:100%; padding:13px; font-size:16px">📋 Copy report for the Learning chat</button>
       <p class="note">${window.SYNC && SYNC.on() ? 'Includes every synced device.' : ''}</p>`;
 
-    const A = $('#app');
+    const A = $('#app'); bindV();
     A.querySelectorAll('[data-w]').forEach(el => el.onclick = e => { e.preventDefault(); e.stopPropagation(); WL.wordSheet(el.dataset.w); });
     A.querySelectorAll('[data-more]').forEach(el => el.onclick = () => { A.querySelectorAll(`[data-st="${el.dataset.more}"]`).forEach(x => x.hidden = false); el.remove(); });
     A.querySelectorAll('[data-learn]').forEach(b => b.onclick = () => { const ids = b.dataset.learn.split(',').filter(Boolean); for (const id of ids) WL.pileAdd(p, 'words', id); if (WL.people().includes(p)) WL.setMe(p); toast(`🃏 ${ids.length} added to ${p}'s Cards`); location.href = 'flashcards.html#pile'; });

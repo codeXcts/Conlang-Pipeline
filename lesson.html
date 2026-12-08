@@ -91,6 +91,7 @@
   const fmt = t => refs(esc(t).replace(/\*([^*]+)\*/g, (_, w) => `<span class="l">${w.split(/(\s+)/).map(x => /\S/.test(x) ? `<span class="tw" data-w="${x.replace(/[.,!?;:"“”()]/g, '')}">${x}</span>` : x).join('')}</span>`));
   // "Week 2" / "Week 2, Lesson 3" / "Lesson 1" pointing back to an earlier lesson → a 📖 link that opens its ideas (Dada's report, 12/7)
   const baseN = () => N > 100 ? N - 100 : N;
+  const flowId = () => `Week ${W} · Lesson ${baseN()}`;
   function refs(h) {
     return h.replace(/\b(?:Week\s+(\d+)(?:,?\s+Lesson\s+(\d+))?|Lesson\s+(\d+))\b/g, (all, w, l, l2) => {
       const ww = w ? +w : W, ll = w ? (l ? +l : 0) : +l2;
@@ -183,6 +184,7 @@
     let pos = Math.min(s.pos || 0, screens.length - 1);
     if (review) { if (!s.done || s.redo?.length) { location.hash = `w${W}-l${N}/go`; return; } pos = 0; }
     else if (s.done && !s.redo?.length) { location.hash = `w${W}-l${N}`; return; }
+    else WL.flow?.start(isExtra() ? 'extra' : 'lesson', flowId());
     draw(pos);
   }
   function bar(pos, label) {
@@ -206,6 +208,7 @@
   function go(pos) { if (!review) { s.pos = pos; s.far = Math.max(s.far || 0, pos); save(); } draw(pos); window.scrollTo(0, 0); }
   function draw(pos) {
     const st = screens[pos]; revealed = new Set(revealed);
+    if (!review && st.t !== 'wrap') WL.flow?.step(isExtra() ? 'extra' : 'lesson', flowId(), `${label(pos)} (screen ${pos + 1} of ${screens.length - 1})`);
     if (st.t === 'wrap') return wrap();
     let html = bar(pos, label(pos));
     const nav = (next, back = pos > 0) => `<div class="navrow">${back ? '<button id="back">← Back</button>' : ''}<button class="primary" id="next">${next}</button></div>`;
@@ -351,7 +354,7 @@
   function wrap() {
     const first = !s.done || s.redo?.length, ex = isExtra(), paidK = `${me()}|${W}-${N}`;
     if (first) {
-      s.done = Date.now(); delete s.redo; delete s._ord; s.pos = 0; save();
+      s.done = Date.now(); delete s.redo; delete s._ord; s.pos = 0; save(); WL.flow?.end(ex ? 'extra' : 'lesson', flowId());
       if (!ex) { const paid = WL.store.get(PAID, {}) || {}; if (!paid[paidK]) { paid[paidK] = Date.now(); WL.store.set(PAID, paid); WL.log(me(), 'sheet', points()); s._earned = points(); } }
       WL.celebrate?.();
       if (!ex && syncOn()) { sendNow(); return; }      // every lesson goes to Chilly; extra practice only if she taps Send

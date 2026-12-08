@@ -103,13 +103,14 @@
   function start(only, extra) {
     const qs = G.session(me(), only, extra);
     if (!qs.length) { WL.toast('No sentences for this point yet'); return hub(); }
-    S = { qs, i: 0, results: [], only };
+    S = { qs, i: 0, results: [], only }; WL.flow?.start('grammar', only || 'mix');
     history.replaceState(null, '', '#go'); ask();
   }
   const TNAME = { spot: 'Spot it', why: 'Why', gap: 'Fix the gap', order: 'Order', write: 'Write it' };
   function ask() {
     if (S.i >= S.qs.length) return done();
     const q = S.qs[S.i], P = G.byId[q.pt]; let answered = false;
+    WL.flow?.step('grammar', S.only || 'mix', `question ${S.i + 1} of ${S.qs.length} (${P?.name || q.pt})`);
     const top = `<div class="bar2"><span class="grow">🧠 Grammar · ${S.i + 1} of ${S.qs.length} · ${esc(P.name)}</span><button id="stop">Stop</button></div>
       <div class="muted" style="text-align:center">${P.ic} ${esc(P.name)} · <b>${TNAME[q.type]}</b></div>`;
     const tools = `<div class="row" style="justify-content:center; margin-top:10px"><button class="chip" id="rulebtn">💡 Show the rule</button><button class="chip" id="skip">Skip</button></div>`;
@@ -184,6 +185,7 @@
 
   // ---------- done (G9) ----------
   function done() {
+    WL.flow?.end('grammar', S.only || 'mix');
     const res = S.results, r = res.filter(x => x.ok).length, per = G.finish(me(), res), sk = WL.streak(me());
     const missed = res.filter(x => !x.ok);
     const ans = x => x.q.type === 'write' || x.q.type === 'order' ? `you wrote: ${x.picked}` : `you picked: ${x.picked}`;

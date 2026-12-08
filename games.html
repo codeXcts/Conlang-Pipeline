@@ -722,7 +722,7 @@
 
   // ---------- reward: a finished game wins a sticker (usually a new one) ----------
   function reward(score, max, game) {
-    kidLook(null);
+    kidLook(null); WL.flow?.end('kids game', game);
     const p = player(); const st = p ? winSticker(p) : ALL_ST[Math.floor(Math.random() * ALL_ST.length)];
     let fresh = [], fresh1 = p ? !album(p)[st.e] : false, full = false;
     if (p) { full = giveSticker(p, st); const s2 = stats(p); s2.games[game] = (s2.games[game] || 0) + 1; if (score >= max) s2.perfect++;
@@ -850,6 +850,7 @@
     $('#app').querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
       if (!player()) { pickPlayer(); return; }
       if (pool.length < 4) { toast('Need at least 4 words with pictures'); return; }
+      WL.flow?.start('kids game', b.dataset.g);
       ac = ac || (!muted && new (window.AudioContext || window.webkitAudioContext)()); // unlock sound on iPhone
       ({ find: () => quiz('find'), name: () => quiz('name'), mem: memory, spell, first: firstLetter, pop: balloons, feed, paint, yn: wiNie, sent: sentence })[b.dataset.g]();
     });

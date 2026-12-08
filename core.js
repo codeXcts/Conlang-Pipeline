@@ -1264,7 +1264,7 @@
       t.oncomplete = res; t.onerror = () => rej(t.error); });
     d.close();
   }
-  const ownKey = k => (k.startsWith('wl.') || k.startsWith('wordlookup.')) && !k.startsWith('wl.sync.') && k !== 'wl.kidsmode';
+  const ownKey = k => (k.startsWith('wl.') || k.startsWith('wordlookup.')) && !k.startsWith('wl.sync.') && k !== 'wl.kidsmode' && k !== 'wl.admin.device' && k !== 'wl.perm.opened' && !k.startsWith('wl.usage.');
   async function backupExport({ pictures = true, voices = true } = {}) {
     const data = {};
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (ownKey(k)) data[k] = localStorage.getItem(k); }
@@ -1699,7 +1699,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.2.6 · 2026-12-07';
+  const VERSION = 'v2.2.8 · 2026-12-07';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1719,4 +1719,268 @@
   window.addEventListener('hashchange', () => { if (!mix.active()) document.getElementById('mixbar')?.remove(); else mixBar(); });
   window.addEventListener('hashchange', rememberTab);
   window.addEventListener('hashchange', () => { const n = document.querySelector('nav.tabbar'); if (n && (kidsLocked() || here() === 'games.html')) n.outerHTML = nav(); });
+})();
+
+// ---------- 👑 Profiles & permissions (v2.2.7) ----------
+// One synced record (wl.perm): the Admin PIN (hash only), each person's role and what they can see, and the admin phones.
+// Nothing is restricted until an Admin PIN is set. An admin phone (PIN entered once in 🛠 Workshop → 👑 Admin) skips every
+// password, except in kids-only mode. Admins see everything; everyone else follows their own panel.
+(() => {
+  const { store, esc } = WL;
+  const PERM = 'wl.perm', DEV = 'wl.admin.device', PREV = 'wl.perm.preview', OPENED = 'wl.perm.opened';
+  // [key, group, label, note, learner default (1 on / 0 off), pages it covers (file or file#hash)]
+  const FEATS = [
+    ['tonight', 'home', '🌙 Tonight (the 3 steps)', '', 1, []],
+    ['week', 'home', "📘 This week's lesson card", '', 1, []],
+    ['recap', 'home', '📅 Weekly recap card', '', 1, []],
+    ['famgoal', 'home', '👪 Family goal card', '', 1, []],
+    ['grammar', 'home', '🧠 Grammar track', 'Home card and the Grammar page', 0, ['grammar.html']],
+    ['check', 'home', '📏 Level check', '', 1, ['check.html']],
+    ['lessons', 'learn', '📘 Lessons', '', 1, ['lesson.html', 'sheet.html', 'lessons.html']],
+    ['cards', 'learn', '🃏 Cards', '', 1, ['flashcards.html']],
+    ['quiz', 'learn', '🔤 Word quiz', '', 1, ['quiz.html']],
+    ['phrasesq', 'learn', '✍️ Phrase quiz', '', 1, ['quiz.html#phrases']],
+    ['listen', 'learn', '👂 Listening', '', 1, ['quiz.html#listen']],
+    ['drills', 'learn', '🔁 Endings drill', '', 1, ['quiz.html#drills']],
+    ['newwords', 'learn', '🆕 New words', '', 1, ['new.html']],
+    ['pile', 'learn', '📌 My pile', '', 1, ['pile.html']],
+    ['stories', 'read', '📖 Stories (Read & Listen)', '', 1, ['reader.html']],
+    ['record', 'read', '🎙 Record', '', 1, ['record.html']],
+    ['lookup', 'read', '🔎 Lookup', '', 1, ['index.html']],
+    ['phrasebook', 'read', '💬 Phrase list', '', 1, ['phrasebook.html']],
+    ['family', 'tools', '👪 Family page', '', 1, ['progress.html']],
+    ['insights', 'tools', '📊 Insights', '', 1, ['insights.html']],
+    ['insightsAll', 'tools', "📊 Everyone's Insights", 'off = only their own', 0, []],
+    ['grading', 'tools', '📝 Grading', '', 0, ['grading.html']],
+    ['reports', 'tools', '🐞 Reports inbox', 'sending a report always works', 0, ['reports.html']],
+    ['workshop', 'tools', '🛠 Workshop', 'words, forms, build, gloss, story words', 0, ['workshop.html', 'forms.html', 'builder.html', 'glosser.html', 'storywords.html']],
+    ['kidsgames', 'tools', '🎈 Kids games (from More)', '', 1, []],
+    ['act.goal', 'act', 'Change the family goal', '', 0, []],
+    ['act.settings', 'act', 'Family & data settings', 'people, kids, lessons, sync, backup, word list', 0, []],
+    ['act.delete', 'act', 'Delete people or progress', '', 0, []],
+    ['k.games', 'kids', '🎮 Games', '', 1, ['games.html#games']],
+    ['k.trophies', 'kids', '🏆 Trophies', '', 1, ['games.html#trophies']],
+    ['k.decorate', 'kids', '🎨 Decorate', '', 1, ['games.html#decorate']],
+    ['k.missions', 'kids', '🎯 Missions', '', 1, ['games.html#missions']],
+    ['k.story', 'kids', '📖 Story time', '', 1, ['games.html#story']],
+  ].map(([key, group, label, note, def, pages]) => ({ key, group, label, note, def, pages }));
+  const GROUPS = { home: '🏠 Home', learn: '📘 Learn', read: '📖 Read, listen, look up', tools: '🛠 Tools', act: '✋ Allowed to', kids: '🎈 Kids app' };
+  const F = Object.fromEntries(FEATS.map(f => [f.key, f]));
+
+  const perm = () => store.get(PERM, null) || { t: 0, pin: null, people: {}, devices: {} };
+  function savePerm(p) { p.t = Date.now(); store.set(PERM, p); document.dispatchEvent(new CustomEvent('wl:perm'));
+    if (window.SYNC?.on?.()) setTimeout(() => Promise.resolve().then(() => SYNC.syncNow?.()).catch(() => {}), 300); }
+  const active = () => !!perm().pin?.h;
+  const kids = () => (store.get('wl.kids.players', []) || []).map(k => k.name);
+  const isKidName = n => !WL.people().includes(n) && kids().includes(n);
+  function roleOf(n) { const r = perm().people?.[n]?.role; return isKidName(n) ? 'kid' : r === 'admin' ? 'admin' : 'grown'; }
+  const admins = () => WL.people().filter(n => roleOf(n) === 'admin');
+  const previewing = () => sessionStorage.getItem(PREV) || '';
+  const page = () => location.pathname.split('/').pop() || 'index.html';
+  const who = () => previewing() || (page() === 'games.html' ? store.get('wl.kids.me', '') : WL.me());
+  function isAdminDevice() { const d = store.get(DEV, null), p = perm(); return !!(p.pin?.h && d?.h === p.pin.h && p.devices?.[d.id]); }
+  const lessonWeek = () => +(window.LESSONS?.currentN?.() || store.get('wl.lessons.current', null)?.week || 0);
+  function ruleOf(n, key) { const r = perm().people?.[n]?.items?.[key]; return r != null ? r : F[key]?.def ? 'on' : 'off'; }
+  function isOpen(r) {
+    if (r === 'on') return true; if (r === 'off' || !r) return false;
+    if (r.w) return lessonWeek() >= r.w;
+    if (r.d) return WL.day() >= r.d;
+    return false;
+  }
+  function can(key, n = who()) {
+    const f = F[key]; if (!f || !active()) return true;
+    if (f.group !== 'kids' && isAdminDevice() && !previewing()) return true;
+    if (!n) return true;
+    const role = roleOf(n);
+    if (role === 'admin') return true;
+    if ((f.group === 'kids') !== (role === 'kid')) return true;   // kids' switches only apply to kids, and the rest only to grown-ups
+    return isOpen(ruleOf(n, key));
+  }
+  const ruleLabel = r => r === 'on' ? 'On' : r === 'off' || !r ? 'Off' : r.w ? `Week ${r.w}` : r.d ? new Date(r.d + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Off';
+
+  // which switch covers a link or a page
+  function keyFor(file, hash = '') {
+    hash = hash ? (hash.startsWith('#') ? hash : '#' + hash) : '';
+    if (/^#mix/.test(hash)) return null;   // Tonight's review always works
+    let best = null;
+    for (const f of FEATS) for (const p of f.pages) {
+      const [pf, ph] = p.split('#');
+      if (pf !== file) continue;
+      if (ph) { if (hash.startsWith('#' + ph)) return f.key; }
+      else if (!best) best = f.key;
+    }
+    if (file === 'games.html') return hash ? null : (page() === 'games.html' ? null : 'kidsgames');
+    return best;
+  }
+  function hrefKey(href) {
+    if (!href || /^(https?:|mailto:|javascript:)/.test(href) && !href.startsWith(location.origin)) return null;
+    let h = href.startsWith(location.origin) ? href.slice(location.origin.length) : href;
+    const i = h.indexOf('#'), file = (i < 0 ? h : h.slice(0, i)).split('?')[0].split('/').pop() || (i === 0 ? page() : 'index.html');
+    return keyFor(file, i < 0 ? '' : h.slice(i));
+  }
+
+  // ---- hide what this person can't use (links, tabs, cards marked data-perm), and keep them off blocked pages
+  const hide = el => { if (el.closest('[data-permfree]')) return; el.style.setProperty('display', 'none', 'important'); el.dataset.permhid = '1'; };
+  function apply(root = document) {
+    if (!active()) return;
+    root.querySelectorAll('a[href]').forEach(a => { const k = hrefKey(a.getAttribute('href')); if (k && !can(k)) hide(a); });
+    root.querySelectorAll('[data-perm]').forEach(el => { if (el.dataset.perm.split(' ').some(k => !can(k))) hide(el); });
+  }
+  function guard() {
+    if (!active()) return;
+    const k = keyFor(page(), location.hash);
+    if (!k || can(k)) return;
+    const n = who(), msg = `🔒 ${F[k].label.replace(/^\S+\s/, '')} isn't open for ${n || 'this profile'} yet`;
+    if (page() === 'games.html') { history.replaceState(null, '', location.pathname + '#home'); setTimeout(() => { WL.toast(msg); window.dispatchEvent(new HashChangeEvent('hashchange')); }, 50); return; }
+    sessionStorage.setItem('wl.perm.msg', msg); location.replace('home.html');
+  }
+  // 🎉 tell someone when something opens for them (by lesson week or date)
+  function tellOpened() {
+    const n = who(); if (!active() || previewing() || !n || roleOf(n) === 'admin' || perm().people?.[n]?.tell === false) return;
+    const seen = store.get(OPENED, {}) || {}, mine = seen[n] ||= {}; let news = [];
+    for (const f of FEATS) { const r = ruleOf(n, f.key); if (typeof r === 'object' && r && isOpen(r) && !mine[f.key]) { mine[f.key] = Date.now(); news.push(f.label); } }
+    if (news.length) { store.set(OPENED, seen); setTimeout(() => { WL.toast(`🎉 Now open for you: ${news.join(', ')}`); WL.celebrate?.(); }, 800); }
+  }
+  function banner() {
+    const n = previewing(); document.getElementById('permPrev')?.remove(); if (!n) return;
+    const b = document.createElement('div'); b.id = 'permPrev'; b.setAttribute('data-permfree', '');
+    b.style.cssText = 'position:sticky; top:0; z-index:80; background:#2b2618; color:#fff; padding:8px 12px; display:flex; align-items:center; gap:8px; font-size:14px; border-radius:0 0 14px 14px';
+    b.innerHTML = `<span style="flex:1">👀 Previewing <b>${esc(n)}</b>'s view</span><button style="font-size:13px; padding:5px 12px">Exit</button>`;
+    b.querySelector('button').onclick = () => { sessionStorage.removeItem(PREV); location.href = 'workshop.html#admin'; };
+    document.body.prepend(b);
+  }
+
+  // admin phones skip every password (not in kids-only mode, so the kids stay in their app)
+  if (isAdminDevice() && !WL.kidsMode()) { sessionStorage.setItem('wl.gate.open', '1'); sessionStorage.setItem('wl.grownup.unlocked', '1'); }
+  const master0 = WL.master;
+  WL.master = async why => {
+    if (!can('act.delete')) { WL.toast(`🔒 ${who() || 'This profile'} can't delete. Ask an admin.`); return false; }
+    if (isAdminDevice() && !WL.kidsMode()) return true;
+    return master0(why);
+  };
+  const famSet0 = WL.setFamGoal;
+  WL.setFamGoal = n => { if (!can('act.goal')) { WL.toast('🔒 Only an admin can change the family goal here'); return; } return famSet0(n); };
+
+  let raf = 0;
+  const later = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; apply(); }); };
+  function start() {
+    guard(); banner(); apply(); tellOpened();
+    const m = sessionStorage.getItem('wl.perm.msg'); if (m) { sessionStorage.removeItem('wl.perm.msg'); setTimeout(() => WL.toast(m), 300); }
+    new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  window.addEventListener('hashchange', () => { guard(); later(); });
+  document.addEventListener('wl:synced', () => { guard(); later(); });
+
+  // ---- admin helpers (used by 🛠 Workshop → 👑 Admin)
+  async function hashPin(pin) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('talo-admin|' + String(pin).trim())); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  const devLabel = () => store.get('wl.sync.cfg', null)?.label || window.SYNC?.device?.()?.label || 'This phone';
+  function registerDevice(h, label) {
+    const id = store.get(DEV, null)?.id || Math.random().toString(36).slice(2, 10);
+    store.set(DEV, { id, h }); const p = perm(); (p.devices ||= {})[id] = { label: label || devLabel(), t: Date.now() }; savePerm(p);
+    sessionStorage.setItem('wl.gate.open', '1'); sessionStorage.setItem('wl.grownup.unlocked', '1');
+  }
+  async function setPin(pin, label) {
+    const p = perm(), h = await hashPin(pin), me = WL.me();
+    p.pin = { h, t: Date.now() }; p.devices = {}; p.people ||= {};
+    if (!WL.people().some(n => p.people[n]?.role === 'admin') && me) (p.people[me] ||= {}).role = 'admin';
+    store.set(PERM, p); registerDevice(h, label);
+  }
+  async function checkPin(pin) { return !!perm().pin?.h && await hashPin(pin) === perm().pin.h; }
+  function forgetDevice(id) { const p = perm(); delete p.devices?.[id]; savePerm(p); if (store.get(DEV, null)?.id === id) store.set(DEV, null); }
+  function setRole(n, role) { const p = perm(); (p.people[n] ||= {}).role = role; savePerm(p); }
+  function setRule(n, key, r) { const p = perm(); const x = (p.people[n] ||= {}); (x.items ||= {})[key] = r; savePerm(p); }
+  function setItems(n, items) { const p = perm(); (p.people[n] ||= {}).items = { ...items }; savePerm(p); }
+  function setTell(n, on) { const p = perm(); (p.people[n] ||= {}).tell = !!on; savePerm(p); }
+  function preset(kind, from) {
+    if (kind === 'copy') return { ...(perm().people?.[from]?.items || {}) };
+    return Object.fromEntries(FEATS.map(f => [f.key, kind === 'all' ? 'on' : f.def ? 'on' : 'off']));
+  }
+  WL.perm = { FEATS, GROUPS, F, get: perm, active, can, roleOf, ruleOf, ruleLabel, isOpen, admins, isAdminDevice, previewing, who, apply,
+    setPin, checkPin, registerDevice, forgetDevice, setRole, setRule, setItems, setTell, preset, devLabel, deviceId: () => store.get(DEV, null)?.id || '',
+    preview: n => { if (n) sessionStorage.setItem(PREV, n); else sessionStorage.removeItem(PREV); } };
+  WL.can = can;
+})();
+
+// ---------- 📈 Usage tracking (v2.2.8): active time, sessions, pages, and runs started / finished / left ----------
+// Per person, per phone (wl.usage.<person>); each phone syncs its own copy and WL.usage(p) adds them up.
+// Active time = the screen is showing and someone touched, typed or scrolled in the last 2 minutes (audio playing counts too).
+(() => {
+  const { store } = WL;
+  const UK = p => 'wl.usage.' + p, TICK = 5000, IDLE = 120000, GAP = 15 * 60000, KEEP_DAYS = 120, KEEP_SES = 80;
+  const page = () => location.pathname.split('/').pop() || 'index.html';
+  const QH = { '#phrases': 'Phrases', '#listen': 'Listening', '#drills': 'Endings drill', '#mix-words': 'Tonight review', '#mix-phrases': 'Tonight review', '#pile': 'Phrases' };
+  function label() {
+    const p = page(), n = WL.PAGE_NAMES?.[p] || p.replace('.html', ''), h = location.hash.split('/')[0];
+    if (p === 'quiz.html') return 'Quiz · ' + (QH[h] || (h.startsWith('#lesson') ? 'Lesson phrases' : h.startsWith('#mix') ? 'Tonight review' : 'Words'));
+    if (p === 'games.html') { const k = h.slice(1) || 'home'; return 'Kids · ' + (k.startsWith('story') ? 'Story time' : k); }
+    if (p === 'workshop.html' && h.startsWith('#admin')) return 'Admin';
+    if (p === 'reader.html') return h ? 'Reading a story' : 'Read & Listen';
+    if (p === 'lesson.html') return /\/look$/.test(h) ? 'Lesson · review' : /\/(go)$/.test(location.hash) ? 'Lesson' : 'Lesson · start';
+    return n;
+  }
+  const who = () => WL.perm?.previewing?.() ? '' : page() === 'games.html' ? store.get('wl.kids.me', '') : WL.me();
+  const get = p => store.get(UK(p), null) || { days: {}, ses: [], fl: {}, open: {} };
+  let lastInput = Date.now(), buf = 0, cur = '', dirty = false;
+  const mark = () => { lastInput = Date.now(); };
+  ['pointerdown', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach(e => addEventListener(e, mark, { passive: true, capture: true }));
+  const playing = () => [...document.querySelectorAll('audio, video')].some(a => !a.paused) || !!window.AUDIO?.playing?.();
+  function add(ms) {
+    const p = who(); if (!p || ms <= 0) return;
+    const u = get(p), now = Date.now(), d = WL.day(), L = label();
+    // a new session after 15 minutes away: runs still open from the last one count as "left" where they were
+    let s = u.ses[u.ses.length - 1];
+    if (!s || now - s.t1 > GAP) {
+      if (s) for (const [k, o] of Object.entries(u.open || {})) { if (o.t > s.t1 || o.counted === s.t0) continue; const f = (u.fl[o.k] ||= { st: 0, fin: 0, q: {} }); f.q[o.step || 'start'] = (f.q[o.step || 'start'] || 0) + 1; o.left = (o.left || 0) + 1; o.counted = s.t0; }
+      s = { t0: now - ms, t1: now, ms: 0, pg: {}, path: [] }; u.ses.push(s); if (u.ses.length > KEEP_SES) u.ses.splice(0, u.ses.length - KEEP_SES);
+      const D = u.days[d] ||= { ms: 0, s: 0, pg: {} }; D.s++;
+    }
+    s.t1 = now; s.ms += ms; s.pg[L] = (s.pg[L] || 0) + ms; if (s.path[s.path.length - 1] !== L) { s.path.push(L); if (s.path.length > 40) s.path.shift(); }
+    const D = u.days[d] ||= { ms: 0, s: 0, pg: {} }; D.ms += ms; D.pg[L] = (D.pg[L] || 0) + ms;
+    const h = new Date().getHours(); (D.hr ||= {})[h] = (D.hr[h] || 0) + ms;
+    const ks = Object.keys(u.days).sort(); if (ks.length > KEEP_DAYS) for (const k of ks.slice(0, ks.length - KEEP_DAYS)) delete u.days[k];
+    u.dev = window.SYNC?.device?.()?.label || u.dev || '';
+    store.set(UK(p), u);
+  }
+  function tick() {
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - lastInput < IDLE || playing()) { buf += TICK; dirty = true; }
+    if (buf >= 15000) flush();
+  }
+  function flush() { if (buf) { add(buf); buf = 0; } dirty = false; }
+  setInterval(tick, TICK);
+  addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') flush(); else mark(); });
+  addEventListener('hashchange', flush);
+
+  // runs: WL.flow.start('lesson', 'w3-l1', 'Idea 1 of 4') · WL.flow.step(…) · WL.flow.end(…)
+  const fk = (k, id) => k + '|' + (id || '');
+  const flow = {
+    start(k, id, step) { const p = who(); if (!p) return; const u = get(p), key = fk(k, id), f = (u.fl[k] ||= { st: 0, fin: 0, q: {} });
+      if (!u.open[key]) { f.st++; u.open[key] = { k, id: id || '', t: Date.now(), step: step || 'start' }; } else if (step) u.open[key].step = step;
+      store.set(UK(p), u); },
+    step(k, id, step) { const p = who(); if (!p) return; const u = get(p), o = u.open[fk(k, id)]; if (!o) return flow.start(k, id, step); if (o.step !== step) { o.step = step; store.set(UK(p), u); } },
+    end(k, id) { const p = who(); if (!p) return; const u = get(p), f = (u.fl[k] ||= { st: 0, fin: 0, q: {} });
+      let key = fk(k, id); if (!u.open[key]) { const alt = Object.keys(u.open).filter(x => u.open[x].k === k).sort((a, b) => u.open[b].t - u.open[a].t)[0]; if (alt) key = alt; }   // a run renamed on the way (kids games)
+      if (!u.open[key]) f.st++; f.fin++; const o = u.open[key]; delete u.open[key];
+      (u.done ||= []).push({ k, id: id || '', t: Date.now(), ms: o ? Date.now() - o.t : 0, left: o?.left || 0 }); if (u.done.length > 120) u.done.splice(0, u.done.length - 120);
+      store.set(UK(p), u); },
+  };
+  // everything for one person: this phone + every synced phone
+  function usage(p) {
+    const parts = [{ ...get(p), dev: get(p).dev || 'This phone' }];
+    for (const [id, dev] of Object.entries(store.get('wl.sync.remote', null)?.devices || {})) { const x = dev.people?.[p]?.usage; if (x && id !== store.get('wl.sync.device', null)?.id) parts.push({ ...x, dev: dev.label || id }); }
+    const out = { days: {}, ses: [], fl: {}, open: [], done: [], devs: {} };
+    for (const u of parts) {
+      for (const [d, D] of Object.entries(u.days || {})) { const o = out.days[d] ||= { ms: 0, s: 0, pg: {}, hr: {} }; o.ms += D.ms || 0; o.s += D.s || 0;
+        for (const [k, v] of Object.entries(D.pg || {})) o.pg[k] = (o.pg[k] || 0) + v; for (const [k, v] of Object.entries(D.hr || {})) o.hr[k] = (o.hr[k] || 0) + v;
+        out.devs[u.dev] = (out.devs[u.dev] || 0) + (D.ms || 0); }
+      out.ses.push(...(u.ses || []).map(s => ({ ...s, dev: u.dev })));
+      for (const [k, f] of Object.entries(u.fl || {})) { const o = out.fl[k] ||= { st: 0, fin: 0, q: {} }; o.st += f.st || 0; o.fin += f.fin || 0; for (const [q, n] of Object.entries(f.q || {})) o.q[q] = (o.q[q] || 0) + n; }
+      out.open.push(...Object.values(u.open || {}).map(o => ({ ...o, dev: u.dev })));
+      out.done.push(...(u.done || []).map(o => ({ ...o, dev: u.dev })));
+    }
+    out.ses.sort((a, b) => a.t0 - b.t0); out.done.sort((a, b) => a.t - b.t);
+    return out;
+  }
+  WL.flow = flow; WL.usage = usage; WL.usageLabel = label;
 })();

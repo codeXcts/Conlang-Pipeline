@@ -149,7 +149,7 @@
   function start() {
     const pool = poolFor(cfg.group);
     const picks = shuffle([...pool]).slice(0, Math.min(cfg.len, pool.length));
-    round = { pool, qs: picks, i: 0, score: 0, streak: 0, bestStreak: 0, marks: [] };
+    round = { pool, qs: picks, i: 0, score: 0, streak: 0, bestStreak: 0, marks: [] }; WL.flow?.start('quiz', allMode() ? 'all words' : location.hash === '#mix-words' ? 'tonight' : 'words');
     ask();
   }
 
@@ -171,6 +171,7 @@
   function ask() {
     const r = round;
     if (r.i >= r.qs.length) return end();
+    WL.flow?.step('quiz', allMode() ? 'all words' : location.hash === '#mix-words' ? 'tonight' : 'words', `question ${r.i + 1} of ${r.qs.length}`);
     const w = r.qs[r.i], opts = choicesFor(w);
     const prompt = cfg.mode === 'w2m' ? esc(w.word) : esc(clean(w.meaning));
     $('#app').innerHTML = `
@@ -215,6 +216,7 @@
     };
   }
   function end() {
+    WL.flow?.end('quiz', allMode() ? 'all words' : location.hash === '#mix-words' ? 'tonight' : 'words');
     const r = round, pct = r.score / r.qs.length;
     const stars = pct === 1 ? 3 : pct >= .7 ? 2 : pct >= .4 ? 1 : 0;
     const key = `${WL.me() || 'anyone'}|${cfg.group}|${cfg.mode}`;
@@ -369,7 +371,7 @@
     $('#preset').onclick = () => { if (confirm('Reset all phrase progress?')) { pstats = {}; store.set(PSK(), pstats); phraseSetup(); } };
   }
 
-  function phraseRound(qs) {
+  function phraseRound(qs) { WL.flow?.start('quiz', 'phrases');
     let i = 0, score = 0;
     const results = [];
     function ask() {
@@ -454,7 +456,7 @@
   }
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && document.activeElement?.id === 'next') { e.preventDefault(); $('#next').click(); } });
 
-  function phraseEnd(qs, results, score) {
+  function phraseEnd(qs, results, score) { WL.flow?.end('quiz', 'phrases');
     const pct = score / qs.length;
     const missed = results.filter(r => !r.good);
     $('#app').innerHTML = `<div class="end">
@@ -528,7 +530,7 @@
     $('#llen').querySelectorAll('button').forEach(b => b.onclick = () => { lcfg.len = +b.dataset.n; store.set(LKEY, lcfg); listenSetup(); });
     $('#lgo').onclick = () => listenRound(shuffle([...pool]).slice(0, Math.min(lcfg.len, pool.length)));
   }
-  function listenRound(qs) {
+  function listenRound(qs) { WL.flow?.start('quiz', 'listening');
     let i = 0, score = 0; const results = [];
     function ask() {
       if (i >= qs.length) return listenEnd(qs, results, score);
@@ -593,7 +595,7 @@
     }
     ask();
   }
-  function listenEnd(qs, results, score) {
+  function listenEnd(qs, results, score) { WL.flow?.end('quiz', 'listening');
     const missed = results.filter(r => !r.good), pct = score / qs.length;
     const st = pct >= .95 ? 3 : pct >= .7 ? 2 : pct >= .4 ? 1 : 0;
     $('#app').innerHTML = `<div class="end"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div>
@@ -687,7 +689,7 @@
       drillRound(items);
     };
   }
-  function drillRound(qs) {
+  function drillRound(qs) { WL.flow?.start('quiz', 'endings');
     let i = 0, score = 0; const results = [];
     const label = it => isPrefix(it.rule) ? `${ruleName(it.rule)} + ${it.w.word}` : `${it.w.word} + ${ruleName(it.rule)}`;
     function ask() {
@@ -762,7 +764,7 @@
     }
     ask();
   }
-  function drillEnd(qs, results, score) {
+  function drillEnd(qs, results, score) { WL.flow?.end('quiz', 'endings');
     const pct = score / qs.length, st = pct >= .95 ? 3 : pct >= .7 ? 2 : pct >= .4 ? 1 : 0;
     const missed = results.filter(r => !r.ok);
     const byRule = {}; for (const r of missed) byRule[r.it.rule] = (byRule[r.it.rule] || 0) + 1;
@@ -808,7 +810,7 @@
       out.push({ ...it, blank: c, opts }); if (out.length >= n) break; }
     return out;
   }
-  function gapRound(qs) {
+  function gapRound(qs) { WL.flow?.start('quiz', 'fill the gap');
     inPhrase = true;
     let i = 0, score = 0, typing = false; const results = [];
     function ask() {
@@ -850,7 +852,7 @@
           if (exact || close) { if (!exact) toast(`Almost: it's ${b.t}`); done(true); } else { if (!tries) firstA = v; tries++; $('#gtyped').value = ''; $('#gtyped').placeholder = 'Not quite. Try again'; } };
         $('#gcheck').onclick = go; $('#gtyped').onkeydown = e => { if (e.key === 'Enter') go(); }; }
     }
-    function gapEnd() {
+    function gapEnd() { WL.flow?.end('quiz', 'fill the gap');
       $('#app').innerHTML = `<div class="empty-state" style="padding-top:20px"><p style="font-size:44px">✍️</p><p><b>${score} of ${qs.length} right first time</b></p>
         ${results.filter(r => !r.ok).length ? `<p class="muted">Missed words go to your 📌 pile, first in your next Cards.</p>` : ''}</div>
         ${location.hash === '#mix-phrases' ? WL.mix.nextHTML('phrases', qs.length) : `<div style="text-align:center"><button class="primary" id="gagain">Again</button></div>`}`;
