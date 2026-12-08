@@ -85,7 +85,7 @@
 .tp .steps .on { color: var(--accent); }
 .tp .steps .on i { background: #e89a7f; }
 .tp .steps .dn i { background: var(--accent); }
-.tp .pshelf { display: flex; justify-content: space-around; align-items: flex-end; border-bottom: 9px solid #b07a3f; border-radius: 3px; padding-top: 6px; margin-bottom: 12px; min-height: 96px; }
+.tp .pshelf { flex-wrap: wrap; row-gap: 6px; display: flex; justify-content: space-around; align-items: flex-end; border-bottom: 9px solid #b07a3f; border-radius: 3px; padding-top: 6px; margin-bottom: 12px; min-height: 96px; }
 .tp .pshelf button { background: none; border: 0; padding: 0; }
 .tp .note { background: #fff3cf; border-color: #f2d98a; }
 .tp .cin { font: 600 15px Poppins, system-ui; padding: 6px 8px; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); box-sizing: border-box; }
@@ -116,12 +116,12 @@
   const PALS = {
     cappy: { art: 'cappy', name: 'Cappy', word: 'ūfo', meaning: 'water', shop: ['sunhat', 'leaf', 'basket'], special: [['flowers', 'first3'], ['duck', 'lesson']], skins: [] },
     feyra: { art: 'bat', name: 'Feyra', word: 'mağila', meaning: 'food', shop: ['phone', 'kindle', 'shades'], special: [['crown', 'first3'], ['coffee', 'lesson']], skins: [] },
-    // pack 2 (look A; B looks are skins). Accessories + pictures still to design, so not in PACKS yet.
-    moci: { art: 'mochiA', name: 'Moči', word: 'bogu', meaning: 'brother', shop: [], special: [], skins: [['golden', 'Golden', 'mochiB']] },
-    elie: { art: 'eliaA', name: 'Elię', word: 'žaso', meaning: 'sister', shop: [], special: [], skins: [['hearts', 'Hearts', 'eliaB']] },
+    // pack 2 (look A; B looks are skins in the shop)
+    moci: { art: 'mochiA', name: 'Moči', word: 'bogu', meaning: 'brother', shop: ['cap', 'phones', 'banana'], special: [['explorer', 'first3'], ['plane', 'lesson']], skins: [['golden', 'Golden', 'mochiB']] },
+    elie: { art: 'eliaA', name: 'Elię', word: 'žaso', meaning: 'sister', shop: ['beret', 'paint', 'beads'], special: [['bubbles', 'first3'], ['butterfly', 'lesson']], skins: [['hearts', 'Hearts', 'eliaB']] },
   };
   // one pack per two-week cycle; each pal's own picture is the pack picture at the same place (pals[i] ↔ pics[i])
-  const PACKS = [{ id: 1, name: 'Pack 1', pals: ['cappy', 'feyra'], pics: [1, 2] }];
+  const PACKS = [{ id: 1, name: 'Pack 1', pals: ['cappy', 'feyra'], pics: [1, 2] }, { id: 2, name: 'Pack 2', pals: ['moci', 'elie'], pics: [3, 4] }];
   const PIC_OF = {}; for (const pk of PACKS) pk.pals.forEach((p, i) => PIC_OF[p] = pk.pics[i]);
   const BASICS = { bow: ['🎀', 'Bow', 'head'], scarf: ['🧣', 'Scarf', 'neck'] };
   // ⚙️ control panel settings (shared by all players; defaults = the plan's starting numbers)
@@ -291,6 +291,21 @@ Object.assign(P, {
     belly: fur('#fff3dc', '#e3c38c', 'M22 126 Q20 90 60 88 Q100 90 98 126Z'),
     face: ex => `<path d="M30 55 l-4 -3 M31 51 l-3 -4 M90 55 l4 -3 M89 51 l3 -4" stroke="#1d1410" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="54" cy="74" rx="2" ry="1.3" fill="#b07a4a"/><ellipse cx="66" cy="74" rx="2" ry="1.3" fill="#b07a4a"/>` + mouth(ex, 79) },
 });
+// pack 2 accessories (2026-12-08): Moči shop cap/headphones/banana, special explorer hat/paper plane; Elię shop beret/paint set/beads, special butterfly/bubble wand
+Object.assign(ACC,{
+ cap:p=>`<g transform="translate(60 14) rotate(-4)"><path d="M-20 4 Q-20 -16 0 -16 Q20 -16 20 4Z" fill="#d9493a"/><path d="M-20 4 Q0 8 20 4 L20 7 Q0 11 -20 7Z" fill="#b83a2d"/><path d="M8 5 Q30 3 38 9 Q26 12 8 9Z" fill="#b83a2d"/><path d="M0 -16 L0 4 M-11 -13 Q-8 -4 -9 5 M11 -13 Q8 -4 9 5" stroke="#0002" stroke-width="1" fill="none"/><circle cx="0" cy="-16" r="2.4" fill="#f2c14e"/><path d="M-6 -6 h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>`,
+ phones:p=>`<path d="M30 94 Q60 112 90 94" stroke="#4a4f6a" stroke-width="3.4" fill="none" stroke-linecap="round"/>${[30,90].map(x=>`<g transform="translate(${x} 93)"><ellipse rx="9" ry="10.5" fill="#5ec2b8"/><ellipse rx="5.6" ry="7" fill="#2f4a5a"/><ellipse cx="-2" cy="-3" rx="2" ry="2.6" fill="#fff" opacity=".35"/></g>`).join('')}`,
+ banana:p=>`<g transform="translate(92 92) rotate(-20)"><path d="M-4 -16 Q-10 0 -2 14 Q10 22 18 12 Q6 10 2 -2 Q0 -10 2 -16Z" fill="#f5d547"/><path d="M-4 -16 Q-10 0 -2 14" stroke="#d9b131" stroke-width="1.6" fill="none"/><path d="M-3 -16 L2 -16 L1 -20 L-2 -20Z" fill="#7a5a2a"/><path d="M0 -6 Q2 6 10 12" stroke="#fff6b8" stroke-width="1.6" fill="none" opacity=".8"/></g>${PAW(86,104,p.edge)}`,
+ explorer:p=>`<g transform="translate(60 12) rotate(-6)"><ellipse cx="0" cy="3" rx="31" ry="7.5" fill="#c9a66b"/><path d="M-18 3 Q-19 -17 0 -18 Q19 -17 18 3Z" fill="#d8b97e"/><path d="M-18 -2 Q0 2 18 -2 L18 3 Q0 7 -18 3Z" fill="#6b4a2a"/><circle cx="9" cy="0.5" r="2.4" fill="#f2c14e"/><path d="M-27 3 q27 5 54 0" stroke="#a9874f" stroke-width="1" fill="none"/></g>`,
+ plane:p=>`<g transform="translate(108 82) rotate(-24) scale(1.45)"><path d="M-16 4 L18 -6 L-6 12Z" fill="#cfe9f7" stroke="#7fb6d6" stroke-width="1" stroke-linejoin="round"/><path d="M-16 4 L18 -6 L-4 4Z" fill="#a9d4ee" stroke="#7fb6d6" stroke-width="1" stroke-linejoin="round"/><path d="M-6 12 L-4 4 L18 -6" stroke="#cfc6b2" stroke-width="1" fill="none"/></g>${PAW(100,100,p.edge)}`,
+ beret:p=>`<g transform="translate(62 10) rotate(-10)"><ellipse cx="0" cy="0" rx="24" ry="10" fill="#c4502f"/><path d="M-22 2 Q0 10 22 2 L21 5 Q0 13 -21 5Z" fill="#9f3d22"/><path d="M0 -10 q1 -5 4 -6" stroke="#9f3d22" stroke-width="2.4" stroke-linecap="round" fill="none"/><ellipse cx="-8" cy="-4" rx="8" ry="2.6" fill="#fff" opacity=".18"/></g>`,
+ paint:p=>`<g transform="translate(34 100) rotate(10)"><path d="M-16 -2 Q-18 -14 -2 -15 Q14 -16 16 -4 Q17 6 6 6 Q2 6 2 10 Q1 14 -6 12 Q-15 9 -16 -2Z" fill="#f1dcb0"/><circle cx="7" cy="-8" r="3.4" fill="#fff9"/>${[['#e63946',-9,-8],['#3a86ff',-1,-10],['#38b000',-10,0],['#ffd60a',9,-1]].map(([c,x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="${c}"/>`).join('')}</g><g transform="translate(90 96) rotate(28)"><rect x="-1.6" y="-16" width="3.2" height="22" rx="1.4" fill="#8a5a2b"/><rect x="-2" y="-19" width="4" height="4" fill="#c9c9c9"/><path d="M-2 -19 Q0 -27 2 -19Z" fill="#3a86ff"/></g>${PAW(41,104,p.edge)}${PAW(87,104,p.edge)}`,
+ beads:p=>`<g clip-path="url(#BODYCLIP)">${Array.from({length:13},(_,i)=>{const t=i/12,x=30+t*60,y=90+Math.sin(t*Math.PI)*12;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i===6?5:3.6}" fill="${['#f7a1b5','#7fc8e8','#f5d547','#c6b6ee'][i%4]}"/><circle cx="${(x-1).toFixed(1)}" cy="${(y-1.2).toFixed(1)}" r="1.1" fill="#fff" opacity=".7"/>`}).join('')}</g>`,
+ butterfly:p=>`<g transform="translate(80 8) rotate(14)"><path d="M0 0 Q-14 -14 -16 -2 Q-15 6 0 2Z" fill="#9b7fe0"/><path d="M0 0 Q14 -14 16 -2 Q15 6 0 2Z" fill="#9b7fe0"/><path d="M0 2 Q-10 6 -9 12 Q-3 12 0 4Z M0 2 Q10 6 9 12 Q3 12 0 4Z" fill="#f7a1b5"/><circle cx="-8" cy="-4" r="2.2" fill="#fff7ec"/><circle cx="8" cy="-4" r="2.2" fill="#fff7ec"/><ellipse cx="0" cy="3" rx="1.8" ry="6" fill="#3a2a4a"/><path d="M-1 -3 q-3 -5 -6 -6 M1 -3 q3 -5 6 -6" stroke="#3a2a4a" stroke-width="1" fill="none" stroke-linecap="round"/></g>`,
+ bubbles:p=>`<path d="M94 104 L104 70" stroke="#f28fb0" stroke-width="2.6" stroke-linecap="round"/><circle cx="105" cy="64" r="7" fill="none" stroke="#f28fb0" stroke-width="2.4"/>${[[116,44,8],[100,32,5.5],[124,24,4],[112,60,3]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#bfe6f5" opacity=".35" stroke="#9fd3ea" stroke-width="1"/><path d="M${x-r*.5} ${y-r*.3} q${r*.3} ${-r*.4} ${r*.6} ${-r*.3}" stroke="#fff" stroke-width="1.2" fill="none"/>`).join('')}${PAW(95,104,p.edge)}`,
+});
+Object.assign(SLOT,{cap:'Head',phones:'Neck',banana:'Hold',explorer:'Head',plane:'Hold',beret:'Head',paint:'Hold',beads:'Neck',butterfly:'Head',bubbles:'Hold'});
+Object.assign(NAMES,{cap:'Baseball cap',phones:'Headphones',banana:'Banana',explorer:'Explorer hat',plane:'Paper plane',beret:'Painter beret',paint:'Paint set',beads:'Bead necklace',butterfly:'Butterfly buddy',bubbles:'Bubble wand'});
 return {plush,P,ACC,SLOT,NAMES};
 })();
 const PIX=(()=>{
@@ -373,9 +388,67 @@ function scene2(){sd=5;const L={};
  s+=`<g transform="translate(150 352)"><ellipse cx="0" cy="10" rx="22" ry="3" fill="#0003"/><path d="M-18 -10 L18 -10 L15 9 Q14 11 11 11 L-11 11 Q-14 11 -15 9Z" fill="#c9965c"/>${[-3,3].map(y=>`<path d="M-17 ${y} L17 ${y}" stroke="#9a6a3a" stroke-width="1.2"/>`).join('')}${[-11,-4,3,10].map(x=>`<path d="M${x} -10 L${x-.5} 11" stroke="#9a6a3a" stroke-width="1"/>`).join('')}${[[-10,-13],[-1,-15],[8,-13],[-5,-19],[4,-19]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="5.5" ry="4.2" fill="#f2c430"/><ellipse cx="${x-1.5}" cy="${y-1.4}" rx="1.8" ry="1" fill="#fff6b8"/>`).join('')}</g>`;
  L.lemons=s;
  return {L,order:[['sky','Sunset sky','#e98aa0'],['sun','Sun','#ffd56a'],['sea','Sea & boats','#2c4f86'],['cliff','Cliff & harbor','#c98a5a'],['town','Village','#f2dfc0'],['lemons','Lemon trees','#f2c430']]}}
-const SC={1:{t:'Night over the olive terraces',f:scene1},2:{t:'Lemon harbor at sunset',f:scene2}};
+// ---------- Scene 3: Morning in the village square (pack 2, week 1) ----------
+function scene3(){sd=23;const L={};
+ let s=`<defs><linearGradient id="a3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc7ea"/><stop offset=".6" stop-color="#cfe6f0"/><stop offset="1" stop-color="#ffe3c2"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#a3)"/>`;
+ [[110,60,70],[330,40,90],[520,78,60]].forEach(([x,y,w])=>s+=`<g fill="#fff" opacity=".85"><ellipse cx="${x}" cy="${y}" rx="${w}" ry="13"/><ellipse cx="${x-w*.3}" cy="${y-9}" rx="${w*.4}" ry="13"/><ellipse cx="${x+w*.25}" cy="${y-12}" rx="${w*.35}" ry="15"/></g>`);
+ for(let i=0;i<6;i++){const x=180+R()*260,y=70+R()*50;s+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} q5 -5 10 0 q5 -5 10 0" stroke="#4a5a6a" stroke-width="1.6" fill="none"/>`}
+ L.sky=s;
+ s=`<circle cx="300" cy="132" r="110" fill="#ffd27a" opacity=".22" filter="url(#mist)"/><circle cx="300" cy="132" r="46" fill="#ffd56a" filter="url(#glow)" opacity=".5"/><circle cx="300" cy="132" r="34" fill="#ffcf4a"/><circle cx="292" cy="124" r="20" fill="#ffe48a" opacity=".7"/>`;
+ for(let i=0;i<14;i++){const a=i/14*6.283;s+=`<path d="M${(300+Math.cos(a)*42).toFixed(1)} ${(132+Math.sin(a)*42).toFixed(1)} L${(300+Math.cos(a)*60).toFixed(1)} ${(132+Math.sin(a)*60).toFixed(1)}" stroke="#ffcf4a" stroke-width="3" stroke-linecap="round" opacity=".7"/>`}
+ L.sun=s;
+ s=`<path d="M0 176 Q80 140 170 158 Q260 128 350 152 Q440 132 520 150 Q570 140 600 146 V230 H0Z" fill="#8fae7a"/><path d="M0 196 Q100 170 200 184 Q300 166 400 182 Q500 168 600 178 V240 H0Z" fill="#7a9a62"/>`;
+ [[40,196,46],[62,198,38],[560,186,50],[584,190,40],[236,180,34]].forEach(([x,y,h])=>s+=cypress(x,y,h,'#3f5a2c','#557a3a'));
+ L.hills=s;
+ s='';const HS=[[0,150,70,80,'#c96a4a','#f6e6cc'],[66,170,58,62,'#b5563a','#f2d8b6'],[120,140,64,92,'#d0804c','#fff1dc'],[410,146,70,86,'#b5563a','#f6e6cc'],[476,168,60,64,'#c96a4a','#f9e0c0'],[532,140,72,94,'#a84d34','#fff1dc']];
+ HS.forEach(([x,y,w,h,roof,wall],i)=>s+=house(x,y,w,h,{roof,wall,shade:'#e4cfae',door:i%2==0,pot:i%3==1,shut:['#5c7f6a','#4f6d8f','#a8653a'][i%3]}));
+ s+=`<path d="M0 232 H600" stroke="#0001" stroke-width="2"/>`;
+ L.houses=s;
+ s=`<rect x="0" y="232" width="${W}" height="${H-232}" fill="#d9c7a6"/>`;
+ for(let r=0;r<6;r++)for(let c=0;c<26;c++){const x=c*24+(r%2)*12-6,y=238+r*22;s+=`<rect x="${x}" y="${y}" width="22" height="20" rx="4" fill="${pick(['#cdb894','#d6c3a0','#c4ad86','#dccaa8'])}"/>`}
+ s+=`<ellipse cx="300" cy="300" rx="92" ry="20" fill="#0002"/><path d="M212 290 Q212 270 300 268 Q388 270 388 290 L384 304 Q300 322 216 304Z" fill="#bfb2a0"/><path d="M216 286 Q300 302 384 286" stroke="#a89a86" stroke-width="3" fill="none"/><ellipse cx="300" cy="280" rx="80" ry="12" fill="#6fb6d8"/><ellipse cx="300" cy="280" rx="80" ry="12" fill="url(#wv)" opacity=".5"/><defs><linearGradient id="wv"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#6fb6d8"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>`;
+ s+=`<rect x="292" y="226" width="16" height="54" rx="4" fill="#b8aa96"/><ellipse cx="300" cy="226" rx="26" ry="7" fill="#a89a86"/><ellipse cx="300" cy="224" rx="22" ry="5" fill="#7cc2e2"/>`;
+ for(let i=0;i<6;i++){const d=i<3?-1:1,k=i%3;s+=`<path d="M${300+d*6} 222 Q${300+d*(20+k*9)} ${196-k*6} ${300+d*(32+k*12)} 278" stroke="#9fd8f0" stroke-width="2.4" fill="none" opacity=".85"/>`}
+ s+=`<path d="M296 214 Q300 196 304 214" stroke="#9fd8f0" stroke-width="3" fill="none"/>`;
+ L.fountain=s;
+ s='';[[20,260,'#e86a5a',['#f2c430','#e63946','#f2c430']],[110,270,'#5c9fd0',['#7d9a3a','#f0913a','#7d9a3a']],[430,270,'#f2a03c',['#e86a8a','#c6b6ee','#f7a1b5']],[516,262,'#7d9a3a',['#f2c430','#e86a5a','#fb8500']]].forEach(([x,y,aw,fr])=>{
+  s+=`<rect x="${x+4}" y="${y-36}" width="4" height="64" fill="#7a5a3a"/><rect x="${x+68}" y="${y-36}" width="4" height="64" fill="#7a5a3a"/><rect x="${x}" y="${y}" width="76" height="30" rx="3" fill="#a5784c"/><path d="M${x} ${y+10} H${x+76} M${x} ${y+20} H${x+76}" stroke="#8a6038" stroke-width="1.4"/>`;
+  s+=`<path d="M${x-6} ${y-36} H${x+82} L${x+78} ${y-22} ${Array.from({length:6},(_,k)=>`Q${x+78-k*14-7} ${y-14} ${x+78-(k+1)*14} ${y-22}`).join(' ')}Z" fill="${aw}"/>`;
+  for(let k=0;k<6;k++)if(k%2==0)s+=`<path d="M${x-6+k*14.7} ${y-36} h14.7 L${x-6+k*14.7+14} ${y-22} h-14Z" fill="#fff7ec" opacity=".85"/>`;
+  for(let k=0;k<9;k++)s+=`<circle cx="${x+8+k*7.5}" cy="${y-3-(k%2)*3}" r="4.4" fill="${fr[k%3]}"/>`});
+ s+=`<path d="M0 60 Q150 96 300 70 Q450 96 600 60" stroke="#7a5a3a" stroke-width="1.2" fill="none"/>`;for(let i=0;i<20;i++){const x=10+i*30,y=60+Math.abs(Math.sin(i/3.2*Math.PI/2))*24;s+=`<path d="M${x} ${(y+(i%10<5?i%5:5-i%5)*4).toFixed(0)} l6 12 l6 -12Z" fill="${['#e63946','#f2c430','#3a86ff','#38b000'][i%4]}"/>`}
+ [[200,330],[396,334]].forEach(([x,y])=>{s+=`<path d="M${x-14} ${y} L${x+14} ${y} L${x+10} ${y+26} L${x-10} ${y+26}Z" fill="#c4502f"/>`+foliage(x,y-6,16,9,['#4a7d34','#5a8f3e'],18,4.4)+[0,1,2,3,4].map(k=>`<circle cx="${x-12+k*6}" cy="${y-10-(k%2)*5}" r="3.6" fill="${['#f7a1b5','#fff7ec','#e86a8a'][k%3]}"/>`).join('')});
+ L.market=s;
+ return {L,order:[['sky','Morning sky','#8fc7ea'],['sun','Sun','#ffcf4a'],['hills','Hills & cypresses','#7a9a62'],['houses','Houses','#c96a4a'],['fountain','Fountain','#6fb6d8'],['market','Market stalls','#f2a03c']]}}
+// ---------- Scene 4: Sunflower farm at noon (pack 2, week 2) ----------
+function scene4(){sd=31;const L={};
+ let s=`<defs><linearGradient id="a4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8fd8"/><stop offset=".7" stop-color="#9fd0f2"/><stop offset="1" stop-color="#e4f2fa"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#a4)"/>`;
+ [[90,70,80],[260,40,60],[380,96,90]].forEach(([x,y,w])=>s+=`<g fill="#fff"><ellipse cx="${x}" cy="${y}" rx="${w}" ry="14"/><ellipse cx="${x-w*.35}" cy="${y-10}" rx="${w*.38}" ry="14"/><ellipse cx="${x+w*.2}" cy="${y-16}" rx="${w*.42}" ry="18"/></g><ellipse cx="${x}" cy="${y+6}" rx="${w*.9}" ry="6" fill="#d6e6f2"/>`);
+ L.sky=s;
+ s=`<circle cx="510" cy="64" r="80" fill="#fff4b0" opacity=".3" filter="url(#mist)"/><circle cx="510" cy="64" r="36" fill="#ffe066"/><circle cx="510" cy="64" r="36" fill="#fff" opacity=".2"/>`;
+ for(let i=0;i<12;i++){const a=i/12*6.283+.2;s+=`<path d="M${(510+Math.cos(a)*44).toFixed(1)} ${(64+Math.sin(a)*44).toFixed(1)} L${(510+Math.cos(a)*62).toFixed(1)} ${(64+Math.sin(a)*62).toFixed(1)}" stroke="#ffd84a" stroke-width="4" stroke-linecap="round"/>`}
+ L.sun=s;
+ s=`<path d="M0 160 Q100 120 220 144 Q330 112 440 140 Q530 122 600 134 V240 H0Z" fill="#9cbf6a"/><path d="M0 182 Q120 156 250 172 Q380 150 600 168 V240 H0Z" fill="#86ad54"/>`;
+ for(let k=0;k<8;k++)s+=`<path d="M${k*80-20} 184 Q${k*80+20} ${170+k%3*3} ${k*80+60} 180" stroke="#6f9440" stroke-width="2" fill="none" opacity=".6"/>`;
+ [[60,170,40],[80,172,32],[520,160,44]].forEach(([x,y,h])=>s+=cypress(x,y,h,'#3e5a26','#4f7030'));
+ L.hills=s;
+ s=`<rect x="300" y="128" width="86" height="58" fill="#b84a34"/><path d="M294 130 L343 96 L392 130Z" fill="#8a3424"/><rect x="330" y="150" width="26" height="36" fill="#7a2c1e"/><path d="M330 150 L356 186 M356 150 L330 186" stroke="#f4e6cc" stroke-width="2"/><rect x="304" y="140" width="14" height="10" fill="#f4e6cc"/><rect x="368" y="140" width="14" height="10" fill="#f4e6cc"/>`;
+ s+=house(210,138,62,48,{roof:'#a84d34',wall:'#f6ead2',shade:'#e2cfae',door:true,pot:true});
+ s+=`<rect x="404" y="112" width="18" height="74" rx="8" fill="#c9c9c9"/><ellipse cx="413" cy="112" rx="11" ry="6" fill="#9e9e9e"/>`;
+ s+=`<path d="M150 186 H430" stroke="#8a6a3a" stroke-width="2"/>${Array.from({length:15},(_,i)=>`<rect x="${150+i*20}" y="174" width="3" height="14" fill="#8a6a3a"/>`).join('')}`+`<rect x="173" y="146" width="6" height="40" fill="#6a5238"/>`+foliage(176,132,26,22,['#3d6c2c','#4a7d34','#5a8f3e'],60,6,'#8ab06a');
+ L.farm=s;
+ s=`<rect x="0" y="186" width="${W}" height="${H-186}" fill="#5f8a36"/>`;
+ for(let r=0;r<7;r++){const y=196+r*r*3.4+r*6;s+=`<path d="M0 ${y} Q300 ${y-6} 600 ${y}" stroke="${r%2?'#9a7ac8':'#b494dc'}" stroke-width="${3+r*1.4}" fill="none" stroke-dasharray="${2+r} ${3+r}" stroke-linecap="round"/>`}
+ L.field=s;
+ s='';const F=[[40,300,1.2],[110,330,1.4],[190,296,1],[260,340,1.5],[340,306,1.05],[420,334,1.35],[500,300,1.15],[570,338,1.45],[150,250,.7],[230,244,.65],[310,252,.7],[470,248,.68],[540,256,.72],[80,256,.66]].sort((a,b)=>a[1]-b[1]);
+ F.forEach(([x,y,k])=>{s+=`<path d="M${x} ${y} Q${x-4*k} ${y+30*k} ${x+2*k} ${y+70*k}" stroke="#3f6a26" stroke-width="${3.4*k}" fill="none"/><path d="M${x-1} ${y+30*k} q-18 -4 -24 8 q14 4 24 -8Z M${x+1} ${y+44*k} q18 -6 24 6 q-14 6 -24 -6Z" fill="#4f7d30" transform="scale(1)"/>`;
+  for(let i=0;i<16;i++){const a=i/16*6.283;s+=`<ellipse cx="${(x+Math.cos(a)*15*k).toFixed(1)}" cy="${(y+Math.sin(a)*15*k).toFixed(1)}" rx="${9*k}" ry="${3.6*k}" fill="${i%2?'#f5c518':'#f2b400'}" transform="rotate(${(a*57.3).toFixed(0)} ${(x+Math.cos(a)*15*k).toFixed(1)} ${(y+Math.sin(a)*15*k).toFixed(1)})"/>`}
+  s+=`<circle cx="${x}" cy="${y}" r="${10*k}" fill="#6a4020"/><circle cx="${x}" cy="${y}" r="${6.4*k}" fill="#4a2a14"/>`;for(let i=0;i<8;i++)s+=`<circle cx="${(x+(R()-.5)*12*k).toFixed(1)}" cy="${(y+(R()-.5)*12*k).toFixed(1)}" r="${.9*k}" fill="#8a5a2a"/>`});
+ L.flowers=s;
+ return {L,order:[['sky','Blue sky','#3f8fd8'],['sun','Sun','#ffe066'],['hills','Green hills','#86ad54'],['farm','Farm & barn','#b84a34'],['field','Lavender rows','#9a7ac8'],['flowers','Sunflowers','#f5c518']]}}
+const SC={1:{t:'Night over the olive terraces',f:scene1},2:{t:'Lemon harbor at sunset',f:scene2},3:{t:'Morning in the village square',f:scene3},4:{t:'Sunflower farm at noon',f:scene4}};
 function art(n,done,w=334){const {L,order}=SC[n].f();let g='';order.forEach(([k],i)=>{g+=done.includes(i)?`<g>${L[k]}</g>`:`<g filter="url(#gray)">${L[k]}</g>`});
- return `<svg width="${w}" height="${(w*H/W).toFixed(1)}" viewBox="0 0 ${W} ${H}" style="display:block;border-radius:14px">${g}<rect width="${W}" height="${H}" fill="#fff" filter="url(#grain)"/></svg>`}
+ return `<svg width="${w}" height="${(w*H/W).toFixed(1)}" viewBox="0 0 ${W} ${H}" style="display:block;border-radius:14px;max-width:100%;height:auto">${g}<rect width="${W}" height="${H}" fill="#fff" filter="url(#grain)"/></svg>`}
 return {SC,art,W,H};
 })();
 
@@ -621,7 +694,8 @@ return {SC,art,W,H};
   // ---------- 🏆 my pals + 👗 dress up + 🎨 looks ----------
   function room() {
     const rel = released(), own = rel.filter(p => S.owned[p]), miss = rel.filter(p => !S.owned[p]);
-    const pals = [...own.map(p => `<a href="#pal/${p}" style="text-decoration:none;color:inherit;text-align:center">${palSVG(p, 'happy', 96)}<div style="font-size:12px;font-weight:700">${PALS[p].name}${showoff() === p ? ' ⭐' : ''}</div></a>`), ...miss.map(() => `<div style="text-align:center">${silhouette(86)}<div class="muted" style="font-size:11px">?</div></div>`)];
+    const sz = rel.length > 3 ? (rel.length > 4 ? 64 : 74) : 96;   // more pals: smaller, and the shelf wraps
+    const pals = [...own.map(p => `<a href="#pal/${p}" style="text-decoration:none;color:inherit;text-align:center">${palSVG(p, 'happy', sz)}<div style="font-size:12px;font-weight:700">${PALS[p].name}${showoff() === p ? ' ⭐' : ''}</div></a>`), ...miss.map(() => `<div style="text-align:center">${silhouette(sz - 10)}<div class="muted" style="font-size:11px">?</div></div>`)];
     const done = Object.keys(S.pics).filter(n => S.pics[n] === 6);
     const kw = [...new Set(LESSONS.flatMap(L => L.words.map(w => w.form)).concat(Object.values(PALS).map(p => p.word)))].filter(known);
     paint(`${head('My pals', '', `<span class="stat">${coin()} ${S.coins}</span>`)}
@@ -994,9 +1068,8 @@ return {SC,art,W,H};
     const allItems = Object.entries(PALS).flatMap(([pid, p]) => p.shop.map(a => [pid, a]));
     const allSkins = Object.entries(PALS).flatMap(([pid, p]) => p.skins.map(([k, n]) => [pid, k, n]));
     return `<div class="pcard"><div class="kick">📦 Pal packs</div>
-        ${PACKS.map(pk => `<div class="row" style="margin-top:8px"><b class="grow">${pk.name} · ${pk.pals.map(p => PALS[p].name).join(' + ')}</b><span class="pchip on">Live</span></div>`).join('')}
-        <div class="row" style="margin-top:8px"><b class="grow">Pack 2 · Moči + Elię</b><span class="pchip">Coming</span></div>
-        <div class="muted" style="margin-top:8px">Each player gets a new pack every two weeks (cycles start on Mondays). Pack 2 goes live when its accessories and pictures are done.</div></div>
+        ${PACKS.map(pk => `<div class="row" style="margin-top:8px"><b class="grow">${pk.name} · ${pk.pals.map(p => PALS[p].name).join(' + ')}</b><span class="muted">${allPlayers().filter(([n]) => peek(n).cyc?.pack === pk.id).map(([n]) => esc(n)).join(', ') || ''}</span></div>`).join('')}
+        <div class="muted" style="margin-top:8px">Each player gets the next pack every two weeks (cycles start on Mondays). Names = who has that pack right now.</div></div>
       <div class="pcard"><div class="kick">🧑‍🍼 Lesson days</div><div class="muted" style="margin:2px 0 6px">Games stay open until the next lesson day comes, then lock until that Lesson with Dada is done.</div>
         <div class="row" style="flex-wrap:wrap;gap:6px">${DOWN.map((n, i) => `<label class="pchip ${c.lessonDays.includes(i) ? 'on' : ''}"><input type="checkbox" data-ld="${i}" ${c.lessonDays.includes(i) ? 'checked' : ''} style="display:none">${n}</label>`).join('')}</div></div>
       <div class="pcard"><div class="kick">🔁 Reruns</div>
