@@ -81,6 +81,9 @@
   input.pw { width: 100%; font-size: 20px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--line); box-sizing: border-box; margin-top: 8px; font-family: inherit; }
   .lockpg { text-align: center; padding: 60px 24px; }
   .note { background: #fff3cf; border-color: #f2d98a; }
+  .gch { border-radius: 24px; border: 3px solid var(--line); background: var(--panel); box-shadow: 0 5px 0 var(--line); display: grid; place-items: center; position: relative; padding: 6px; }
+  .gch:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--line); }
+  .gpic { font-size: 76px; line-height: 1; } .gpic img { width: 120px; height: 120px; object-fit: cover; border-radius: 18px; }
 </style>
 </head>
 <body>
@@ -287,13 +290,17 @@ return {SC,art,W,H};
 
   // ---------- test data ----------
   const fresh = () => ({ v: 1, coins: 0, rolls: 0, pos: 0, pity: 0, week: 1, dayOff: 0, owned: {}, unlocked: {}, pics: { 1: 0, 2: 0 }, lessons: {}, words: {},
-    earned: { d: '', n: 0 }, stickers: [], treats: [], showoff: null, rollsUsed: 0, landings: 0 });
+    earned: { d: '', n: 0 }, stickers: [], treats: [], showoff: null, rollsUsed: 0, landings: 0, days: {}, gamesOpen: '', streak: 0 });
   let S = Object.assign(fresh(), ls.get(KEY, {}));
   const save = () => ls.set(KEY, S);
   const today = () => { const d = new Date(Date.now() + S.dayOff * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  function earn(n, why) {   // rolls from learning, capped per day
+  // per-day numbers for Dada's insights
+  const day = (d = today()) => S.days[d] ||= { cE: 0, cS: 0, sp: { acc: 0, treat: 0 }, rE: { lesson: 0, known: 0, streak: 0, again: 0 }, rU: 0, capHit: 0, g: { r: 0, f: 0, m: 0, ns: 0 }, lessons: 0 };
+  const addCoins = n => { S.coins += n; day().cE += n; };
+  const spend = (n, kind) => { S.coins -= n; day().cS += n; day().sp[kind] += n; };
+  function earn(n, why, src = 'lesson') {   // rolls from learning, capped per day
     if (S.earned.d !== today()) S.earned = { d: today(), n: 0 };
-    const k = Math.max(0, Math.min(n, CAP - S.earned.n)); S.earned.n += k; S.rolls += k; save();
+    const k = Math.max(0, Math.min(n, CAP - S.earned.n)); S.earned.n += k; S.rolls += k; day().rE[src] += k; if (k < n) day().capHit = 1; save();
     if (k) toast(`🎲 +${k} roll${k > 1 ? 's' : ''} · ${why}`); else if (n) toast(`🎲 Daily roll cap reached (${CAP}). Rolls come back tomorrow.`);
     return k;
   }
@@ -371,7 +378,7 @@ return {SC,art,W,H};
   function chrome(tab) {
     $('#tbar').innerHTML = `<div class="tbar">🧪 <b>Test mode · test data only</b><button id="tDada">🧔 Dada</button><button id="tCheat">⚙️ Cheats</button></div>`;
     $('#tDada').onclick = () => go('#dada'); $('#tCheat').onclick = cheats;
-    $('#tabs').innerHTML = tab === false ? '' : `<nav class="ptabbar">${[['home', '🏠', 'Home'], ['board', '🎲', 'Board'], ['room', '🏆', 'My room'], ['shop', '🛍️', 'Shop']].map(([k, ic, l]) => `<a href="#${k}" class="${k === tab ? 'on' : ''}"><span class="ic">${ic}</span>${l}</a>`).join('')}</nav>`;
+    $('#tabs').innerHTML = tab === false ? '' : `<nav class="ptabbar">${[['home', '🏠', 'Home'], ['games', '🎮', 'Games'], ['board', '🎲', 'Board'], ['room', '🏆', 'My room'], ['shop', '🛍️', 'Shop']].map(([k, ic, l]) => `<a href="#${k}" class="${k === tab ? 'on' : ''}"><span class="ic">${ic}</span>${l}</a>`).join('')}</nav>`;
   }
   const bal = () => `<span class="stat">${coin()} ${S.coins}</span><span class="stat">${die(5, 22)} ${S.rolls}</span>`;
   const head = (t, back, right = '') => `<div class="top">${back ? `<a class="back" href="${back}">←</a>` : ''}<h1>${t}</h1>${right}</div>`;
@@ -392,6 +399,7 @@ return {SC,art,W,H};
           : `<div style="padding:10px 0">${egg(90)}</div><b>Find your first pal on the board!</b><div class="muted">This week: ${PACK.map(p => PALS[p].name).join(' or ')}</div>`}
       </div>
       ${L ? `<a class="pcard" href="#lesson/${L.n}" style="border-color:var(--accent);background:var(--soft)"><div class="row"><div style="font-size:34px">🧑‍🍼</div><div class="grow"><b>Lesson with Dada${lessonDone(L.n) ? ' (again)' : ''}</b><div class="muted">Lesson ${L.n} · ${esc(L.title)} · gives 2 rolls</div></div><span class="pchip on">Start</span></div></a>` : `<div class="pcard muted">kids.txt didn't load, so there are no lessons yet.</div>`}
+      <a class="big ${gamesOpen() ? 'ol' : 'ghost'}" href="#games">🎮 &nbsp;Games${gamesOpen() ? '' : ' 🔒'}</a>
       <a class="big sun" href="#board">${die(4, 24)} &nbsp;Roll on the board!${S.rolls ? ` (${S.rolls})` : ''}</a>
       <div class="tiles">
         <a class="tile" href="#lessons" style="background:#fbe6dc"><span class="e">📚</span>All lessons<small>${LESSONS.filter(l => lessonDone(l.n)).length} of ${LESSONS.length} done</small></a>
@@ -485,9 +493,10 @@ return {SC,art,W,H};
     for (const w of L.words) { const st = wordStat(w.form), was = known(w.form);
       if (r.marks[w.form]) { st.first++; if (!st.days.includes(d)) st.days.push(d); } else st.miss++;
       if (!was && known(w.form)) knownNew.push(w.form); }
-    S.lessons[L.n] = { done: Date.now(), marks: r.marks }; save();
+    for (const w of L.words) { const st = wordStat(w.form); st.stage = 0; st.due = d; st.last = d; }   // games bring them back later today
+    const prev = S.lessons[L.n]; S.lessons[L.n] = { done: Date.now(), marks: r.marks, times: (prev?.times || 0) + 1 }; day().lessons++; save();
     r.got = earn(2, 'Lesson with Dada');
-    if (knownNew.length) r.got += earn(knownNew.length, `${knownNew.length} word${knownNew.length > 1 ? 's' : ''} known`);
+    if (knownNew.length) r.got += earn(knownNew.length, `${knownNew.length} word${knownNew.length > 1 ? 's' : ''} known`, 'known');
     r.knownNew = knownNew; r.step = 'done'; WL.celebrate(); checkSpecials(); lesson(L.n);
   }
 
@@ -514,7 +523,7 @@ return {SC,art,W,H};
     $('#roll').onclick = roll;
   }
   async function roll() {
-    if (busy || !S.rolls) return; busy = true; S.rolls--; S.rollsUsed++;
+    if (busy || !S.rolls) return; busy = true; S.rolls--; S.rollsUsed++; day().rU++;
     let d = 1 + Math.floor(Math.random() * 6);
     if (S.pity >= 11) { for (let k = 1; k <= 6; k++) if (kindAt((S.pos + k) % 12) === 'pal') { d = k; break; } }   // hard pity: roll 12 lands on a pal
     save(); board(`<div class="dice spin">${die(1 + Math.floor(Math.random() * 6), 70)}</div><div class="muted">Rolling…</div>`);
@@ -527,10 +536,10 @@ return {SC,art,W,H};
   const wait = ms => new Promise(r => setTimeout(r, ms));
   function land(t) {
     if (t !== 'pal') S.pity++;
-    if (t === 'coin') { S.coins += 5; save(); return result(`${coin(54)}`, '+5 coins!', ''); }
-    if (t === 'again') { S.rolls++; save(); return result(die(6, 54), 'Roll again!', 'A free roll.'); }
+    if (t === 'coin') { addCoins(5); save(); return result(`${coin(54)}`, '+5 coins!', ''); }
+    if (t === 'again') { S.rolls++; day().rE.again++; save(); return result(die(6, 54), 'Roll again!', 'A free roll.'); }
     if (t === 'sur') { if (Math.random() < .5) { const st = STICKERS[Math.floor(Math.random() * STICKERS.length)]; S.stickers.push(st); save(); return result(`<span style="font-size:54px">${st}</span>`, 'A sticker!', 'It goes in your room.'); }
-      const c = 3 + Math.floor(Math.random() * 8); S.coins += c; save(); return result(`<span style="font-size:54px">🎁</span>`, `Surprise! +${c} coins`, ''); }
+      const c = 3 + Math.floor(Math.random() * 8); addCoins(c); save(); return result(`<span style="font-size:54px">🎁</span>`, `Surprise! +${c} coins`, ''); }
     // a pal space: lucky meter resets, a picture color comes in, maybe a pal hatches
     S.pity = 0; S.landings++; const k = S.pics[S.week], full = k >= 6;
     if (!full) S.pics[S.week] = k + 1;
@@ -586,7 +595,7 @@ return {SC,art,W,H};
 
   // ---------- 🖼️ pictures ----------
   function finale() {
-    S.coins += 50; save(); WL.celebrate();
+    addCoins(50); save(); WL.celebrate();
     paint(`<div class="full" style="position:relative;min-height:calc(100vh - 40px);background:linear-gradient(#3b2f6b,#c4502f 70%,#f2c14e);color:#fff">
       ${Array.from({ length: 22 }, (_, i) => spark((i * 67) % 370, (i * 113) % 700, i % 3 ? '#fff' : '#f2c14e', 4 + i % 6)).join('')}
       <div style="position:relative;font-weight:800;font-size:30px">Picture done!</div><div style="position:relative;opacity:.85">You painted the whole thing 🎉</div>
@@ -645,7 +654,7 @@ return {SC,art,W,H};
       const price = kind === 'basic' ? BASICS[a][3] : PRICE;
       if (S.coins < price) return toast(`Need ${price - S.coins} more coins`);
       if (!confirm(`Buy ${nameOf(a)} for ${price} coins?`)) return;
-      S.coins -= price; (o.items ||= []).push(a); wear[s] = a; save(); WL.celebrate(); palPage(pid);
+      spend(price, 'acc'); (o.items ||= []).push(a); wear[s] = a; save(); WL.celebrate(); palPage(pid);
     });
   }
 
@@ -672,26 +681,162 @@ return {SC,art,W,H};
       S.treats.push({ id: tr[0], st: 'ask', t: Date.now() }); save(); toast('⏳ Asked Dada'); shop(); });
   }
 
-  // ---------- 🧔 Dada's side (approvals + test numbers) ----------
+  // ---------- 🎮 games: one try, "Not sure", 2 → 3–4 choices, spaced review ----------
+  const GAPS = [0, 1, 3, 7, 14];   // days until a word comes back, by stage (0 = later today)
+  const addDays = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  const learned = () => { const m = {}; for (const L of LESSONS) if (lessonDone(L.n)) for (const w of L.words) m[w.form] ||= { ...w, lesson: L.n }; return m; };
+  const gamesOpen = () => S.gamesOpen === today() || (S.days[today()]?.lessons || 0) > 0;
+  const nChoices = f => { const k = (S.words[f]?.days || []).length; return k >= 3 ? 4 : k >= 1 ? 3 : 2; };
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let G = null;   // the running game
+  function games() {
+    const L = learned(), forms = Object.keys(L), d = today();
+    const due = forms.filter(f => (S.words[f]?.due || d) <= d);
+    const lastL = LESSONS.filter(x => lessonDone(x.n)).sort((a, b) => S.lessons[b.n].done - S.lessons[a.n].done)[0];
+    let body;
+    if (!forms.length) body = `<div class="pcard" style="text-align:center"><div style="font-size:50px">🧑‍🍼</div><b>Do Lesson 1 with Dada first</b><div class="muted">Games use the words from your lessons.</div></div><a class="big" href="#lesson/${LESSONS[0]?.n || 1}">Start Lesson 1</a>`;
+    else if (!gamesOpen()) body = `<div class="pcard" style="text-align:center"><div style="font-size:50px">🔒</div><b>Lesson first, then games!</b><div class="muted">Do today's Lesson with Dada to open the games.</div></div><a class="big" href="#lesson/${nextLesson().n}">Lesson with Dada</a>`;
+    else body = `<div class="pcard" style="text-align:center;background:linear-gradient(#fbefc9,#fffdf8)"><div style="font-size:56px">🔊🖼️</div><div style="font-size:22px;font-weight:800">Listen and tap</div><div class="muted">Hear the word, tap its picture. One try each!</div></div>
+      <div class="pcard"><div class="row"><b class="grow">Words ready today</b><span class="muted">${due.length} of ${forms.length}</span></div>
+        <div style="margin-top:8px">${forms.map(f => `<span class="pchip lword" style="margin:0 4px 4px 0;${due.includes(f) ? '' : 'opacity:.45'}">${esc(f)}${known(f) ? ' ⭐' : ''}</span>`).join('')}</div>
+        <div class="muted" style="margin-top:4px">Faded words come back on a later day. That's how they stick.</div></div>
+      <button class="big sun" id="go">▶ Play (8 rounds)</button>`;
+    paint(`${head('Games', '#home', bal())}${body}${lastL && forms.length ? `<div class="muted" style="margin:0 16px">Newest lesson: ${esc(lastL.title)}</div>` : ''}`, 'games');
+    const g = $('#go'); if (g) g.onclick = () => { G = newGame(); go('#play'); };
+  }
+  function newGame() {
+    const L = learned(), forms = Object.keys(L), d = today();
+    const due = forms.filter(f => (S.words[f]?.due || d) <= d).sort((a, b) => (S.words[a]?.due || d).localeCompare(S.words[b]?.due || d) || (S.words[a]?.stage || 0) - (S.words[b]?.stage || 0));
+    let set = due.slice(0, 5);
+    const lastL = LESSONS.filter(x => lessonDone(x.n)).sort((a, b) => S.lessons[b.n].done - S.lessons[a.n].done)[0];
+    for (const w of (lastL?.words || [])) if (set.length < 3 && !set.includes(w.form)) set.push(w.form);
+    for (const f of shuffle([...forms])) if (set.length < 3 && !set.includes(f)) set.push(f);
+    const rounds = []; while (rounds.length < 8) for (const f of shuffle([...set])) { if (rounds.length < 8 && rounds[rounds.length - 1] !== f) rounds.push(f); }
+    return { L, forms, rounds, i: 0, res: [], state: 'ask', picked: null };
+  }
+  function play() {
+    if (!G) return go('#games');
+    const g = G, f = g.rounds[g.i];
+    if (g.i >= g.rounds.length) return gameDone();
+    if (!g.choices || g.choices.for !== g.i) {
+      const n = Math.min(nChoices(f), g.forms.length), others = shuffle(g.forms.filter(x => x !== f)).slice(0, n - 1);
+      g.choices = { for: g.i, list: shuffle([f, ...others]) }; g.state = 'ask'; g.picked = null;
+    }
+    const W = g.L[f], ch = g.choices.list, big = ch.length === 2;
+    const card = (x, k) => { let st = ''; if (g.state !== 'ask') { if (x === f) st = 'border-color:var(--good);background:#dcf5e9;box-shadow:0 0 0 4px #16a36b55'; else if (x === g.picked) st = 'opacity:.45;border-color:#e3a08a'; else st = 'opacity:.6'; }
+      return `<button class="gch" data-x="${k}" style="height:${big ? 180 : 140}px;${st}"><span data-gp="${k}" class="gpic"></span>${g.state !== 'ask' && x === f ? '<span style="position:absolute;top:6px;right:8px;font-size:24px">' + (g.state === 'right' ? '⭐' : '👈') + '</span>' : ''}</button>`; };
+    const msg = g.state === 'right' ? `<div class="pcard" style="background:#dcf5e9;border-color:#a9dfc4;text-align:center"><b style="font-size:20px">Yes! ${esc(f)} ⭐</b></div>`
+      : g.state === 'miss' || g.state === 'ns' ? `<div class="pcard note" style="text-align:center"><b style="font-size:18px">${g.state === 'ns' ? 'Here it is!' : "That's okay!"} This one is <span class="lword">${esc(f)}</span>.</b><div class="muted">🔊 listen… next round soon</div></div><button class="big ghost" id="nx2">Next →</button>`
+      : `<button class="big ghost" id="ns" style="color:var(--muted);border-style:dashed;box-shadow:none;font-size:17px">🤔 Not sure</button>`;
+    paint(`${head('Which one?', '#games', `<span class="stat">⭐ ${S.streak}</span>`)}
+      <div class="pcard" style="text-align:center"><button class="pchip on" id="say" style="font-size:16px">🔊 Hear it</button><div class="lword" style="font-size:40px;margin-top:6px">${esc(f)}</div><div class="muted">Tap the picture</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 16px 14px">${ch.map(card).join('')}</div>${msg}
+      <div class="pcard" style="padding:10px 14px"><div class="row"><span class="muted grow">Round ${g.i + 1} of ${g.rounds.length} · one try</span>${g.rounds.map((_, k) => `<span style="width:11px;height:11px;border-radius:50%;margin-left:2px;background:${k < g.res.length ? { f: 'var(--good)', m: '#e3a08a', n: 'var(--sun)' }[g.res[k]] : 'var(--line)'}"></span>`).join('')}</div></div>`, false);
+    document.querySelectorAll('[data-gp]').forEach(el => { const x = ch[+el.dataset.gp], w = g.L[x]; picFill(el, x, w.meaning); });
+    $('#say').onclick = () => hear(f);
+    if (g.state === 'ask') {
+      if (!g.heard) { g.heard = 1; setTimeout(() => hear(f), 300); }
+      document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => answer(ch[+b.dataset.x] === f ? 'f' : 'm', ch[+b.dataset.x]));
+      $('#ns').onclick = () => answer('n');
+    } else if ($('#nx2')) $('#nx2').onclick = advance;
+  }
+  let advT = 0;
+  function advance() { clearTimeout(advT); if (!G) return; G.i++; G.heard = 0; G.choices = null; play(); }
+  function answer(kind, picked) {
+    const g = G, f = g.rounds[g.i], st = wordStat(f), d = today(), was = known(f), dd = day();
+    g.res.push(kind); g.picked = picked; dd.g.r++; st.last = d; (st.hist ||= []).push(kind); if (st.hist.length > 10) st.hist.shift();
+    if (kind === 'f') { st.first++; dd.g.f++; if (!st.days.includes(d)) st.days.push(d); st.stage = Math.min((st.stage || 0) + 1, GAPS.length - 1); st.due = addDays(d, Math.max(1, GAPS[st.stage])); S.streak++; g.state = 'right'; }
+    else { if (kind === 'm') { st.miss++; dd.g.m++; st.stage = Math.max(0, (st.stage || 0) - 1); } else { st.ns = (st.ns || 0) + 1; dd.g.ns++; } st.due = d; S.streak = 0; g.state = kind === 'n' ? 'ns' : 'miss'; }
+    save();
+    if (kind === 'f' && S.streak && S.streak % 5 === 0) earn(1, '5 right in a row!', 'streak');
+    if (!was && known(f)) { st.knownOn = d; earn(1, `⭐ ${f} is known!`, 'known'); WL.celebrate(); checkSpecials(); }
+    else if (kind === 'f') checkSpecials();
+    play(); hear(f);
+    advT = setTimeout(advance, kind === 'f' ? 1100 : 2800);
+  }
+  function gameDone() {
+    const g = G, right = g.res.filter(x => x === 'f').length, per = {};
+    g.rounds.forEach((f, k) => (per[f] ||= []).push(g.res[k]));
+    paint(`<div style="text-align:center;padding:40px 0 10px;position:relative">${spark(40, 40)}${spark(320, 80, '#c4502f', 8)}
+      <div style="font-size:54px">🎉</div><div style="font-size:26px;font-weight:800">Great playing!</div><div class="muted">${right} of ${g.rounds.length} right on the first try</div></div>
+      <div class="pcard">${Object.entries(per).map(([f, r]) => `<div class="row" style="margin-top:6px"><span data-gp2="${esc(f)}" style="font-size:28px;width:36px;text-align:center"></span><b class="grow lword">${esc(f)}${known(f) ? ' ⭐' : ''}</b><span>${r.map(x => ({ f: '✅', m: '🔁', n: '🤔' }[x])).join('')}</span></div>`).join('')}</div>
+      <button class="big sun" id="again">▶ Play again</button><a class="big ghost" href="#board">${die(4, 22)} To the board${S.rolls ? ` (${S.rolls})` : ''}</a>`, 'games');
+    document.querySelectorAll('[data-gp2]').forEach(el => picFill(el, el.dataset.gp2, g.L[el.dataset.gp2].meaning));
+    $('#again').onclick = () => { G = newGame(); play(); };
+    G = { ...g, i: g.rounds.length };
+  }
+
+  // ---------- 🧔 Dada's side: requests + kids insights ----------
+  let dTab = 'req';
+  const pct = (a, b) => b ? Math.round(a / b * 100) : null;
+  function lastDays(n) { const out = [], d = today(); for (let i = n - 1; i >= 0; i--) out.push(addDays(d, -i)); return out; }
   function dada() {
     const asks = S.treats.filter(t => t.st === 'ask');
-    const words = Object.entries(S.words);
-    paint(`<div style="background:#f3f0ea;min-height:100vh">${head("🧔 Dada's side", '#home')}
-      <div class="pcard"><div class="kick">🔔 Treat requests</div>${asks.map(t => { const tr = TREATS.find(x => x[0] === t.id);
-        return `<div class="row" style="margin-top:10px"><div style="font-size:34px">${tr[1]}</div><div class="grow"><b>${esc(tr[2])}</b><div class="muted">${tr[3]} coins · has ${S.coins} · ${new Date(t.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</div></div><button class="pchip on" data-yes="${t.t}">✅ Yes</button><button class="pchip" data-no="${t.t}">Not now</button></div>`; }).join('') || '<div class="muted" style="margin-top:6px">Nothing to approve.</div>'}</div>
-      <div class="pcard"><div class="kick">This test so far</div><div class="muted" style="margin-top:6px;line-height:1.7">Coins ${S.coins} · rolls saved ${S.rolls} · rolls used ${S.rollsUsed} · pal landings ${S.landings}<br>Lucky meter ${S.pity} · earned today ${S.earned.d === today() ? S.earned.n : 0}/${CAP} · test day ${today()}${S.dayOff ? ` (+${S.dayOff})` : ''} · week ${S.week}</div></div>
-      <div class="pcard"><div class="kick">Words</div>${words.length ? words.map(([w, s]) => `<div class="row" style="margin-top:6px"><b class="grow lword">${esc(w)}${known(w) ? ' ⭐' : ''}</b><span class="muted">${s.first} right · ${s.miss} not yet · ${s.days.length} day${s.days.length === 1 ? '' : 's'}</span></div>`).join('') : '<div class="muted" style="margin-top:6px">No lesson checks yet.</div>'}</div>
-      <div class="pcard"><div class="kick">Lessons with Dada</div>${LESSONS.map(L => `<div class="row" style="margin-top:6px"><span>${lessonDone(L.n) ? '✅' : '⬜'}</span><b class="grow">Lesson ${L.n} · ${esc(L.title)}</b><span class="muted">${lessonDone(L.n) ? Object.values(S.lessons[L.n].marks || {}).filter(Boolean).length + '/' + L.words.length : ''}</span></div>`).join('')}</div>
-      <div class="muted" style="margin:0 16px 20px">The full kids insights page and the control panel come later.</div></div>`, false);
+    const tabs = [['req', `🔔 Requests${asks.length ? ` (${asks.length})` : ''}`], ['eco', '💰 Coins & rolls'], ['words', '📚 Words'], ['les', '🧑‍🍼 Lessons']];
+    let body = '';
+    if (dTab === 'req') {
+      body = `<div class="pcard"><div class="kick">🔔 Treat requests</div>${asks.map(t => { const tr = TREATS.find(x => x[0] === t.id);
+        return `<div class="row" style="margin-top:10px;flex-wrap:nowrap"><div style="font-size:34px">${tr[1]}</div><div class="grow"><b>${esc(tr[2])}</b><div class="muted">${tr[3]} coins · has ${S.coins}</div></div><button class="pchip on" data-yes="${t.t}">✅ Yes</button><button class="pchip" data-no="${t.t}">Not now</button></div>`; }).join('') || '<div class="muted" style="margin-top:6px">Nothing to approve.</div>'}
+        <div class="muted" style="margin-top:8px">"Not now" keeps her coins. She sees "Dada says maybe later."</div></div>
+        <div class="pcard"><div class="kick">🎮 Games today</div><div class="row" style="margin-top:6px"><div class="grow muted">${gamesOpen() ? 'Open' : 'Locked until a Lesson with Dada'}</div>${gamesOpen() ? '' : '<button class="pchip on" id="openG">Open without a lesson</button>'}</div></div>
+        <div class="pcard"><div class="kick">This test so far</div><div class="muted" style="margin-top:6px;line-height:1.7">Coins ${S.coins} · rolls saved ${S.rolls} · used ${S.rollsUsed} · pal landings ${S.landings}<br>Lucky meter ${S.pity} · rolls earned today ${S.earned.d === today() ? S.earned.n : 0}/${CAP} · test day ${today()}${S.dayOff ? ` (+${S.dayOff})` : ''} · week ${S.week}</div></div>`;
+    } else if (dTab === 'eco') {
+      const ds = lastDays(7), rec = ds.map(d => S.days[d] || null), sum = k => rec.reduce((a, r) => a + (r ? k(r) : 0), 0);
+      const cE = sum(r => r.cE), cS = sum(r => r.cS), acc = sum(r => r.sp.acc), tre = sum(r => r.sp.treat);
+      const rE = { lesson: sum(r => r.rE.lesson), known: sum(r => r.rE.known), streak: sum(r => r.rE.streak), again: sum(r => r.rE.again) }, rU = sum(r => r.rU), caps = rec.filter(r => r?.capHit).length;
+      const mx = Math.max(10, ...rec.map(r => Math.max(r?.cE || 0, r?.cS || 0)));
+      const tot = rE.lesson + rE.known + rE.streak || 1;
+      body = `<div class="pcard"><div class="row"><b class="grow">Last 7 days</b><span class="muted">${ds[0].slice(5)} – ${ds[6].slice(5)}</span></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center">${[['Earned', cE], ['Spent', cS], ['Balance', S.coins]].map(([a, b]) => `<div style="background:var(--bg);border-radius:14px;padding:8px"><div class="muted">${a}</div><b style="font-size:20px">${b}</b></div>`).join('')}</div>
+          <svg width="100%" height="130" viewBox="0 0 330 130" style="margin-top:10px">${ds.map((d, i) => { const r = rec[i] || { cE: 0, cS: 0 }, he = r.cE / mx * 95, hs = r.cS / mx * 95;
+            return `<rect x="${i * 47 + 6}" y="${105 - he}" width="16" height="${he}" rx="4" fill="#f2c14e"/><rect x="${i * 47 + 24}" y="${105 - hs}" width="16" height="${hs}" rx="4" fill="#c4502f"/><text x="${i * 47 + 23}" y="122" text-anchor="middle" font-size="10" fill="#7a6f5c" font-family="Poppins">${['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][new Date(d + 'T12:00').getDay()]}</text>`; }).join('')}</svg>
+          <div class="muted"><span style="color:#d9a53a">■</span> earned · <span style="color:var(--accent)">■</span> spent</div></div>
+        <div class="pcard"><b>Spent on</b><div class="muted" style="margin-top:4px">Pal stuff ${acc} · Real treats ${tre}</div></div>
+        <div class="pcard"><b>Rolls</b><div style="display:flex;height:16px;border-radius:8px;overflow:hidden;margin:8px 0;background:var(--line)">${rE.lesson ? `<i style="flex:${rE.lesson};background:#c4502f"></i>` : ''}${rE.known ? `<i style="flex:${rE.known};background:#6b7a2e"></i>` : ''}${rE.streak ? `<i style="flex:${rE.streak};background:#f2c14e"></i>` : ''}</div>
+          <div class="muted" style="line-height:1.6">Earned ${rE.lesson + rE.known + rE.streak}: <span style="color:#c4502f">■</span> lessons ${rE.lesson} · <span style="color:#6b7a2e">■</span> words known ${rE.known} · <span style="color:#d9a53a">■</span> 5 in a row ${rE.streak}<br>Board "roll again" ${rE.again} · used ${rU} · saved now ${S.rolls} · daily cap hit ${caps} day${caps === 1 ? '' : 's'}</div></div>`;
+    } else if (dTab === 'words') {
+      const ws = Object.entries(S.words).map(([f, s]) => ({ f, s, n: s.first + s.miss + (s.ns || 0), rate: pct(s.first, s.first + s.miss + (s.ns || 0)), slip: known(f) && (s.hist || []).slice(-3).filter(x => x !== 'f').length >= 2 }));
+      const ds = lastDays(14).filter(d => S.days[d]?.g.r), pts = ds.map(d => pct(S.days[d].g.f, S.days[d].g.r));
+      const help = ws.filter(w => w.n >= 2 && (w.rate < 60 || w.slip || (w.s.ns || 0) >= 2)).sort((a, b) => a.rate - b.rate).slice(0, 6);
+      const great = ws.filter(w => known(w.f) && !w.slip).sort((a, b) => b.rate - a.rate);
+      const all = ws.reduce((a, w) => [a[0] + w.s.first, a[1] + w.n], [0, 0]);
+      body = `<div class="pcard"><div class="row"><b class="grow">Right on the first try</b><b style="color:var(--good)">${pct(all[0], all[1]) ?? '–'}%</b></div>
+          ${pts.length ? `<svg width="100%" height="120" viewBox="0 0 330 120" style="margin-top:6px"><line x1="0" y1="${100 - 34 * .9}" x2="330" y2="${100 - 34 * .9}" stroke="#e3a08a" stroke-dasharray="4 4"/><text x="4" y="${96 - 34 * .9}" font-size="10" fill="#c4502f" font-family="Poppins">before: 34%</text>
+            <polyline fill="none" stroke="#16a36b" stroke-width="3" stroke-linejoin="round" points="${pts.map((p, i) => `${pts.length === 1 ? 165 : 12 + i * (306 / (pts.length - 1))},${100 - p * .9}`).join(' ')}"/>${pts.map((p, i) => `<circle cx="${pts.length === 1 ? 165 : 12 + i * (306 / (pts.length - 1))}" cy="${100 - p * .9}" r="4" fill="#16a36b"/>`).join('')}</svg><div class="muted">by game day, last 14 days</div>` : '<div class="muted" style="margin-top:6px">Play some games to see the line.</div>'}</div>
+        <div class="pcard"><div class="kick" style="color:var(--accent)">Needs help</div>${help.map(w => wrow(w, true)).join('') || '<div class="muted" style="margin-top:6px">Nothing yet.</div>'}</div>
+        <div class="pcard"><div class="kick">Doing great</div>${great.map(w => wrow(w)).join('') || '<div class="muted" style="margin-top:6px">No known words yet.</div>'}</div>
+        <div class="pcard"><div class="row"><b class="grow">${ws.filter(w => known(w.f)).length} known · ${ws.filter(w => !known(w.f)).length} learning</b><span class="muted">Known = right on 3 days</span></div>${ws.map(w => wrow(w)).join('')}</div>`;
+    } else {
+      body = `<div class="pcard"><div class="kick">Lessons with Dada</div>${LESSONS.map(L => { const r = S.lessons[L.n]; return `<div style="margin-top:10px"><div class="row"><span>${r ? '✅' : '⬜'}</span><b class="grow">Lesson ${L.n} · ${esc(L.title)}</b><span class="muted">${r ? (r.times > 1 ? r.times + '× · ' : '') + new Date(r.done).toLocaleDateString([], { month: 'short', day: 'numeric' }) : ''}</span></div>
+          ${r ? `<div class="muted" style="margin-left:28px">${L.words.map(w => `${r.marks[w.form] ? '✅' : '🔁'} <span class="lword">${esc(w.form)}</span>`).join(' · ')}</div>` : ''}</div>`; }).join('')}</div>`;
+    }
+    paint(`<div style="background:#f3f0ea;min-height:100vh;padding-bottom:20px">${head("🧔 Kids insights", '#home')}
+      <div class="ptabs">${tabs.map(([k, l]) => `<button class="pchip ${k === dTab ? 'on' : ''}" data-dt="${k}">${l}</button>`).join('')}</div>${body}
+      <div class="muted" style="margin:0 16px">Test data only. The real version will also show the race, points and day view the app has today.</div></div>`, false);
+    document.querySelectorAll('[data-dt]').forEach(b => b.onclick = () => { dTab = b.dataset.dt; dada(); });
+    document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => wordSheet(b.dataset.w));
     document.querySelectorAll('[data-yes]').forEach(b => b.onclick = () => { const t = S.treats.find(x => x.t === +b.dataset.yes), tr = TREATS.find(x => x[0] === t.id);
-      if (S.coins < tr[3]) return toast('Not enough coins anymore'); S.coins -= tr[3]; t.st = 'yes'; save(); toast('✅ Approved'); dada(); });
+      if (S.coins < tr[3]) return toast('Not enough coins anymore'); spend(tr[3], 'treat'); t.st = 'yes'; save(); toast('✅ Approved'); dada(); });
     document.querySelectorAll('[data-no]').forEach(b => b.onclick = () => { const t = S.treats.find(x => x.t === +b.dataset.no); t.st = 'no'; save(); dada(); });
+    const og = $('#openG'); if (og) og.onclick = () => { S.gamesOpen = today(); save(); toast('🎮 Games open today'); dada(); };
+  }
+  function wrow(w, why) {
+    const s = w.s, tags = [];
+    if (why) { if (w.slip) tags.push('<span style="color:var(--accent)">slipping</span>'); if ((s.ns || 0) >= 2) tags.push(`${s.ns} Not sure`); }
+    return `<button class="row" data-w="${esc(w.f)}" style="margin-top:8px;width:100%;background:none;border:0;padding:0;text-align:left;color:inherit;flex-wrap:nowrap"><b class="grow lword">${esc(w.f)}${known(w.f) ? ' ⭐' : ''}</b><span class="muted" style="text-align:right">${s.first} of ${w.n} first try${w.rate != null ? ` (${w.rate}%)` : ''}${tags.length ? ' · ' + tags.join(' · ') : ''}</span><span class="muted">›</span></button>`;
+  }
+  function wordSheet(f) {
+    const s = S.words[f], L = learned()[f] || {}, n = s.first + s.miss + (s.ns || 0);
+    sheet(`<div class="row"><span data-gp3 style="font-size:44px"></span><div class="grow"><div class="lword" style="font-size:28px">${esc(f)}${known(f) ? ' ⭐' : ''}</div><div class="muted">${esc(L.meaning || '')}${L.lesson ? ` · Lesson ${L.lesson}` : ''}</div></div></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center">${[['✅ First try', s.first], ['🔁 Missed', s.miss], ['🤔 Not sure', s.ns || 0]].map(([a, b]) => `<div style="background:var(--bg);border-radius:14px;padding:8px"><div class="muted">${a}</div><b style="font-size:20px">${b}</b></div>`).join('')}</div>
+      <div class="muted" style="margin-top:12px;line-height:1.8">Right on ${s.days.length} day${s.days.length === 1 ? '' : 's'}${known(f) ? ` · known ${s.knownOn || s.days[2] || ''}` : ` · ${3 - s.days.length} more to be known`}<br>Last seen ${s.last || '–'} · comes back ${s.due && s.due > today() ? s.due : 'today'}<br>Last tries: ${(s.hist || []).map(x => ({ f: '✅', m: '🔁', n: '🤔' }[x])).join('') || '–'}</div>`);
+    const el = document.querySelector('[data-gp3]'); if (el) picFill(el, f, L.meaning || '');
   }
 
   // ---------- ⚙️ cheats ----------
   function cheats() {
     const { sh, close } = sheet(`<div class="kick">⚙️ Test cheats</div><div class="muted" style="margin:2px 0 10px">Only change test data. The real app and the race aren't touched.</div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px">${[['r5', '+5 rolls'], ['c100', '+100 coins'], ['lucky', '🍀 Lucky meter full'], ['hard', 'Next roll lands on a pal'], ['col', '🖼️ +1 color'], ['spec', '⭐ Unlock specials'], ['day', '⏭ Next day'], ['week', `📅 Week ${S.week === 1 ? 2 : 1}`]].map(([k, l]) => `<button class="pchip" data-c="${k}">${l}</button>`).join('')}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">${[['r5', '+5 rolls'], ['c100', '+100 coins'], ['lucky', '🍀 Lucky meter full'], ['hard', 'Next roll lands on a pal'], ['col', '🖼️ +1 color'], ['spec', '⭐ Unlock specials'], ['day', '⏭ Next day'], ['games', '🎮 Open games today'], ['week', `📅 Week ${S.week === 1 ? 2 : 1}`]].map(([k, l]) => `<button class="pchip" data-c="${k}">${l}</button>`).join('')}</div>
       <button class="big ghost" style="margin:16px 0 8px;width:100%;color:var(--accent);border-color:var(--accent)" data-c="reset">↺ Reset test data</button>
       <div class="row" style="gap:8px"><button class="pchip grow" data-c="pw" style="justify-content:center">🔑 Change test password</button><button class="pchip grow" data-c="lock" style="justify-content:center">🔒 Lock</button><a class="pchip grow" href="workshop.html" style="justify-content:center;text-decoration:none">🛠 Workshop</a></div>`);
     sh.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => {
@@ -700,6 +845,7 @@ return {SC,art,W,H};
       if (c === 'col') { if (S.pics[S.week] < 6) S.pics[S.week]++; }
       if (c === 'spec') for (const p of PACK) for (const [a] of PALS[p].special) S.unlocked[a] ||= Date.now();
       if (c === 'day') S.dayOff++;
+      if (c === 'games') S.gamesOpen = today();
       if (c === 'week') S.week = S.week === 1 ? 2 : 1;
       if (c === 'reset') { if (!confirm('Reset all test data?')) return; S = fresh(); run = null; }
       if (c === 'lock') { sessionStorage.removeItem(OPEN); close(); return gate(); }
@@ -742,7 +888,8 @@ return {SC,art,W,H};
     if (!sessionStorage.getItem(OPEN)) return gate();
     const h = location.hash.slice(1) || 'home', [r, a] = h.split('/');
     if (r !== 'lesson') run = run && run.step !== 'done' ? run : null;
-    ({ home, lessons: lessonsList, lesson: () => lesson(a), board: () => board(), hatch: () => hatch(a), room, pal: () => palPage(a), shop, picture: pictureView, dada }[r] || home)();
+    if (r !== 'play') clearTimeout(advT);
+    ({ home, games, play, lessons: lessonsList, lesson: () => lesson(a), board: () => board(), hatch: () => hatch(a), room, pal: () => palPage(a), shop, picture: pictureView, dada }[r] || home)();
   }
   window.addEventListener('hashchange', () => sessionStorage.getItem(OPEN) && render());
   document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('nav.tabbar').forEach(n => n.remove()));
