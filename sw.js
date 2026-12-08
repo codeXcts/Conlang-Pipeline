@@ -3,11 +3,11 @@
  * voice packs: fetched fresh when online, the saved copy is used when offline.
  * Bump VERSION if you ever want to force every phone to drop its old copy.
  */
-const VERSION = 'family-language-v2.2.7';
+const VERSION = 'family-language-v2.3.0';
 const SHELL = [
   './', 'home.html', 'index.html', 'lessons.html', 'forms.html', 'flashcards.html', 'quiz.html', 'glosser.html', 'builder.html', 'phrasebook.html', 'reader.html', 'games.html',
   'core.js', 'core.css', 'phrases.js', 'sentences.js', 'stories.js', 'lessons.js', 'changelog.js', 'pictures.js', 'audio.js', 'sync.js',
-  'progress.html', 'insights.html', 'settings.html', 'sheet.html', 'sheets.js', 'sheets.css', 'grading.html', 'record.html', 'learn.html', 'pile.html', 'workshop.html', 'storywords.html', 'reports.html', 'family.js', 'v2.css', 'grammar.js', 'grammar.html', 'check.js', 'check.html', 'themes.css', 'look.js', 'new.html', 'lesson.html', 'fonts/poppins-500.woff', 'fonts/poppins-700.woff', 'fonts/lora.ttf', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png',
+  'progress.html', 'insights.html', 'settings.html', 'sheet.html', 'sheets.js', 'sheets.css', 'grading.html', 'record.html', 'learn.html', 'pile.html', 'workshop.html', 'storywords.html', 'reports.html', 'family.js', 'v2.css', 'grammar.js', 'grammar.html', 'grammar.md', 'check.js', 'check.html', 'themes.css', 'look.js', 'new.html', 'lesson.html', 'fonts/poppins-500.woff', 'fonts/poppins-700.woff', 'fonts/lora.ttf', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png',
   'wordlist.txt', 'sentences.txt', 'lessons.txt', 'pictures.json', 'audio.json',
 ];
 const DATA = /\/(wordlist\.txt|words\.json|sentences\.txt|lessons\.txt|pictures\.json|audio\.json)$/;
