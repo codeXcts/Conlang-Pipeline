@@ -974,7 +974,7 @@ return {SC,art,W,H};
   function pending() {   // treat requests waiting for Dada (Workshop badge)
     let n = 0; for (const [name] of allPlayers()) n += (peek(name).treats || []).filter(t => t.st === 'ask').length; return n;
   }
-  let aTab = 'req', aKid = null, AROOT = null;
+  let aTab = 'req', aKid = null, AROOT = null, gWho = null, gC = 0, gR = 0;
   const pct = (a, b) => b ? Math.round(a / b * 100) : null;
   function lastDays(n) { const out = [], d = today(); for (let i = n - 1; i >= 0; i--) out.push(addDays(d, -i)); return out; }
   function admin(root) {
@@ -986,7 +986,13 @@ return {SC,art,W,H};
     if (aKid && ['eco', 'words', 'les'].includes(aTab)) use(aKid, false);
     let body = '';
     if (aTab === 'req') {
-      body = `<div class="pcard"><div class="kick">🔔 Treat requests</div>${asks.map(t => { const tr = cfg().treats.find(x => x[0] === t.id); if (!tr) return '';
+      const who = allPlayers(); if (!who.some(([n]) => n === gWho)) gWho = who[0]?.[0] || null;
+      body = (who.length ? `<div class="pcard" style="border-color:var(--sun)"><div class="kick">🎁 Reward</div><div class="muted" style="margin:2px 0 6px">For Talo spoken outside the app, or anything you want to cheer. Rolls from you don't count toward the daily cap.</div>
+        <div class="ptabs" style="margin:0 0 4px;padding:0">${who.map(([n]) => `<button class="pchip ${n === gWho ? 'on' : ''}" data-gw="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+        <div class="row" style="margin-top:6px;flex-wrap:nowrap"><b style="width:84px;white-space:nowrap">🪙 Coins</b>${[5, 10, 20].map(n => `<button class="pchip" data-gc="${n}">+${n}</button>`).join('')}<input class="cin" type="number" id="gC" value="${gC}" style="width:62px"></div>
+        <div class="row" style="margin-top:6px;flex-wrap:nowrap"><b style="width:84px;white-space:nowrap">🎲 Rolls</b>${[1, 2, 3].map(n => `<button class="pchip" data-gr="${n}">+${n}</button>`).join('')}<input class="cin" type="number" id="gR" value="${gR}" style="width:62px"></div>
+        <input class="cin" id="gN" maxlength="80" placeholder="Note she sees (optional), e.g. You said ūfo at dinner!" style="width:100%;margin-top:8px;box-sizing:border-box">
+        <button class="pbig sun" id="gGive" style="margin:10px 0 0;width:100%">🎁 Give it</button></div>` : '') + `<div class="pcard"><div class="kick">🔔 Treat requests</div>${asks.map(t => { const tr = cfg().treats.find(x => x[0] === t.id); if (!tr) return '';
           return `<div class="row" style="margin-top:10px;flex-wrap:nowrap"><div style="font-size:34px">${tr[1]}</div><div class="grow"><b>${esc(tr[2])}</b><div class="muted">${esc(t.who)} · ${tr[3]} coins · has ${peek(t.who).coins}</div></div><button class="pchip on" data-yes="${t.t}" data-who="${esc(t.who)}">✅ Yes</button><button class="pchip" data-no="${t.t}" data-who="${esc(t.who)}">Not now</button></div>`; }).join('') || '<div class="muted" style="margin-top:6px">Nothing to approve.</div>'}
         <div class="muted" style="margin-top:8px">"Not now" keeps their coins. They see "Dada says maybe later."</div></div>
         ${kids.map(n => { const st = status(n); return `<div class="pcard"><div class="kick">🎮 ${esc(n)}'s games today</div><div class="row" style="margin-top:6px"><div class="grow muted">${st.open ? (st.opened && st.due ? 'Open (you opened them today)' : 'Open') : 'Locked: a Lesson with Dada is due'}${st.next ? ` · next: Lesson ${st.next.n}` : ' · all lessons done'}</div>${st.open ? '' : `<button class="pchip on" data-open="${esc(n)}">Open without a lesson</button>`}</div></div>`; }).join('')}`;
@@ -1002,6 +1008,7 @@ return {SC,art,W,H};
           <svg width="100%" height="130" viewBox="0 0 330 130" style="margin-top:10px">${ds.map((d, i) => { const r = rec[i] || { cE: 0, cS: 0 }, he = r.cE / mx * 95, hs = r.cS / mx * 95;
             return `<rect x="${i * 47 + 6}" y="${105 - he}" width="16" height="${he}" rx="4" fill="#f2c14e"/><rect x="${i * 47 + 24}" y="${105 - hs}" width="16" height="${hs}" rx="4" fill="#c4502f"/><text x="${i * 47 + 23}" y="122" text-anchor="middle" font-size="10" fill="#7a6f5c" font-family="Poppins">${['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][dow(d)]}</text>`; }).join('')}</svg>
           <div class="muted"><span style="color:#d9a53a">■</span> earned · <span style="color:var(--accent)">■</span> spent</div></div>
+        <div class="pcard"><b>🎁 From you</b><div class="muted" style="margin-top:4px">Coins ${sum(r => r.gC || 0)} · rolls ${sum(r => r.gR || 0)} this week${(S.gifts || []).length ? '<br>' + S.gifts.slice(-5).reverse().map(g => `${new Date(g.t).toLocaleDateString([], { month: 'short', day: 'numeric' })}: ${[g.c && g.c + ' coins', g.r && g.r + ' rolls'].filter(Boolean).join(' + ')}${g.note ? ' · ' + esc(g.note) : ''}${g.seen ? '' : ' (not seen yet)'}`).join('<br>') : ''}</div></div>
         <div class="pcard"><b>Spent on</b><div class="muted" style="margin-top:4px">Pal stuff and looks ${acc} · Real treats ${tre}</div></div>
         <div class="pcard"><b>Rolls</b><div style="display:flex;height:16px;border-radius:8px;overflow:hidden;margin:8px 0;background:var(--line)">${rE.lesson ? `<i style="flex:${rE.lesson};background:#c4502f"></i>` : ''}${rE.known ? `<i style="flex:${rE.known};background:#6b7a2e"></i>` : ''}${rE.streak ? `<i style="flex:${rE.streak};background:#f2c14e"></i>` : ''}</div>
           <div class="muted" style="line-height:1.6">Earned ${rE.lesson + rE.known + rE.streak}: <span style="color:#c4502f">■</span> lessons ${rE.lesson} · <span style="color:#6b7a2e">■</span> words known ${rE.known} · <span style="color:#d9a53a">■</span> ${cfg().streakLen} in a row ${rE.streak}<br>Board "roll again" ${rE.again} · used ${rU} · saved now ${S.rolls} · daily cap hit ${caps} day${caps === 1 ? '' : 's'}</div></div>
@@ -1040,8 +1047,43 @@ return {SC,art,W,H};
     A('[data-yes]').forEach(b => b.onclick = () => { use(b.dataset.who, !kidNames().includes(b.dataset.who)); const t = S.treats.find(x => x.t === +b.dataset.yes), tr = cfg().treats.find(x => x[0] === t?.id);
       if (!t || !tr) return admin(); if (S.coins < tr[3]) return toast('Not enough coins anymore'); spend(tr[3], 'treat'); t.st = 'yes'; save(); toast('✅ Approved'); admin(); });
     A('[data-no]').forEach(b => b.onclick = () => { use(b.dataset.who, !kidNames().includes(b.dataset.who)); const t = S.treats.find(x => x.t === +b.dataset.no); if (t) { t.st = 'no'; save(); } admin(); });
+    A('[data-gw]').forEach(b => b.onclick = () => { gWho = b.dataset.gw; keepG(); admin(); });
+    A('[data-gc]').forEach(b => b.onclick = () => { AROOT.querySelector('#gC').value = (+AROOT.querySelector('#gC').value || 0) + +b.dataset.gc; });
+    A('[data-gr]').forEach(b => b.onclick = () => { AROOT.querySelector('#gR').value = (+AROOT.querySelector('#gR').value || 0) + +b.dataset.gr; });
+    const keepG = () => { gC = Math.max(0, Math.round(+AROOT.querySelector('#gC')?.value || 0)); gR = Math.max(0, Math.round(+AROOT.querySelector('#gR')?.value || 0)); };
+    if (AROOT.querySelector('#gGive')) AROOT.querySelector('#gGive').onclick = () => {
+      keepG(); const note = AROOT.querySelector('#gN').value.trim().slice(0, 80);
+      if (!gC && !gR) return toast('Pick some coins or rolls first');
+      if (!confirm(`Give ${gWho} ${[gC && gC + ' coins', gR && gR + ' roll' + (gR > 1 ? 's' : '')].filter(Boolean).join(' and ')}?`)) return;
+      give(gWho, gC, gR, note); toast(`🎁 Sent to ${gWho}`); gC = gR = 0; admin(); };
     A('[data-open]').forEach(b => b.onclick = () => { use(b.dataset.open, false); S.gamesOpen = today(); save(); toast('🎮 Games open today'); admin(); });
     A('[data-opt]').forEach(b => b.onclick = () => setOptIn(b.dataset.opt, !(ls.get(OPTK, {}).on || {})[b.dataset.opt]) && admin());
+  }
+  // 🎁 rewards from Dada (outside the app learning): coins + rolls, not capped; the player sees a pop-up next time
+  function give(name, c, r, note) {
+    use(name, !kidNames().includes(name));
+    S.coins += c; S.rolls += r; const d = day(); d.cE += c; d.gC = (d.gC || 0) + c; d.gR = (d.gR || 0) + r;
+    S.gifts = [...(S.gifts || []), { c, r, note, t: Date.now(), seen: false }].slice(-50); save();
+  }
+  function showGifts(name) {
+    if (!name || document.querySelector('.tp-sheet')) return;
+    const s = peek(name), un = (s.gifts || []).filter(g => !g.seen); if (!un.length) return;
+    const c = un.reduce((a, g) => a + g.c, 0), r = un.reduce((a, g) => a + g.r, 0), notes = un.map(g => g.note).filter(Boolean);
+    const keep = [NAME, GROWN]; use(name, GROWN && name === NAME);
+    S.gifts.forEach(g => g.seen = true); save();
+    if (keep[0] && keep[0] !== name) use(keep[0], keep[1]);
+    const { sh, close } = sheet(`<div style="text-align:center"><div style="font-size:64px" class="hop">🎁</div><div class="kick">From Dada</div>
+      <h2 style="margin:4px 0 8px">${notes.length ? notes.map(esc).join('<br>') : 'Great job speaking Talo!'}</h2>
+      <div class="row" style="justify-content:center;gap:16px;font-size:22px;font-weight:800">${c ? `<span>${coin(26)} +${c}</span>` : ''}${r ? `<span>${die(5, 26)} +${r}</span>` : ''}</div>
+      <button class="pbig sun" id="gOk" style="margin:14px 0 4px;width:100%">Yay! 🎉</button></div>`);
+    WL.celebrate(); sh.querySelector('#gOk').onclick = () => { close(); if (ROOT && location.hash.includes('pals') || OPTS.grown) route(PATH); };
+  }
+  // the Kids app: check for a reward when it opens and when the kid or tab changes
+  if (/games\.html$/.test(location.pathname) || /games\.html/.test(location.pathname)) {
+    const kidNow = () => { try { return WL.store.get('wl.kids.me', null) || kidNames()[0]; } catch { return null; } };
+    const chk = () => setTimeout(() => showGifts(kidNow()), 700);
+    if (document.readyState === 'complete') chk(); else addEventListener('load', chk);
+    addEventListener('hashchange', chk); document.addEventListener('wl:synced', chk);
   }
   function setOptIn(n, on) {
     const o = ls.get(OPTK, {}); o.on ||= {};
@@ -1134,7 +1176,7 @@ return {SC,art,W,H};
     ROOT = root; OPTS = o; use(o.name, o.grown);
     if (!LESSONS.length) await loadLessons();
     if (ROOT !== root) return;
-    checkSpecials(true); route(o.path);
+    checkSpecials(true); route(o.path); if (o.grown) setTimeout(() => showGifts(o.name), 500);
   }
   loadLessons();
   window.TALPALS = {
