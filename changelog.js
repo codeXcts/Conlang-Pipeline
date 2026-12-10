@@ -2,8 +2,11 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-10', version: 'v2.3.9',
+    day: '2026-12-10', version: 'v2.4.0',
     groups: [
+      ['⚔️ Conquest (v2.4.0)', [
+        '🏠 New homes every round: each game picks a pair of starting spots at opposite ends of town, so the map plays out differently each time',
+      ]],
       ['⚔️ Conquest (v2.3.9)', [
         '🔄 Moves no longer get lost when both phones play at once: each player\'s moves are kept separately and combined. If you both go for the same spot, the first one counts and the other gets the move back',
         '⚡ While Conquest is open, it syncs every 20 seconds and right after every move',

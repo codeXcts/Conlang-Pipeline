@@ -80,7 +80,9 @@ window.CONQUEST = (() => {
    * wins per key, so no move is lost. Two moves on the same spot at once: the earlier one counts, the later one shows as
    * "didn't count" and costs no move. The test copy uses 'talo.conquest.t.<name>' (this phone only). */
   const DEF = { claim: { S: 3, M: 5, B: 8 }, land: { S: 1, M: 3, B: 5 }, step: 2, hours: 36, attackAnytime: false, start: 4, cap: 8, regenH: 2, slip: 2, mercy: 80 };
-  const HOME = { A: 'eklesia', B: 'porto' };   // fixed homes at opposite ends (church on the ridge, harbor by the sea)
+  // v2.3.9: each round picks one pair of homes at opposite ends (same size, so it's fair), sides at random
+  const HOMES = [['eklesia', 'porto'], ['vleji', 'njuğos'], ['kabraso', 'blerčavi'], ['rētanka', 'farmasi'], ['ogrol', 'ğudan']];
+  const pickHomes = () => { const h = HOMES[Math.floor(Math.random() * HOMES.length)], f = Math.random() < .5; return { A: h[f ? 1 : 0], B: h[f ? 0 : 1] }; };
   const EARN = new Set(['lesson', 'extra', 'quiz', 'cards', 'story', 'grammar']);   // finishing one of these earns a move
   const now = () => Date.now() + (TEST ? ls.get(SKEWK, 0) || 0 : 0);
   const rid = () => Math.random().toString(36).slice(2, 10);
@@ -144,7 +146,7 @@ window.CONQUEST = (() => {
     const games = ev.filter(e => e.k === 'new' && !gone.has(e.gid));
     return (TEST ? null : [...games].reverse().find(g => g.A === meN || g.B === meN)) || games[games.length - 1] || null;
   }
-  function startAt(t) { S.invite = null; S.start = t; S.end = t + S.cfg.hours * H; for (const p of ['A', 'B']) if (S.plant[HOME[p]]) S.plant[HOME[p]].at = t; }
+  function startAt(t) { S.invite = null; S.start = t; S.end = t + S.cfg.hours * H; for (const p of ['A', 'B']) if (S.plant[S.homes[p]]) S.plant[S.homes[p]].at = t; }
   function rebuild() {
     const ev = allEv(), g = pickGame(ev);
     if (!g) { S = null; return; }
@@ -152,7 +154,8 @@ window.CONQUEST = (() => {
     S = { gid: g.gid, round: g.round || 1, players: { A: g.A, B: g.B }, cfg, series: g.series || { A: 0, B: 0 }, start: null, end: null,
       invite: { at: g.at, by: g.A === g.by ? 'A' : 'B' }, own: {}, flips: {}, plant: {}, log: [], used: { A: [], B: [] }, done: null, hold: {},
       bonus: { A: 0, B: 0 }, spent: { A: [], B: [] } };
-    for (const p of ['A', 'B']) { S.own[HOME[p]] = p; S.plant[HOME[p]] = { by: p, text: '', at: g.at, pts: 0, home: true, hist: [] }; }
+    S.homes = g.homes || { A: 'eklesia', B: 'porto' };
+    for (const p of ['A', 'B']) { S.own[S.homes[p]] = p; S.plant[S.homes[p]] = { by: p, text: '', at: g.at, pts: 0, home: true, hist: [] }; }
     if (g.go) startAt(g.at);
     for (const e of ev) if (e.gid === g.gid && e.k !== 'new') applyEv(e);
     // time's up (and nothing on hold): the round is over
@@ -640,8 +643,8 @@ window.CONQUEST = (() => {
     else if (t === 'any') emit('tst', { op: 'cfg', cfg: { attackAnytime: !c.attackAnytime } });
     else if (t === 'refill') emit('tst', { op: 'refill', p: me() });
     else if (t === 'codes') showCodes = !showCodes;
-    else if (t === 'invite') emit('new', { gid: rid(), A: S.players.A, B: S.players.B, cfg: S.cfg, round: S.round + 1, series: seriesNow() }, S.players.A);
-    else if (t === 'new') { if (!confirm('Start a new round? The map is cleared; the series score stays.')) return; emit('new', { gid: rid(), A: S.players.A, B: S.players.B, cfg: S.cfg, round: S.round + 1, series: seriesNow(), go: true }, S.players.A); }
+    else if (t === 'invite') emit('new', { gid: rid(), homes: pickHomes(), A: S.players.A, B: S.players.B, cfg: S.cfg, round: S.round + 1, series: seriesNow() }, S.players.A);
+    else if (t === 'new') { if (!confirm('Start a new round? The map is cleared; the series score stays.')) return; emit('new', { gid: rid(), homes: pickHomes(), A: S.players.A, B: S.players.B, cfg: S.cfg, round: S.round + 1, series: seriesNow(), go: true }, S.players.A); }
     else if (t === 'wipe') { if (!confirm('Reset the test copy completely, series too?')) return; wipeTest(); }
     else if (t === 'inc' || t === 'dec') { const d = t === 'inc' ? 1 : -1; if (sub) c[k][sub] = Math.max(1, c[k][sub] + d); else c[k] = Math.max(k === 'step' || k === 'slip' ? 0 : 1, c[k] + d * (k === 'hours' ? 6 : k === 'mercy' ? 5 : 1)); emit('tst', { op: 'cfg', cfg: { [k]: c[k] } }); }
     else rebuild();
@@ -650,7 +653,7 @@ window.CONQUEST = (() => {
   }
   function wipeTest() {
     try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith('talo.conquest.t.')) localStorage.removeItem(k); } } catch {}
-    ls.set(SKEWK, 0); const n = names(); S = null; emit('new', { gid: rid(), A: n.A, B: n.B, cfg: DEF, round: 1, series: { A: 0, B: 0 }, go: true }, n.A);
+    ls.set(SKEWK, 0); const n = names(); S = null; emit('new', { gid: rid(), homes: pickHomes(), A: n.A, B: n.B, cfg: DEF, round: 1, series: { A: 0, B: 0 }, go: true }, n.A);
   }
 
   /* ---------- looking around: drag to pan, pinch or ＋/− to zoom (v2.3.8) ---------- */
@@ -693,7 +696,7 @@ window.CONQUEST = (() => {
     root.innerHTML = `<div class="cmp" style="padding-bottom:30px"><div class="row"><button class="bk" data-a="exit">‹</button><div class="ttl">⚔️ Conquest</div></div>
       <div style="text-align:center;margin-top:22px"><div style="font-size:54px">⚔️</div><div class="tw" style="font-size:24px">Conquer monfumo</div>
       <p class="en" style="margin:8px 6px 0;font-size:14px;line-height:1.45">A head-to-head game for two grown-ups. Claim spots of the town with your own Talo sentences. Once the map is full, take the other player's spots by answering their sentences. Most land when the timer runs out wins.</p></div>
-      <div class="card" style="margin-top:18px"><div class="lbl">How it works</div><div class="rd" style="font-size:13.5px;line-height:1.5">🏠 You each start from a home and spread to spots that touch your land.<br>🎯 ${DEF.start} moves to start, 1 more every ${DEF.regenH} hours (up to ${DEF.cap}); learning and losing a spot earn extra.<br>📖 The reader scores your sentence: more words, new words and harder grammar score more; slips cost points.<br>⚑ Think a sentence is wrong? Flag it. The spot waits until you settle it together.<br>⏳ A round lasts ${DEF.hours} hours, or ends early if someone holds ${DEF.mercy}% of the land.</div></div>
+      <div class="card" style="margin-top:18px"><div class="lbl">How it works</div><div class="rd" style="font-size:13.5px;line-height:1.5">🏠 You each start from a home (a different pair each round) and spread to spots that touch your land.<br>🎯 ${DEF.start} moves to start, 1 more every ${DEF.regenH} hours (up to ${DEF.cap}); learning and losing a spot earn extra.<br>📖 The reader scores your sentence: more words, new words and harder grammar score more; slips cost points.<br>⚑ Think a sentence is wrong? Flag it. The spot waits until you settle it together.<br>⏳ A round lasts ${DEF.hours} hours, or ends early if someone holds ${DEF.mercy}% of the land.</div></div>
       ${!meN ? '<p class="en" style="text-align:center;margin-top:16px">Pick who you are on the Home page first.</p>'
         : others.length ? `<div class="lbl" style="margin-top:16px">${esc(meN)}, who do you want to play?</div><div class="tc" style="grid-template-columns:1fr">${others.map(n => `<button data-a="vs" data-n="${esc(n)}" style="padding:14px">⚔️ ${esc(n)}</button>`).join('')}</div>`
         : '<p class="en" style="text-align:center;margin-top:16px">Conquest needs a second grown-up in the family list.</p>'}
@@ -708,7 +711,7 @@ window.CONQUEST = (() => {
       ? `<div class="bot gl"><div class="hint">${esc(B)} said not now.</div><div class="row"><button class="btn gh" data-a="reinvite" style="flex:1">⚔️ Ask again</button><button class="btn gh" data-a="newfoe" style="flex:1">👥 Someone else</button></div></div>`
       : `<div class="bot gl"><div class="hint">📨 Challenge sent to <b>${esc(B)}</b>. The ${S.cfg.hours}-hour clock starts when ${esc(B)} accepts on their phone.</div><div class="row"><button class="btn gh" data-a="sync" style="flex:1">🔄 Sync now</button><button class="btn gh" data-a="cancel" style="flex:1">✕ Cancel</button></div></div>`;
     return `<div class="dim"></div><div class="end gl"><div style="font-size:44px">⚔️</div><div class="tw" style="font-size:23px">${esc(A)} challenged you!</div>
-      <p class="en" style="margin:8px 4px 12px;font-size:13.5px;line-height:1.45">Conquer monfumo with your own Talo sentences. You start from 🏠 ${m === 'B' ? 'the harbor' : 'the church'}, ${esc(A)} from ${m === 'B' ? 'the church' : 'the harbor'}. ${S.cfg.start} moves to start; 1 more every ${S.cfg.regenH} hours, and learning or losing a spot earns extra. The ${S.cfg.hours}-hour clock starts when you accept. Take over ${S.cfg.mercy}% of the land and it ends early.</p>
+      <p class="en" style="margin:8px 4px 12px;font-size:13.5px;line-height:1.45">Conquer monfumo with your own Talo sentences. You start from 🏠 ${esc(S.homes[m])} (${esc(byId[S.homes[m]].en)}), ${esc(A)} from ${esc(S.homes[other(m)])} (${esc(byId[S.homes[other(m)]].en)}). ${S.cfg.start} moves to start; 1 more every ${S.cfg.regenH} hours, and learning or losing a spot earns extra. The ${S.cfg.hours}-hour clock starts when you accept. Take over ${S.cfg.mercy}% of the land and it ends early.</p>
       <div class="row"><button class="btn gh" data-a="decline" style="flex:1">Not now</button><button class="btn" data-a="accept" style="flex:1.4">⚔️ Accept</button></div></div>`;
   }
 
@@ -716,7 +719,7 @@ window.CONQUEST = (() => {
   function onClick(e) {
     if (Date.now() < noClick) { noClick = 0; return; }
     const a0 = e.target.closest('[data-a]')?.dataset.a;
-    if (a0 === 'vs') { const n = e.target.closest('[data-a]').dataset.n, meN = WL.me(); S = null; emit('new', { gid: rid(), A: meN, B: n, cfg: DEF, round: 1, series: { A: 0, B: 0 } }, meN); view = { sel: null, sheet: null, burst: null }; VB = { ...FULL }; root.innerHTML = ''; return render(); }
+    if (a0 === 'vs') { const n = e.target.closest('[data-a]').dataset.n, meN = WL.me(); S = null; emit('new', { gid: rid(), homes: pickHomes(), A: meN, B: n, cfg: DEF, round: 1, series: { A: 0, B: 0 } }, meN); view = { sel: null, sheet: null, burst: null }; VB = { ...FULL }; root.innerHTML = ''; return render(); }
     if (a0 === 'exit' && !S) return close();
     if (a0 === 'sync') { trySync(); WL.toast('🔄 Checking…'); return; }
     if (e.target.closest('.cmp')) return;
@@ -734,7 +737,7 @@ window.CONQUEST = (() => {
     if (act === 'settle') return settleHold(id, root.querySelector('[data-o].on')?.dataset.o || 'stand', root.querySelector('#cqCode')?.value);
     if (act === 'holds') { view = { sel: null, burst: null, sheet: feedSheet(true) }; return render(); }
     if (act === 'pickatt') { WL.toast('Tap a striped spot to take it'); return; }
-    if (act === 'rematch' && !watching()) { emit('new', { gid: rid(), A: S.players.A, B: S.players.B, cfg: S.cfg, round: S.round + 1, series: seriesNow() }); view = { sel: null, sheet: null, burst: null }; VB = { ...FULL }; return render(); }
+    if (act === 'rematch' && !watching()) { emit('new', { gid: rid(), homes: pickHomes(), A: S.players.A, B: S.players.B, cfg: S.cfg, round: S.round + 1, series: seriesNow() }); view = { sel: null, sheet: null, burst: null }; VB = { ...FULL }; return render(); }
     if (act === 'show') { centerOn(id); view = { sel: id, sheet: null, burst: null }; return render(); }
     if (watching() && ['write', 'flag', 'settle', 'pickfree', 'pickatt', 'rematch', 'accept', 'decline', 'cancel', 'reinvite', 'newfoe'].includes(act)) return;
     const chal = S?.invite?.by;
