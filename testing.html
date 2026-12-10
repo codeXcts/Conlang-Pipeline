@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4b3fc7">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Talo">
+<meta name="robots" content="noindex">
+<title>Talo · Testing</title>
+<link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="v2.css">
+<link rel="stylesheet" href="themes.css">
+<script src="look.js"></script>
+<style>
+  .lockpg { text-align: center; padding: 40px 18px; }
+  .lockpg input { width: 100%; font-size: 20px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--line); box-sizing: border-box; margin-top: 8px; }
+  .lockpg button, .lockpg a.btn { width: 100%; min-height: 50px; font-size: 18px; margin-top: 8px; display: block; }
+</style>
+</head>
+<body>
+<div class="hdr" style="padding:12px 12px 0"><a class="back" href="workshop.html" aria-label="Back to the Workshop">←</a><h1 class="grow">🧪 Testing</h1></div>
+<main id="app"></main>
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="conquest.js"></script>
+<script>
+/* 🧪 Testing: new features are tried here before they ship to everyone. A side file (sw.js fetches it fresh), so test builds upload alone.
+ * Testing now: ⚔️ Conquest (test build, 2026-12-09; concept in the project's claude/conquest-plan.md). v2.3.7: this page moved from pals.html to testing.html (pals.html forwards here). v2.3.8: Conquest released; the engine is conquest.js, this page opens its test copy. The password is set by Chilly on his phone (only a scrambled copy is kept, on this phone). */
+(() => {
+  const { $ } = WL;
+  const PWK = 'talo.pals.pw', OPEN = 'talo.pals.open';
+  const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+  async function hash(s) {
+    s = 'talo-test|' + s;
+    if (crypto?.subtle) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+    let h = 5381; for (const c of s) h = (h * 33 + c.charCodeAt(0)) >>> 0; return 'x' + h.toString(16);
+  }
+  function empty() {
+    $('#app').innerHTML = `<div class="card" style="padding:16px"><div style="display:flex;gap:12px;align-items:center"><div style="font-size:40px">⚔️</div><div><h2 style="margin:0">Conquest · test copy</h2>
+        <p class="muted" style="margin:2px 0 0">Conquest is out: ☰ More → ⚔️ Conquest. This copy has its own save and 🧪 test controls (play both sides, time travel, fill the map, change the numbers) for trying changes before they go out.</p></div></div>
+        <button class="primary" id="cq" style="width:100%;min-height:50px;font-size:18px;margin-top:12px">Open the test copy</button></div>
+      <div class="card lockpg" style="padding:16px"><button class="chip" id="chg">🔐 Change the testing password</button></div>`;
+    $('#chg').onclick = () => setPw(true);
+    $('#cq').onclick = () => CONQUEST.open(document.body, { test: true });
+    if (location.hash === '#conquest') CONQUEST.open(document.body, { test: true });
+  }
+  function setPw(change) {
+    $('#app').innerHTML = `<div class="card lockpg"><div style="font-size:50px">🧪</div><h2 style="margin:6px 0">${change ? 'New testing password' : 'Set a testing password'}</h2>
+      <p class="muted">Its own password, separate from the grown-up gate and the secret answer. Only a scrambled copy is kept on this phone.</p>
+      <input type="password" id="p1" placeholder="Password" autocomplete="off"><input type="password" id="p2" placeholder="Same password again" autocomplete="off">
+      <p class="muted" id="err" style="color:var(--bad);min-height:1.2em"></p><button class="primary" id="ok">Save</button>${change ? '<button id="cx">Cancel</button>' : ''}</div>`;
+    if ($('#cx')) $('#cx').onclick = empty;
+    $('#ok').onclick = async () => { const a = $('#p1').value, b = $('#p2').value;
+      if (a.length < 4) return $('#err').textContent = 'At least 4 characters';
+      if (a !== b) return $('#err').textContent = "The two don't match";
+      ls.set(PWK, await hash(a)); sessionStorage.setItem(OPEN, '1'); WL.toast('🔐 Testing password saved'); empty(); };
+  }
+  function gate() {
+    if (!ls.get(PWK, null)) return setPw(false);
+    if (sessionStorage.getItem(OPEN)) return empty();
+    $('#app').innerHTML = `<div class="card lockpg"><div style="font-size:50px">🧪</div><h2 style="margin:6px 0">Testing</h2><p class="muted">Enter the testing password.</p>
+      <input type="password" id="p1" placeholder="Password" autocomplete="off"><p class="muted" id="err" style="color:var(--bad);min-height:1.2em"></p>
+      <button class="primary" id="ok">Open</button></div>`;
+    const tryIt = async () => { if (await hash($('#p1').value) === ls.get(PWK, '')) { sessionStorage.setItem(OPEN, '1'); empty(); } else { $('#err').textContent = "That isn't it"; $('#p1').value = ''; } };
+    $('#ok').onclick = tryIt; $('#p1').onkeydown = e => { if (e.key === 'Enter') tryIt(); }; $('#p1').focus();
+  }
+  // the old pals test data is gone for good
+  try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (/^talo\.pals\.test/.test(k)) localStorage.removeItem(k); } } catch {}
+  gate();
+})();
+</script>
+</body>
+</html>

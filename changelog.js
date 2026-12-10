@@ -2,9 +2,170 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-02', version: 'v2.0.4',
+    day: '2026-12-09', version: 'v2.3.8',
     groups: [
-      ['🔧 Fixes (v2.0.4)', [
+      ['⚔️ Conquest (v2.3.8)', [
+        '⚔️ New: Conquest, a head-to-head map game for two grown-ups. ☰ More → ⚔️ Conquest. Challenge someone; the 3-day clock starts when they accept',
+        '🗺️ Conquer monfumo with your own Talo sentences: claim spots next to your land, and once the map is full, take the other player\'s spots by answering their sentences',
+        '📖 The reader scores every sentence: more words, new words and harder grammar score more; slips cost points and show the fix',
+        '🎯 4 moves a day, saved up to 8 · ⚑ flag a sentence you think is wrong and settle it together in person · drag and pinch to look around the map',
+      ]],
+      ['✨ Small upgrades (v2.3.7)', [
+        '🐞 Report a problem is now a tile in ☰ More, so it\'s one tap away (it\'s still in ⚙️ Settings and shake-to-report too)',
+        '👆 No more accidental zooming: double-tapping no longer zooms the page in',
+        '📝 Admins can grade their own lesson sheets in 📝 Grading',
+        '🧩 Grammar → 🔎 Question words now teaches kani (which): it goes before the noun, like this and that',
+        'UI improvements to Workshop',
+      ]],
+    ],
+  },
+  {
+    day: '2026-12-08', version: 'v2.3.6',
+    groups: [
+      ['🐾 Talo pals (v2.3.6)', [
+        '🎈 The Kids app has three tabs now: 🎮 Games · 🏠 Learn · 🐾 Pals. Stickers, badges and Decorate live inside Pals; today\'s mission is a card on Learn',
+        '🐾 Pals: roll on the board to hatch pals, paint the weekly picture, dress pals up in the shop. First pals: Cappy (ūfo) and Feyra (mağila)',
+        '🧑‍🍼 Lessons with Dada: picture, story, act it out, check. Finishing one gives rolls for the pals. Lesson days are Tue · Thu · Sat; games stay open until the next one is due',
+        '🎮 Games are one try now: a wrong answer or 🤔 Not sure shows the answer and moves on. New words get 2 choices, learning words 3, known words 4, and fading words come back sooner',
+        '👩 Grown-ups can collect pals too: ☰ More → 🐾 TalPals (off until you turn it on). Your own learning earns rolls and coins',
+        '👑 Dada\'s side: 🛠 Workshop → 👑 Admin → 🐾 Pals for treat requests, kids insights, players and the control panel',
+      ]],
+      ['✨ Small upgrades (v2.3.5)', [
+        '🎈 "Kids games" is now just "Kids": it\'s more than games',
+      ]],
+      ['✨ Small upgrades (v2.3.4)', [
+        'Sync improvements',
+      ]],
+      ['🎯 Daily checklists (v2.3.3)', [
+        'Admins can give each person a daily checklist (🛠 Workshop → 👑 Admin → a person): a lesson, a story, cards, games and more',
+        "🏠 Home shows today's checklist and your place in the race; the kids' home has a big friendly version",
+        "🏁 The family race now counts each person's own goal: their checklist (7 full days = 100%), or their points goal if they don't have one",
+      ]],
+      ['✨ Small upgrades (v2.3.2)', [
+        'UI improvements to Workshop',
+      ]],
+    ],
+  },
+  {
+    day: '2026-12-07', version: 'v2.3.1',
+    groups: [
+      ['✨ Small upgrades (v2.3.1)', [
+        '📝 Words in this lesson: every lesson\'s start screen lists its words, each tappable, with one tap to add them all to Cards.',
+        '📄 The full family report now includes how each person used the app that week: time, sessions, where the time went, what they finished, and what\'s left unfinished.',
+        '🧠 Grammar → 🔍 Lessons check (admins): which lessons use a grammar point before teaching it, and which points no lesson teaches yet. One tap copies it for the Learning chat.',
+      ]],
+      ['🔎 Search everything (v2.3.0)', [
+        'One search for everything: 🔎 Lookup now also finds phrases, lesson lines and idea cards, story lines, and grammar rules, above the word results. Tap any result to go there.',
+        'A search bar at the top of Home.',
+      ]],
+      ['🧠 Bigger grammar (v2.2.9)', [
+        'The Grammar track grows from 4 points to 15: past/future/would, commands and let\'s, right now and already, not/never/none, yes/no questions, question words, pronouns and the two "we", whose (da and family), more than one, comparing, and describers as verbs. Every sentence is still canon.',
+        'New exercise: 🔍 Find the mistake. One word is wrong on purpose, or nothing is.',
+        '📚 Rule book: every rule from the grammar, searchable, with tappable words. Each point links to its full section.',
+        'Points open as the lessons teach them, and a finished lesson shows which points it just opened. Admins have them all.',
+      ]],
+      ['📈 Usage tracking (v2.2.8)', [
+        '🔒 Insights → 📈 Usage: how each person uses Talo. Active time per day, sessions and their length, where the time goes, time of day, and each recent session\'s path through the app.',
+        'Started vs finished for lessons, extra practice, grammar, quizzes, cards, stories and kids games, with the screen people usually stop at and what\'s left unfinished.',
+        'Counts every synced phone. Only active time counts (screen on and in use).',
+      ]],
+      ['👑 Profiles (v2.2.7)', [
+        '🛠 Workshop → 👑 Admin: set an Admin PIN, then choose what each person sees. Every switch is Off, On, or Later (when the lessons reach a week, or on a date), and 🎉 tells them when it opens.',
+        'Admins see everything. Everyone else follows their own panel: Home cards, Learn, stories, tools, and what they\'re allowed to change. Kids get their own switches for the kids app.',
+        'Entering the Admin PIN makes a phone an admin phone: no more passwords on it (except in kids-only mode).',
+        '👀 Preview shows exactly what someone else sees.',
+      ]],
+      ['📄 Family report (v2.2.6)', [
+        'The weekly recap card now sits at the top of Home on Sundays and Mondays, so it\'s easy to spot.',
+        '📄 Full report (Family → recap, or 📄 on the Home card, grown-ups): the whole week for everyone in one place. Day by day, kinds of practice, % right, lessons and scores, stories, mix-ups. Copy, share or save it.',
+        'Lessons can now link to the earlier lesson a rule comes from (a 📖 Week · Lesson button), once the Learning chat adds them.',
+      ]],
+      ['🐞 From your reports (v2.2.5)', [
+        'Lessons: ← Back works on every screen, questions too. If you go back, "Where I was ⏭" jumps you to where you left off.',
+        'A finished lesson has 👀 Go through the slides: move freely, or tap the bar at the top to jump.',
+        'When a lesson mentions an earlier lesson ("Week 2"), tap it to see that lesson\'s ideas. 📖 Rule and Lesson notes also have 📚 Earlier lessons.',
+        '🔒 Insights: tap any word for its card, a story to read it, a row to practise it, a week bar for that week. New 🃏 buttons put the words you need into Cards.',
+        'Kids → 🎨 Decorate: a sticker no longer gets stuck on the screen (two fingers, or leaving mid-drag), and placed stickers stay fully on the page.',
+      ]],
+    ],
+  },
+  {
+    day: '2026-12-03', version: 'v2.2.4',
+    groups: [
+      ['🩹 Fix (v2.2.4)', [
+        '⚙️ Settings → Family sync → 🩹 Check for points counted twice: finds practice added twice when two old copies of the same phone were removed with 🗑️, and takes the extra points off.',
+      ]],
+      ['🔧 Fixes (v2.2.3)', [
+        '📋 Family → tap a person → tap any day on the week bars to see what they did that day: points by kind, which phone they came from, and their answers.',
+        'A new phone or re-added Home Screen app brings back your sent lessons, so Learn shows them as sent or graded instead of open.',
+        'A phone restored from another phone\'s backup no longer counts the same practice twice. ⚙️ Settings → Sync shows a ⚠️ fix button if it finds this.',
+      ]],
+      ['🔧 Fix (v2.2.2)', [
+        '"Answer in your own words" questions now say to answer in Talo, and show the special-letter keys (ë č ğ š ž ā …).',
+      ]],
+      ['📖 Lessons explain more (v2.2.1)', [
+        'The idea cards now show the whole explanation (it was hidden behind "More").',
+        'Every practice question has a 📖 Rule button that opens the idea it practises, with its examples.',
+        '📖 Lesson notes: all of a lesson\'s ideas and examples on one page, from the lesson\'s start and end screens.',
+        'Examples can show a word-by-word breakdown under the English.',
+      ]],
+      ['📘 Lessons, all in the app (v2.2)', [
+        'New lessons are done entirely in the app, with no PDF: the idea, examples, practice one question at a time with instant ✅/❌, read-aloud lines to tick, and a wrap-up with your score. Weeks will arrive in the new style from the Learning chat.',
+        'Writing in Talo is strict: every letter counts (ğ is not g). When a letter is off, the app shows which one and why.',
+        'A finished lesson is worth half your daily goal in points. 💪 Extra practice for each open lesson is optional: 1 point per question, and you can send it to Chilly if you like.',
+        'Every lesson still goes to Chilly, who can add notes. See them under "Your answers", and redo the ones you missed.',
+        'Learn shows the week\'s checklist (the little daily tasks) to tick off.',
+      ]],
+      ['🌄 The app is called Talo (v2.1.2)', [
+        'New name and icon: Talo, with olive hills and a sun. On iPhone, remove the app from the home screen and add it again (Share → Add to Home Screen) to see the new icon and name.',
+        '📅 On Sundays (and Mondays for last week) Home shows a weekly recap card: how much the family practised and who led. Tap it for the whole week on the Family page, which now also counts stories read, Tonight\'s phrases said and new words. ✕ hides it for that week.',
+      ]],
+      ['🔤 How to say it (v2.1.1)', [
+        'Every word now shows how to say it, letter by letter: tap 🔤 on a word in Lookup, or open "🔤 How to say…" when you tap a word in a story or anywhere else. Special letters get a hint (ğ = j, as in "jam"), silent letters are crossed out, and with an ending you see them come back. The hints come from the phrasebook\'s pronunciation guide.',
+      ]],
+      ['🎉 Version 2.1', [
+        'v2.1 rounds up the last two days: the new looks, the Settings list, animations and the fixes below.',
+        '🆕 New words: when a new word list arrives, Learn shows how many words are new. Tap to see them, add them all to your pile and practise them in Cards. The 211 words from Dec 2 (talking and feelings, getting around, work and money) count as new.',
+        'The "Word list updated" note only shows when words were added or changed, and says how many. Tap it to see the new ones.',
+        'After an update, each phone shows "What\'s new" once (like this).',
+        '🐞 Reports now include the look, light or dark, text size, animations and screen size, so problems are easier to track down.',
+        'Older pages (Forms, Build, Gloss, Quiz, Cards, Record, Grading…) have the same big titles as the newer ones.',
+      ]],
+      ['🔧 Fixes (v2.0.11–v2.0.12)', [
+        'Workshop pages (Forms, Build, Gloss, All words, Record, Grading, Endings drill) have a ← Workshop button. Opened from Learn or Settings, the shared pages go back there instead.',
+        'Pages no longer flicker when they open: each page waits until it has finished drawing, then slides in once.',
+      ]],
+      ['✨ Animations and tidy-ups (v2.0.10)', [
+        'Gentle movement: pages fade in, cards slide up, buttons squish when you tap them, and the tab icon bounces when you switch tabs.',
+        'Rings and bars fill up when a page opens, and the 🔥 jumps when your streak goes up.',
+        'Turn it on or off in ⚙️ Settings → Look & display → ✨ Animations (this phone). The 🎉 celebrations follow it too. Phones set to Reduce Motion stay still.',
+        '"Read & Listen" fits in the tab bar now, the page no longer peeks out around the floating bar, and the lesson links on Learn are buttons.',
+      ]],
+    ],
+  },
+  {
+    day: '2026-12-02', version: 'v2.0.9',
+    groups: [
+      ['🎨 A new look (v2.0.8)', [
+        'The app has a brighter, friendlier look: new colors, rounder cards, a floating tab bar with drawn icons, and a new font for titles. Same pages, same buttons, same places.',
+        'Each grown-up can pick their own look in ⚙️ Settings → App → 🎨 Look: Bright (the default), Terrace (warm) or Olive grove (cozy, with olive hills). It follows you to every phone.',
+        'Dark mode buttons are easier to read now (dark text on light buttons).',
+        'The kids\' app keeps its own style.',
+      ]],
+      ['⚙️ Settings, tidied (v2.0.9)', [
+        'Settings is now a list like the Workshop: tap a row to open it. Look & display, Report a problem, What\'s new and About are open to everyone; People, Kids\' players, Lessons, Secret answer, Sync, Backup, Pictures & voices and Word list still ask for the secret answer.',
+      ]],
+      ['🐞 From your reports (v2.0.7)', [
+        'Tabs remember where you were: 📖 Read & Listen goes back to the story you had open, 👪 Family to the person you were looking at, and ☰ More shows “↩ Back to …” for the last page you used there. Study tabs still start fresh.',
+        'Family goal sets itself every Monday from last week\'s total: +10% if the family met it, −10% if not. A grown-up can still set it by hand for the week, now up to 3,000.',
+        '🔎 Lookup: only the search box stays at the top while you scroll, and a “↑ Top” button appears further down.',
+        '🐞 Reports: “📋 Copy all” copies every report in the list at once.',
+        '🧩 Make a sentence (kids) also uses level 1 quiz sentences whose words all have pictures, including the newest sentences.txt.',
+        '📏 Level check: the reading part uses the newest sentences.txt too.',
+      ]],
+      ['🔧 Fixes (v2.0.4–v2.0.6)', [
+        'v2.0.6: stories added from a file (📂 Add a story file) now sync to every device. Removing one removes it everywhere; adding it again brings it back.',
+        'v2.0.5: the Settings tab bar fix now works on iPhone too (after answering or closing the grown-up question).',
         'Settings: the tab bar came back. It stayed hidden after the grown-up question was closed, so you could only leave with the browser\'s back button.',
         'Kids side: the 🏁 Family race shows its progress bars again.',
       ]],

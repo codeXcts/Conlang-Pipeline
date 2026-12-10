@@ -387,13 +387,14 @@
   }
 
   // ---------- UI helpers ----------
-  function toast(msg) {
+  function toast(msg, href) {
     let t = $('#toast');
     if (!t) { t = document.createElement('div'); t.id = 'toast'; }
+    t.onclick = href ? () => { location.href = href; } : null; t.style.cursor = href ? 'pointer' : '';
     const host = document.querySelector('dialog[open]') || document.body;   // a modal dialog covers everything else
     if (t.parentNode !== host) host.appendChild(t);
     t.textContent = msg; t.classList.add('show');
-    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2400);
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), href ? 4500 : 2400);
   }
   function download(name, text, type) {
     const a = document.createElement('a');
@@ -403,19 +404,37 @@
   }
   // ---------- bottom tab bar + ☰ More ----------
   // v2.0: Home · Learn · Read & Listen · Family · More. Each tab also lights up for the pages that belong to it.
-  const TABS = [['home.html', '🏠', 'Home', []], ['learn.html', '📘', 'Learn', ['lessons.html', 'sheet.html', 'flashcards.html', 'quiz.html', 'pile.html', 'check.html']],
+  const TABS = [['home.html', '🏠', 'Home', []], ['learn.html', '📘', 'Learn', ['lessons.html', 'sheet.html', 'flashcards.html', 'quiz.html', 'pile.html', 'check.html', 'new.html', 'lesson.html']],
     ['reader.html', '📖', 'Read & Listen', []], ['progress.html', '👪', 'Family', []]];
   const MORE_STUDY = [['index.html', '🔎', 'Lookup'], ['phrasebook.html', '💬', 'Phrases'], ['pile.html', '📌', 'My pile'],
-    ['record.html', '🎙', 'Record'], ['grading.html', '📝', 'Grading'], ['games.html', '🎈', 'Kids games']];
+    ['record.html', '🎙', 'Record'], ['grading.html', '📝', 'Grading'], ['games.html', '🎈', 'Kids'], ['talpals.html', '🐾', 'TalPals'], ['conquest.html', '⚔️', 'Conquest']];
   const WORKSHOP_PAGES = ['workshop.html', 'forms.html', 'builder.html', 'glosser.html', 'insights.html', 'storywords.html', 'reports.html', 'grammar.html'];
-  // the kids app (games.html) has its own five tabs
-  const KTABS = [['games', '🎮', 'Games'], ['trophies', '🏆', 'Trophies'], ['home', '🏠', 'Home'], ['decorate', '🎨', 'Decorate'], ['missions', '🎯', 'Missions']];
+  // the kids app (games.html) has its own three tabs
+  // drawn tab icons (v2.0.8): line icons that take the look's color
+  const TABICON = {
+    'home.html': '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10"/>',
+    'learn.html': '<path d="M4 5.5C4 4.7 4.7 4 5.5 4H18v14H5.5C4.7 18 4 18.7 4 19.5z"/><path d="M4 19.5C4 20.3 4.7 21 5.5 21H18v-3"/><path d="M8 8h6"/>',
+    'reader.html': '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
+    'progress.html': '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M3.5 19c.5-3.2 2.7-5 5.5-5s5 1.8 5.5 5"/><path d="M15 14.3c.6-.2 1.3-.3 2-.3 2.2 0 3.8 1.4 4.2 4"/>',
+    more: '<path d="M4 7h16M4 12h16M4 17h16"/>' };
+  const tabIcon = k => `<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TABICON[k]}</svg>`;
+  const KTABS = [['games', '🎮', 'Games'], ['home', '🏠', 'Learn'], ['pals', '🐾', 'Pals']];   // v2.3.6: three tabs (Trophies + Decorate live in Pals, Missions is a card on Learn)
   const here = () => location.pathname.split('/').pop() || 'index.html';
   const dotHTML = n => n ? `<span class="tabdot">${n > 9 ? '9+' : n}</span>` : '';
   const reportsNew = () => +(store.get('wl.reports.badge', 0) || 0);
   function kidsTab() {
     const h = location.hash.replace(/^#/, '').split(/[-/]/)[0];
-    return { games: 'games', play: 'games', trophies: 'trophies', decorate: 'decorate', missions: 'missions' }[h] || 'home';
+    return { games: 'games', play: 'games', pals: 'pals', trophies: 'pals', decorate: 'pals' }[h] || 'home';
+  }
+  // v2.0.7: Read & Listen, Family and the ☰ More pages remember where you were (this app session); study tabs always start fresh
+  const TABMEM = 'wl.tabmem', NAMES_MORE = { 'index.html': '🔎 Lookup', 'phrasebook.html': '💬 Phrases', 'record.html': '🎙 Record', 'grading.html': '📝 Grading',
+    'workshop.html': '🛠 Workshop', 'settings.html': '⚙️ Settings', 'forms.html': '📐 Forms', 'builder.html': '🔧 Build', 'glosser.html': '🧩 Gloss', 'insights.html': '📊 Insights',
+    'storywords.html': '📜 Story word list', 'reports.html': '🐞 Reports', 'grammar.html': '🧩 Grammar track', 'talpals.html': '🐾 TalPals', 'conquest.html': '⚔️ Conquest' };
+  const tabMem = () => { try { return JSON.parse(sessionStorage.getItem(TABMEM)) || {}; } catch { return {}; } };
+  function rememberTab() {
+    const h = here(), g = h === 'reader.html' ? 'reader.html' : h === 'progress.html' ? 'progress.html' : NAMES_MORE[h] ? 'more' : null;
+    if (!g || kidsLocked()) return;
+    const m = tabMem(); m[g] = h + location.hash; try { sessionStorage.setItem(TABMEM, JSON.stringify(m)); } catch {}
   }
   function nav() {
     const h = here();
@@ -426,24 +445,29 @@
     const tab = TABS.find(([f, , , also]) => f === h || also.includes(h));
     const inMore = !tab;
     const badge = f => { if (f !== 'learn.html') return ''; const b = store.get('wl.sheets.badge', null); return dotHTML((b?.grade || 0) + (b?.graded || 0)); };
-    return `<nav class="tabbar">${TABS.map(([f, ic, l]) => `<a href="${f}" class="${tab && tab[0] === f ? 'on' : ''}"><span class="ic">${ic}</span>${badge(f)}${l}</a>`).join('')}
-      <button data-more class="${inMore ? 'on' : ''}"><span class="ic">☰</span>More</button></nav>`;
+    const mem = tabMem(), href = f => (f === 'reader.html' || f === 'progress.html') && h !== f && mem[f] ? mem[f] : f;
+    return `<nav class="tabbar">${TABS.map(([f, ic, l]) => `<a href="${esc(href(f))}" class="${tab && tab[0] === f ? 'on' : ''}"><span class="ic">${TABICON[f] ? tabIcon(f) : ic}</span>${badge(f)}${l}</a>`).join('')}
+      <button data-more class="${inMore ? 'on' : ''}"><span class="ic">${tabIcon('more')}</span>More</button></nav>`;
   }
   function moreSheet() {
     let m = $('#moreSheet');
     if (!m) { m = document.createElement('div'); m.id = 'moreSheet'; m.className = 'more'; document.body.appendChild(m);
       m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('open'); }); }
     const h = here(), rn = reportsNew();
+    const back = tabMem().more, bp = back ? back.split('#')[0] : '';
     m.innerHTML = `<div class="panel"><div class="row"><b class="grow" style="font-size:17px">☰ More</b><button class="chip" data-close aria-label="Close">✕</button></div>
+      ${back && bp !== h && NAMES_MORE[bp] ? `<a href="${esc(back)}" style="display:flex; align-items:center; gap:10px; min-height:48px; padding:8px 12px; margin-top:10px; border-radius:12px; border:1px solid var(--accent); background:var(--accent-soft); color:inherit; text-decoration:none"><span style="font-size:22px">↩</span><b style="flex:1">Back to ${NAMES_MORE[bp]}</b><span>›</span></a>` : ''}
       <div class="mg">Study</div><div class="mt">${MORE_STUDY.map(([f, ic, l]) => `<a href="${f}" class="${f === h ? 'on' : ''}"><span class="ic">${ic}</span>${l}</a>`).join('')}</div>
       <div class="mt" style="grid-template-columns:1fr 1fr; margin-top:18px">
         <a href="workshop.html" class="${WORKSHOP_PAGES.includes(h) ? 'on' : ''}"><span class="ic" style="position:relative">🛠${rn ? `<span class="mdot">${rn > 9 ? '9+' : rn}</span>` : ''}</span>Workshop 🔒</a>
-        <a href="settings.html" class="${h === 'settings.html' ? 'on' : ''}"><span class="ic">⚙️</span>Settings 🔒</a></div>
+        <a href="settings.html" class="${h === 'settings.html' ? 'on' : ''}"><span class="ic">⚙️</span>Settings</a>
+        <a href="#" data-report style="grid-column:span 2; flex-direction:row; justify-content:center; gap:8px"><span class="ic" style="font-size:20px">🐞</span>Report a problem</a></div>
       ${kidsMode() || gateOpen() ? `<div class="mt" style="grid-template-columns:1fr; margin-top:8px"><a href="#" data-relock style="flex-direction:row; justify-content:center; gap:8px"><span class="ic" style="font-size:20px">🔒</span>${kidsMode() ? 'Back to kids mode' : 'Lock grown-up pages'}</a></div>` : ''}
-      <div class="muted" style="text-align:center; margin-top:10px">Family Words · ${esc(VERSION)} · <a href="settings.html#whatsnew">📝 What's new</a></div></div>`;
+      <div class="muted" style="text-align:center; margin-top:10px">Talo · ${esc(VERSION)} · <a href="settings.html#whatsnew">📝 What's new</a></div></div>`;
     m.classList.add('open');
   }
   document.addEventListener('click', e => { if (e.target.closest('[data-more]')) { e.preventDefault(); moreSheet(); } });
+  document.addEventListener('click', e => { if (e.target.closest('[data-report]')) { e.preventDefault(); document.getElementById('moreSheet')?.classList.remove('open'); reportSheet(); } });   // v2.3.7: 🐞 in ☰ More
   // kids-only devices: 🔒 Grown-ups unlocks everything for 15 minutes; 🔒 Back to kids mode / Lock ends it (and the secret answer's unlock)
   document.addEventListener('click', async e => {
     if (e.target.closest('[data-grownup]')) { e.preventDefault();
@@ -462,9 +486,13 @@
   const kbCheck = () => { clearTimeout(kbT); kbT = setTimeout(() => { if (!document.activeElement?.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea')) document.body.classList.remove('kb'); }, 350); };
   document.addEventListener('close', kbCheck, true);
   document.addEventListener('cancel', kbCheck, true);
+  // iPhone Safari sends no focusout when a focused box is removed with its dialog: watch for removals too
+  const kbWatch = () => new MutationObserver(ms => { if (document.body.classList.contains('kb') && ms.some(m => m.removedNodes.length)) kbCheck(); }).observe(document.body, { childList: true });
+  document.body ? kbWatch() : document.addEventListener('DOMContentLoaded', kbWatch);
   // update the Lessons badge when sync or a page changes it
   document.addEventListener('wl:badge', () => { if (document.querySelector('nav.tabbar')) { const kb = document.body.classList.contains('kb'); mountNav(); if (kb) document.body.classList.add('kb'); } });
   function mountNav() {
+    rememberTab();
     document.querySelectorAll('nav.tools, nav.tabbar').forEach(n => n.remove());
     document.body.insertAdjacentHTML('beforeend', nav());
     newDot();
@@ -594,6 +622,126 @@
   function pace(p = me()) { const x = (store.get(PACE, {}) || {})[p] || {}; return { len: PACES[x.len] ? x.len : 'normal', nw: [3, 5, 10].includes(x.nw) ? x.nw : 5, ...PACES[PACES[x.len] ? x.len : 'normal'] }; }
   function setPace(p, len, nw) { const all = store.get(PACE, {}) || {}, o = all[p] || {}; all[p] = { len: len ?? o.len ?? 'normal', nw: nw ?? o.nw ?? 5, t: Date.now() }; store.set(PACE, all); }
 
+  // ---------- 🎨 look (v2.0.8): each grown-up picks one; synced per person (newest wins). look.js applies it before the page draws ----------
+  const LOOK = 'wl.look';
+  const LOOKS = { bright: { label: 'Bright', note: 'Playful', bg: '#fff7ec', dots: ['#4b3fc7', '#ffc23d', '#e8513f'], font: 'Poppins, system-ui', bar: '#4b3fc7' },
+    terrace: { label: 'Terrace', note: 'Playful · warm', bg: '#fbf4e8', dots: ['#b9482a', '#f2c14e', '#5f6d27'], font: 'Poppins, system-ui', bar: '#b9482a' },
+    olive: { label: 'Olive grove', note: 'Cozy · olive hills', bg: '#f7f1e5', dots: ['#56652a', '#a94e34', '#ebeed8'], font: 'Lora, Georgia, serif', bar: '#56652a' } };
+  function look(p = me()) { const x = (store.get(LOOK, {}) || {})[p]; return x && LOOKS[x.k] ? x.k : 'bright'; }
+  function applyLook() {
+    const k = look(); document.documentElement.setAttribute('data-look', k);
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', LOOKS[k].bar);
+  }
+  function setLook(p, k) { if (!LOOKS[k]) return; const all = store.get(LOOK, {}) || {}; all[p] = { k, t: Date.now() }; store.set(LOOK, all); applyLook(); }
+  if (here() !== 'games.html') { applyLook(); document.addEventListener('wl:synced', applyLook); document.addEventListener('wl:me', applyLook); }
+
+  // ---------- ✨ animations (v2.0.10): per phone; phones set to Reduce Motion never animate ----------
+  const MOTION = 'wl.motion';
+  const motion = () => store.get(MOTION, 'on') === 'off' ? 'off' : 'on';
+  const moving = () => motion() === 'on' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function setMotion(v) { store.set(MOTION, v === 'off' ? 'off' : 'on'); document.documentElement.setAttribute('data-motion', motion()); }
+  // arrival: wait until the page stops redrawing (quiet 120 ms, at most 700 ms), then play the animations once
+  (() => {
+    const H = document.documentElement;
+    if (!H.classList.contains('enter')) return;
+    if (!moving()) { H.classList.remove('enter'); return; }
+    const t0 = Date.now(); let quiet, done = false;
+    const go = () => { if (done) return; done = true; ob.disconnect(); H.classList.remove('enter'); H.classList.add('arrive');
+      // a later redraw (new cards) just shows, no replay
+      const ob2 = new MutationObserver(ms => { if (ms.some(x => [...x.addedNodes].some(n => n.nodeType === 1 && (n.matches('.card') || n.querySelector?.('.card'))))) { H.classList.remove('arrive'); ob2.disconnect(); } });
+      const m = document.querySelector('main'); if (m) ob2.observe(m, { childList: true, subtree: true });
+      setTimeout(() => { H.classList.remove('arrive'); ob2.disconnect(); }, 1300); };
+    const poke = () => { clearTimeout(quiet); quiet = setTimeout(go, Date.now() - t0 > 580 ? 0 : 120); };
+    const ob = new MutationObserver(poke);
+    const watch = () => { const m = document.querySelector('main'); if (m) ob.observe(m, { childList: true, subtree: true }); poke(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+    setTimeout(go, 700);
+  })();
+  // 🔥 the streak flame pops when the streak went up since this phone last showed it
+  window.addEventListener('load', () => setTimeout(() => {
+    const f = document.querySelector('.flame[data-days]'); if (!f) return;
+    const n = +f.dataset.days, k = 'wl.streak.seen.' + me(), was = +(store.get(k, 0) || 0);
+    if (n > was) { store.set(k, n); if (was) f.classList.add('pop'); }
+  }, 450));
+  // ---------- 🆕 new words (v2.1): wl.words.added = { wordId: time first seen } (this phone) ----------
+  const NEWW = 'wl.words.added';
+  // the first run seeds batches 17–19 (2026-12-02: 211 words), so they show as new from the start
+  if (!store.get(NEWW, null)) { const t0 = Date.parse('2026-12-02T12:00:00'), s = {};
+    for (const n of [5304,5457,5446,4870,5046,5787,5751,5310,5641,5074,5296,5832,5397,5730,5799,4910,4971,4912,5447,5273,4908,5250,5302,5242,5330,1435,1421,5443,5784,521,455,31,317,1885,1189,838,574,76,980,2474,1133,5170,5035,636,5696,611,2292,5305,2108,2031,2200,2182,2180,2579,5223,2415,2116]) s['w' + String(n).padStart(4, '0')] = t0;
+    store.set(NEWW, s); }
+  // batch 17–19 derived words and loans got new ids w5870 and up: add them once the list is loaded
+  function seedRange() {
+    if (store.get('wl.words.seeded', false) || !lib.words.length) return;
+    const t0 = Date.parse('2026-12-02T12:00:00'), add = store.get(NEWW, {}) || {};
+    for (const w of lib.words) { const n = +String(w.id).slice(1); if (n >= 5870 && n <= 6023 && w.meaning && !add[w.id]) add[w.id] = t0; }
+    store.set(NEWW, add); store.set('wl.words.seeded', true);
+  }
+  function newWords(days = 0) {
+    seedRange();
+    const add = store.get(NEWW, {}) || {}, since = days ? Date.now() - days * 864e5 : 0;
+    return defined().filter(w => add[w.id] && add[w.id] >= since).map(w => ({ ...w, added: add[w.id] })).sort((a, b) => b.added - a.added || (a.word > b.word ? 1 : -1));
+  }
+
+  // ---------- 📝 what's new, once per phone after an update (v2.1) ----------
+  setTimeout(() => {   // after core.js has finished (VERSION is declared further down)
+    const pg = here(), K = 'wl.version.seen', v = VERSION.split(' ')[0];
+    if (pg === 'games.html' || kidsLocked()) return;
+    const was = store.get(K, null);
+    if (was === v) return;
+    store.set(K, v);
+    if (!was && !store.get(ME, null)) return;           // a brand-new phone: nothing to compare (phones from before v2.1 have no record but do have a person)
+    let tries = 0;
+    const show = () => {
+      if (document.querySelector('dialog[open]')) { if (++tries < 40) setTimeout(show, 1500); return; }   // wait for any other question first
+      const CL = window.CHANGELOG || [], at = CL.findIndex(d => d.version === was);
+      const days = CL.slice(0, at > 0 ? Math.min(at, 2) : 1);   // the days since the last version this phone saw (or just the newest)
+      if (!days.length) return;
+      const d = document.createElement('dialog');
+      d.style.cssText = 'width:min(92vw, 440px); max-height:82vh; display:flex; flex-direction:column; padding:18px';
+      d.innerHTML = `<h2 style="margin:0 0 4px">📝 What's new · ${esc(v)}</h2><div class="muted" style="font-size:13px; margin-bottom:8px">The app updated on this phone.</div>
+        <div style="flex:1; min-height:0; overflow:auto; outline:none">${days.map(dy => dy.groups.map(([t, items]) => `<p style="margin:10px 0 4px"><b>${esc(t)}</b></p><ul style="margin:0; padding-left:20px">${items.map(i => `<li style="margin:3px 0">${esc(i)}</li>`).join('')}</ul>`).join('')).join('')}</div>
+        <div class="row" style="margin-top:12px"><button class="primary grow" data-ok autofocus>Got it</button></div>`;
+      document.body.appendChild(d); d.querySelector('[data-ok]').onclick = () => { d.close(); d.remove(); };
+      try { d.showModal(); } catch { d.setAttribute('open', ''); }
+    };
+    const go = () => { if (window.CHANGELOG) return setTimeout(show, 900);
+      const s = document.createElement('script'); s.src = 'changelog.js'; s.onload = () => setTimeout(show, 900); document.head.appendChild(s); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  }, 0);
+
+  // ← back link (v2.0.12) on pages that don't draw their own: back to the hub you came from (Workshop, Learn, Settings).
+  // Forms, Build and Gloss live only in the Workshop, so they always go back there. Opened from the tab bar or ☰ More: no link.
+  (() => {
+    const pg = here(), HUBS = { 'workshop.html': 'Workshop', 'learn.html': 'Learn', 'settings.html': 'Settings' };
+    const ALWAYS = { 'forms.html': 'workshop.html', 'builder.html': 'workshop.html', 'glosser.html': 'workshop.html' };
+    const SHARED = ['index.html', 'record.html', 'grading.html', 'quiz.html', 'flashcards.html', 'phrasebook.html'];
+    if (!ALWAYS[pg] && !SHARED.includes(pg)) return;
+    const K = 'wl.back.' + pg;
+    let from = '';
+    try { const r = document.referrer && new URL(document.referrer); if (r && r.origin === location.origin) from = r.pathname.split('/').pop() || 'index.html'; } catch {}
+    if (HUBS[from]) sessionStorage.setItem(K, from);
+    else if (from && from !== pg) sessionStorage.removeItem(K);       // came from somewhere else: no hub to go back to
+    const to = ALWAYS[pg] || sessionStorage.getItem(K);
+    if (!HUBS[to]) return;
+    const put = () => { if (document.querySelector('.autoback')) return;
+      const h = document.querySelector('body > header') || document.querySelector('header');
+      const a = document.createElement('a'); a.className = 'back autoback'; a.href = to; a.textContent = '← ' + HUBS[to];
+      if (h) h.prepend(a); else document.body.prepend(a); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', put); else put();
+  })();
+
+  // page titles: the drawn look drops the emoji in front of a page's big title (the tab icons carry it now)
+  function tidyTitles() {
+    for (const h of document.querySelectorAll('.hdr h1, header h1, h1#title')) {
+      const n = h.firstChild; if (!n || n.nodeType !== 3) continue;
+      const t = n.textContent.replace(/^\s*\p{Extended_Pictographic}\uFE0F?\s*/u, ''); if (t !== n.textContent) n.textContent = t;
+    }
+  }
+  if (here() !== 'games.html') {
+    let q = 0; const tick = () => { q = 0; tidyTitles(); };
+    new MutationObserver(() => { if (!q) q = requestAnimationFrame(tick); }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+
   // ---------- 📚 known words (F1): what each person has met ----------
   // grown-ups: lesson words and phrase words up to this week + every word in a story they finished + cards rated Easy (or learned);
   // kids: words they got right in games and missions (4+ right, mostly right). wl.known.<person> = { stories: { id: time } } (synced).
@@ -606,6 +754,11 @@
   }
   const tokensOf = text => [...String(text || '').matchAll(tokenRe)].map(m => m[0]);
   function readLog(p) { return store.get(KNOWN(p), null) || { stories: {} }; }
+  // 📅 weekly recap helpers (v2.1.2): the recap week is this week on Sundays, last week otherwise (Mon–Sun day keys)
+  function recapDays(t = new Date()) { const dow = (t.getDay() + 6) % 7, mon = new Date(t); mon.setDate(t.getDate() - dow - (dow === 6 ? 0 : 7));
+    return Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return day(d); }); }
+  const storiesReadIn = (p, keys) => Object.values(readLog(p).stories || {}).filter(t => keys.includes(day(new Date(t)))).length;
+  const phrasesSaidIn = (p, keys) => keys.filter(k => ticksFor(k).some(x => x.name === p)).length;
   function markStoryRead(p, id) { if (!p || !id) return; const x = readLog(p); x.stories ||= {}; x.stories[id] = Date.now(); x._t = Date.now(); store.set(KNOWN(p), x); knownMemo.clear(); }
   const knownMemo = new Map();
   function knownList(p = me()) {
@@ -744,9 +897,24 @@
   // wl.famgoal = { n, t } (synced). Counts practice only (like the family totals), kids included.
   const FAMGOAL = 'wl.famgoal';
   function familyNames() { return [...new Set([...people(), ...(store.get('wl.kids.players', []) || []).map(k => k.name)])].filter(n => !isGone(n)); }
-  function famGoal() { const g = store.get(FAMGOAL, null); if (g?.n) return g.n; return Math.max(50, Math.round(familyNames().reduce((s, p) => s + goal(p), 0) * 4 / 10) * 10); }
+  // v2.0.7: the goal sets itself each Monday from last week's total (+10% if the goal was met, −10% if not, rounded to 10, at least 50).
+  // A grown-up can still set it by hand; that holds for the rest of that week. { n, t, wk (Monday), manual | auto }
+  const famDefault = () => Math.max(50, Math.round(familyNames().reduce((s, p) => s + goal(p), 0) * 4 / 10) * 10);
+  const famCountDays = days => familyNames().reduce((s, p) => { const a = activity(p); return s + days.reduce((x, k) => x + Object.values(a[k] || {}).reduce((y, z) => y + z, 0), 0); }, 0);
+  function lastWeekDays() { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7 - 1); return weekDays(d); }
+  function famGoal() {
+    const g = store.get(FAMGOAL, null), wk = weekDays()[0];
+    if (g?.n && !g.wk) { const x = { ...g, wk, manual: true }; store.set(FAMGOAL, x); return x.n; }   // set before v2.0.7: keep it this week
+    if (g?.n && g.wk === wk) return g.n;
+    const prev = g?.n || famDefault(), last = famCountDays(lastWeekDays());
+    if (!last) return prev;                                   // nothing last week (or not synced yet): keep the old goal
+    const n = Math.max(50, Math.round(last * (last >= prev ? 1.1 : 0.9) / 10) * 10);
+    store.set(FAMGOAL, { n, t: Date.now(), wk, auto: true, last, prev });
+    return n;
+  }
+  const famInfo = () => store.get(FAMGOAL, null) || {};
   const famCount = () => familyNames().reduce((s, p) => s + weekCount(p), 0);
-  function setFamGoal(n) { store.set(FAMGOAL, { n, t: Date.now() }); }
+  function setFamGoal(n) { store.set(FAMGOAL, { n, t: Date.now(), wk: weekDays()[0], manual: true }); }
   function famRingHTML(size = 64) {
     const g = famGoal(), n = famCount(), c = size / 2, w = Math.max(6, size / 9), r = c - w / 2 - 1, C = 2 * Math.PI * r, f = Math.min(1, n / g);
     return `<span class="famring" style="width:${size}px; height:${size}px" title="Family this week: ${n} of ${g}">
@@ -778,6 +946,7 @@
   }
   document.addEventListener('click', e => { const r = e.target.closest('[data-ring]'); if (r) goalDialog(r.dataset.ring); });
   function celebrate() {
+    if (!moving()) return;   // ✨ Animations off, or the phone is set to Reduce Motion
     for (let i = 0; i < 24; i++) { const s = document.createElement('span'); s.textContent = ['🎉', '⭐', '🎯', '✨'][i % 4];
       s.style.cssText = `position:fixed; z-index:80; pointer-events:none; left:${Math.random() * 100}vw; top:-30px; font-size:${18 + Math.random() * 16}px; transition:transform ${1.4 + Math.random()}s linear, opacity 2.4s`;
       document.body.appendChild(s); requestAnimationFrame(() => { s.style.transform = `translateY(${innerHeight + 60}px) rotate(${Math.random() * 360}deg)`; s.style.opacity = '.3'; }); setTimeout(() => s.remove(), 2600); }
@@ -990,6 +1159,7 @@
     const a = store.get(ACT, {}); if (a[old]) { a[n] = a[old]; delete a[old]; store.set(ACT, a); }
     { const g = store.get(GOALS, {}); if (g[old]) { g[n] = g[old]; delete g[old]; store.set(GOALS, g); } }
     { const v = store.get(AVS, {}); if (v[old]) { v[n] = v[old]; delete v[old]; store.set(AVS, v); } }
+    for (const K of [PACE, LOOK]) { const v = store.get(K, {}) || {}; if (v[old]) { v[n] = v[old]; delete v[old]; store.set(K, v); } }
     if (store.get(ME, null) === old) setMe(n);
     markGone(old); unGone(n);
   }
@@ -1096,7 +1266,7 @@
       t.oncomplete = res; t.onerror = () => rej(t.error); });
     d.close();
   }
-  const ownKey = k => (k.startsWith('wl.') || k.startsWith('wordlookup.')) && !k.startsWith('wl.sync.') && k !== 'wl.kidsmode';
+  const ownKey = k => (k.startsWith('wl.') || k.startsWith('wordlookup.')) && !k.startsWith('wl.sync.') && k !== 'wl.kidsmode' && k !== 'wl.admin.device' && k !== 'wl.perm.opened' && !k.startsWith('wl.usage.');
   async function backupExport({ pictures = true, voices = true } = {}) {
     const data = {};
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (ownKey(k)) data[k] = localStorage.getItem(k); }
@@ -1170,7 +1340,7 @@
     return mine;                                              // settings, word list, etc.: keep this phone's
   }
   async function backupRestore(b, mode) {
-    if (!b || b.app !== 'family-language' || !b.local) throw new Error('Not a Family Language backup');
+    if (!b || b.app !== 'family-language' || !b.local) throw new Error('Not a Talo backup');
     if (mode === 'replace') {
       const drop = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (ownKey(k)) drop.push(k); }
       drop.forEach(k => localStorage.removeItem(k));
@@ -1214,7 +1384,7 @@
         <div class="row" style="margin-top:12px; justify-content:flex-end"><button data-x>Cancel</button><button class="primary" data-go>OK</button></div>`;
       document.body.appendChild(d);
       const inp = $('input', d);
-      const end = ok => { d.close(); d.remove(); res(ok); };
+      const end = ok => { document.activeElement?.blur?.(); d.close(); d.remove(); res(ok); };
       $('[data-x]', d).onclick = () => end(false);
       $('[data-go]', d).onclick = async () => { if (await isSecret(inp.value)) end(true); else { inp.value = ''; inp.placeholder = 'That isn’t the secret answer'; inp.focus(); } };
       inp.onkeydown = e => { if (e.key === 'Enter') $('[data-go]', d).click(); };
@@ -1233,7 +1403,7 @@
         <div class="row" style="margin-top:12px; justify-content:flex-end"><button data-x>Cancel</button><button class="primary" data-go>OK</button></div>`;
       document.body.appendChild(d);
       const inp = $('input', d);
-      const end = ok => { d.close(); d.remove(); res(ok); };
+      const end = ok => { document.activeElement?.blur?.(); d.close(); d.remove(); res(ok); };
       $('[data-x]', d).onclick = () => end(false);
       $('[data-go]', d).onclick = async () => {
         if (+inp.value === a * b) return end(true);
@@ -1297,7 +1467,7 @@
       d.showModal();
     });
   }
-  const ADULT = /\/(index\.html)?$|\/(home|lessons|flashcards|quiz|phrasebook|reader|glosser|builder|forms)\.html$/;
+  const ADULT = /\/(index\.html)?$|\/(home|lessons|flashcards|quiz|phrasebook|reader|glosser|builder|forms|conquest)\.html$/;
   document.addEventListener('DOMContentLoaded', () => {
     if (ADULT.test(location.pathname) && !store.get(ME_OK, null) && !sessionStorage.getItem('wl.who.later'))
       setTimeout(() => { if (!document.querySelector('dialog[open]')) askWho().then(n => { if (n) location.reload(); }); }, 900);
@@ -1332,6 +1502,25 @@
     $('.close', sh).onclick = () => sh.classList.remove('open');
     sh.classList.add('open');
   }
+  // ---------- 🔤 how to say it (v2.1.1): letter by letter, hints copied from canon/phrasebook.md §3 (Pronunciation) ----------
+  const SAY = { 'š': 'sh', 'ž': 'zh, as in "measure"', 'č': 'ch', 'ğ': 'j, as in "jam"', 'c': 'th, as in "thin"', 'h': 'the German "ich" sound',
+    'r': 'French r', 'ë': '"uh"', 'j': 'y, as in "yes"', 'ts': 'ts, as written', 'dz': 'dz, as written' };
+  const GHOST = { 'ą': 'a', 'į': 'i', 'ę': 'e', 'ų': 'u', 'ç': 'k', 'ş': 's' };
+  function sayHTML(form, plain) {
+    const w = String(form).toLowerCase().replace(/[^a-zà-žāēīōūëçşąęįųğ']/g, ''), out = [];
+    for (let i = 0; i < w.length; i++) {
+      const two = w.slice(i, i + 2), c = w[i];
+      if (c === "'") continue;
+      if (two === 'ço') { out.push([two, plain ? 'silent here (said "ko" before an ending)' : 'said "ko" here (silent in the plain word)', plain]); i++; continue; }
+      if (two === 'ts' || two === 'dz') { out.push([two, SAY[two]]); i++; continue; }
+      if (GHOST[c]) { out.push([c, plain ? `silent here (said "${GHOST[c]}" before an ending)` : `said "${GHOST[c]}" here (silent in the plain word)`, plain]); continue; }
+      if ('āēīōū'.includes(c)) { out.push([c, `long: hold the ${'aeiou'['āēīōū'.indexOf(c)]} longer`]); continue; }
+      if (c === 'u' && w[i + 1] === 'w') { out.push([c, 'said, its own syllable before w']); continue; }
+      out.push([c, SAY[c] || '']);
+    }
+    return `<div class="say"><div class="say-t">${out.map(([l, h, mute]) => `<div class="say-l${h ? ' hint' : ''}${mute ? ' mute' : ''}"><b>${esc(l)}</b>${h ? `<small>${esc(h)}</small>` : ''}</div>`).join('')}</div>
+      <p class="say-n">Every other letter sounds as written. Stress: the last syllable if it ends in a consonant or has a long vowel, otherwise the one before.</p></div>`;
+  }
   function morphHTML(a) {
     return a.parts.map(p => p.type === 'root' ? esc(p.form) : `<span class="aff">${esc(p.form)}</span>`).join('<span class="sep">·</span>');
   }
@@ -1347,6 +1536,8 @@
         <div>${e.meaning ? esc(e.meaning) : '<i class="muted">no meaning yet</i>'}</div>` : ''}
       ${a.compound ? `<p class="muted">Guessed as a compound: ${a.parts.filter(p => p.type === 'root').map(p => `<b>${esc(p.entry.word)}</b> (${esc(p.entry.meaning || '?')})`).join(' + ')}. Not in the list as one word.</p>` : ''}
       ${a.irregular ? `<p class="muted">Irregular form.</p>` : ''}
+      ${full ? (() => { const f = (r.clean || r.token || '').replace(/^.*'/, ''), plain = !a.parts.some(p => p.type !== 'root');
+        return `<details style="margin-top:8px"><summary style="cursor:pointer; font-weight:700">🔤 How to say ${esc(f)}</summary>${sayHTML(f, plain)}</details>`; })() : ''}
       ${full && e && paradigm(e).length ? `<details style="margin-top:8px"><summary style="cursor:pointer; font-weight:700">📐 All forms of ${esc(e.word)}</summary>${formsHTML(e)}</details>` : ''}
       ${full && e && normCard(r.clean || r.token) !== normCard(e.word) ? `<p style="margin:8px 0 0">${formCardBtn(r.clean || r.token, glossOf(a), a.parts.map(p => p.type === 'root' ? p.form : p.type === 'prefix' ? p.form + '-' : '-' + p.form).join(' '))} <span class="muted" style="font-size:13px">make a card for this exact form</span></p>` : ''}
       ${r.liaison ? `<p class="muted">${esc(r.liaison)}' is a liaison from the word before.</p>` : ''}
@@ -1368,9 +1559,9 @@
   // With family sync on, reports go to reports/<device>-<time>.json in the sync repo (queued when offline); otherwise
   // they stay on this phone. Chilly reads them in 🛠 Workshop → 🐞 Reports.
   const PAGE_NAMES = { 'home.html': 'Home', 'learn.html': 'Learn', 'reader.html': 'Read & Listen', 'progress.html': 'Family', 'index.html': 'Lookup',
-    'lessons.html': 'Lessons', 'sheet.html': 'Lesson sheet', 'flashcards.html': 'Cards', 'quiz.html': 'Quiz', 'phrasebook.html': 'Phrases', 'pile.html': 'My pile',
+    'lessons.html': 'Lessons', 'sheet.html': 'Lesson sheet', 'lesson.html': 'Lesson', 'flashcards.html': 'Cards', 'quiz.html': 'Quiz', 'phrasebook.html': 'Phrases', 'pile.html': 'My pile',
     'games.html': 'Kids', 'record.html': 'Record', 'grading.html': 'Grading', 'settings.html': 'Settings', 'workshop.html': 'Workshop', 'forms.html': 'Forms',
-    'builder.html': 'Build', 'glosser.html': 'Gloss', 'insights.html': 'Insights', 'storywords.html': 'Story word list', 'reports.html': 'Reports', 'grammar.html': 'Grammar', 'check.html': 'Level check' };
+    'builder.html': 'Build', 'glosser.html': 'Gloss', 'insights.html': 'Insights', 'storywords.html': 'Story word list', 'reports.html': 'Reports', 'grammar.html': 'Grammar', 'check.html': 'Level check', 'conquest.html': 'Conquest', 'talpals.html': 'TalPals', 'testing.html': 'Testing' };
   const SHAKE = 'wl.shake';
   const shakeNeedsPermission = () => typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
   const shakeOn = () => { const v = store.get(SHAKE, null); return v === 'on' || (v == null && typeof DeviceMotionEvent !== 'undefined' && !shakeNeedsPermission()); };
@@ -1423,7 +1614,8 @@
       const text = $('#repText', sh).value.trim(); if (!text && !shot) { $('#repText', sh).focus(); return; }
       const dev = window.SYNC ? SYNC.device() : { id: 'phone', label: '' };
       const r = { app: 'family-language-report', v: 1, at: Date.now(), device: dev.id, label: (window.SYNC && SYNC.cfg()?.label) || dev.label || '', person: kidsLocked() ? (store.get('wl.kids.me', null) || me()) : me(),
-        page, detail, version: VERSION, ua: navigator.userAgent, kind, text, shot };
+        page, detail, version: VERSION, ua: navigator.userAgent, kind, text, shot,
+        env: { look: LOOKS[look()].label, theme: theme(), text: String(textSize()), motion: motion() === 'on' && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'on' : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'off', kids: kidsMode() ? 'kids-only' : '', w: innerWidth, sync: !!(window.SYNC && SYNC.on()) } };
       close();
       if (window.SYNC && SYNC.on()) { SYNC.sendReport(r); toast('🐞 Sent. Thank you!'); }
       else { const l = store.get(REP_LOCAL, []) || []; l.unshift(r); if (!store.set(REP_LOCAL, l.slice(0, 40))) { r.shot = null; l[0] = r; store.set(REP_LOCAL, l.slice(0, 40)); }
@@ -1446,9 +1638,19 @@
         if (lib.srcHash === h && lib.words.length) return;
         const w = parseWordList(text);
         if (!w.length) continue;
+        const old = new Map(lib.words.map(x => [x.id, x]));
         setWords(w, 'replace', '');
         lib.srcHash = h; store.set(KEY, { ...lib, words: lib.words.map(({ id, word, ipa, pos, meaning }) => ({ id, word, ipa, pos, meaning })) });
-        toast(`Word list updated (${w.length} words)`);
+        // 🆕 which words are new (v2.1). Changed spellings/meanings are counted for the toast only.
+        if (old.size) {
+          const t = Date.now(), add = store.get(NEWW, {}) || {}; let n = 0, ch = 0;
+          for (const x of w) { const o = old.get(x.id);
+            if (!o || !o.meaning) { if (x.meaning && !add[x.id]) { add[x.id] = t; n++; } }
+            else if (o.meaning !== x.meaning || o.word !== x.word) ch++; }
+          store.set(NEWW, add);
+          if (n) toast(`🆕 Word list updated: ${n} new word${n > 1 ? 's' : ''}${ch ? `, ${ch} changed` : ''} · tap to see`, 'new.html');
+          else if (ch) toast(`Word list updated: ${ch} word${ch > 1 ? 's' : ''} changed`);
+        }
         return;
       } catch {}
     }
@@ -1499,23 +1701,339 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.0.4 · 2026-12-02';
+  const VERSION = 'v2.3.8 · 2026-12-09';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
     parseWordList, setWords, words, defined, find, get lib() { return lib; },
     stars, toggleStar, RULES, analyze, glossOf, rootEntry, shortMeaning, build, variantFor,
     toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp, master, slug, mix, mixBar, famGoal, famCount, setFamGoal, famRingHTML, famCheck, familyNames, hasSecret, setSecret, gateOpen, trashPerson, trashList, restorePerson, askWho, claimName, familyNames,
-    recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
+    famInfo, recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
     wordResult, wordStats, drillResult, drillStats, answer, unanswer, asked, answerLog, monday, strength, wordLevel, LEVELS, LEVEL_LABEL,
     people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,
-    wordSheet, analysisHTML, morphHTML, tappable, tokenRe,
-    pace, setPace, PACES, known, knownList, storyKnown, markStoryRead, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
-    tonightPhrase, tonightCandidates, swapTonight, tick, ticksFor, saidToday, saidCount, tonightState, setTonight, info,
+    wordSheet, analysisHTML, morphHTML, sayHTML, SAYHINT: SAY, GHOST, tappable, tokenRe,
+    pace, setPace, PACES, look, setLook, LOOKS, applyLook, motion, setMotion, celebrate, newWords, recapDays, storiesReadIn, phrasesSaidIn, known, knownList, storyKnown, markStoryRead, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
+    tonightPhrase, tonightCandidates, swapTonight, tick, weekDays, ticksFor, saidToday, saidCount, tonightState, setTonight, info,
     reportSheet, enableShake, disableShake, shakeOn, shakeNeedsPermission, isSecret, shrinkImage, PAGE_NAMES, here, pageDetail: '',
   };
   document.addEventListener('DOMContentLoaded', mountNav);
   document.addEventListener('DOMContentLoaded', () => mixBar());
   window.addEventListener('hashchange', () => { if (!mix.active()) document.getElementById('mixbar')?.remove(); else mixBar(); });
+  window.addEventListener('hashchange', rememberTab);
   window.addEventListener('hashchange', () => { const n = document.querySelector('nav.tabbar'); if (n && (kidsLocked() || here() === 'games.html')) n.outerHTML = nav(); });
+})();
+
+// ---------- 👑 Profiles & permissions (v2.2.7) ----------
+// One synced record (wl.perm): the Admin PIN (hash only), each person's role and what they can see, and the admin phones.
+// Nothing is restricted until an Admin PIN is set. An admin phone (PIN entered once in 🛠 Workshop → 👑 Admin) skips every
+// password, except in kids-only mode. Admins see everything; everyone else follows their own panel.
+(() => {
+  const { store, esc } = WL;
+  const PERM = 'wl.perm', DEV = 'wl.admin.device', PREV = 'wl.perm.preview', OPENED = 'wl.perm.opened';
+  // [key, group, label, note, learner default (1 on / 0 off), pages it covers (file or file#hash)]
+  const FEATS = [
+    ['tonight', 'home', '🌙 Tonight (the 3 steps)', '', 1, []],
+    ['week', 'home', "📘 This week's lesson card", '', 1, []],
+    ['recap', 'home', '📅 Weekly recap card', '', 1, []],
+    ['famgoal', 'home', '👪 Family goal card', '', 1, []],
+    ['grammar', 'home', '🧠 Grammar track', 'Home card and the Grammar page', 0, ['grammar.html']],
+    ['check', 'home', '📏 Level check', '', 1, ['check.html']],
+    ['lessons', 'learn', '📘 Lessons', '', 1, ['lesson.html', 'sheet.html', 'lessons.html']],
+    ['cards', 'learn', '🃏 Cards', '', 1, ['flashcards.html']],
+    ['quiz', 'learn', '🔤 Word quiz', '', 1, ['quiz.html']],
+    ['phrasesq', 'learn', '✍️ Phrase quiz', '', 1, ['quiz.html#phrases']],
+    ['listen', 'learn', '👂 Listening', '', 1, ['quiz.html#listen']],
+    ['drills', 'learn', '🔁 Endings drill', '', 1, ['quiz.html#drills']],
+    ['newwords', 'learn', '🆕 New words', '', 1, ['new.html']],
+    ['pile', 'learn', '📌 My pile', '', 1, ['pile.html']],
+    ['stories', 'read', '📖 Stories (Read & Listen)', '', 1, ['reader.html']],
+    ['record', 'read', '🎙 Record', '', 1, ['record.html']],
+    ['lookup', 'read', '🔎 Lookup', '', 1, ['index.html']],
+    ['phrasebook', 'read', '💬 Phrase list', '', 1, ['phrasebook.html']],
+    ['conquest', 'read', '⚔️ Conquest', 'the head-to-head map game', 1, ['conquest.html']],
+    ['family', 'tools', '👪 Family page', '', 1, ['progress.html']],
+    ['insights', 'tools', '📊 Insights', '', 1, ['insights.html']],
+    ['insightsAll', 'tools', "📊 Everyone's Insights", 'off = only their own', 0, []],
+    ['grading', 'tools', '📝 Grading', '', 0, ['grading.html']],
+    ['reports', 'tools', '🐞 Reports inbox', 'sending a report always works', 0, ['reports.html']],
+    ['workshop', 'tools', '🛠 Workshop', 'words, forms, build, gloss, story words', 0, ['workshop.html', 'forms.html', 'builder.html', 'glosser.html', 'storywords.html']],
+    ['kidsgames', 'tools', '🎈 Kids (from More)', '', 1, []],
+    ['act.goal', 'act', 'Change the family goal', '', 0, []],
+    ['act.settings', 'act', 'Family & data settings', 'people, kids, lessons, sync, backup, word list', 0, []],
+    ['act.delete', 'act', 'Delete people or progress', '', 0, []],
+    ['k.games', 'kids', '🎮 Games', '', 1, ['games.html#games']],
+    ['k.trophies', 'kids', '🏆 Trophies', '', 1, ['games.html#trophies']],
+    ['k.decorate', 'kids', '🎨 Decorate', '', 1, ['games.html#decorate']],
+    ['k.missions', 'kids', '🎯 Missions', '', 1, ['games.html#missions']],
+    ['k.story', 'kids', '📖 Story time', '', 1, ['games.html#story']],
+  ].map(([key, group, label, note, def, pages]) => ({ key, group, label, note, def, pages }));
+  const GROUPS = { home: '🏠 Home', learn: '📘 Learn', read: '📖 Read, listen, look up', tools: '🛠 Tools', act: '✋ Allowed to', kids: '🎈 Kids app' };
+  const F = Object.fromEntries(FEATS.map(f => [f.key, f]));
+
+  const perm = () => store.get(PERM, null) || { t: 0, pin: null, people: {}, devices: {} };
+  function savePerm(p) { p.t = Date.now(); store.set(PERM, p); document.dispatchEvent(new CustomEvent('wl:perm'));
+    if (window.SYNC?.on?.()) setTimeout(() => Promise.resolve().then(() => SYNC.syncNow?.()).catch(() => {}), 300); }
+  const active = () => !!perm().pin?.h;
+  const kids = () => (store.get('wl.kids.players', []) || []).map(k => k.name);
+  const isKidName = n => !WL.people().includes(n) && kids().includes(n);
+  function roleOf(n) { const r = perm().people?.[n]?.role; return isKidName(n) ? 'kid' : r === 'admin' ? 'admin' : 'grown'; }
+  const admins = () => WL.people().filter(n => roleOf(n) === 'admin');
+  const previewing = () => sessionStorage.getItem(PREV) || '';
+  const page = () => location.pathname.split('/').pop() || 'index.html';
+  const who = () => previewing() || (page() === 'games.html' ? store.get('wl.kids.me', '') : WL.me());
+  function isAdminDevice() { const d = store.get(DEV, null), p = perm(); return !!(p.pin?.h && d?.h === p.pin.h && p.devices?.[d.id]); }
+  const lessonWeek = () => +(window.LESSONS?.currentN?.() || store.get('wl.lessons.current', null)?.week || 0);
+  function ruleOf(n, key) { const r = perm().people?.[n]?.items?.[key]; return r != null ? r : F[key]?.def ? 'on' : 'off'; }
+  function isOpen(r) {
+    if (r === 'on') return true; if (r === 'off' || !r) return false;
+    if (r.w) return lessonWeek() >= r.w;
+    if (r.d) return WL.day() >= r.d;
+    return false;
+  }
+  function can(key, n = who()) {
+    const f = F[key]; if (!f || !active()) return true;
+    if (f.group !== 'kids' && isAdminDevice() && !previewing()) return true;
+    if (!n) return true;
+    const role = roleOf(n);
+    if (role === 'admin') return true;
+    if ((f.group === 'kids') !== (role === 'kid')) return true;   // kids' switches only apply to kids, and the rest only to grown-ups
+    return isOpen(ruleOf(n, key));
+  }
+  const ruleLabel = r => r === 'on' ? 'On' : r === 'off' || !r ? 'Off' : r.w ? `Week ${r.w}` : r.d ? new Date(r.d + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Off';
+
+  // which switch covers a link or a page
+  function keyFor(file, hash = '') {
+    hash = hash ? (hash.startsWith('#') ? hash : '#' + hash) : '';
+    if (/^#mix/.test(hash)) return null;   // Tonight's review always works
+    let best = null;
+    for (const f of FEATS) for (const p of f.pages) {
+      const [pf, ph] = p.split('#');
+      if (pf !== file) continue;
+      if (ph) { if (hash.startsWith('#' + ph)) return f.key; }
+      else if (!best) best = f.key;
+    }
+    if (file === 'games.html') return hash ? null : (page() === 'games.html' ? null : 'kidsgames');
+    return best;
+  }
+  function hrefKey(href) {
+    if (!href || /^(https?:|mailto:|javascript:)/.test(href) && !href.startsWith(location.origin)) return null;
+    let h = href.startsWith(location.origin) ? href.slice(location.origin.length) : href;
+    const i = h.indexOf('#'), file = (i < 0 ? h : h.slice(0, i)).split('?')[0].split('/').pop() || (i === 0 ? page() : 'index.html');
+    return keyFor(file, i < 0 ? '' : h.slice(i));
+  }
+
+  // ---- hide what this person can't use (links, tabs, cards marked data-perm), and keep them off blocked pages
+  const hide = el => { if (el.closest('[data-permfree]')) return; el.style.setProperty('display', 'none', 'important'); el.dataset.permhid = '1'; };
+  function apply(root = document) {
+    if (!active()) return;
+    root.querySelectorAll('a[href]').forEach(a => { const k = hrefKey(a.getAttribute('href')); if (k && !can(k)) hide(a); });
+    root.querySelectorAll('[data-perm]').forEach(el => { if (el.dataset.perm.split(' ').some(k => !can(k))) hide(el); });
+  }
+  function guard() {
+    if (!active()) return;
+    const k = keyFor(page(), location.hash);
+    if (!k || can(k)) return;
+    const n = who(), msg = `🔒 ${F[k].label.replace(/^\S+\s/, '')} isn't open for ${n || 'this profile'} yet`;
+    if (page() === 'games.html') { history.replaceState(null, '', location.pathname + '#home'); setTimeout(() => { WL.toast(msg); window.dispatchEvent(new HashChangeEvent('hashchange')); }, 50); return; }
+    sessionStorage.setItem('wl.perm.msg', msg); location.replace('home.html');
+  }
+  // 🎉 tell someone when something opens for them (by lesson week or date)
+  function tellOpened() {
+    const n = who(); if (!active() || previewing() || !n || roleOf(n) === 'admin' || perm().people?.[n]?.tell === false) return;
+    const seen = store.get(OPENED, {}) || {}, mine = seen[n] ||= {}; let news = [];
+    for (const f of FEATS) { const r = ruleOf(n, f.key); if (typeof r === 'object' && r && isOpen(r) && !mine[f.key]) { mine[f.key] = Date.now(); news.push(f.label); } }
+    if (news.length) { store.set(OPENED, seen); setTimeout(() => { WL.toast(`🎉 Now open for you: ${news.join(', ')}`); WL.celebrate?.(); }, 800); }
+  }
+  function banner() {
+    const n = previewing(); document.getElementById('permPrev')?.remove(); if (!n) return;
+    const b = document.createElement('div'); b.id = 'permPrev'; b.setAttribute('data-permfree', '');
+    b.style.cssText = 'position:sticky; top:0; z-index:80; background:#2b2618; color:#fff; padding:8px 12px; display:flex; align-items:center; gap:8px; font-size:14px; border-radius:0 0 14px 14px';
+    b.innerHTML = `<span style="flex:1">👀 Previewing <b>${esc(n)}</b>'s view</span><button style="font-size:13px; padding:5px 12px">Exit</button>`;
+    b.querySelector('button').onclick = () => { sessionStorage.removeItem(PREV); location.href = 'workshop.html#admin'; };
+    document.body.prepend(b);
+  }
+
+  // admin phones skip every password (not in kids-only mode, so the kids stay in their app)
+  if (isAdminDevice() && !WL.kidsMode()) { sessionStorage.setItem('wl.gate.open', '1'); sessionStorage.setItem('wl.grownup.unlocked', '1'); }
+  const master0 = WL.master;
+  WL.master = async why => {
+    if (!can('act.delete')) { WL.toast(`🔒 ${who() || 'This profile'} can't delete. Ask an admin.`); return false; }
+    if (isAdminDevice() && !WL.kidsMode()) return true;
+    return master0(why);
+  };
+  const famSet0 = WL.setFamGoal;
+  WL.setFamGoal = n => { if (!can('act.goal')) { WL.toast('🔒 Only an admin can change the family goal here'); return; } return famSet0(n); };
+
+  let raf = 0;
+  const later = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; apply(); }); };
+  function start() {
+    guard(); banner(); apply(); tellOpened();
+    const m = sessionStorage.getItem('wl.perm.msg'); if (m) { sessionStorage.removeItem('wl.perm.msg'); setTimeout(() => WL.toast(m), 300); }
+    new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  window.addEventListener('hashchange', () => { guard(); later(); });
+  document.addEventListener('wl:synced', () => { guard(); later(); });
+
+  // ---- admin helpers (used by 🛠 Workshop → 👑 Admin)
+  async function hashPin(pin) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('talo-admin|' + String(pin).trim())); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  const devLabel = () => store.get('wl.sync.cfg', null)?.label || window.SYNC?.device?.()?.label || 'This phone';
+  function registerDevice(h, label) {
+    const id = store.get(DEV, null)?.id || Math.random().toString(36).slice(2, 10);
+    store.set(DEV, { id, h }); const p = perm(); (p.devices ||= {})[id] = { label: label || devLabel(), t: Date.now() }; savePerm(p);
+    sessionStorage.setItem('wl.gate.open', '1'); sessionStorage.setItem('wl.grownup.unlocked', '1');
+  }
+  async function setPin(pin, label) {
+    const p = perm(), h = await hashPin(pin), me = WL.me();
+    p.pin = { h, t: Date.now() }; p.devices = {}; p.people ||= {};
+    if (!WL.people().some(n => p.people[n]?.role === 'admin') && me) (p.people[me] ||= {}).role = 'admin';
+    store.set(PERM, p); registerDevice(h, label);
+  }
+  async function checkPin(pin) { return !!perm().pin?.h && await hashPin(pin) === perm().pin.h; }
+  function forgetDevice(id) { const p = perm(); delete p.devices?.[id]; savePerm(p); if (store.get(DEV, null)?.id === id) store.set(DEV, null); }
+  function setRole(n, role) { const p = perm(); (p.people[n] ||= {}).role = role; savePerm(p); }
+  function setRule(n, key, r) { const p = perm(); const x = (p.people[n] ||= {}); (x.items ||= {})[key] = r; savePerm(p); }
+  function setItems(n, items) { const p = perm(); (p.people[n] ||= {}).items = { ...items }; savePerm(p); }
+  function setTell(n, on) { const p = perm(); (p.people[n] ||= {}).tell = !!on; savePerm(p); }
+  function setList(n, list) { const p = perm(); const x = (p.people[n] ||= {}); if (list && list.length) x.list = list; else delete x.list; savePerm(p); }
+  function preset(kind, from) {
+    if (kind === 'copy') return { ...(perm().people?.[from]?.items || {}) };
+    return Object.fromEntries(FEATS.map(f => [f.key, kind === 'all' ? 'on' : f.def ? 'on' : 'off']));
+  }
+  WL.perm = { FEATS, GROUPS, F, get: perm, active, can, roleOf, ruleOf, ruleLabel, isOpen, admins, isAdminDevice, previewing, who, apply,
+    setPin, checkPin, registerDevice, forgetDevice, setRole, setRule, setItems, setTell, setList, preset, devLabel, deviceId: () => store.get(DEV, null)?.id || '',
+    preview: n => { if (n) sessionStorage.setItem(PREV, n); else sessionStorage.removeItem(PREV); } };
+  WL.can = can;
+})();
+
+// ---------- 🎯 Daily checklist goals + the family race by % (v2.3.3) ----------
+// Admins give each person a daily checklist (synced in wl.perm: people[name].list = [[item, target], …]).
+// A day's % = the average of each item's share done (capped at 100%). The race adds up Mon–Sun ÷ 7, so 7 full days = 100%.
+// Someone without a checklist races by their points goal: week points ÷ week goal.
+(() => {
+  // [key, icon, label, unit, starting target, step, who: g grown-ups / k kids / gk both]
+  const ITEMS = [
+    ['lesson', '📚', 'Finish a lesson', 'lessons', 1, 1, 'g'],
+    ['story', '📖', 'Read a story', 'to the end', 1, 1, 'gk'],
+    ['cards', '🃏', 'Cards', 'points', 10, 5, 'g'],
+    ['quiz', '🔤', 'Word quiz', 'points', 10, 5, 'g'],
+    ['phrases', '✍️', 'Phrase quiz', 'points', 10, 5, 'g'],
+    ['listen', '👂', 'Listening', 'points', 10, 5, 'g'],
+    ['drills', '🔁', 'Endings drill', 'points', 10, 5, 'g'],
+    ['grammar', '🧠', 'Grammar', 'points', 10, 5, 'g'],
+    ['sheet', '📝', 'Worksheet', 'points', 10, 5, 'g'],
+    ['kids', '🎈', 'Kids app', 'points', 10, 5, 'k'],
+    ['dada', '🧑‍🍼', 'Lesson with Dada', 'lessons', 1, 1, 'k'],
+    ['tonight', '🌙', "Say Tonight's phrase", '', 1, 1, 'gk'],
+    ['record', '🎙', 'Recordings', 'recordings', 1, 1, 'g'],
+    ['points', '⭐', 'Daily points', 'any practice', 20, 5, 'gk'],
+  ];
+  const I = Object.fromEntries(ITEMS.map(x => [x[0], { key: x[0], ic: x[1], label: x[2], unit: x[3], def: x[4], step: x[5], who: x[6] }]));
+  const PRESETS = { light: { name: '🌱 Light day', g: [['tonight', 1], ['points', 10]], k: [['kids', 5], ['tonight', 1]] },
+    learner: { name: '📘 Learner', g: [['lesson', 1], ['story', 1], ['cards', 10]], k: [['kids', 10], ['story', 1]] } };
+  const list = n => { const l = WL.perm?.get?.()?.people?.[n]?.list; return Array.isArray(l) && l.length ? l.filter(([k]) => I[k]) : null; };
+  const dayOf = t => WL.day(new Date(t));
+  function have(n, key, d = WL.day()) {
+    const raw = WL.activityRaw(n)[d] || {};
+    if (key === 'lesson') { try { return (WL.usage(n).done || []).filter(x => (x.k === 'lesson' || x.k === 'extra') && dayOf(x.t) === d).length; } catch { return 0; } }
+    if (key === 'story') return raw.read || 0;
+    if (key === 'dada') { try { const s = JSON.parse(localStorage.getItem('talo.pals.p.' + n) || '{}'); return (s.lessonLog || []).filter(x => x.d === d).length; } catch { return 0; } }
+    if (key === 'tonight') return WL.ticksFor(d).some(x => x.name === n) ? 1 : 0;
+    if (key === 'points') return Object.values(WL.activity(n)[d] || {}).reduce((s, v) => s + v, 0);
+    return raw[key] || 0;
+  }
+  function today(n, d = WL.day()) { const l = list(n); return l ? l.map(([k, g]) => ({ ...I[k], target: g, have: have(n, k, d), done: have(n, k, d) >= g })) : null; }
+  function dayPct(n, d) { const t = today(n, d); return t ? Math.round(t.reduce((s, x) => s + Math.min(1, x.have / Math.max(1, x.target)), 0) / t.length * 100) : null; }
+  function week(n) {
+    const ds = WL.weekDays(), d0 = new Date(ds[0] + 'T12:00'), all = [...Array(7).keys()].map(i => { const x = new Date(d0); x.setDate(d0.getDate() + i); return WL.day(x); });
+    const l = list(n);
+    if (l) { const days = all.map(d => ds.includes(d) ? dayPct(n, d) : null); return { pct: Math.round(days.reduce((s, v) => s + (v || 0), 0) / 7), days, list: true }; }
+    const g = WL.weekGoal(n), pts = WL.weekCount(n); return { pct: g ? Math.round(pts / g * 100) : 0, days: all.map(d => ds.includes(d) ? null : null), list: false, pts, goal: g };
+  }
+  const summary = n => { const l = list(n); return l ? l.map(([k, g]) => `${I[k].ic} ${I[k].label}${g > 1 ? ' ' + g : ''}`).join(' · ') : ''; };
+  const set = (n, l) => WL.perm.setList(n, l);
+  WL.goals = { ITEMS, I, PRESETS, list, have, today, dayPct, week, summary, set };
+})();
+
+// ---------- 📈 Usage tracking (v2.2.8): active time, sessions, pages, and runs started / finished / left ----------
+// Per person, per phone (wl.usage.<person>); each phone syncs its own copy and WL.usage(p) adds them up.
+// Active time = the screen is showing and someone touched, typed or scrolled in the last 2 minutes (audio playing counts too).
+(() => {
+  const { store } = WL;
+  const UK = p => 'wl.usage.' + p, TICK = 5000, IDLE = 120000, GAP = 15 * 60000, KEEP_DAYS = 120, KEEP_SES = 80;
+  const page = () => location.pathname.split('/').pop() || 'index.html';
+  const QH = { '#phrases': 'Phrases', '#listen': 'Listening', '#drills': 'Endings drill', '#mix-words': 'Tonight review', '#mix-phrases': 'Tonight review', '#pile': 'Phrases' };
+  function label() {
+    const p = page(), n = WL.PAGE_NAMES?.[p] || p.replace('.html', ''), h = location.hash.split('/')[0];
+    if (p === 'quiz.html') return 'Quiz · ' + (QH[h] || (h.startsWith('#lesson') ? 'Lesson phrases' : h.startsWith('#mix') ? 'Tonight review' : 'Words'));
+    if (p === 'games.html') { const k = h.slice(1) || 'home'; return 'Kids · ' + (k.startsWith('story') ? 'Story time' : k); }
+    if (p === 'workshop.html' && h.startsWith('#admin')) return 'Admin';
+    if (p === 'reader.html') return h ? 'Reading a story' : 'Read & Listen';
+    if (p === 'lesson.html') return /\/look$/.test(h) ? 'Lesson · review' : /\/(go)$/.test(location.hash) ? 'Lesson' : 'Lesson · start';
+    return n;
+  }
+  const who = () => WL.perm?.previewing?.() ? '' : page() === 'games.html' ? store.get('wl.kids.me', '') : WL.me();
+  const get = p => store.get(UK(p), null) || { days: {}, ses: [], fl: {}, open: {} };
+  let lastInput = Date.now(), buf = 0, cur = '', dirty = false;
+  const mark = () => { lastInput = Date.now(); };
+  ['pointerdown', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach(e => addEventListener(e, mark, { passive: true, capture: true }));
+  const playing = () => [...document.querySelectorAll('audio, video')].some(a => !a.paused) || !!window.AUDIO?.playing?.();
+  function add(ms) {
+    const p = who(); if (!p || ms <= 0) return;
+    const u = get(p), now = Date.now(), d = WL.day(), L = label();
+    // a new session after 15 minutes away: runs still open from the last one count as "left" where they were
+    let s = u.ses[u.ses.length - 1];
+    if (!s || now - s.t1 > GAP) {
+      if (s) for (const [k, o] of Object.entries(u.open || {})) { if (o.t > s.t1 || o.counted === s.t0) continue; const f = (u.fl[o.k] ||= { st: 0, fin: 0, q: {} }); f.q[o.step || 'start'] = (f.q[o.step || 'start'] || 0) + 1; o.left = (o.left || 0) + 1; o.counted = s.t0; }
+      s = { t0: now - ms, t1: now, ms: 0, pg: {}, path: [] }; u.ses.push(s); if (u.ses.length > KEEP_SES) u.ses.splice(0, u.ses.length - KEEP_SES);
+      const D = u.days[d] ||= { ms: 0, s: 0, pg: {} }; D.s++;
+    }
+    s.t1 = now; s.ms += ms; s.pg[L] = (s.pg[L] || 0) + ms; if (s.path[s.path.length - 1] !== L) { s.path.push(L); if (s.path.length > 40) s.path.shift(); }
+    const D = u.days[d] ||= { ms: 0, s: 0, pg: {} }; D.ms += ms; D.pg[L] = (D.pg[L] || 0) + ms;
+    const h = new Date().getHours(); (D.hr ||= {})[h] = (D.hr[h] || 0) + ms;
+    const ks = Object.keys(u.days).sort(); if (ks.length > KEEP_DAYS) for (const k of ks.slice(0, ks.length - KEEP_DAYS)) delete u.days[k];
+    u.dev = window.SYNC?.device?.()?.label || u.dev || '';
+    store.set(UK(p), u);
+  }
+  function tick() {
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - lastInput < IDLE || playing()) { buf += TICK; dirty = true; }
+    if (buf >= 15000) flush();
+  }
+  function flush() { if (buf) { add(buf); buf = 0; } dirty = false; }
+  setInterval(tick, TICK);
+  addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') flush(); else mark(); });
+  addEventListener('hashchange', flush);
+
+  // runs: WL.flow.start('lesson', 'w3-l1', 'Idea 1 of 4') · WL.flow.step(…) · WL.flow.end(…)
+  const fk = (k, id) => k + '|' + (id || '');
+  const flow = {
+    start(k, id, step) { const p = who(); if (!p) return; const u = get(p), key = fk(k, id), f = (u.fl[k] ||= { st: 0, fin: 0, q: {} });
+      if (!u.open[key]) { f.st++; u.open[key] = { k, id: id || '', t: Date.now(), step: step || 'start' }; } else if (step) u.open[key].step = step;
+      store.set(UK(p), u); },
+    step(k, id, step) { const p = who(); if (!p) return; const u = get(p), o = u.open[fk(k, id)]; if (!o) return flow.start(k, id, step); if (o.step !== step) { o.step = step; store.set(UK(p), u); } },
+    end(k, id) { const p = who(); if (!p) return; const u = get(p), f = (u.fl[k] ||= { st: 0, fin: 0, q: {} });
+      let key = fk(k, id); if (!u.open[key]) { const alt = Object.keys(u.open).filter(x => u.open[x].k === k).sort((a, b) => u.open[b].t - u.open[a].t)[0]; if (alt) key = alt; }   // a run renamed on the way (kids games)
+      if (!u.open[key]) f.st++; f.fin++; const o = u.open[key]; delete u.open[key];
+      (u.done ||= []).push({ k, id: id || '', t: Date.now(), ms: o ? Date.now() - o.t : 0, left: o?.left || 0 }); if (u.done.length > 120) u.done.splice(0, u.done.length - 120);
+      store.set(UK(p), u); },
+  };
+  // everything for one person: this phone + every synced phone
+  function usage(p) {
+    const parts = [{ ...get(p), dev: get(p).dev || 'This phone' }];
+    for (const [id, dev] of Object.entries(store.get('wl.sync.remote', null)?.devices || {})) { const x = dev.people?.[p]?.usage; if (x && id !== store.get('wl.sync.device', null)?.id) parts.push({ ...x, dev: dev.label || id }); }
+    const out = { days: {}, ses: [], fl: {}, open: [], done: [], devs: {} };
+    for (const u of parts) {
+      for (const [d, D] of Object.entries(u.days || {})) { const o = out.days[d] ||= { ms: 0, s: 0, pg: {}, hr: {} }; o.ms += D.ms || 0; o.s += D.s || 0;
+        for (const [k, v] of Object.entries(D.pg || {})) o.pg[k] = (o.pg[k] || 0) + v; for (const [k, v] of Object.entries(D.hr || {})) o.hr[k] = (o.hr[k] || 0) + v;
+        out.devs[u.dev] = (out.devs[u.dev] || 0) + (D.ms || 0); }
+      out.ses.push(...(u.ses || []).map(s => ({ ...s, dev: u.dev })));
+      for (const [k, f] of Object.entries(u.fl || {})) { const o = out.fl[k] ||= { st: 0, fin: 0, q: {} }; o.st += f.st || 0; o.fin += f.fin || 0; for (const [q, n] of Object.entries(f.q || {})) o.q[q] = (o.q[q] || 0) + n; }
+      out.open.push(...Object.values(u.open || {}).map(o => ({ ...o, dev: u.dev })));
+      out.done.push(...(u.done || []).map(o => ({ ...o, dev: u.dev })));
+    }
+    out.ses.sort((a, b) => a.t0 - b.t0); out.done.sort((a, b) => a.t - b.t);
+    return out;
+  }
+  WL.flow = flow; WL.usage = usage; WL.usageLabel = label;
 })();
