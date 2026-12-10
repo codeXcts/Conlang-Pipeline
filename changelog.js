@@ -2,8 +2,14 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-09', version: 'v2.3.7',
+    day: '2026-12-09', version: 'v2.3.8',
     groups: [
+      ['⚔️ Conquest (v2.3.8)', [
+        '⚔️ New: Conquest, a head-to-head map game for two grown-ups. ☰ More → ⚔️ Conquest. Challenge someone; the 3-day clock starts when they accept',
+        '🗺️ Conquer monfumo with your own Talo sentences: claim spots next to your land, and once the map is full, take the other player\'s spots by answering their sentences',
+        '📖 The reader scores every sentence: more words, new words and harder grammar score more; slips cost points and show the fix',
+        '🎯 4 moves a day, saved up to 8 · ⚑ flag a sentence you think is wrong and settle it together in person · drag and pinch to look around the map',
+      ]],
       ['✨ Small upgrades (v2.3.7)', [
         '🐞 Report a problem is now a tile in ☰ More, so it\'s one tap away (it\'s still in ⚙️ Settings and shake-to-report too)',
         '👆 No more accidental zooming: double-tapping no longer zooms the page in',

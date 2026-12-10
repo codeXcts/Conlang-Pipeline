@@ -407,7 +407,7 @@
   const TABS = [['home.html', '🏠', 'Home', []], ['learn.html', '📘', 'Learn', ['lessons.html', 'sheet.html', 'flashcards.html', 'quiz.html', 'pile.html', 'check.html', 'new.html', 'lesson.html']],
     ['reader.html', '📖', 'Read & Listen', []], ['progress.html', '👪', 'Family', []]];
   const MORE_STUDY = [['index.html', '🔎', 'Lookup'], ['phrasebook.html', '💬', 'Phrases'], ['pile.html', '📌', 'My pile'],
-    ['record.html', '🎙', 'Record'], ['grading.html', '📝', 'Grading'], ['games.html', '🎈', 'Kids'], ['talpals.html', '🐾', 'TalPals']];
+    ['record.html', '🎙', 'Record'], ['grading.html', '📝', 'Grading'], ['games.html', '🎈', 'Kids'], ['talpals.html', '🐾', 'TalPals'], ['conquest.html', '⚔️', 'Conquest']];
   const WORKSHOP_PAGES = ['workshop.html', 'forms.html', 'builder.html', 'glosser.html', 'insights.html', 'storywords.html', 'reports.html', 'grammar.html'];
   // the kids app (games.html) has its own three tabs
   // drawn tab icons (v2.0.8): line icons that take the look's color
@@ -429,7 +429,7 @@
   // v2.0.7: Read & Listen, Family and the ☰ More pages remember where you were (this app session); study tabs always start fresh
   const TABMEM = 'wl.tabmem', NAMES_MORE = { 'index.html': '🔎 Lookup', 'phrasebook.html': '💬 Phrases', 'record.html': '🎙 Record', 'grading.html': '📝 Grading',
     'workshop.html': '🛠 Workshop', 'settings.html': '⚙️ Settings', 'forms.html': '📐 Forms', 'builder.html': '🔧 Build', 'glosser.html': '🧩 Gloss', 'insights.html': '📊 Insights',
-    'storywords.html': '📜 Story word list', 'reports.html': '🐞 Reports', 'grammar.html': '🧩 Grammar track', 'talpals.html': '🐾 TalPals' };
+    'storywords.html': '📜 Story word list', 'reports.html': '🐞 Reports', 'grammar.html': '🧩 Grammar track', 'talpals.html': '🐾 TalPals', 'conquest.html': '⚔️ Conquest' };
   const tabMem = () => { try { return JSON.parse(sessionStorage.getItem(TABMEM)) || {}; } catch { return {}; } };
   function rememberTab() {
     const h = here(), g = h === 'reader.html' ? 'reader.html' : h === 'progress.html' ? 'progress.html' : NAMES_MORE[h] ? 'more' : null;
@@ -1467,7 +1467,7 @@
       d.showModal();
     });
   }
-  const ADULT = /\/(index\.html)?$|\/(home|lessons|flashcards|quiz|phrasebook|reader|glosser|builder|forms)\.html$/;
+  const ADULT = /\/(index\.html)?$|\/(home|lessons|flashcards|quiz|phrasebook|reader|glosser|builder|forms|conquest)\.html$/;
   document.addEventListener('DOMContentLoaded', () => {
     if (ADULT.test(location.pathname) && !store.get(ME_OK, null) && !sessionStorage.getItem('wl.who.later'))
       setTimeout(() => { if (!document.querySelector('dialog[open]')) askWho().then(n => { if (n) location.reload(); }); }, 900);
@@ -1561,7 +1561,7 @@
   const PAGE_NAMES = { 'home.html': 'Home', 'learn.html': 'Learn', 'reader.html': 'Read & Listen', 'progress.html': 'Family', 'index.html': 'Lookup',
     'lessons.html': 'Lessons', 'sheet.html': 'Lesson sheet', 'lesson.html': 'Lesson', 'flashcards.html': 'Cards', 'quiz.html': 'Quiz', 'phrasebook.html': 'Phrases', 'pile.html': 'My pile',
     'games.html': 'Kids', 'record.html': 'Record', 'grading.html': 'Grading', 'settings.html': 'Settings', 'workshop.html': 'Workshop', 'forms.html': 'Forms',
-    'builder.html': 'Build', 'glosser.html': 'Gloss', 'insights.html': 'Insights', 'storywords.html': 'Story word list', 'reports.html': 'Reports', 'grammar.html': 'Grammar', 'check.html': 'Level check' };
+    'builder.html': 'Build', 'glosser.html': 'Gloss', 'insights.html': 'Insights', 'storywords.html': 'Story word list', 'reports.html': 'Reports', 'grammar.html': 'Grammar', 'check.html': 'Level check', 'conquest.html': 'Conquest', 'talpals.html': 'TalPals', 'testing.html': 'Testing' };
   const SHAKE = 'wl.shake';
   const shakeNeedsPermission = () => typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
   const shakeOn = () => { const v = store.get(SHAKE, null); return v === 'on' || (v == null && typeof DeviceMotionEvent !== 'undefined' && !shakeNeedsPermission()); };
@@ -1701,7 +1701,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.3.7 · 2026-12-09';
+  const VERSION = 'v2.3.8 · 2026-12-09';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1750,6 +1750,7 @@
     ['record', 'read', '🎙 Record', '', 1, ['record.html']],
     ['lookup', 'read', '🔎 Lookup', '', 1, ['index.html']],
     ['phrasebook', 'read', '💬 Phrase list', '', 1, ['phrasebook.html']],
+    ['conquest', 'read', '⚔️ Conquest', 'the head-to-head map game', 1, ['conquest.html']],
     ['family', 'tools', '👪 Family page', '', 1, ['progress.html']],
     ['insights', 'tools', '📊 Insights', '', 1, ['insights.html']],
     ['insightsAll', 'tools', "📊 Everyone's Insights", 'off = only their own', 0, []],

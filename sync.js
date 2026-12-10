@@ -95,7 +95,7 @@
     return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), shared: { lessons: store.get('wl.lessons.current', null), secret: store.get('wl.gate.secret', null), trash: store.get('wl.trash', null), famgoal: store.get('wl.famgoal', null), perm: store.get('wl.perm', null), side: sideData(), stories: { added: (store.get('wl.reader.texts', []) || []).filter(t => !t.builtin), removed: store.get('wl.reader.removed', {}) || {} }, tonight: { pick: store.get('wl.tonight.pick', null), ticks: store.get('wl.tonight.ticks', null) } }, people };
   }
   // side data (v2.3.4): other 'talo.*' records that every phone should share; each has its own t and the newest wins
-  const SIDE_RE = /^talo\.pals\.(p\..+|cfg|optin)$/;   // v2.3.6: one save per player (talo.pals.p.<name>), settings, who opted in
+  const SIDE_RE = /^talo\.(pals\.(p\..+|cfg|optin)|conquest\.game)$/;   // v2.3.6: one save per player (talo.pals.p.<name>), settings, who opted in · v2.3.8: ⚔️ Conquest game
   function sideData() { const out = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (SIDE_RE.test(k)) out[k] = store.get(k, null); } } catch {} return out; }
   function mergeSide(side) { for (const [k, v] of Object.entries(side || {})) { if (!SIDE_RE.test(k) || !v || typeof v !== 'object') continue; const mine = store.get(k, null);
     if (!mine || (v.t || 0) > (mine.t || 0)) store.set(k, v); } }
