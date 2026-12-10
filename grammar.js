@@ -33,8 +33,8 @@
       rule: '<b>nie</b> goes right before the verb: <i>nie miro sa to</i> = you don\'t see me. <b>ūwin</b> (never) and <b>nu</b> (none, no) already mean "not", so they take no <i>nie</i>: <i>ūwin maği fegu</i> = (I) never eat meat · <i>mağika nu pųwan</i> = (I) ate no bread. Before <i>šo</i>, <i>te</i>, <i>zan</i>, <i>nie</i> comes first: <i>nie te hël baši</i> = Dad isn\'t too tired.' },
     { id: 'ques', ic: '❓', name: 'Yes/no questions', sub: 'ğa · ne? · wi / nie', sec: '§7',
       rule: '<b>ğa</b> at the start makes a yes/no question: <i>ğa miro sa to?</i> = do you see me? (Casual: just a rising voice.) Expecting yes: <b>ne?</b> at the end: <i>dzūši baši, ne?</i> = Dad\'s late, right? Answer <b>wi</b> (yes) or <b>nie</b> (no), or repeat the verb: <i>ğa mağika pųwan? — mağika.</i>' },
-    { id: 'kw', ic: '🔎', name: 'Question words', sub: 'kela · kulom · kamas · kohra · kalra · kluhem · kula', sec: '§7',
-      rule: 'The k-words sit <b>where the answer goes</b>: nothing moves, and no <i>ğa</i>. <i>maği kela to?</i> = what do you eat? · <i>maği pųwan kulom?</i> = who eats bread? · <i>maği pųwan to kamas?</i> = where do you eat bread? <b>kela</b> what · <b>kulom</b> who · <b>kamas</b> where · <b>kohra</b> when · <b>kalra</b> why · <b>kluhem</b> how · <b>kula</b> whose. In exclamations the k-word goes first: <i>kluhem bru!</i> = how big!' },
+    { id: 'kw', ic: '🔎', name: 'Question words', sub: 'kela · kulom · kamas · kohra · kalra · kluhem · kula · kani', sec: '§7',
+      rule: 'The k-words sit <b>where the answer goes</b>: nothing moves, and no <i>ğa</i>. <i>maği kela to?</i> = what do you eat? · <i>maği pųwan kulom?</i> = who eats bread? · <i>maği pųwan to kamas?</i> = where do you eat bread? <b>kela</b> what · <b>kulom</b> who · <b>kamas</b> where · <b>kohra</b> when · <b>kalra</b> why · <b>kluhem</b> how · <b>kula</b> whose. <b>kani</b> which goes in the this/that spot, before the noun: <i>kani dzom?</i> = which house? · alone: <i>vam kani to?</i> = which one do you want? In exclamations the k-word goes first: <i>kluhem bru!</i> = how big!' },
     { id: 'pron', ic: '👥', name: 'Pronouns and the two "we"', sub: 'sa to ža tsa · hi / ro · tros dzu', sec: '§6',
       rule: 'Eight pronouns, the same as subject or object: <b>sa</b> I · <b>to</b> you · <b>ža</b> he/she · <b>tsa</b> it (one thing or many) · <b>hi</b> we, <i>including</i> you · <b>ro</b> we, <i>not</i> you · <b>tros</b> you all · <b>dzu</b> they (people, animals). <i>mağika ze pųwan hëg hi</i> = we (you and I) ate warm breads · <i>mağiši pųwan da baši ro</i> = we (not you) will eat Dad\'s bread.' },
     { id: 'own', ic: '🏠', name: 'Whose: da and family', sub: 'dzom da baši · bašisa', sec: '§4',
@@ -212,7 +212,7 @@
       if (kind) f.da = { i, v: j, kind };
     });
     // ---- v2.2.9 points ----
-    const KW = ['kela', 'kulom', 'kamas', 'kohra', 'kalra', 'kluhem', 'kula'], NUM = ['tus', 'nano', 'tru', 'fel', 'jëmo', 'dzago', 'sëžo', 'ğen', 'nam', 'kem', 'olër', 'adzo', 'fes', 'kųwu', 'fe', 'nu'];
+    const KW = ['kela', 'kulom', 'kamas', 'kohra', 'kalra', 'kluhem', 'kula', 'kani'], NUM = ['tus', 'nano', 'tru', 'fel', 'jëmo', 'dzago', 'sëžo', 'ğen', 'nam', 'kem', 'olër', 'adzo', 'fes', 'kųwu', 'fe', 'nu'];
     const PRE = ['nie', 'ğa', 'šo', 'te', 'zan', 'zam', 'tōtsol', 'tsilo', 'ona', 'uce', 'mudz', 'moču', 'dza', 'onlë', 'dzeda', 'kože', 'woži', 'boču'];
     const answerNie = L[0] === 'nie' && /^\s*nie\s*[,—–.!]/i.test(jo);
     { const i = L.findIndex(t => ['PST', 'FUT', 'WOULD'].includes(tenseOf(t)) || (t === 'zla')); if (i >= 0 && !PRON.includes(L[i])) f.tense = { i, tag: L[i] === 'zla' ? 'PST' : tenseOf(L[i]) }; }
@@ -316,7 +316,7 @@
   }
   const WHO = { i: 'I', you: 'you', we: 'we', he: 'he / she', she: 'he / she', it: 'it', they: 'they' };
   const TENSE = { PST: 'past (it happened)', FUT: 'future (it will happen)', WOULD: 'would (unreal or polite)', '': 'now (no ending)' };
-  const KWM = { kela: 'what', kulom: 'who', kamas: 'where', kohra: 'when', kalra: 'why', kluhem: 'how', kula: 'whose' };
+  const KWM = { kela: 'what', kulom: 'who', kamas: 'where', kohra: 'when', kalra: 'why', kluhem: 'how', kula: 'whose', kani: 'which' };
   const PRM = { sa: 'I / me', to: 'you', 'ža': 'he / she', tsa: 'it / them (things)', hi: 'we, including you', ro: 'we, not you', tros: 'you all', dzu: 'they (people)' };
   const OWNM = { my: 'my', your: 'your', 'his/her': 'his / her', 'our.incl': 'our (yours and mine)', 'our.excl': 'our (not yours)', "y'all's": "you all's", their: 'their' };
   const CMPM = { zan: 'more / -er', zam: 'most / -est', can: 'better', cam: 'best', 'ğuwis': 'as … as' };
@@ -328,7 +328,7 @@
     if (pt === 'asp' && f.asp && f.asp.v === f.asp.i + 1) return { T: sw(f.asp.i, f.asp.v), bad: f.asp.v, why: `<b>${L[f.asp.i]}</b> goes right <b>before</b> the verb.` };
     if (pt === 'liai' && f.liai?.li.length) { const i = f.liai.li[0], x = T.slice(); x[i] = T[i].slice(2); return { T: x, bad: i, why: `<b>${L[i - 1]}</b> brings back <b>${L[i][0]}'</b> before a vowel.` }; }
     if (pt === 'who' && f.who?.s != null && f.who.s === T.length - 1 && T.length >= 3 && !/[,:;"“«]/.test(it.jo)) { const x = [T[T.length - 1], ...T.slice(0, -1)]; return { T: x, bad: 0, why: 'The subject goes <b>last</b>.' }; }
-    if (pt === 'kw' && f.kw && f.kw.i > 0 && !f.kw.excl) { const x = T.slice(); x.splice(f.kw.i, 1); x.unshift(T[f.kw.i]); return { T: x, bad: 0, why: 'A k-word stays <b>where the answer goes</b>; nothing moves to the front.' }; }
+    if (pt === 'kw' && f.kw && f.kw.i > 0 && !f.kw.excl && f.kw.w !== 'kani') { const x = T.slice(); x.splice(f.kw.i, 1); x.unshift(T[f.kw.i]); return { T: x, bad: 0, why: 'A k-word stays <b>where the answer goes</b>; nothing moves to the front.' }; }
     if (pt === 'plur' && f.plur?.kind === 'num') { const x = T.slice(); x.splice(f.plur.i, 0, 'ze'); return { T: x, bad: f.plur.i, why: 'A number already says "more than one": <b>no ze</b>.' }; }
     if (pt === 'own' && f.own?.kind === 'fam' && f.own.root) { const PR = { my: 'sa', your: 'to', 'his/her': 'ža', 'our.incl': 'hi', 'our.excl': 'ro', "y'all's": 'tros', their: 'dzu' }[f.own.tag]; if (!PR) return null;
       const x = T.slice(); x.splice(f.own.i, 1, f.own.root, 'da', PR); return { T: x, bad: f.own.i + 1, why: `Family takes no <i>da</i>: the owner joins on: <b>${T[f.own.i]}</b>.` }; }
@@ -396,7 +396,7 @@
       if (type === 'why') ask3('What does <b>ne?</b> add?', ['right? (expecting yes)', 'not', 'and', 'what?'], 'right? (expecting yes)', f.ques.i);
       if (type === 'gap') { q.gap = 0; q.right = 'ğa'; q.show = ''; q.opts = shuffle(['ğa', 'ği', 'da', 'šta']); q.why = '<b>ğa</b> starts a yes/no question; <i>ği</i> = from.'; } }
     if (pt === 'kw') { const w = f.kw.w;
-      if (type === 'spot') { q.ask = 'Tap the <b>question word</b>.'; q.ans = f.kw.i; q.why = `<b>${w}</b> = ${KWM[w]}${f.kw.excl ? ' (first in an exclamation)' : ', in the answer\'s spot'}.`; }
+      if (type === 'spot') { q.ask = 'Tap the <b>question word</b>.'; q.ans = f.kw.i; q.why = `<b>${w}</b> = ${KWM[w]}${f.kw.excl ? ' (first in an exclamation)' : f.kw.w === 'kani' ? ', before the noun (this/that spot)' : ', in the answer\'s spot'}.`; }
       if (type === 'why') ask3(`What does <b>${T[f.kw.i]}</b> ask?`, Object.values(KWM), KWM[w], f.kw.i);
       if (type === 'gap') { q.gap = f.kw.i; q.right = w; q.show = ''; q.opts = shuffle(uniq([w, ...shuffle(Object.keys(KWM).filter(x => x !== w)).slice(0, 3)])); q.why = `<b>${w}</b> = ${KWM[w]}.`; } }
     if (pt === 'pron') { const w = f.pron.w;

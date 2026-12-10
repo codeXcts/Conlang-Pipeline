@@ -3,7 +3,7 @@
  * voice packs: fetched fresh when online, the saved copy is used when offline.
  * Bump VERSION if you ever want to force every phone to drop its old copy.
  */
-const VERSION = 'family-language-v2.3.6';
+const VERSION = 'family-language-v2.3.7';
 const SHELL = [
   './', 'home.html', 'index.html', 'lessons.html', 'forms.html', 'flashcards.html', 'quiz.html', 'glosser.html', 'builder.html', 'phrasebook.html', 'reader.html', 'games.html',
   'core.js', 'core.css', 'phrases.js', 'sentences.js', 'stories.js', 'lessons.js', 'changelog.js', 'pictures.js', 'audio.js', 'sync.js',
@@ -11,13 +11,13 @@ const SHELL = [
   'wordlist.txt', 'sentences.txt', 'lessons.txt', 'pictures.json', 'audio.json',
 ];
 const SIDE = 'talo-side';   // side files with their own cache, fetched fresh when online, so uploading them never asks for an app update
-const SIDEF = /\/(pals\.js|pals\.html|kids\.txt)$/;   // v2.3.6: pals.js = the pals (new packs upload alone)
+const SIDEF = /\/(pals\.js|pals\.html|testing\.html|kids\.txt)$/;   // v2.3.6: pals.js = the pals (new packs upload alone) · v2.3.7: testing.html = the 🧪 Testing page (pals.html forwards to it)
 const DATA = /\/(wordlist\.txt|words\.json|sentences\.txt|lessons\.txt|pictures\.json|audio\.json)$/;
 
 self.addEventListener('install', e => {
   // add one by one so a file you haven't uploaded doesn't stop the rest from caching
   e.waitUntil(Promise.all([caches.open(VERSION).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))),
-    caches.open(SIDE).then(c => Promise.all(['pals.js', 'kids.txt'].map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {}))))]));
+    caches.open(SIDE).then(c => Promise.all(['pals.js', 'kids.txt', 'testing.html'].map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {}))))]));
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {

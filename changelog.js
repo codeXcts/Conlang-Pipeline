@@ -2,6 +2,18 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-09', version: 'v2.3.7',
+    groups: [
+      ['✨ Small upgrades (v2.3.7)', [
+        '🐞 Report a problem is now a tile in ☰ More, so it\'s one tap away (it\'s still in ⚙️ Settings and shake-to-report too)',
+        '👆 No more accidental zooming: double-tapping no longer zooms the page in',
+        '📝 Admins can grade their own lesson sheets in 📝 Grading',
+        '🧩 Grammar → 🔎 Question words now teaches kani (which): it goes before the noun, like this and that',
+        'UI improvements to Workshop',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-08', version: 'v2.3.6',
     groups: [
       ['🐾 Talo pals (v2.3.6)', [

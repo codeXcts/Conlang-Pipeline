@@ -1,3 +1,5 @@
+/* v2.3.7: no double-tap zoom anywhere (taps stay taps); pinch still works */
+html, body, a, button, input, select, textarea, label { touch-action: manipulation; }
 :root {
   --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1f22; --muted: #6b6f76;
   --line: #e2e0db; --accent: #2f6f5e; --accent-soft: #e3efe9; --hl: #fff1b8;
