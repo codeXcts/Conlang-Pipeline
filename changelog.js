@@ -2,6 +2,18 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-10', version: 'v2.3.9',
+    groups: [
+      ['⚔️ Conquest (v2.3.9)', [
+        '🔄 Moves no longer get lost when both phones play at once: each player\'s moves are kept separately and combined. If you both go for the same spot, the first one counts and the other gets the move back',
+        '⚡ While Conquest is open, it syncs every 20 seconds and right after every move',
+        '🎯 Moves come back faster: start with 4, get 1 back every 2 hours (up to 8). Finishing a lesson, quiz, card session or story earns an extra move, and so does losing a spot',
+        '⏳ Rounds last 36 hours now',
+        '🏳️ Mercy rule: hold more than 80% of the land and the round ends right away',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-09', version: 'v2.3.8',
     groups: [
       ['⚔️ Conquest (v2.3.8)', [

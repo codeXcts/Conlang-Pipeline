@@ -3,11 +3,11 @@
  * Concept: project file claude/conquest-plan.md. Two players share a map of monfumo; claim a spot by writing a Talo
  * sentence about it, take the other player's spot (once the map is full) by answering their sentence. Each retake
  * raises that spot's price. Most land when the timer runs out wins the round.
- * Data: the real game 'talo.conquest.game' {t, ...}, synced by sync.js (SIDE_RE, newest t wins). The test copy: 'talo.pals.p.~conquest'.
+ * Data (v2.3.9): one move list per person 'talo.conquest.p.<name>', synced by sync.js; the game is rebuilt from all of them (see 'state'). Test copy: 'talo.conquest.t.<name>' (this phone only).
  * Phone-only test settings: 'talo.conquest.as' (play as A/B), 'talo.conquest.skew' (time travel).
  */
 window.CONQUEST = (() => {
-  let KEY = 'talo.conquest.game', TEST = false, EXIT = null;
+  let TEST = false, EXIT = null;
   const ASK = 'talo.conquest.as', SKEWK = 'talo.conquest.skew';
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -74,29 +74,26 @@ window.CONQUEST = (() => {
     SEA = w;
   }
 
-  /* ---------- state ---------- */
-  const DEF = { claim: { S: 3, M: 5, B: 8 }, land: { S: 1, M: 3, B: 5 }, step: 2, days: 3, attackAnytime: false, perDay: 4, cap: 8, slip: 2 };
+  /* ---------- state (v2.3.9): each player keeps their own list of moves; the game is rebuilt from both lists ----------
+   * Why: one shared save let two phones overwrite each other (a takeover vanished). Now each person only ever writes
+   * their own key 'talo.conquest.p.<name>' = { t, ev: [{ id, gid, at, by, k, … }] }; sync.js copies every key, newest t
+   * wins per key, so no move is lost. Two moves on the same spot at once: the earlier one counts, the later one shows as
+   * "didn't count" and costs no move. The test copy uses 'talo.conquest.t.<name>' (this phone only). */
+  const DEF = { claim: { S: 3, M: 5, B: 8 }, land: { S: 1, M: 3, B: 5 }, step: 2, hours: 36, attackAnytime: false, start: 4, cap: 8, regenH: 2, slip: 2, mercy: 80 };
   const HOME = { A: 'eklesia', B: 'porto' };   // fixed homes at opposite ends (church on the ridge, harbor by the sea)
-  const dayNum = t => Math.floor((t - new Date(t).getTimezoneOffset() * 60e3) / D);   // local calendar day
+  const EARN = new Set(['lesson', 'extra', 'quiz', 'cards', 'story', 'grammar']);   // finishing one of these earns a move
   const now = () => Date.now() + (TEST ? ls.get(SKEWK, 0) || 0 : 0);
+  const rid = () => Math.random().toString(36).slice(2, 10);
+  const clone = o => JSON.parse(JSON.stringify(o));
   function names() { const p = WL.people(), me = WL.me(); const a = me || p[0] || 'Player 1'; return { A: a, B: p.find(n => n !== a) || 'Player 2' }; }
-  function freshRound(prev) {
-    const st = now();
-    const cfg = Object.assign(JSON.parse(JSON.stringify(DEF)), prev?.cfg || {});
-    const r = { t: Date.now(), v: 2, round: (prev?.round || 0) + 1, start: st, end: st + cfg.days * D, players: prev?.players || names(),
-      cfg, series: prev?.series || { A: 0, B: 0 }, own: {}, flips: {}, plant: {}, log: [], used: { A: [], B: [] }, seen: { A: 0, B: 0 }, done: null,
-      hold: {}, mv: { A: { n: cfg.perDay, d: dayNum(st) }, B: { n: cfg.perDay, d: dayNum(st) } } };
-    for (const p of ['A', 'B']) { r.own[HOME[p]] = p; r.plant[HOME[p]] = { by: p, text: '', at: st, pts: 0, home: true, hist: [] }; }
-    return r;
-  }
-  let S = null, showCodes = false;
-  const load = () => { S = ls.get(KEY, null); if (S && S.own && (S.v || 1) < 2) { S = freshRound(S); save(); } if (!S && TEST) { S = freshRound(null); save(); } };
-  const save = () => { S.t = Date.now(); ls.set(KEY, S); };
+  let S = null, showCodes = false, PFX = 'talo.conquest.p.';
+  const SEENK = 'talo.conquest.seen';
   const me = () => { const f = TEST && ls.get(ASK, null); if (f === 'A' || f === 'B') return f; return WL.me() === S.players.B ? 'B' : 'A'; };
   const watching = () => !TEST && ![S.players.A, S.players.B].includes(WL.me());   // someone else in the family: can look, can't play
   const other = p => p === 'A' ? 'B' : 'A';
   const nm = p => S.players[p];
   const youOr = p => p === me() && !watching() ? 'You' : nm(p);
+  const slotOf = n => n === S.players.A ? 'A' : n === S.players.B ? 'B' : null;
   const held = id => !!S.hold?.[id];
   const isHome = id => S.plant[id]?.home;
   const landOf = p => tiles.filter(t => S.own[t.id] === p && !held(t.id)).reduce((a, t) => a + S.cfg.land[t.s], 0);
@@ -107,16 +104,118 @@ window.CONQUEST = (() => {
   const borders = (id, p) => [...byId[id].nb].some(n => S.own[n] === p);
   const takeable = p => tiles.filter(t => S.own[t.id] === other(p) && borders(t.id, p) && !held(t.id) && !isHome(t.id)).map(t => t.id);
   const claimable = p => tiles.filter(t => !S.own[t.id] && borders(t.id, p)).map(t => t.id);
-  function movesLeft(p) { const m = S.mv[p], d = dayNum(now()); return Math.min(S.cfg.cap, m.n + Math.max(0, d - m.d) * S.cfg.perDay); }
-  function spendMove(p) { S.mv[p] = { n: movesLeft(p) - 1, d: dayNum(now()) }; }
   const holds = () => Object.keys(S.hold || {});
-  const invited = () => !!S?.invite;   // v2.3.8: a challenge waiting for the other player to accept (the clock hasn't started)
-  const over = () => !invited() && now() >= S.end;
-  function left() { if (invited()) return 'waiting'; const ms = Math.max(0, S.end - now()), d = Math.floor(ms / D), h = Math.floor(ms % D / H), m = Math.floor(ms % H / 60e3);
+  const invited = () => !!S?.invite;   // a challenge waiting for the other player to accept (the clock hasn't started)
+  const over = () => !invited() && (!!S.done || now() >= S.end);
+  function left() { if (invited()) return 'waiting'; if (S.done?.mercy) return 'over'; const ms = Math.max(0, S.end - now()), d = Math.floor(ms / D), h = Math.floor(ms % D / H), m = Math.floor(ms % H / 60e3);
     return ms <= 0 ? 'over' : d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; }
   const ago = t => { const m = Math.round((now() - t) / 60e3); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
-  function settle() { if (!over() || S.done || holds().length) return; const a = landOf('A'), b = landOf('B'); const w = a === b ? null : a > b ? 'A' : 'B';
-    S.done = { w, a, b, at: now() }; if (w) S.series[w]++; save(); }
+
+  // ----- moves: start with 4; 1 comes back every 2 hours (up to 8); learning and losing a spot add extra moves on top -----
+  const earned = p => { if (!S.start) return 0; try { return (WL.usage(nm(p))?.done || []).filter(d => d.t >= S.start && d.t <= (S.done?.at || Infinity) && EARN.has(d.k)).length; } catch { return 0; } };
+  function moveState(p, T) {
+    const c = S.cfg, R = Math.max(1, c.regenH) * H; let bank = c.start, t0 = S.start, extraUsed = 0;
+    const adv = t => { if (bank >= c.cap) { t0 = t; return; } const k = Math.floor((t - t0) / R); if (k > 0) { bank = Math.min(c.cap, bank + k); t0 = bank >= c.cap ? t : t0 + k * R; } };
+    for (const t of S.spent[p]) { adv(t); if (bank > 0) bank--; else extraUsed++; }
+    adv(T);
+    const extra = Math.max(0, (S.bonus[p] || 0) + earned(p) - extraUsed);
+    return { n: bank + extra, bank, extra, next: bank >= c.cap ? 0 : t0 + R };
+  }
+  const movesLeft = p => !S.start || invited() || over() ? 0 : moveState(p, now()).n;
+  const mvNext = p => { if (!S.start || over()) return ''; const st = moveState(p, now()); if (!st.next) return ''; const m = Math.max(1, Math.ceil((st.next - now()) / 60e3)); return ` · next in ${m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + 'm'}`; };
+
+  // ----- the event lists -----
+  function allEv() {
+    const out = [];
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(PFX)) (ls.get(k, null)?.ev || []).forEach(e => out.push(e)); } } catch {}
+    return out.sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+  }
+  function emit(k, data = {}, by) {
+    const n = by || (S ? nm(me()) : WL.me()); if (!n) return;
+    const key = PFX + n, L = ls.get(key, null) || { ev: [] };
+    L.ev.push({ id: rid(), gid: S?.gid, at: now(), by: n, k, ...data });
+    if (L.ev.length > 800) L.ev = L.ev.slice(-800);
+    L.t = Date.now(); ls.set(key, L);
+    rebuild(); if (!TEST) trySync();
+  }
+  // which game is on: the newest challenge that wasn't cancelled (one I'm in, if there is one)
+  function pickGame(ev) {
+    const gone = new Set(ev.filter(e => e.k === 'cancel').map(e => e.gid)), meN = WL.me();
+    const games = ev.filter(e => e.k === 'new' && !gone.has(e.gid));
+    return (TEST ? null : [...games].reverse().find(g => g.A === meN || g.B === meN)) || games[games.length - 1] || null;
+  }
+  function startAt(t) { S.invite = null; S.start = t; S.end = t + S.cfg.hours * H; for (const p of ['A', 'B']) if (S.plant[HOME[p]]) S.plant[HOME[p]].at = t; }
+  function rebuild() {
+    const ev = allEv(), g = pickGame(ev);
+    if (!g) { S = null; return; }
+    const cfg = Object.assign(clone(DEF), g.cfg || {});
+    S = { gid: g.gid, round: g.round || 1, players: { A: g.A, B: g.B }, cfg, series: g.series || { A: 0, B: 0 }, start: null, end: null,
+      invite: { at: g.at, by: g.A === g.by ? 'A' : 'B' }, own: {}, flips: {}, plant: {}, log: [], used: { A: [], B: [] }, done: null, hold: {},
+      bonus: { A: 0, B: 0 }, spent: { A: [], B: [] } };
+    for (const p of ['A', 'B']) { S.own[HOME[p]] = p; S.plant[HOME[p]] = { by: p, text: '', at: g.at, pts: 0, home: true, hist: [] }; }
+    if (g.go) startAt(g.at);
+    for (const e of ev) if (e.gid === g.gid && e.k !== 'new') applyEv(e);
+    // time's up (and nothing on hold): the round is over
+    if (!S.done && !S.invite && now() >= S.end && !holds().length) { const a = landOf('A'), b = landOf('B'); S.done = { w: a === b ? null : a > b ? 'A' : 'B', a, b, at: S.end }; }
+  }
+  const mercyCheck = (p, t) => { if (!S.done && landOf(p) * 100 > S.cfg.mercy * totalLand()) S.done = { w: p, a: landOf('A'), b: landOf('B'), at: t, mercy: true }; };
+  function applyEv(e) {
+    const p = slotOf(e.by), t = e.at, id = e.tile;
+    const live = () => p && !S.invite && S.start && !S.done && t < S.end;
+    const miss = why => S.log.push({ at: t, by: p, kind: 'miss', id, text: e.text || '', why });
+    switch (e.k) {
+      case 'accept': if (S.invite && p && p !== S.invite.by) startAt(t); break;
+      case 'decline': if (S.invite && p && p !== S.invite.by) S.invite.no = t; break;
+      case 'reinvite': if (S.invite && p === S.invite.by) S.invite = { at: t, by: p }; break;
+      case 'claim': case 'take': {
+        if (!live()) { if (p && S.start) miss('the round was over'); break; }
+        const ok = e.k === 'claim' ? !S.own[id] && borders(id, p) && e.pts >= price(id)
+          : S.own[id] === other(p) && borders(id, p) && !held(id) && !isHome(id) && canAttack() && e.pts >= price(id);
+        if (!ok) { miss(S.own[id] === p ? 'it was already yours' : S.own[id] ? `${nm(S.own[id])} got there first` : 'the map changed first'); break; }
+        S.spent[p].push(t);
+        const prev = S.plant[id], need = price(id), victim = S.own[id];
+        if (e.k === 'take') { S.flips[id] = (S.flips[id] || 0) + 1; S.bonus[victim] = (S.bonus[victim] || 0) + 1; }   // losing a spot gives you a move back
+        const keep = prev ? { by: prev.by, text: prev.text, at: prev.at, pts: prev.pts, need: prev.need, hist: prev.hist } : null;
+        S.own[id] = p; S.plant[id] = { by: p, text: e.text, at: t, pts: e.pts, need, hist: [...(prev?.hist || []), { by: p, pts: e.pts, at: t }].slice(-12), prev: keep, take: e.k === 'take' };
+        S.used[p] = [...new Set([...S.used[p], ...(e.ids || [])])];
+        S.log.push({ at: t, by: p, kind: e.k, id, text: e.text, pts: e.pts });
+        mercyCheck(p, t); break;
+      }
+      case 'flag': {
+        if (!live()) break;
+        const w = S.own[id];
+        if (!w || w === p || held(id) || isHome(id) || !S.plant[id]?.text) break;
+        S.spent[p].push(t);
+        S.hold[id] = { by: p, writer: w, code: e.code, at: t };
+        S.log.push({ at: t, by: p, kind: 'flag', id, text: S.plant[id].text }); break;
+      }
+      case 'settle': {
+        const Hd = S.hold[id]; if (!Hd || Hd.writer !== p) break;
+        const pl = S.plant[id];
+        if (e.how === 'void') { if (pl?.take && S.flips[id]) S.flips[id]--;
+          if (pl?.prev?.by) { S.own[id] = pl.prev.by; S.plant[id] = { ...pl.prev, prev: null }; } else { delete S.own[id]; delete S.plant[id]; } }
+        else if (e.how === 'fix') { S.plant[id] = { ...pl, text: e.text, pts: e.pts, at: t }; S.used[p] = [...new Set([...S.used[p], ...(e.ids || [])])]; }
+        delete S.hold[id];
+        S.log.push({ at: t, by: p, kind: 'settle', id, text: e.how === 'void' ? "❌ Doesn't count" : e.how === 'fix' ? '✏️ Fixed: ' + e.text : '✅ It stands', pts: e.how === 'fix' ? e.pts : undefined });
+        if (S.own[id]) mercyCheck(S.own[id], t); break;
+      }
+      case 'tst': {   // 🧪 test copy only
+        if (e.op === 'fill') for (const [i, q] of Object.entries(e.assign || {})) { if (S.own[i]) continue; S.own[i] = q; S.plant[i] = { by: q, text: `(test) ${i}`, at: t, pts: price(i), need: price(i), hist: [{ by: q, pts: price(i), at: t }] }; }
+        else if (e.op === 'flip') ['merkado', 'porto', 'eklesia', 'ljatso'].forEach(i => S.flips[i] = (S.flips[i] || 0) + 1);
+        else if (e.op === 'end') S.end = t - 1;
+        else if (e.op === 'cfg') { S.cfg = Object.assign(S.cfg, e.cfg); if (S.start) S.end = S.start + S.cfg.hours * H; }
+        else if (e.op === 'refill' && e.p) S.bonus[e.p] = (S.bonus[e.p] || 0) + S.cfg.cap;
+        else if (e.op === 'name' && e.p) S.players[e.p] = e.n;
+        break;
+      }
+    }
+  }
+  const seriesNow = () => { const s = { ...S.series }; if (S.done?.w) s[S.done.w]++; return s; };
+  const seen = () => (ls.get(SEENK, {}) || {})[S.gid + ':' + me()] || 0;
+  const markSeen = () => { const o = ls.get(SEENK, {}) || {}; o[S.gid + ':' + me()] = now(); ls.set(SEENK, o); };
+  const settle = () => {};
+  const trySync = () => { try { window.SYNC?.syncNow?.(); } catch {} };
+
 
   /* ---------- the reader (rule-based, from the app's word list + grammar rules in core.js) ---------- */
   const SMALL = /pronoun|particle|preposition|ending|prefix|demonstrative|conjunction|interjection|question/i;
@@ -338,13 +437,13 @@ window.CONQUEST = (() => {
 
   function header() {
     const a = landOf('A'), b = landOf('B'), tot = totalLand(), m = me(), o = other(m);
-    const sub = invited() ? 'Challenge' : over() && holds().length ? `🔒 ${holds().length} to settle` : over() ? 'Round over' : holds().length ? `R${S.round} · 🔒 ${holds().length}` : full() ? 'Map full' : `Day ${Math.min(S.cfg.days, Math.floor((now() - S.start) / D) + 1)}/${S.cfg.days}`;
+    const sub = invited() ? 'Challenge' : over() && holds().length ? `🔒 ${holds().length} to settle` : over() ? 'Round over' : holds().length ? `R${S.round} · 🔒 ${holds().length}` : full() ? 'Map full' : 'Open grab';
     const side = p => `<div><div class="big c${p}">${landOf(p)}</div><div class="lnd">${esc(youOr(p))} · land</div></div>`;
     return `<div class="top gl"><div class="row"><button class="bk" data-a="exit" aria-label="Back">‹</button><div class="ttl">⚔️ Conquest</div><div class="sp"></div><span class="ch">R${S.round} · ${sub}</span><span class="ch k">⏳ ${left()}</span></div>
       <div class="row" style="margin-top:9px"><div class="av ${m}">${esc(nm(m)[0] || '?')}</div>${side(m)}<div class="sp"></div><div style="text-align:right">${side(o).replace('<div>', '<div style="text-align:right">')}</div><div class="av ${o}">${esc(nm(o)[0] || '?')}</div></div>
       <div class="bar"><i class="A" style="width:${a / tot * 100}%"></i><i style="flex:1"></i><i class="B" style="width:${b / tot * 100}%"></i><span class="mid"></span></div></div>`;
   }
-  const unseen = () => { const m = me(); return S.log.filter(e => e.by !== m && e.at > (S.seen[m] || 0)); };
+  const unseen = () => { const m = me(), s0 = seen(); return S.log.filter(e => e.by !== m && e.at > s0); };
 
   function render() {
     if (!root) return;
@@ -354,11 +453,11 @@ window.CONQUEST = (() => {
     let h = mapSVG({ vb: vbStr(), sel: view.sel, attack: watching() || invited() ? [] : [...att, ...cl], burst: view.burst }) + header();
     h += `<div class="zm" style="top:calc(env(safe-area-inset-top) + 196px)"><button class="gl" data-a="zin" aria-label="Zoom in">＋</button><button class="gl" data-a="zout" aria-label="Zoom out">−</button><button class="gl" data-a="fit" aria-label="Whole map" style="font-size:16px">⤢</button></div>`;
     const u = unseen(), last = S.log[S.log.length - 1];
-    const did = e => ({ claim: 'claimed', take: 'took', flag: '⚑ flagged', settle: 'settled' }[e.kind] || e.kind);
+    const did = e => ({ claim: 'claimed', take: 'took', flag: '⚑ flagged', settle: 'settled', miss: 'missed' }[e.kind] || e.kind);
     if (u.length) h += `<button class="feed gl" data-a="feed" style="top:calc(env(safe-area-inset-top) + 146px)"><div class="av ${other(m)}">${esc(nm(other(m))[0])}</div>${esc(nm(other(m)))} made ${u.length} move${u.length > 1 ? 's' : ''} · tap to see</button>`;
     else if (last) h += `<button class="feed gl" data-a="feed" style="top:calc(env(safe-area-inset-top) + 146px)"><div class="av ${last.by}">${esc(nm(last.by)[0])}</div>${esc(youOr(last.by))} ${did(last)} <b>${esc(last.id)}</b> · ${ago(last.at)}</button>`;
     if (TEST) h += `<button class="test gl" data-a="test" style="top:calc(env(safe-area-inset-top) + 146px)">🧪 Test</button>`;
-    const mv = movesLeft(m), mvLine = `<div class="hint">🎯 <b>${mv}</b> move${mv === 1 ? '' : 's'} left · +${S.cfg.perDay} a day, up to ${S.cfg.cap}</div>`;
+    const mv = movesLeft(m), mvLine = `<div class="hint">🎯 <b>${mv}</b> move${mv === 1 ? '' : 's'} left${mvNext(m)} · learning earns more</div>`;
     const hn = holds().length;
     if (invited()) h += inviteCard();
     else if (watching() && !S.done) h += `<div class="bot gl"><div class="hint" style="margin:0">👀 You're watching ${esc(nm('A'))} vs ${esc(nm('B'))}. Drag and pinch the map to look around.</div></div>`;
@@ -375,7 +474,7 @@ window.CONQUEST = (() => {
     return () => {
       const t = byId[id], p = S.own[id], m = me(), pl = S.plant[id], f = S.flips[id] || 0, pr = price(id), H = S.hold?.[id], mv = movesLeft(m);
       const msg = x => `<p class="en" style="text-align:center;margin-top:12px">${x}</p>`;
-      const noMv = msg('No moves left. You get ' + S.cfg.perDay + ' more tomorrow.');
+      const noMv = msg(`No moves left${mvNext(m)}. Finish a lesson, quiz, cards or a story to earn one now.`);
       let act = '';
       if (watching() || invited()) act = invited() ? msg('The game starts when the challenge is accepted.') : '';
       else if (H) {
@@ -451,59 +550,42 @@ window.CONQUEST = (() => {
     upd(); ta.focus();
   }
 
+  // ----- my moves: write an event, rebuild, then show what happened -----
   function apply(id, text, sc, mode) {
-    const m = me(), prev = S.plant[id], need = price(id);
-    const hist = [...(prev?.hist || []), { by: m, pts: sc.pts, at: now() }].slice(-12);
-    spendMove(m);
-    if (mode === 'take') S.flips[id] = (S.flips[id] || 0) + 1;
-    const keep = prev ? { by: prev.by, text: prev.text, at: prev.at, pts: prev.pts, need: prev.need, hist: prev.hist } : null;
-    S.own[id] = m; S.plant[id] = { by: m, text, at: now(), pts: sc.pts, need, hist, prev: keep, take: mode === 'take' };
-    S.used[m] = [...new Set([...(S.used[m] || []), ...sc.R.ids])];
-    S.log.push({ at: now(), by: m, kind: mode, id, text, pts: sc.pts }); S.log = S.log.slice(-80);
-    S.seen[m] = now(); save();
-    view = { sel: id, burst: id, sheet: () => `<div class="toast gl"><div style="font-size:42px">${byId[id].ic}</div><div class="tw" style="margin-top:4px">${esc(id)} is yours!</div><div class="en">${mode === 'take' ? `You took it from ${esc(nm(other(m)))}` : 'Claimed'}</div>
+    const m = me(); emit(mode, { tile: id, text, pts: sc.pts, ids: sc.R.ids });
+    const okd = S.own[id] === m && S.plant[id]?.text === text;
+    view = { sel: id, burst: okd ? id : null, sheet: () => okd ? `<div class="toast gl"><div style="font-size:42px">${byId[id].ic}</div><div class="tw" style="margin-top:4px">${esc(id)} is yours!</div><div class="en">${mode === 'take' ? `You took it from ${esc(nm(other(m)))}` : 'Claimed'}${S.done?.mercy ? ' · 🏳️ mercy rule: the round is over!' : ''}</div>
       <div class="stats"><div class="st"><b class="cA">+${S.cfg.land[byId[id].s]}</b><span>land</span></div><div class="st"><b>${sc.pts}</b><span>scored</span></div><div class="st"><b>${price(id)}</b><span>next price</span></div></div>
-      <button class="btn" data-a="close">Back to the map</button></div>` };
+      <button class="btn" data-a="close">Back to the map</button></div>`
+      : done('⚠️', `${esc(id)} didn't change hands`, `${esc(S.log[S.log.length - 1]?.why || 'the map changed first')}. It didn't cost you a move.`) };
     render();
   }
-
   const done = (ic, title, sub) => `<div class="toast gl"><div style="font-size:40px">${ic}</div><div class="tw" style="margin-top:4px">${title}</div><div class="en" style="margin:4px 0 12px">${sub}</div><button class="btn" data-a="close">Back to the map</button></div>`;
   function flag(id) {
     const m = me(), w = S.own[id];
     if (!w || w === m || S.hold?.[id] || S.plant[id]?.home || !movesLeft(m)) return;
     if (!confirm(`Flag ${nm(w)}'s sentence on ${id} as wrong? The spot goes on hold until you settle it together in person. Uses a move.`)) return;
-    spendMove(m);
-    S.hold ||= {}; S.hold[id] = { by: m, writer: w, code: String(Math.floor(1000 + Math.random() * 9000)), at: now() };
-    S.log.push({ at: now(), by: m, kind: 'flag', id, text: S.plant[id]?.text || '' }); save();
-    view = { sel: id, burst: null, sheet: () => done('🔒', `${esc(id)} is on hold`, `Work the sentence out with ${esc(nm(w))} in person. Your code is <b>${esc(S.hold[id].code)}</b> (also on the spot).`) }; render();
+    emit('flag', { tile: id, code: String(Math.floor(1000 + Math.random() * 9000)) });
+    view = { sel: id, burst: null, sheet: () => S.hold[id] ? done('🔒', `${esc(id)} is on hold`, `Work the sentence out with ${esc(nm(w))} in person. Your code is <b>${esc(S.hold[id].code)}</b> (also on the spot).`) : done('⚠️', 'Not flagged', 'The spot changed first.') }; render();
   }
   function settleHold(id, how, code) {
-    const H = S.hold?.[id], m = me(); if (!H || H.writer !== m) return;
-    if (String(code || '').trim() !== H.code) { WL.toast(`That isn't the code on ${nm(H.by)}'s phone`); return; }
+    const H0 = S.hold?.[id], m = me(); if (!H0 || H0.writer !== m) return;
+    if (String(code || '').trim() !== H0.code) { WL.toast(`That isn't the code on ${nm(H0.by)}'s phone`); return; }
     if (how === 'fix') { view = { sel: id, sheet: null, burst: null }; render(); return compose(id, true); }
-    const pl = S.plant[id];
-    if (how === 'void') {
-      if (pl?.take && S.flips[id]) S.flips[id]--;
-      if (pl?.prev?.by) { S.own[id] = pl.prev.by; S.plant[id] = { ...pl.prev, prev: null }; } else { delete S.own[id]; delete S.plant[id]; }
-    }
-    delete S.hold[id];
-    S.log.push({ at: now(), by: m, kind: 'settle', id, text: how === 'void' ? "❌ Doesn't count" : '✅ It stands' }); save();
+    emit('settle', { tile: id, how });
     view = { sel: id, burst: null, sheet: () => done(how === 'void' ? '❌' : '✅', how === 'void' ? `${esc(id)} doesn't count` : `${esc(id)} stands`, how === 'void' ? (S.own[id] ? `It went back to ${esc(youOr(S.own[id]))}.` : 'The spot is free again.') : 'You keep the spot.') }; render();
   }
   function applyFix(id, text, sc) {
-    const m = me(), pl = S.plant[id];
-    S.plant[id] = { ...pl, text, pts: sc.pts, at: now() }; delete S.hold[id];
-    S.used[m] = [...new Set([...(S.used[m] || []), ...sc.R.ids])];
-    S.log.push({ at: now(), by: m, kind: 'settle', id, text: '✏️ Fixed: ' + text, pts: sc.pts }); save();
+    emit('settle', { tile: id, how: 'fix', text, pts: sc.pts, ids: sc.R.ids });
     view = { sel: id, burst: id, sheet: () => done('✏️', `${esc(id)} is fixed`, 'You keep the spot.') }; render();
   }
 
   function feedSheet(onlyHolds) {
     const m = me(), list = onlyHolds ? S.log.filter(e => e.kind === 'flag' && S.hold?.[e.id]).reverse() : [...S.log].reverse().slice(0, 40), u = new Set(unseen());
-    S.seen[m] = now(); save();
+    markSeen();
     return () => `<div class="dim" data-a="close"></div><div class="sh" style="max-height:82%"><div class="grab"></div><div class="lbl">${onlyHolds ? '🔒 On hold · tap Show on map, then settle it' : 'All moves this round'}</div>
       ${list.length ? list.map(e => { const canT = !S.done && !over() && (e.kind === 'claim' || e.kind === 'take') && canAttack() && S.own[e.id] === other(m) && S.plant[e.id]?.at === e.at && borders(e.id, m) && !S.hold?.[e.id];
-        const what = { claim: 'claimed it', take: 'took it', flag: '⚑ flagged it', settle: 'settled it' }[e.kind] || '';
+        const what = { claim: 'claimed it', take: 'took it', flag: '⚑ flagged it', settle: 'settled it', miss: `⚠️ tried it, didn't count (${e.why || ''})` }[e.kind] || '';
         return `<div class="item" ${u.has(e) ? 'style="box-shadow:0 0 0 2px #e0703f inset"' : ''}><div class="row" style="font-size:13px;font-weight:700"><span style="font-size:19px">${byId[e.id].ic}</span><span>${esc(e.id)}</span><span class="en">· ${esc(youOr(e.by))} ${what}${e.pts != null ? ` · ${e.pts} pts` : ''}</span><span class="sp"></span><span class="en">${ago(e.at)}</span></div>
         <div class="snt" style="font-size:15px">${esc(e.text)}</div>${e.kind === 'settle' ? '' : `<div class="rd">📖 ${esc(read(e.text).lit)}</div>`}
         <div class="row" style="margin-top:8px">${canT ? `<button class="pill" data-a="write" data-id="${esc(e.id)}">⚔️ Answer to take it</button>` : ''}<button class="pill g" data-a="show" data-id="${esc(e.id)}">📍 Show on map</button></div></div>`; }).join('')
@@ -512,14 +594,14 @@ window.CONQUEST = (() => {
 
   function endCard() {
     const d = S.done, m = me(), o = other(m);
-    const sent = p => S.log.filter(e => e.by === p).length, words = p => (S.used[p] || []).length;
+    const sent = p => S.log.filter(e => e.by === p && (e.kind === 'claim' || e.kind === 'take')).length, words = p => (S.used[p] || []).length;
     const fights = Object.entries(S.flips).sort((a, b) => b[1] - a[1])[0];
     const title = !d.w ? "It's a tie!" : d.w === m ? 'You win monfumo!' : `${esc(nm(d.w))} wins monfumo!`;
-    return `<div class="dim" style="background:linear-gradient(180deg,rgba(30,22,12,0) 30%,rgba(30,22,12,.35) 55%)"></div><div class="end gl"><div style="font-size:42px">${d.w ? '👑' : '🤝'}</div><div class="lbl">Round ${S.round} is over</div><div class="tw" style="font-size:24px">${title}</div>
+    return `<div class="dim" style="background:linear-gradient(180deg,rgba(30,22,12,0) 30%,rgba(30,22,12,.35) 55%)"></div><div class="end gl"><div style="font-size:42px">${d.w ? '👑' : '🤝'}</div><div class="lbl">Round ${S.round} is over${d.mercy ? ` · 🏳️ mercy rule (${S.cfg.mercy}% of the land)` : ''}</div><div class="tw" style="font-size:24px">${title}</div>
       <div class="row" style="justify-content:center;gap:18px;margin:8px 0"><div><div class="big c${m}" style="font-size:32px">${landOf(m)}</div><div class="lnd">You</div></div><b class="en">vs</b><div><div class="big c${o}" style="font-size:32px">${landOf(o)}</div><div class="lnd">${esc(nm(o))}</div></div></div>
       <div class="tbl"><span></span><b class="c${m}">You</b><b class="c${o}">${esc(nm(o))}</b><span>Sentences written</span><b>${sent(m)}</b><b>${sent(o)}</b><span>Different words used</span><b>${words(m)}</b><b>${words(o)}</b>
       ${fights ? `<span>Most fought: ${byId[fights[0]].ic} ${esc(fights[0])}</span><b colspan="2" style="grid-column:span 2">${fights[1]} fights</b>` : ''}</div>
-      <div class="row" style="justify-content:center;margin-bottom:12px"><span class="ch">Series</span><b class="c${m}">You ${S.series[m]}</b><span class="en">–</span><b class="c${o}">${S.series[o]} ${esc(nm(o))}</b></div>
+      <div class="row" style="justify-content:center;margin-bottom:12px"><span class="ch">Series</span><b class="c${m}">You ${seriesNow()[m]}</b><span class="en">–</span><b class="c${o}">${seriesNow()[o]} ${esc(nm(o))}</b></div>
       <div class="row"><button class="btn gh" data-a="feed" style="flex:1">📜 All sentences</button><button class="btn" data-a="rematch" style="flex:1">🔁 Rematch</button></div></div>`;
   }
 
@@ -542,32 +624,34 @@ window.CONQUEST = (() => {
       <div class="tc"><button data-t="refill">🎯 Refill ${esc(nm(m))}'s moves</button><button data-t="codes">🔑 Show hold codes</button><button data-t="invite" style="grid-column:span 2">📨 Restart as a challenge (test accepting)</button></div>
       ${(showCodes ? holds().map(i => `<p class="en">🔒 ${esc(i)}: code <b>${esc(S.hold[i].code)}</b> · writer ${esc(nm(S.hold[i].writer))}</p>`).join('') || '<p class="en">Nothing on hold.</p>' : '')}
       <div class="lbl" style="margin-top:12px">Numbers</div>
-      ${num('Round length (days)', 'days')}${num('Claim small spot (pts)', 'claim', 'S')}${num('Claim medium spot (pts)', 'claim', 'M')}${num('Claim big spot (pts)', 'claim', 'B')}${num('Price rise per takeover', 'step')}
-      ${num('Moves per day', 'perDay')}${num('Most moves saved', 'cap')}${num('Points lost per grammar slip', 'slip')}${num('Land: small', 'land', 'S')}${num('Land: medium', 'land', 'M')}${num('Land: big', 'land', 'B')}
+      ${num('Round length (hours, ±6)', 'hours')}${num('Mercy rule (% of land, ±5)', 'mercy')}${num('Claim small spot (pts)', 'claim', 'S')}${num('Claim medium spot (pts)', 'claim', 'M')}${num('Claim big spot (pts)', 'claim', 'B')}${num('Price rise per takeover', 'step')}
+      ${num('Moves to start', 'start')}${num('Hours per move back', 'regenH')}${num('Most moves saved', 'cap')}${num('Points lost per grammar slip', 'slip')}${num('Land: small', 'land', 'S')}${num('Land: medium', 'land', 'M')}${num('Land: big', 'land', 'B')}
       <p class="note">Round ends ${new Date(S.end).toLocaleString()} · time travel ${Math.round((ls.get(SKEWK, 0) || 0) / H)}h</p></div>`; };
   }
-  const SAMPLE = { A: ['Miroka fes barka an porto.', 'Dol komprare ze šenmo an merkado.'], B: ['Mağika pųwan hëg an bulanžri zūti.', 'Nājol ūfo duwiso an glohe.'] };
   function testAct(t, v, k, sub) {
-    const c = S.cfg;
+    const c = clone(S.cfg);
     if (t === 'as') ls.set(ASK, v);
-    else if (t === 'name') { const n = prompt(`Name for ${v === 'A' ? '🟣' : '🟠'}`, nm(v)); if (n && n.trim()) S.players[v] = n.trim().slice(0, 20); }
+    else if (t === 'name') { const n = prompt(`Name for ${v === 'A' ? '🟣' : '🟠'}`, nm(v)); if (n && n.trim()) emit('tst', { op: 'name', p: v, n: n.trim().slice(0, 20) }); }
     else if (t === 'skew') ls.set(SKEWK, (ls.get(SKEWK, 0) || 0) + +v);
     else if (t === 'skew0') ls.set(SKEWK, 0);
-    else if (t === 'end') S.end = now() - 1000;
-    else if (t === 'fill') tiles.filter(x => !S.own[x.id]).forEach((x, i) => { const p = x.y + Math.random() * 160 < 330 ? 'A' : 'B';
-      S.own[x.id] = p; S.plant[x.id] = { by: p, text: `(test) ${x.id}`, at: now(), pts: price(x.id), hist: [{ by: p, pts: price(x.id), at: now() }] }; });
-    else if (t === 'flip') ['merkado', 'porto', 'eklesia', 'ljatso'].forEach(i => S.flips[i] = (S.flips[i] || 0) + 1);
-    else if (t === 'any') c.attackAnytime = !c.attackAnytime;
-    else if (t === 'refill') S.mv[me()] = { n: c.cap, d: dayNum(now()) };
+    else if (t === 'end') emit('tst', { op: 'end' });
+    else if (t === 'fill') { const assign = {}; tiles.filter(x => !S.own[x.id]).forEach(x => assign[x.id] = x.y + Math.random() * 160 < 330 ? 'A' : 'B'); emit('tst', { op: 'fill', assign }); }
+    else if (t === 'flip') emit('tst', { op: 'flip' });
+    else if (t === 'any') emit('tst', { op: 'cfg', cfg: { attackAnytime: !c.attackAnytime } });
+    else if (t === 'refill') emit('tst', { op: 'refill', p: me() });
     else if (t === 'codes') showCodes = !showCodes;
-    else if (t === 'invite') { const p = S.players; S = freshRound(null); S.players = p; S.invite = { at: Date.now() }; }
-    else if (t === 'new') { if (!confirm('Start a new round? The map is cleared; the series score stays.')) return; S = freshRound(S); }
-    else if (t === 'wipe') { if (!confirm('Reset Conquest completely, series too?')) return; const p = S.players; S = freshRound(null); S.players = p; ls.set(SKEWK, 0); }
-    else if (t === 'inc' || t === 'dec') { const d = t === 'inc' ? 1 : -1; if (sub) c[k][sub] = Math.max(1, c[k][sub] + d); else { c[k] = Math.max(k === 'step' || k === 'slip' ? 0 : 1, c[k] + d); if (k === 'days') S.end = S.start + c.days * D; } }
-    if (t !== 'end' && S.done && t !== 'new' && t !== 'wipe' && !over()) S.done = null;
-    save(); view.sheet = t === 'end' || t === 'new' || t === 'wipe' ? null : testSheet(); render();
+    else if (t === 'invite') emit('new', { gid: rid(), A: S.players.A, B: S.players.B, cfg: S.cfg, round: S.round + 1, series: seriesNow() }, S.players.A);
+    else if (t === 'new') { if (!confirm('Start a new round? The map is cleared; the series score stays.')) return; emit('new', { gid: rid(), A: S.players.A, B: S.players.B, cfg: S.cfg, round: S.round + 1, series: seriesNow(), go: true }, S.players.A); }
+    else if (t === 'wipe') { if (!confirm('Reset the test copy completely, series too?')) return; wipeTest(); }
+    else if (t === 'inc' || t === 'dec') { const d = t === 'inc' ? 1 : -1; if (sub) c[k][sub] = Math.max(1, c[k][sub] + d); else c[k] = Math.max(k === 'step' || k === 'slip' ? 0 : 1, c[k] + d * (k === 'hours' ? 6 : k === 'mercy' ? 5 : 1)); emit('tst', { op: 'cfg', cfg: { [k]: c[k] } }); }
+    else rebuild();
+    if (t === 'as' || t === 'skew' || t === 'skew0' || t === 'codes') rebuild();
+    view.sheet = t === 'end' || t === 'new' || t === 'wipe' || t === 'invite' ? null : testSheet(); render();
   }
-  void SAMPLE;
+  function wipeTest() {
+    try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith('talo.conquest.t.')) localStorage.removeItem(k); } } catch {}
+    ls.set(SKEWK, 0); const n = names(); S = null; emit('new', { gid: rid(), A: n.A, B: n.B, cfg: DEF, round: 1, series: { A: 0, B: 0 }, go: true }, n.A);
+  }
 
   /* ---------- looking around: drag to pan, pinch or ＋/− to zoom (v2.3.8) ---------- */
   const FULL = { x: -5, y: -150, w: 410, h: 888 }, AR = FULL.h / FULL.w, MINW = 120, MAXW = 470;
@@ -609,7 +693,7 @@ window.CONQUEST = (() => {
     root.innerHTML = `<div class="cmp" style="padding-bottom:30px"><div class="row"><button class="bk" data-a="exit">‹</button><div class="ttl">⚔️ Conquest</div></div>
       <div style="text-align:center;margin-top:22px"><div style="font-size:54px">⚔️</div><div class="tw" style="font-size:24px">Conquer monfumo</div>
       <p class="en" style="margin:8px 6px 0;font-size:14px;line-height:1.45">A head-to-head game for two grown-ups. Claim spots of the town with your own Talo sentences. Once the map is full, take the other player's spots by answering their sentences. Most land when the timer runs out wins.</p></div>
-      <div class="card" style="margin-top:18px"><div class="lbl">How it works</div><div class="rd" style="font-size:13.5px;line-height:1.5">🏠 You each start from a home and spread to spots that touch your land.<br>🎯 ${DEF.perDay} moves a day, saved up to ${DEF.cap}.<br>📖 The reader scores your sentence: more words, new words and harder grammar score more; slips cost points.<br>⚑ Think a sentence is wrong? Flag it. The spot waits until you settle it together.<br>⏳ A round lasts ${DEF.days} days.</div></div>
+      <div class="card" style="margin-top:18px"><div class="lbl">How it works</div><div class="rd" style="font-size:13.5px;line-height:1.5">🏠 You each start from a home and spread to spots that touch your land.<br>🎯 ${DEF.start} moves to start, 1 more every ${DEF.regenH} hours (up to ${DEF.cap}); learning and losing a spot earn extra.<br>📖 The reader scores your sentence: more words, new words and harder grammar score more; slips cost points.<br>⚑ Think a sentence is wrong? Flag it. The spot waits until you settle it together.<br>⏳ A round lasts ${DEF.hours} hours, or ends early if someone holds ${DEF.mercy}% of the land.</div></div>
       ${!meN ? '<p class="en" style="text-align:center;margin-top:16px">Pick who you are on the Home page first.</p>'
         : others.length ? `<div class="lbl" style="margin-top:16px">${esc(meN)}, who do you want to play?</div><div class="tc" style="grid-template-columns:1fr">${others.map(n => `<button data-a="vs" data-n="${esc(n)}" style="padding:14px">⚔️ ${esc(n)}</button>`).join('')}</div>`
         : '<p class="en" style="text-align:center;margin-top:16px">Conquest needs a second grown-up in the family list.</p>'}
@@ -617,18 +701,14 @@ window.CONQUEST = (() => {
   }
 
   /* ---------- challenges: the clock starts when the other player accepts (v2.3.8) ---------- */
-  function startNow() { const st = now(); S.invite = null; S.start = st; S.end = st + S.cfg.days * D;
-    S.mv = { A: { n: S.cfg.perDay, d: dayNum(st) }, B: { n: S.cfg.perDay, d: dayNum(st) } };
-    for (const p of ['A', 'B']) if (S.plant[HOME[p]]) S.plant[HOME[p]].at = st; }
-  const trySync = () => { try { window.SYNC?.syncNow?.(); } catch {} };
   function inviteCard() {
-    const m = me(), iv = S.invite, A = nm('A'), B = nm('B');
+    const m = me(), iv = S.invite, A = nm(iv.by), B = nm(other(iv.by));
     if (watching()) return `<div class="bot gl"><div class="hint" style="margin:0">⏳ ${esc(A)} challenged ${esc(B)}. Waiting for ${esc(B)} to accept.</div></div>`;
-    if (m === 'A') return iv.no
+    if (m === iv.by) return iv.no
       ? `<div class="bot gl"><div class="hint">${esc(B)} said not now.</div><div class="row"><button class="btn gh" data-a="reinvite" style="flex:1">⚔️ Ask again</button><button class="btn gh" data-a="newfoe" style="flex:1">👥 Someone else</button></div></div>`
-      : `<div class="bot gl"><div class="hint">📨 Challenge sent to <b>${esc(B)}</b>. The ${S.cfg.days}-day clock starts when ${esc(B)} accepts on their phone.</div><div class="row"><button class="btn gh" data-a="sync" style="flex:1">🔄 Sync now</button><button class="btn gh" data-a="cancel" style="flex:1">✕ Cancel</button></div></div>`;
+      : `<div class="bot gl"><div class="hint">📨 Challenge sent to <b>${esc(B)}</b>. The ${S.cfg.hours}-hour clock starts when ${esc(B)} accepts on their phone.</div><div class="row"><button class="btn gh" data-a="sync" style="flex:1">🔄 Sync now</button><button class="btn gh" data-a="cancel" style="flex:1">✕ Cancel</button></div></div>`;
     return `<div class="dim"></div><div class="end gl"><div style="font-size:44px">⚔️</div><div class="tw" style="font-size:23px">${esc(A)} challenged you!</div>
-      <p class="en" style="margin:8px 4px 12px;font-size:13.5px;line-height:1.45">Conquer monfumo with your own Talo sentences. You start from 🏠 the harbor, ${esc(A)} from the church. ${S.cfg.perDay} moves a day, saved up to ${S.cfg.cap}. The ${S.cfg.days}-day clock starts when you accept.</p>
+      <p class="en" style="margin:8px 4px 12px;font-size:13.5px;line-height:1.45">Conquer monfumo with your own Talo sentences. You start from 🏠 ${m === 'B' ? 'the harbor' : 'the church'}, ${esc(A)} from ${m === 'B' ? 'the church' : 'the harbor'}. ${S.cfg.start} moves to start; 1 more every ${S.cfg.regenH} hours, and learning or losing a spot earns extra. The ${S.cfg.hours}-hour clock starts when you accept. Take over ${S.cfg.mercy}% of the land and it ends early.</p>
       <div class="row"><button class="btn gh" data-a="decline" style="flex:1">Not now</button><button class="btn" data-a="accept" style="flex:1.4">⚔️ Accept</button></div></div>`;
   }
 
@@ -636,7 +716,7 @@ window.CONQUEST = (() => {
   function onClick(e) {
     if (Date.now() < noClick) { noClick = 0; return; }
     const a0 = e.target.closest('[data-a]')?.dataset.a;
-    if (a0 === 'vs') { const n = e.target.closest('[data-a]').dataset.n; S = freshRound(null); S.players = { A: WL.me(), B: n }; S.invite = { at: Date.now() }; save(); trySync(); view = { sel: null, sheet: null, burst: null }; VB = { ...FULL }; return render(); }
+    if (a0 === 'vs') { const n = e.target.closest('[data-a]').dataset.n, meN = WL.me(); S = null; emit('new', { gid: rid(), A: meN, B: n, cfg: DEF, round: 1, series: { A: 0, B: 0 } }, meN); view = { sel: null, sheet: null, burst: null }; VB = { ...FULL }; root.innerHTML = ''; return render(); }
     if (a0 === 'exit' && !S) return close();
     if (a0 === 'sync') { trySync(); WL.toast('🔄 Checking…'); return; }
     if (e.target.closest('.cmp')) return;
@@ -654,13 +734,14 @@ window.CONQUEST = (() => {
     if (act === 'settle') return settleHold(id, root.querySelector('[data-o].on')?.dataset.o || 'stand', root.querySelector('#cqCode')?.value);
     if (act === 'holds') { view = { sel: null, burst: null, sheet: feedSheet(true) }; return render(); }
     if (act === 'pickatt') { WL.toast('Tap a striped spot to take it'); return; }
-    if (act === 'rematch') { S = freshRound(S); save(); view = { sel: null, sheet: null, burst: null }; return render(); }
+    if (act === 'rematch' && !watching()) { emit('new', { gid: rid(), A: S.players.A, B: S.players.B, cfg: S.cfg, round: S.round + 1, series: seriesNow() }); view = { sel: null, sheet: null, burst: null }; VB = { ...FULL }; return render(); }
     if (act === 'show') { centerOn(id); view = { sel: id, sheet: null, burst: null }; return render(); }
     if (watching() && ['write', 'flag', 'settle', 'pickfree', 'pickatt', 'rematch', 'accept', 'decline', 'cancel', 'reinvite', 'newfoe'].includes(act)) return;
-    if (act === 'accept' && me() === 'B') { startNow(); save(); trySync(); WL.toast('⚔️ Game on! The clock is running'); return render(); }
-    if (act === 'decline' && me() === 'B') { S.invite.no = Date.now(); save(); trySync(); return close(); }
-    if (act === 'reinvite' && me() === 'A') { S.invite = { at: Date.now() }; save(); trySync(); return render(); }
-    if ((act === 'cancel' || act === 'newfoe') && me() === 'A') { if (act === 'cancel' && !confirm(`Cancel the challenge to ${nm('B')}?`)) return; localStorage.removeItem(KEY); S = null; return setup(); }
+    const chal = S?.invite?.by;
+    if (act === 'accept' && chal && me() !== chal) { emit('accept'); WL.toast('⚔️ Game on! The clock is running'); return render(); }
+    if (act === 'decline' && chal && me() !== chal) { emit('decline'); return close(); }
+    if (act === 'reinvite' && me() === chal) { emit('reinvite'); return render(); }
+    if ((act === 'cancel' || act === 'newfoe') && me() === chal) { if (act === 'cancel' && !confirm(`Cancel the challenge to ${nm(other(chal))}?`)) return; emit('cancel'); return S ? render() : setup(); }
     if (act === 'sync') { trySync(); WL.toast('🔄 Syncing…'); return; }
     if (invited() && ['write', 'flag', 'pickfree', 'pickatt'].includes(act)) return;
     if (act === 'write') { view = { sel: id, sheet: null, burst: null }; render(); return compose(id); }
@@ -669,21 +750,27 @@ window.CONQUEST = (() => {
   }
   let timer;
   function open(host, o = {}) {
-    KEY = o.test ? 'talo.pals.p.~conquest' : 'talo.conquest.game'; TEST = !!o.test; EXIT = o.onExit || null;
+    TEST = !!o.test; PFX = TEST ? 'talo.conquest.t.' : 'talo.conquest.p.'; EXIT = o.onExit || null;
     if (!WL.words().length) { WL.toast('Loading the word list…'); document.addEventListener('wl:words', () => { if (!root && WL.words().length) open(host, o); }, { once: true }); return; }
-    load();
+    rebuild(); if (!S && TEST) wipeTest();
     if (!document.getElementById('cqcss')) { const st = document.createElement('style'); st.id = 'cqcss'; st.textContent = CSS; document.head.appendChild(st); }
     root = document.createElement('div'); root.id = 'cq'; (host || document.body).appendChild(root);
     root.addEventListener('click', onClick);
     root.addEventListener('pointerdown', pDown); root.addEventListener('pointermove', pMove); root.addEventListener('pointerup', pUp); root.addEventListener('pointercancel', pUp);
     root.addEventListener('wheel', wheel, { passive: false });
     view = { sel: null, sheet: null, burst: null }; VB = { ...FULL };
+    timer = setInterval(tick, 20e3);   // v2.3.9: while the game is open, sync every 20 seconds so moves show up fast
+    document.addEventListener('wl:synced', synced);
+    document.addEventListener('visibilitychange', onVis);
     if (!S) return setup();
     render();
-    timer = setInterval(() => { if (S && !root.querySelector('.cmp') && !view.sheet && !pts.size) render(); }, 30e3);
-    document.addEventListener('wl:synced', synced);
   }
-  function synced() { const fresh = ls.get(KEY, null); if (root && fresh && fresh.t !== S?.t) { const wasSetup = !S; S = fresh; if (wasSetup) { root.innerHTML = ''; render(); } else if (!root.querySelector('.cmp') && !pts.size) render(); } }
-  function close() { clearInterval(timer); document.removeEventListener('wl:synced', synced); root?.remove(); root = null; S = null; pts.clear(); if (EXIT) EXIT(); }
-  return { open, close, read };
+  const busy = () => root.querySelector('.cmp') || pts.size || (view.sheet && root.querySelector('.sh input:focus, .sh [data-o].on'));
+  let lastSig = '';
+  function synced() { if (!root) return; const was = S, sig = allEv().length + ':' + (allEv().slice(-1)[0]?.id || ''); if (sig === lastSig && S) return; lastSig = sig;
+    rebuild(); if (!S) return was ? setup() : null; if (!was) { root.innerHTML = ''; view = { sel: null, sheet: null, burst: null }; return render(); } if (!busy()) render(); }
+  function tick() { if (!root || document.visibilityState !== 'visible') return; if (!TEST) trySync(); rebuild(); if (S && !busy() && !view.sheet) render(); }
+  const onVis = () => { if (document.visibilityState === 'visible' && root) { if (!TEST) trySync(); tick(); } };
+  function close() { clearInterval(timer); document.removeEventListener('wl:synced', synced); document.removeEventListener('visibilitychange', onVis); root?.remove(); root = null; S = null; pts.clear(); if (EXIT) EXIT(); }
+  return { open, close, read, state: () => S };
 })();
