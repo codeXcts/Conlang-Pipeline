@@ -340,6 +340,7 @@ w4532 | aloę /alo/ | interjection | hello (on the phone)
 w4563 | ale /ale/ | interjection | come on!
 w4725 | šta /ʃta/ | ending | command ending; let's (at sentence start)
 w4825 | sen /sen/ | Noun | stage (a platform to perform on)
+w4859 | mas /mas/ | Noun | farmhouse (mas)
 w4908 | ōji /ōji/ | interjection | yay!
 w5035 | danço /dan/ | Adverb | nearby
 w5170 | finę /fin/ | Noun | view, scenery
@@ -351,6 +352,7 @@ w5305 | rasę /ʁas/ | Noun | tool
 w5330 | dwë /dwə/ | interjection | huh?
 w5388 | dzulį /dzul/ | Noun | list
 w5391 | purço /puʁ/ | Noun | afternoon (the time of day)
+w5420 | āta /āta/ | Noun | auction
 w5443 | tisę /tis/ | Noun | landmark
 w5659 | tëlę /təl/ | Noun | surface
 w5696 | čusą /tʃus/ | Noun | deadline
@@ -364,6 +366,7 @@ w6004 | taš /taʃ/ | Noun | task
 w6045 | kuš /kuʃ/ | Noun | diaper
 w6055 | azi /azi/ | proper noun | Asia
 w6056 | šin /ʃin/ | proper noun | China
+w6497 | čët /tʃət/ | interjection | pop! (a popping sound)
 w6522 | dzots /dzots/ | Noun | splinter (everyday)
 w6646 | kub /kub/ | Noun | block (toy), cube
 w6651 | māk /māk/ | Noun | mask
@@ -850,6 +853,7 @@ w4114 | jagu /jaɡu/ | Noun | leftovers
 w4129 | çirže /iʁʒe/ | Verb | sulk
 w4136 | çažel /aʒel/ | Verb | brag
 w4141 | crawç /θʁaw/ | preposition | besides
+w4144 | niwu /niwu/ | noun (family) | sibling (brother or sister)
 w4156 | hogoço /çoɡo/ | Adjective | sure
 w4189 | abos /abos/ | Adjective | thrifty
 w4222 | pōfuç /pōfu/ | Verb | rush
@@ -930,6 +934,7 @@ w6050 | sųwis /swis/ | proper noun | Switzerland
 w6052 | kors /koʁs/ | proper noun | Corsica
 w6110 | dulo /dulo/ | Adverb | halfway
 w6233 | hëra /çəʁa/ | Noun | rash
+w6426 | šudzu /ʃudzu/ | Noun | cocoon
 w6431 | rožaç /ʁoʒa/ | Noun | sticker
 w6597 | tsēgo /tsēɡo/ | Noun | steel
 w6613 | kani /kani/ | question word | which
@@ -937,6 +942,23 @@ w6699 | gram /ɡʁam/ | Noun | gram
 w6700 | litr /litʁ/ | Noun | liter
 w6701 | metr /metʁ/ | Noun | meter
 w6711 | šips /ʃips/ | Noun | chips
+w6712 | soga /soɡa/ | Noun | socca (chickpea pancake)
+w6716 | pītu /pītu/ | Noun | pistou (basil and garlic sauce)
+w6717 | doba /doba/ | Noun | daube (slow-cooked beef stew)
+w6720 | blea /blea/ | Noun | chard
+w6732 | ajra /ajʁa/ | Noun | threshing floor
+w6742 | buča /butʃa/ | Noun | boules (the game)
+w6752 | remo /ʁemo/ | Noun | oar
+w6753 | faro /faʁo/ | Noun | lighthouse
+w6758 | tono /tono/ | Noun | tuna
+w6760 | lira /liʁa/ | Noun | lira (the old Savoy money)
+w6761 | duga /duɡa/ | Noun | duke
+w6769 | noki /noki/ | Noun | gnocchi
+w6778 | kelu /kelu/ | Noun | heaven
+w6784 | misa /misa/ | Noun | mass (church service)
+w6798 | šnel /ʃnel/ | interjection | quick! hurry up! (gruff)
+w6799 | raws /ʁaws/ | interjection | get out! (rude)
+w6805 | kazo /kazo/ | Noun | case (a situation: in this case)
 w0001 | wišul /wiʃul/ | Noun | snow
 w0002 | romis /ʁomis/ | Adjective | cheerful
 w0020 | kalra /kalʁa/ | question word | why
@@ -1428,6 +1450,7 @@ w2928 | kragu /kʁaɡu/ | Noun | cage
 w2931 | rēzirço /ʁēziʁ/ | Noun | crown
 w2960 | melçotsu /meltsu/ | Verb | discuss
 w2990 | šēpem /ʃēpem/ | Noun | scale (of a fish)
+w2994 | dafas /dafas/ | Adverb | earlier (today)
 w2999 | vrojuç /vʁoju/ | Verb | faint
 w3006 | patat /patat/ | Noun | potato
 w3007 | tomat /tomat/ | Noun | tomato
@@ -1574,8 +1597,10 @@ w3787 | sumğo /sumdʒo/ | Adverb | somewhere
 w3795 | tugosç /tuɡos/ | Adverb | anywhere
 w3804 | wompi /wompi/ | Noun | balloon
 w3805 | lursëç /luʁsə/ | Verb | fade
+w3806 | kluwe /kluwe/ | Adjective | basic
 w3809 | vemdu /vemdu/ | Noun | widower
 w3823 | lāžor /lāʒoʁ/ | Adjective | blond
+w3824 | fondu /fondu/ | Noun | cone (ice-cream cone)
 w3829 | vëdënç /vədən/ | Adverb | downstairs
 w3863 | ankën /ankən/ | Verb | suppose
 w3887 | wāljë /wāljə/ | Verb | howl
@@ -1724,12 +1749,15 @@ w4910 | honęğa /çondʒa/ | Adjective | arrogant
 w4912 | hešëmį /çeʃəm/ | Adjective | offended
 w4969 | tunču /tuntʃu/ | Noun | stump
 w4971 | hebur /çebuʁ/ | Adjective | loyal
+w4979 | dersa /deʁsa/ | Verb | set up, put in place (a plan, a system)
 w5014 | dzamçoku /dzamku/ | Noun | pomegranate
+w5019 | sraze /sʁaze/ | Verb | skip over, leave out
 w5024 | šrūwu /ʃʁūwu/ | Verb | water (plants)
 w5046 | lōtom /lōtom/ | Verb | pity, feel sorry for
 w5067 | zlība /zlība/ | Noun | wax
 w5070 | denši /denʃi/ | Noun | underwear
 w5074 | dzenvo /dzenvo/ | Verb | accuse
+w5098 | hladzo /çladzo/ | Verb | dread
 w5195 | pindu /pindu/ | Noun | paw
 w5246 | pūçoglu /pūɡlu/ | Noun | pimple
 w5273 | šelžo /ʃelʒo/ | Adjective | determined
@@ -1839,6 +1867,25 @@ w6688 | angre /anɡʁe/ | Noun | fertilizer
 w6689 | brųwet /bʁwet/ | Noun | wheelbarrow
 w6703 | brike /bʁike/ | Noun | lighter
 w6706 | siman /siman/ | Noun | cement
+w6718 | bunet /bunet/ | Noun | fritter, doughnut
+w6727 | ančua /antʃua/ | Noun | anchovy
+w6728 | sarda /saʁda/ | Noun | sardine
+w6729 | ursin /uʁsin/ | Noun | sea urchin
+w6730 | mūkle /mūkle/ | Noun | mussel
+w6731 | maran /maʁan/ | Noun | ram (male sheep)
+w6738 | labeč /labetʃ/ | Noun | southwest wind (sea wind)
+w6740 | pičun /pitʃun/ | Noun | little one (term of endearment for a child)
+w6744 | kanar /kanaʁ/ | Noun | sun trap (a hot, sheltered sunny spot)
+w6746 | nisar /nisaʁ/ | proper noun | Niçard (the old Occitan speech of Nice)
+w6749 | valon /valon/ | Noun | steep little valley (vallon)
+w6751 | pātis /pātis/ | Noun | pastis (anise drink)
+w6771 | obera /obeʁa/ | Noun | opera
+w6775 | santu /santu/ | Noun | saint
+w6789 | tētis /tētis/ | Noun | witness
+w6793 | tinta /tinta/ | Noun | ink
+w6794 | kaput /kaput/ | Adjective | wrecked, done for (slang)
+w6796 | šnaps /ʃnaps/ | Noun | schnapps, strong liquor
+w6797 | erzats /eʁzats/ | Noun | cheap substitute, fake (ersatz)
 w0021 | tulčer /tultʃeʁ/ | Noun | wolf
 w0036 | prunda /pʁunda/ | Noun | sack
 w0052 | guwewa /ɡuwewa/ | Noun | life
@@ -2429,6 +2476,38 @@ w6697 | remork /ʁemoʁk/ | Noun | trailer
 w6698 | djezel /djezel/ | Noun | diesel
 w6707 | karton /kaʁton/ | Noun | cardboard
 w6709 | mikser /mikseʁ/ | Noun | blender
+w6719 | fugasa /fuɡasa/ | Noun | fougasse (flatbread)
+w6722 | fenulj /fenulj/ | Noun | fennel
+w6724 | pātega /pāteɡa/ | Noun | watermelon
+w6725 | sawvja /sawvja/ | Noun | sage (herb)
+w6726 | lawrje /lawʁje/ | Noun | bay leaf, bay laurel
+w6734 | bātida /bātida/ | Noun | country house, manor (bastide)
+w6736 | mītraw /mītʁaw/ | Noun | mistral (cold north wind)
+w6739 | sigala /siɡala/ | Noun | cicada
+w6743 | gariga /ɡaʁiɡa/ | Noun | scrubland (garrigue)
+w6745 | bulega /buleɡa/ | Verb | bustle, keep moving
+w6748 | panisa /panisa/ | Noun | panisse (chickpea fries)
+w6750 | kalada /kalada/ | Noun | cobbled lane
+w6754 | timone /timone/ | Noun | rudder
+w6755 | karigo /kaʁiɡo/ | Noun | cargo, load (of a ship or cart)
+w6762 | kontea /kontea/ | Noun | county (the old County of Nice)
+w6763 | nobile /nobile/ | Adjective | noble (of noble birth)
+w6764 | nodajo /nodajo/ | Noun | notary
+w6773 | burāka /buʁāka/ | Noun | squall (sudden storm at sea)
+w6774 | skoljo /skoljo/ | Noun | reef, rock in the sea
+w6776 | altare /altaʁe/ | Noun | altar
+w6777 | pekado /pekado/ | Noun | sin
+w6780 | anğelu /andʒelu/ | Noun | angel
+w6781 | monagu /monaɡu/ | Noun | monk
+w6782 | monaga /monaɡa/ | Noun | nun
+w6785 | kabela /kabela/ | Noun | chapel
+w6792 | ladinu /ladinu/ | proper noun | Latin (the language)
+w6795 | bunker /bunkeʁ/ | Noun | bunker
+w6801 | gatobe /ɡatobe/ | Noun | cupcake
+w6802 | sųwison /swison/ | Adjective | Swiss
+w6803 | sūboli /sūboli/ | Noun | veterinarian
+w6804 | salame /salame/ | Noun | salami
+w6807 | tesera /teseʁa/ | Noun | ID card
 w0005 | monfumo /monfumo/ | proper noun | the town's name (the ridge)
 w0341 | tijente /tijente/ | interjection | hello, hi
 w0418 | duwesro /duwesʁo/ | Noun | forest
@@ -2723,6 +2802,17 @@ w6687 | zëmžala /zəmʒala/ | Noun | bitterness
 w6692 | oberžin /obeʁʒin/ | Noun | eggplant
 w6696 | traktër /tʁaktəʁ/ | Noun | tractor
 w6708 | grijpen /ɡʁijpen/ | Noun | toaster
+w6721 | karčofa /kaʁtʃofa/ | Noun | artichoke
+w6723 | kugurda /kuɡuʁda/ | Noun | squash, gourd
+w6733 | kabanon /kabanon/ | Noun | cabanon (small stone hut in the fields)
+w6759 | kredido /kʁedido/ | Noun | credit (buying now, paying later)
+w6765 | tratado /tʁatado/ | Noun | treaty
+w6767 | polenta /polenta/ | Noun | polenta
+w6768 | ravjolo /ʁavjolo/ | Noun | ravioli
+w6779 | inferno /infeʁno/ | Noun | hell
+w6788 | baptīma /baptīma/ | Noun | baptism
+w6800 | irwosęal /iʁwosal/ | Noun | pickle (something cured in brine)
+w6806 | izolado /izolado/ | Noun | city block
 w2123 | dulorğëmį /duloʁdʒəm/ | Noun | toad
 w2161 | vohižųwus /voçiʒwus/ | Noun | radish
 w2342 | žųwasulžiç /ʒwasulʒi/ | Noun | raisin
@@ -2873,6 +2963,11 @@ w6694 | turnesol /tuʁnesol/ | Noun | sunflower
 w6704 | lavvesel /lavvesel/ | Noun | dishwasher
 w6705 | resiklaž /ʁesiklaʒ/ | Noun | recycling
 w6710 | kafetjer /kafetjeʁ/ | Noun | coffee maker
+w6715 | tabenada /tabenada/ | Noun | tapenade (olive paste)
+w6735 | vendemja /vendemja/ | Noun | grape harvest
+w6757 | kalamaro /kalamaʁo/ | Noun | squid
+w6783 | ebīkobus /ebīkobus/ | Noun | bishop
+w6786 | prosesjo /pʁosesjo/ | Noun | procession
 w2087 | horblūhomç /çoʁblūçom/ | Noun | gravel
 w2240 | vrolųječus /vʁoljetʃus/ | Noun | curse
 w2476 | krevolbas /kʁevolbas/ | Noun | grudge
@@ -2948,6 +3043,14 @@ w6640 | gātsuwišul /ɡātsuwiʃul/ | Noun | snowman
 w6643 | ajelępezun /ajelpezun/ | Noun | checkup (at the doctor)
 w6691 | panplemus /panplemus/ | Noun | grapefruit
 w6702 | santimetr /santimetʁ/ | Noun | centimeter
+w6714 | radadulja /ʁadadulja/ | Noun | ratatouille (summer vegetable stew)
+w6741 | farandula /faʁandula/ | Noun | farandole (chain dance)
+w6747 | barbağuan /baʁbadʒuan/ | Noun | barbajuan (fried pastry with chard)
+w6770 | mandolino /mandolino/ | Noun | mandolin
+w6772 | karnevale /kaʁnevale/ | Noun | carnival (Nice carnival)
+w6787 | peregrinu /peʁeɡʁinu/ | Noun | pilgrim
+w6790 | juramentu /juʁamentu/ | Noun | oath
+w6791 | sentensja /sentensja/ | Noun | sentence, verdict (in court)
 w2333 | trirhunįtol /tʁiʁçuntol/ | Noun | neighborhood
 w3153 | guvernëman /ɡuveʁnəman/ | Noun | government
 w3186 | supermarše /supeʁmaʁʃe/ | Noun | supermarket
@@ -2991,6 +3094,7 @@ w6627 | larzompufu /laʁzompufu/ | Noun | stomachache
 w6628 | larzomtsōğu /laʁzomtsōdʒu/ | Noun | earache
 w6632 | madzapagjer /madzapaɡjeʁ/ | Noun | costume
 w6695 | tanperatur /tanpeʁatuʁ/ | Noun | temperature
+w6737 | tramuntana /tʁamuntana/ | Noun | north wind (tramontane)
 w3166 | elektrisite /elektʁisite/ | Noun | electricity
 w3192 | rezervasjon /ʁezeʁvasjon/ | Noun | reservation
 w3257 | enformasjon /enfoʁmasjon/ | Noun | information
@@ -3001,6 +3105,9 @@ w4671 | šormadāboun /ʃoʁmadāboun/ | Noun | wedding dress
 w4693 | laserētanka /laseʁētanka/ | Noun | head of the terrace (its top edge)
 w4699 | jōsinlōfihi /jōsinlōfiçi/ | Noun | special-day kin (who join only on special days)
 w4807 | flağoswulto /fladʒoswulto/ | Noun | doorstep
+w6713 | pisaladjera /pisaladjeʁa/ | Noun | onion tart (pissaladière)
+w6756 | kontrabando /kontʁabando/ | Noun | smuggling, contraband
+w6766 | guvernadore /ɡuveʁnadoʁe/ | Noun | governor
 w4670 | bjonkodāboun /bjonkodāboun/ | Noun | wedding ring
 w4705 | tësnurētanka /təsnuʁētanka/ | Noun | terrace wall (dry-stone)
 w5867 | konversasjon /konveʁsasjon/ | Noun | conversation
