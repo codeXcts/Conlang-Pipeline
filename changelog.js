@@ -2,8 +2,14 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-10', version: 'v2.4.0',
+    day: '2026-12-10', version: 'v2.4.1',
     groups: [
+      ['✨ v2.4.1', [
+        '⌨️ No more autocorrect: phones stop "fixing" Talo words (and capital letters) anywhere you type in the app',
+        '⚔️ Conquest: when the other player makes a move, you get a message on any page and a red dot on ☰ More until you open the game. Inside the game, their moves pop up as they arrive',
+        '🗺️ Conquest: moving and zooming the map is smooth now',
+        '🐾 Kids: your Talo pals are stickers now! Put them on your page in 🎨 Decorate, wearing their outfits',
+      ]],
       ['⚔️ Conquest (v2.4.0)', [
         '🏠 New homes every round: each game picks a pair of starting spots at opposite ends of town, so the map plays out differently each time',
       ]],

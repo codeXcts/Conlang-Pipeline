@@ -1,5 +1,8 @@
 /* v2.3.7: no double-tap zoom anywhere (taps stay taps); pinch still works */
 html, body, a, button, input, select, textarea, label { touch-action: manipulation; }
+/* v2.4.1: ⚔️ Conquest: red dot on ☰ More and the Conquest tile when the other player moved */
+html.cqnew [data-more], html.cqnew a[href="conquest.html"] { position: relative; }
+html.cqnew [data-more]::after, html.cqnew a[href="conquest.html"]::after { content: ''; position: absolute; top: 6px; right: 12px; width: 11px; height: 11px; border-radius: 50%; background: #e24a3b; box-shadow: 0 0 0 2px #fff; }
 :root {
   --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1f22; --muted: #6b6f76;
   --line: #e2e0db; --accent: #2f6f5e; --accent-soft: #e3efe9; --hl: #fff1b8;

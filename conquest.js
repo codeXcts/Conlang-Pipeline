@@ -337,7 +337,7 @@ window.CONQUEST = (() => {
     if (o.burst) { const t = byId[o.burst]; [22, 36, 52].forEach((r, i) => s += `<circle class="cqburst" cx="${t.x}" cy="${t.y}" r="${r}" fill="none" stroke="${COL[own[o.burst]] || '#fff'}" stroke-width="${3 - i * .8}" stroke-opacity="${.7 - i * .2}"/>`); }
     s += '</g>';
     tiles.forEach(t => { const z = SZ[t.s], p = own[t.id], r = z.r;
-      s += `<g filter="url(#sh${id})"><circle cx="${t.x}" cy="${t.y}" r="${r}" fill="#fff" stroke="${p ? COL[p] : '#b7a47f'}" stroke-width="${p ? (t.s === 'S' ? 1.8 : 2.6) : 1.4}" ${p ? '' : 'stroke-dasharray="2.5 2"'}/></g>`;
+      s += `<circle cx="${t.x}" cy="${t.y + 1.3}" r="${r + .8}" fill="#3a2a10" fill-opacity=".22"/><g><circle cx="${t.x}" cy="${t.y}" r="${r}" fill="#fff" stroke="${p ? COL[p] : '#b7a47f'}" stroke-width="${p ? (t.s === 'S' ? 1.8 : 2.6) : 1.4}" ${p ? '' : 'stroke-dasharray="2.5 2"'}/></g>`;
       s += `<text x="${t.x}" y="${t.y + z.f * .36}" font-size="${z.f}" text-anchor="middle">${t.ic}</text>`;
       if (t.s !== 'S') s += `<text x="${t.x}" y="${t.y + r + z.lab + 1}" font-size="${z.lab}" font-weight="800" text-anchor="middle" fill="#2b2620" stroke="#fffaf0" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${esc(t.id)}</text>`;
       if (t.s === 'B') s += `<g transform="translate(${t.x + r * .78},${t.y - r * .78})"><circle r="6.2" fill="#2b2620" stroke="#fff" stroke-width="1.2"/><text y="2.6" font-size="7.5" font-weight="800" fill="#fff" text-anchor="middle">${S.cfg.land.B}</text></g>`;
@@ -515,7 +515,7 @@ window.CONQUEST = (() => {
     const box = document.createElement('div'); box.className = 'cmp';
     box.innerHTML = `<div class="row"><button class="bk" data-c="x">✕</button><div><div style="font-weight:800;font-size:17px">${({ take: 'Take', claim: 'Claim', fix: 'Fix' })[mode]} ${t.ic} ${esc(id)}</div><div class="en">${esc(t.en)} · need ${need0} pts · ${S.cfg.land[t.s]} land</div></div></div>
       ${mode === 'take' ? `<div class="quote"><div class="lbl" style="color:#a24a22">${esc(nm(S.own[id]))} said</div>${esc(pl?.text || '')}<div class="rd" style="margin-top:4px">📖 ${esc(read(pl?.text || '').lit)}</div></div>` : ''}
-      <div class="box"><textarea id="cqT" placeholder="${mode === 'take' ? 'Answer in Talo… pick up one of their words' : 'Write in Talo… use the word ' + esc(id)}" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea><div class="rd" id="cqR" style="border-top:1px dashed #e6dac4;padding-top:7px">📖 The reader shows what it understands as you type.</div></div>
+      <div class="box"><textarea id="cqT" placeholder="${mode === 'take' ? 'Answer in Talo… pick up one of their words' : 'Write in Talo… use the word ' + esc(id)}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"></textarea><div class="rd" id="cqR" style="border-top:1px dashed #e6dac4;padding-top:7px">📖 The reader shows what it understands as you type.</div></div>
       <div class="card" id="cqM"></div>
       <div class="srch">🔍<input id="cqQ" placeholder="Find a word (English or Talo)" autocomplete="off"></div><div class="res" id="cqS" hidden></div>
       <div class="chips" id="cqC"></div>
@@ -666,27 +666,39 @@ window.CONQUEST = (() => {
     const fit = (v, size, lo, hi) => size >= hi - lo ? lo - (size - (hi - lo)) / 2 : Math.min(hi - size, Math.max(lo, v));
     VB.x = fit(VB.x, VB.w, -40, 440); VB.y = fit(VB.y, VB.h, -260, 760);
   }
-  // screen point → map point, with the svg's "slice" scaling
-  function geo() { const el = svgEl(), r = el.getBoundingClientRect(), k = Math.max(r.width / VB.w, r.height / VB.h);
-    return { r, k, ox: (r.width - VB.w * k) / 2, oy: (r.height - VB.h * k) / 2 }; }
+  // screen point → map point, with the svg's "slice" scaling. v2.4.1: while a finger is down the map moves with a GPU
+  // transform (smooth); the real viewBox is set once when the fingers lift (redrawing the whole map every frame stuttered).
+  let gs = null, raf = 0;
+  function geo(vb = VB) { const el = svgEl(), r = gs?.r || el.getBoundingClientRect(), k = Math.max(r.width / vb.w, r.height / vb.h);
+    return { r, k, ox: (r.width - vb.w * k) / 2, oy: (r.height - vb.h * k) / 2 }; }
+  function live() {
+    if (raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; const el = svgEl(); if (!el || !gs) return;
+      const a = geo(gs.vb0), b = geo(VB), sc = b.k / a.k;
+      el.style.transform = `translate(${b.ox - a.ox * sc + (gs.vb0.x - VB.x) * b.k}px,${b.oy - a.oy * sc + (gs.vb0.y - VB.y) * b.k}px) scale(${sc})`; });
+  }
+  function commit() { const el = svgEl(); if (raf) { cancelAnimationFrame(raf); raf = 0; } gs = null; if (!el) return; el.style.transform = ''; el.style.willChange = ''; el.setAttribute('viewBox', vbStr()); }
   function zoomAt(cx, cy, f) {
     const el = svgEl(); if (!el) return;
     let g = geo(); const px = VB.x + (cx - g.r.left - g.ox) / g.k, py = VB.y + (cy - g.r.top - g.oy) / g.k;
-    VB.w *= f; VB.h = VB.w * AR; clampVB(); el.setAttribute('viewBox', vbStr());
-    g = geo(); VB.x = px - (cx - g.r.left - g.ox) / g.k; VB.y = py - (cy - g.r.top - g.oy) / g.k; clampVB(); el.setAttribute('viewBox', vbStr());
+    VB.w *= f; VB.h = VB.w * AR; clampVB();
+    g = geo(); VB.x = px - (cx - g.r.left - g.ox) / g.k; VB.y = py - (cy - g.r.top - g.oy) / g.k; clampVB();
+    gs ? live() : el.setAttribute('viewBox', vbStr());
   }
   function centerOn(id, w) { const t = byId[id]; VB.w = w || 230; VB.h = VB.w * AR; VB.x = t.x - VB.w / 2; VB.y = t.y - VB.h * .45; clampVB(); }
   const pts = new Map(); let moved = 0, noClick = 0, pinch = null;
-  function pDown(e) { if (!e.target.closest('svg.cqmap')) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) moved = 0; pinch = null; }
+  function pDown(e) { if (!e.target.closest('svg.cqmap')) return; const el = svgEl();
+    if (!gs) { gs = { vb0: { ...VB }, r: el.getBoundingClientRect() }; el.style.transformOrigin = '0 0'; el.style.willChange = 'transform'; }
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) moved = 0; pinch = null; }
   function pMove(e) {
-    const p = pts.get(e.pointerId); if (!p) return; const el = svgEl(); if (!el) return;
+    const p = pts.get(e.pointerId); if (!p || !gs) return;
     if (pts.size === 1) { const g = geo(), dx = e.clientX - p.x, dy = e.clientY - p.y; moved += Math.abs(dx) + Math.abs(dy);
-      VB.x -= dx / g.k; VB.y -= dy / g.k; clampVB(); el.setAttribute('viewBox', vbStr()); }
+      VB.x -= dx / g.k; VB.y -= dy / g.k; clampVB(); live(); }
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       if (pinch) zoomAt(mx, my, pinch / d); pinch = d; moved += 20; }
   }
-  function pUp(e) { if (!pts.delete(e.pointerId)) return; pinch = null; if (moved > 8) noClick = Date.now() + 350; }
+  function pUp(e) { if (!pts.delete(e.pointerId)) return; pinch = null; if (moved > 8) noClick = Date.now() + 350; if (!pts.size) commit(); }
   function wheel(e) { if (!e.target.closest('svg.cqmap')) return; e.preventDefault(); zoomAt(e.clientX, e.clientY, e.deltaY > 0 ? 1.15 : 1 / 1.15); }
   function zoomBtn(f) { const el = svgEl(); if (!el) return; const r = el.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height * .48, f); }
 
@@ -762,6 +774,7 @@ window.CONQUEST = (() => {
     root.addEventListener('pointerdown', pDown); root.addEventListener('pointermove', pMove); root.addEventListener('pointerup', pUp); root.addEventListener('pointercancel', pUp);
     root.addEventListener('wheel', wheel, { passive: false });
     view = { sel: null, sheet: null, burst: null }; VB = { ...FULL };
+    opened();
     timer = setInterval(tick, 20e3);   // v2.3.9: while the game is open, sync every 20 seconds so moves show up fast
     document.addEventListener('wl:synced', synced);
     document.addEventListener('visibilitychange', onVis);
@@ -770,8 +783,10 @@ window.CONQUEST = (() => {
   }
   const busy = () => root.querySelector('.cmp') || pts.size || (view.sheet && root.querySelector('.sh input:focus, .sh [data-o].on'));
   let lastSig = '';
-  function synced() { if (!root) return; const was = S, sig = allEv().length + ':' + (allEv().slice(-1)[0]?.id || ''); if (sig === lastSig && S) return; lastSig = sig;
-    rebuild(); if (!S) return was ? setup() : null; if (!was) { root.innerHTML = ''; view = { sel: null, sheet: null, burst: null }; return render(); } if (!busy()) render(); }
+  const opened = () => { if (!TEST) try { localStorage.setItem('talo.conquest.opened', String(Date.now())); localStorage.setItem('talo.conquest.toasted', String(Date.now())); document.documentElement.classList.remove('cqnew'); } catch {} };
+  function synced() { if (!root) return; const was = S, n0 = S?.log.length || 0, sig = allEv().length + ':' + (allEv().slice(-1)[0]?.id || ''); if (sig === lastSig && S) return; lastSig = sig;
+    rebuild(); if (S && was && S.gid === was.gid) { const fresh = S.log.slice(n0).filter(e => e.by !== me() && e.kind !== 'miss'); if (fresh.length && !watching()) { const e = fresh[fresh.length - 1]; WL.toast(`⚔️ ${nm(e.by)} ${({ claim: 'claimed', take: 'took', flag: 'flagged', settle: 'settled' })[e.kind] || 'moved on'} ${e.id}${fresh.length > 1 ? ` (+${fresh.length - 1} more)` : ''}`); } opened(); }
+    if (!S) return was ? setup() : null; if (!was) { root.innerHTML = ''; view = { sel: null, sheet: null, burst: null }; return render(); } if (!busy()) render(); }
   function tick() { if (!root || document.visibilityState !== 'visible') return; if (!TEST) trySync(); rebuild(); if (S && !busy() && !view.sheet) render(); }
   const onVis = () => { if (document.visibilityState === 'visible' && root) { if (!TEST) trySync(); tick(); } };
   function close() { clearInterval(timer); document.removeEventListener('wl:synced', synced); document.removeEventListener('visibilitychange', onVis); root?.remove(); root = null; S = null; pts.clear(); if (EXIT) EXIT(); }

@@ -467,6 +467,36 @@
     m.classList.add('open');
   }
   document.addEventListener('click', e => { if (e.target.closest('[data-more]')) { e.preventDefault(); moreSheet(); } });
+  // v2.4.1: no autocorrect / auto-capitals / spell check when typing (iPhones kept "fixing" Talo words). Add data-ac="on" to keep them.
+  const noAC = el => { if (el.dataset?.ac === 'on' || el.type === 'password' || el.dataset?.acDone) return; el.setAttribute('autocorrect', 'off'); el.setAttribute('autocapitalize', 'off'); el.setAttribute('spellcheck', 'false'); if (!el.hasAttribute('autocomplete')) el.setAttribute('autocomplete', 'off'); el.dataset.acDone = '1'; };
+  const sweepAC = root => { if (root.matches?.('input, textarea')) noAC(root); root.querySelectorAll?.('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), textarea, [contenteditable]').forEach(noAC); };
+  document.addEventListener('focusin', e => { if (e.target.matches?.('input, textarea, [contenteditable]')) noAC(e.target); }, true);
+  const startAC = () => { sweepAC(document); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && sweepAC(n)))).observe(document.body, { childList: true, subtree: true }); };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', startAC) : startAC();
+
+  // v2.4.1: ⚔️ Conquest nudge on every page: when the other player moves (or challenges you), a toast once and a red dot on ☰ More until you open the game
+  function cqNudge() {
+    try {
+      const meN = WL.me(); if (!meN || /(conquest|games)\.html$/.test(location.pathname)) return;
+      const read = k => { try { return JSON.parse(localStorage.getItem(k))?.ev || []; } catch { return []; } };
+      const theirs = [], mine = read('talo.conquest.p.' + meN);
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('talo.conquest.p.') && k !== 'talo.conquest.p.' + meN) theirs.push(...read(k)); }
+      const gone = new Set([...theirs, ...mine].filter(e => e.k === 'cancel').map(e => e.gid));
+      const games = new Set([...theirs, ...mine].filter(e => e.k === 'new' && !gone.has(e.gid) && (e.A === meN || e.B === meN)).map(e => e.gid));
+      const KINDS = ['new', 'accept', 'decline', 'claim', 'take', 'flag', 'settle'];
+      const news = t => theirs.filter(e => games.has(e.gid) && e.by !== meN && e.at > t && KINDS.includes(e.k));
+      const unseen = news(+localStorage.getItem('talo.conquest.opened') || 0), fresh = news(+localStorage.getItem('talo.conquest.toasted') || 0);
+      document.documentElement.classList.toggle('cqnew', unseen.length > 0);
+      if (fresh.length) {
+        const e = fresh[fresh.length - 1], who = e.by;
+        toast(e.k === 'new' ? `⚔️ ${who} challenged you to Conquest! Tap to see` : `⚔️ ${who} made ${fresh.length > 1 ? fresh.length + ' moves' : 'a move'} in Conquest · tap to play`, 'conquest.html');
+        localStorage.setItem('talo.conquest.toasted', String(Date.now()));
+      }
+    } catch {}
+  }
+  document.addEventListener('wl:synced', cqNudge);
+  setTimeout(cqNudge, 1500);
+
   document.addEventListener('click', e => { if (e.target.closest('[data-report]')) { e.preventDefault(); document.getElementById('moreSheet')?.classList.remove('open'); reportSheet(); } });   // v2.3.7: 🐞 in ☰ More
   // kids-only devices: 🔒 Grown-ups unlocks everything for 15 minutes; 🔒 Back to kids mode / Lock ends it (and the secret answer's unlock)
   document.addEventListener('click', async e => {
@@ -1701,7 +1731,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.4.0 · 2026-12-10';
+  const VERSION = 'v2.4.1 · 2026-12-10';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,

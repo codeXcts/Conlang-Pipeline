@@ -1187,6 +1187,9 @@ return {SC,art,W,H};
     recentWords(name) { const s = peek(name), from = addDays(today(), -7), ns = new Set(lessonDates({ lessonLog: s.lessonLog }).length ? (s.lessonLog || []).filter(x => x.d >= from).map(x => x.n) : []);
       return LESSONS.filter(L => ns.has(L.n)).flatMap(L => L.words.map(w => wordObj(w.form)?.id).filter(Boolean)); },
     summary(name) { const s = peek(name); return { coins: s.coins, rolls: s.rolls, pals: Object.keys(s.owned).length, showoff: s.showoff && s.owned[s.showoff] ? s.showoff : Object.keys(s.owned)[0] || null }; },
+    // v2.4.1: a kid's pals as stickers on the 🎨 Decorate page (drawn in the outfit they wear now)
+    palsOf(name) { return Object.keys(peek(name).owned || {}); },
+    palArt(name, id, sz = 64) { const keep = [NAME, GROWN]; use(name, false); const out = S.owned[id] && PALS[id] ? palSVG(id, 'happy', sz) : ''; if (keep[0]) use(keep[0], keep[1]); return out; },
     palHTML(name, sz = 80) { const keep = [NAME, GROWN]; use(name, GROWN); const so = showoff(), out = so ? palSVG(so, 'happy', sz) : egg(sz * .7); if (keep[0]) use(keep[0], keep[1]); return out; },
   };
 })();
