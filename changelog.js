@@ -2,6 +2,14 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-11', version: 'v2.4.3',
+    groups: [
+      ['🔎 Lookup (v2.4.3)', [
+        '📚 Searching shows the words first now. Phrases, lessons, stories and grammar that match are in tabs right above (📚 Words · 💬 Phrases · 📘 Lessons · 📖 Stories · 🧠 Grammar), so you don\'t scroll past them anymore',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-10', version: 'v2.4.2',
     groups: [
       ['🏁 Family race (v2.4.2)', [
