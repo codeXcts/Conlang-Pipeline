@@ -892,7 +892,7 @@
       bindCommon(); return;
     }
     const race = FAM.race(), mi = race.findIndex(x => x.n === me);
-    const line = mi === 0 && race[0].week ? `👑 ${esc(me)} is 1st this week!` : mi > 0 ? `${esc(me)} is ${['', '2nd', '3rd', '4th', '5th', '6th'][mi] || (mi + 1) + 'th'} this week! Catch ${esc(race[mi - 1].n)}!` : 'Who gets furthest on their own goal?';
+    const line = mi === 0 && race[0].week ? `👑 ${esc(me)} is 1st this week!` : mi > 0 ? `${esc(me)} is ${['', '2nd', '3rd', '4th', '5th', '6th'][mi] || (mi + 1) + 'th'} this week! Catch ${esc(race[mi - 1].n)}!` : FAM.raceMode?.() === 'pts' ? 'Who gets the most points this week?' : 'Who gets furthest on their own goal?';
     $('#app').innerHTML = `
       <button class="racebanner" data-go="family"><span style="font-size:52px">🏁</span><span style="flex:1"><span class="t">Family race</span><small>${line}</small></span><span style="font-size:30px; font-weight:900">›</span></button>
       ${weekIds.size ? `<div class="kh">⭐ This week's words come first</div>${weekStrip()}` : ''}

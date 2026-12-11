@@ -1731,7 +1731,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.4.1 · 2026-12-10';
+  const VERSION = 'v2.4.2 · 2026-12-10';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1925,13 +1925,16 @@
   function setRule(n, key, r) { const p = perm(); const x = (p.people[n] ||= {}); (x.items ||= {})[key] = r; savePerm(p); }
   function setItems(n, items) { const p = perm(); (p.people[n] ||= {}).items = { ...items }; savePerm(p); }
   function setTell(n, on) { const p = perm(); (p.people[n] ||= {}).tell = !!on; savePerm(p); }
+  // v2.4.2: family-wide options set by admins (synced in wl.perm): race = 'pct' (each person's own goal) | 'pts' (plain week points)
+  const opt = k => perm().opts?.[k];
+  function setOpt(k, v) { const p = perm(); (p.opts ||= {})[k] = v; savePerm(p); }
   function setList(n, list) { const p = perm(); const x = (p.people[n] ||= {}); if (list && list.length) x.list = list; else delete x.list; savePerm(p); }
   function preset(kind, from) {
     if (kind === 'copy') return { ...(perm().people?.[from]?.items || {}) };
     return Object.fromEntries(FEATS.map(f => [f.key, kind === 'all' ? 'on' : f.def ? 'on' : 'off']));
   }
   WL.perm = { FEATS, GROUPS, F, get: perm, active, can, roleOf, ruleOf, ruleLabel, isOpen, admins, isAdminDevice, previewing, who, apply,
-    setPin, checkPin, registerDevice, forgetDevice, setRole, setRule, setItems, setTell, setList, preset, devLabel, deviceId: () => store.get(DEV, null)?.id || '',
+    setPin, checkPin, registerDevice, forgetDevice, setRole, setRule, setItems, setTell, setList, opt, setOpt, preset, devLabel, deviceId: () => store.get(DEV, null)?.id || '',
     preview: n => { if (n) sessionStorage.setItem(PREV, n); else sessionStorage.removeItem(PREV); } };
   WL.can = can;
 })();

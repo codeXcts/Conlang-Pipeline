@@ -2,8 +2,12 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-10', version: 'v2.4.1',
+    day: '2026-12-10', version: 'v2.4.2',
     groups: [
+      ['🏁 Family race (v2.4.2)', [
+        '⭐ Everyone\'s points this week now show in the family race',
+        '👑 Admins can switch the race to plain points for the whole family: 📈 Progress → 🏁 Family race → Rank everyone by ⭐ Points or 🎯 % of own goal',
+      ]],
       ['✨ v2.4.1', [
         '⌨️ No more autocorrect: phones stop "fixing" Talo words (and capital letters) anywhere you type in the app',
         '⚔️ Conquest: when the other player makes a move, you get a message on any page and a red dot on ☰ More until you open the game. Inside the game, their moves pop up as they arrive',

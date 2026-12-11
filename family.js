@@ -90,17 +90,23 @@
 
   // ---------- 🏁 family race (this week, practice only) ----------
   // v2.3.3: ranked by % of each person's own week (daily checklist, or the points goal if they have no checklist)
+  // v2.4.2: admins can switch the race to plain week points (⭐) for everyone: raceMode() 'pts'
+  const raceMode = () => (WL.perm?.opt?.('race') === 'pts' ? 'pts' : 'pct');
   function race() {
-    return names().map(n => { const w = WL.goals ? WL.goals.week(n) : { pct: WL.weekCount(n), days: [], list: false };
-      return { n, av: WL.personAvatar(n), week: w.pct, pct: w.pct, days: w.days, list: w.list, pts: WL.weekCount(n) }; }).sort((a, b) => b.pct - a.pct || b.pts - a.pts);
+    const mode = raceMode();
+    const r = names().map(n => { const w = WL.goals ? WL.goals.week(n) : { pct: WL.weekCount(n), days: [], list: false };
+      return { n, av: WL.personAvatar(n), week: w.pct, pct: w.pct, goalPct: w.pct, days: w.days, list: w.list, pts: WL.weekCount(n), mode }; });
+    if (mode === 'pts') { const top = Math.max(1, ...r.map(x => x.pts)); r.forEach(x => { x.pct = Math.round(x.pts / top * 100); x.week = x.pts; }); return r.sort((a, b) => b.pts - a.pts || b.goalPct - a.goalPct); }
+    return r.sort((a, b) => b.pct - a.pct || b.pts - a.pts);
   }
   function raceHTML(big) {
     const r = race(), medals = ['🥇', '🥈', '🥉'], fs = big ? 20 : 16;
     const strip = x => `<div style="display:flex; gap:3px; margin:6px 0 0 ${big ? 0 : 66}px">${'MTWTFSS'.split('').map((d, i) => { const v = x.days[i];
       return `<div style="flex:1; text-align:center; font-size:10px; color:var(--muted)"><i style="display:block; height:16px; border-radius:4px; background:var(--line); position:relative; overflow:hidden; margin-bottom:1px">${v ? `<b style="position:absolute; left:0; right:0; bottom:0; height:${Math.min(100, v)}%; background:${v >= 100 ? '#e0a400' : '#2a9d8f'}"></b>` : ''}</i>${d}</div>`; }).join('')}</div>`;
-    return r.map((x, i) => `<div style="margin:8px 0"><div class="racerow" style="margin:0"><span class="md">${x.pct ? medals[i] || '' : ''}</span><span class="av" style="font-size:${fs + 10}px">${x.av}</span>
+    const P = r[0]?.mode === 'pts', sub = x => P ? `⭐ ${x.pts} point${x.pts === 1 ? '' : 's'} this week · ${x.goalPct}% of own goal` : x.list ? esc(WL.goals.summary(x.n)) + ` · ⭐ ${x.pts} pts` : `points goal · ${x.pts} of ${WL.weekGoal(x.n)}`;
+    return r.map((x, i) => `<div style="margin:8px 0"><div class="racerow" style="margin:0"><span class="md">${x.week ? medals[i] || '' : ''}</span><span class="av" style="font-size:${fs + 10}px">${x.av}</span>
       <div class="grow"><b style="font-size:${fs}px">${esc(x.n)}</b><div class="meter" style="height:${big ? 12 : 8}px"><i style="width:${Math.min(100, x.pct)}%; background:${i === 0 && x.pct ? '#e0a400' : 'var(--accent)'}"></i></div></div>
-      <b style="font-size:${fs}px">${x.pct >= 100 ? '🏆' : x.pct + '%'}</b></div>${!big && x.list ? strip(x) + `<div class="muted" style="font-size:12px; margin:3px 0 0 66px">${esc(WL.goals.summary(x.n))}</div>` : !big ? `<div class="muted" style="font-size:12px; margin:3px 0 0 66px">points goal · ${x.pts} of ${WL.weekGoal(x.n)}</div>` : ''}</div>`).join('') || '<p class="muted">No one yet.</p>';
+      <b style="font-size:${fs}px; white-space:nowrap">${P ? '⭐ ' + x.pts : x.pct >= 100 ? '🏆' : x.pct + '%'}</b></div>${!big ? (!P && x.list ? strip(x) : '') + `<div class="muted" style="font-size:12px; margin:3px 0 0 66px">${sub(x)}</div>` : ''}</div>`).join('') || '<p class="muted">No one yet.</p>';
   }
   // ---------- Tonight's phrase: who said it, Mon–Sun ----------
   function weekGridHTML() {
@@ -126,5 +132,5 @@
   // how many of the 75 a kid has (every sticker ever won is kept in p.stickers)
   const stickerCount = k => new Set((k?.stickers || []).filter(e => STICKER_EMOJI.has(e))).size;
 
-  window.FAM = { SETS, stickerCount, stories, storyId, ranked, tonightStory, recorded, readBy, phraseSheet, race, raceHTML, weekGridHTML, weekDates, dayName, label, kidNames, lineKey };
+  window.FAM = { raceMode, SETS, stickerCount, stories, storyId, ranked, tonightStory, recorded, readBy, phraseSheet, race, raceHTML, weekGridHTML, weekDates, dayName, label, kidNames, lineKey };
 })();
