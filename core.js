@@ -855,7 +855,17 @@
   function ipa(text) {
     if (!text) return '';
     if (ipaCache.has(text)) return ipaCache.get(text);
-    const v = tokensOf(text).map(wordIPA).join(' ');
+    // phonology §3b item 3 (2026-12-15): the same vowel meeting across two words is said as one vowel (long if either is long).
+    // Not across punctuation, not before a silent ç, and the one-vowel small words a e i u o keep their small break.
+    const LONG = { a: 'ā', e: 'ē', i: 'ī', o: 'ō', u: 'ū' }, BASE = { ā: 'a', ē: 'e', ī: 'i', ō: 'o', ū: 'u' };
+    const vb = c => BASE[c] || c, ms = [...String(text).matchAll(tokenRe)];
+    let v = '';
+    ms.forEach((m, i) => { const w = wordIPA(m[0]); if (!i) { v = w; return; }
+      const p = ms[i - 1], gap = String(text).slice(p.index + p[0].length, m.index), a = v.slice(-1), b = w[0] || '';
+      const tok = m[0].normalize('NFC').toLowerCase();
+      if (/^\s+$/.test(gap) && 'aeiouāēīōū'.includes(a) && b && vb(a) === vb(b) && !/^[aeiou]$/.test(tok) && !/^ç/.test(tok))
+        v = v.slice(0, -1) + (a !== vb(a) || b !== vb(b) ? LONG[vb(a)] : vb(a)) + w.slice(1);
+      else v += ' ' + w; });
     ipaCache.set(text, v); return v;
   }
   const ipaHTML = text => { const v = lib.words.length ? ipa(text) : ''; return v ? `<span class="ipa">/${esc(v)}/</span>` : ''; };
@@ -1731,7 +1741,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.4.4 · 2026-12-15';
+  const VERSION = 'v2.4.5 · 2026-12-15';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,

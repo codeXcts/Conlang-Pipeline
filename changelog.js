@@ -2,8 +2,12 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-15', version: 'v2.4.4',
+    day: '2026-12-15', version: 'v2.4.5',
     groups: [
+      ['✨ v2.4.5', [
+        '✍️ Quiz: all three sentence sets in one (321 sentences), with the new phrases like <i>nurišen</i>, <i>fo mwa</i> and <i>bizušta sa</i>',
+        '🔊 Sounds: when one word ends with the same vowel the next one starts with, the sound guide shows them said as one (<i>nano ofra</i> /nanofʁa/). Not before <i>a, e, i, u, o</i> or a silent ç',
+      ]],
       ['🗣️ Me, you, him/her (v2.4.4)', [
         'New stressed pronouns: <i>mwa</i> me · <i>twa</i> you · <i>luwi</i> him/her. After a small word like <i>pa, tse, ği, o</i> and after <i>da</i> they replace <i>sa, to, ža</i>: <i>pa mwa</i> = to me · <i>pųwan da mwa</i> = my bread · <i>fo mwa</i> = me too',
         '📘 Lessons, 💬 phrases, 📖 stories, ✍️ quiz sentences, 🧠 grammar practice and the word list all use the new forms. Kiss is now <i>bizu</i>',
