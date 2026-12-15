@@ -10,6 +10,11 @@ w0142 | a /a/ | Verb | to be (where; is a ...)
 w0223 | i /i/ | Particle | and
 w0320 | o /o/ | preposition | for
 w0674 | e /e/ | Particle | was (irregular past of a)
+w6811 | ā /ā/ | Noun | a (letter name)
+w6816 | ē /ē/ | Noun | e (letter name)
+w6822 | ī /ī/ | Noun | i (letter name)
+w6828 | ō /ō/ | Noun | o (letter name)
+w6834 | ū /ū/ | Noun | u (letter name)
 w0008 | ğa /dʒa/ | Particle | yes/no question marker (sentence start)
 w0011 | an /an/ | preposition | in, at
 w0015 | ul /ul/ | prefix | opposite, un- (prefix)
@@ -82,6 +87,28 @@ w4279 | sëço /sə/ | Verb | mop
 w4304 | el /el/ | ending | place ending (after a consonant)
 w4399 | šëşço /ʃə/ | preposition | upon
 w4500 | meį /me/ | Noun | May
+w6812 | bē /bē/ | Noun | b (letter name)
+w6813 | cē /θē/ | Noun | c (letter name)
+w6814 | čē /tʃē/ | Noun | č (letter name)
+w6815 | dē /dē/ | Noun | d (letter name)
+w6818 | fē /fē/ | Noun | f (letter name)
+w6819 | gē /ɡē/ | Noun | g (letter name)
+w6820 | ğē /dʒē/ | Noun | ğ (letter name)
+w6821 | hē /çē/ | Noun | h (letter name)
+w6823 | jē /jē/ | Noun | j (letter name)
+w6824 | kē /kē/ | Noun | k (letter name)
+w6825 | lē /lē/ | Noun | l (letter name)
+w6826 | mē /mē/ | Noun | m (letter name)
+w6827 | nē /nē/ | Noun | n (letter name)
+w6829 | pē /pē/ | Noun | p (letter name)
+w6830 | rē /ʁē/ | Noun | r (letter name)
+w6831 | sē /sē/ | Noun | s (letter name)
+w6832 | šē /ʃē/ | Noun | š (letter name)
+w6833 | tē /tē/ | Noun | t (letter name)
+w6835 | vē /vē/ | Noun | v (letter name)
+w6836 | wē /wē/ | Noun | w (letter name)
+w6837 | zē /zē/ | Noun | z (letter name)
+w6838 | žē /ʒē/ | Noun | ž (letter name)
 w0009 | gjo /ɡjo/ | Noun | morning (the time of day)
 w0019 | ona /ona/ | Particle | ongoing (in the middle of)
 w0031 | fan /fan/ | Verb | depart, set off
@@ -962,6 +989,10 @@ w6799 | raws /ʁaws/ | interjection | get out! (rude)
 w6805 | kazo /kazo/ | Noun | case (a situation: in this case)
 w6808 | bizu /bizu/ | Noun | kiss
 w6810 | luwi /luwi/ | Pronoun | him, her (stressed: him!, it's her, her too)
+w6839 | ābja /ābja/ | Noun | ą (silent a, letter name)
+w6840 | ībja /ībja/ | Noun | į (silent i, letter name)
+w6841 | ēbja /ēbja/ | Noun | ę (silent e, letter name)
+w6842 | ūbja /ūbja/ | Noun | ų (silent u, letter name)
 w0001 | wišul /wiʃul/ | Noun | snow
 w0002 | romis /ʁomis/ | Adjective | cheerful
 w0020 | kalra /kalʁa/ | question word | why
@@ -1889,6 +1920,8 @@ w6793 | tinta /tinta/ | Noun | ink
 w6794 | kaput /kaput/ | Adjective | wrecked, done for (slang)
 w6796 | šnaps /ʃnaps/ | Noun | schnapps, strong liquor
 w6797 | erzats /eʁzats/ | Noun | cheap substitute, fake (ersatz)
+w6843 | cēbja /θēbja/ | Noun | ç (silent c, letter name)
+w6844 | sēbja /sēbja/ | Noun | ş (silent s, letter name)
 w0021 | tulčer /tultʃeʁ/ | Noun | wolf
 w0036 | prunda /pʁunda/ | Noun | sack
 w0052 | guwewa /ɡuwewa/ | Noun | life
@@ -2511,6 +2544,8 @@ w6802 | sųwison /swison/ | Adjective | Swiss
 w6803 | sūboli /sūboli/ | Noun | veterinarian
 w6804 | salame /salame/ | Noun | salami
 w6807 | tesera /teseʁa/ | Noun | ID card
+w6817 | ētrema /ētʁema/ | Noun | ë (letter name)
+w6845 | firose /fiʁose/ | Noun | length mark (the line over ī ē ā ō ū)
 w0005 | monfumo /monfumo/ | proper noun | the town's name (the ridge)
 w0341 | tijente /tijente/ | interjection | hello, hi
 w0418 | duwesro /duwesʁo/ | Noun | forest
