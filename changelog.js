@@ -2,8 +2,14 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-15', version: 'v2.4.5',
+    day: '2026-12-15', version: 'v2.4.6',
     groups: [
+      ['🔠 The alphabet (v2.4.6)', [
+        'New 🔠 Alphabet in 📘 Learn: all 28 letters with their names (<i>ā, bē, cē…</i>), their sound and a word for each. Long letters (<i>ā = a firose</i>) and the six silent letters (<i>ābja, cēbja…</i>) have their own tabs and pages',
+        'Tap a letter for its page: more words, the tricky bits (ç has no liaison, n sounds like m before p) and record its name with 🎙',
+        'Practice letters: names, sounds and find the silent letter, 10 at a time',
+        '🧒 Kids: new 🔤 Letters on Learn: a letter wall, one big letter at a time with a picture word, “We said it together!” stars, and the Find the letter! game for a sticker',
+      ]],
       ['✨ v2.4.5', [
         '✍️ Quiz: all three sentence sets in one (321 sentences), with the new phrases like <i>nurišen</i>, <i>fo mwa</i> and <i>bizušta sa</i>',
         '🔊 Sounds: when one word ends with the same vowel the next one starts with, the sound guide shows them said as one (<i>nano ofra</i> /nanofʁa/). Not before <i>a, e, i, u, o</i> or a silent ç',
