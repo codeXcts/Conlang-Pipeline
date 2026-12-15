@@ -56,9 +56,9 @@
   const { $, esc, store, fold, toast } = WL;
   const KEY = 'wl.phrasebook.md', STAR = 'wl.phrasebook.stars';
 
-  const { DEFAULT_MD, parse } = PHRASES;
+  const { DEFAULT_MD, parse, fresh } = PHRASES;
 
-  let md = store.get(KEY, null) || DEFAULT_MD;
+  let md = store.get(KEY, null); if (!fresh(md)) md = DEFAULT_MD;
   const sentences = () => window.SENTENCES ? SENTENCES.load() : [];
   let items = [...parse(md), ...sentences()], cat = 'All', stars = new Set(store.get(STAR, []));
   const rebuild = () => { items = [...parse(md), ...sentences()]; renderCats(); render(); };

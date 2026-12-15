@@ -35,14 +35,14 @@
       rule: '<b>ğa</b> at the start makes a yes/no question: <i>ğa miro sa to?</i> = do you see me? (Casual: just a rising voice.) Expecting yes: <b>ne?</b> at the end: <i>dzūši baši, ne?</i> = Dad\'s late, right? Answer <b>wi</b> (yes) or <b>nie</b> (no), or repeat the verb: <i>ğa mağika pųwan? — mağika.</i>' },
     { id: 'kw', ic: '🔎', name: 'Question words', sub: 'kela · kulom · kamas · kohra · kalra · kluhem · kula · kani', sec: '§7',
       rule: 'The k-words sit <b>where the answer goes</b>: nothing moves, and no <i>ğa</i>. <i>maği kela to?</i> = what do you eat? · <i>maği pųwan kulom?</i> = who eats bread? · <i>maği pųwan to kamas?</i> = where do you eat bread? <b>kela</b> what · <b>kulom</b> who · <b>kamas</b> where · <b>kohra</b> when · <b>kalra</b> why · <b>kluhem</b> how · <b>kula</b> whose. <b>kani</b> which goes in the this/that spot, before the noun: <i>kani dzom?</i> = which house? · alone: <i>vam kani to?</i> = which one do you want? In exclamations the k-word goes first: <i>kluhem bru!</i> = how big!' },
-    { id: 'pron', ic: '👥', name: 'Pronouns and the two "we"', sub: 'sa to ža tsa · hi / ro · tros dzu', sec: '§6',
-      rule: 'Eight pronouns, the same as subject or object: <b>sa</b> I · <b>to</b> you · <b>ža</b> he/she · <b>tsa</b> it (one thing or many) · <b>hi</b> we, <i>including</i> you · <b>ro</b> we, <i>not</i> you · <b>tros</b> you all · <b>dzu</b> they (people, animals). <i>mağika ze pųwan hëg hi</i> = we (you and I) ate warm breads · <i>mağiši pųwan da baši ro</i> = we (not you) will eat Dad\'s bread.' },
+    { id: 'pron', ic: '👥', name: 'Pronouns and the two "we"', sub: 'sa to ža tsa · hi / ro · tros dzu · pa mwa', sec: '§6',
+      rule: 'Eight pronouns, the same as subject or object: <b>sa</b> I · <b>to</b> you · <b>ža</b> he/she · <b>tsa</b> it (one thing or many) · <b>hi</b> we, <i>including</i> you · <b>ro</b> we, <i>not</i> you · <b>tros</b> you all · <b>dzu</b> they (people, animals). <i>mağika ze pųwan hëg hi</i> = we (you and I) ate warm breads · <i>mağiši pųwan da baši ro</i> = we (not you) will eat Dad\'s bread.<br><b>After a small word</b> (a preposition like <i>pa, tse, ği, o, losan</i>, and <i>da</i>) I / you / he-she take the <b>stressed</b> forms: <b>mwa</b> me · <b>twa</b> you · <b>luwi</b> him/her. <i>fazomka pųwan vuno pa mwa</i> = Mom gave me bread · <i>zan hël ği twa</i> = more tired than you · <i>pųwan da mwa</i> = my bread. Not <i>pa sa</i> or <i>da to</i>. Also alone and with <i>fo</i>: <i>mwa!</i> = me! · <i>fo mwa</i> = me too. <i>tsa, hi, ro, tros, dzu</i> have no stressed form and stay (<i>tse ro</i>). As subject or object the plain forms stay: <i>miro sa to</i> = you see me.' },
     { id: 'own', ic: '🏠', name: 'Whose: da and family', sub: 'dzom da baši · bašisa', sec: '§4',
-      rule: 'Things and non-family people: <b>da</b> + owner, after the thing: <i>dzom da baši</i> = Dad\'s house · <i>pųwan da sa</i> = my bread. <b>Family</b> takes no <i>da</i>: the pronoun <b>joins on</b>: <i>bašisa</i> = my dad · <i>bašito</i> = your dad · <i>bašihi</i> = our dad (yours and mine) · <i>baširo</i> = our dad (not yours) · <i>jōsinsa</i> = my family. Compare <i>miro bašisa</i> = (someone) sees my dad · <i>miro baši sa</i> = I see Dad.' },
+      rule: 'Things and non-family people: <b>da</b> + owner, after the thing: <i>dzom da baši</i> = Dad\'s house · <i>pųwan da mwa</i> = my bread (after <i>da</i>: <b>mwa, twa, luwi</b>). <b>Family</b> takes no <i>da</i>: the pronoun <b>joins on</b>: <i>bašisa</i> = my dad · <i>bašito</i> = your dad · <i>bašihi</i> = our dad (yours and mine) · <i>baširo</i> = our dad (not yours) · <i>jōsinsa</i> = my family. Compare <i>miro bašisa</i> = (someone) sees my dad · <i>miro baši sa</i> = I see Dad.' },
     { id: 'plur', ic: '🧺', name: 'More than one', sub: 'ze · numbers · abu', sec: '§4',
       rule: '<b>ze</b> right before the noun makes it more than one: <i>ze pųwan</i> = breads (a bare noun means one). A <b>number</b>, or <i>fes</i>, <i>kųwu</i>, <i>fe</i>, <i>nu</i>, takes the same spot <b>with no ze</b>: <i>tru pųwan</i> = three breads · <i>fes pųwan</i> = lots of bread. One odd plural: <i>fube</i> → <b>abu</b> (children), but <i>tru fube</i> with a number.' },
     { id: 'cmp', ic: '⚖️', name: 'Comparing', sub: 'zan · zam · ği · ğuwis … tse · can / cam', sec: '§2',
-      rule: '<b>zan</b> (more) right before the describer, and <b>ği</b> (from) for "than": <i>zan bru baši ği sa</i> = Dad is bigger than me. Most = <b>zam</b>: <i>zam bru baši</i> = Dad is the biggest. As … as = <b>ğuwis</b> … <b>tse</b>: <i>ğuwis bru to tse baši</i> = you\'re as big as Dad. Better / best are odd: <b>can</b> / <b>cam</b>: <i>cam pųwan</i> = the best bread.' },
+      rule: '<b>zan</b> (more) right before the describer, and <b>ği</b> (from) for "than": <i>zan bru baši ği mwa</i> = Dad is bigger than me. Most = <b>zam</b>: <i>zam bru baši</i> = Dad is the biggest. As … as = <b>ğuwis</b> … <b>tse</b>: <i>ğuwis bru to tse baši</i> = you\'re as big as Dad. Better / best are odd: <b>can</b> / <b>cam</b>: <i>cam pųwan</i> = the best bread.' },
     { id: 'desc', ic: '🎨', name: 'Describers are verbs', sub: 'žom ūfo · a = where, is a…, age', sec: '§5',
       rule: 'No "is" with describers: the describer <b>is the verb</b> and takes the endings: <i>žom ūfo</i> = the water is hot · <i>žomka ūfo</i> = the water was hot · <i>nie omto pųwan</i> = the bread isn\'t ready. The be-word <b>a</b> (past <b>e</b>) has only three jobs: where (<i>a baši an dzom</i>), "is a…", and age (<i>a tru ane ža</i> = he\'s three).' },
   ];
@@ -72,13 +72,13 @@
     ['mağika pųwan an dzom', '(I) ate bread at the house.', '§2', 'who'], ['miroka baši', '(I) saw Dad.', '§2', 'who'],
     ['ona mağika pųwan, i miroka sa to', '(I) was eating bread, and you saw me.', '§2', 'who', 'to'],
     ['nie maği pųwan sa, me maği tsa to', 'I don\'t eat bread, but you do.', '§11', 'who'],
-    ['fazomka pųwan vuno pa sa', 'Mom gave me bread.', '§2', 'who', 'vuno'], ['plëzošta ūfo pa baši', 'Pour Dad some water.', '§2', 'who'],
+    ['fazomka pųwan vuno pa mwa', 'Mom gave me bread.', '§2', 'who', 'vuno'], ['plëzošta ūfo pa baši', 'Pour Dad some water.', '§2', 'who'],
     ['bëčinka cānë o baši', '(I) cooked stew for Dad.', '§2', 'who'], ['miroka baši vuno, i hluka ža', 'Mom saw Dad, and she (Mom) laughed.', '§6', 'who'],
     ['hifo ce', '(I) wash myself.', '§2', 'who'], ['miroka ce ža', 'He saw himself.', '§2', 'who', 'ža'], ['kofe ce hi', 'We hug each other.', '§2', 'who', 'hi'],
     ['maği pųwan kulom?', 'Who eats bread?', '§7', 'who', 'kulom'], ['miroka kulom baši?', 'Who did Dad see?', '§11', 'who', 'baši'],
     ['maği pųwan bašito', 'Your dad eats bread.', '§11', 'who', 'bašito'], ['maği hem pųwan hëg bašisa', 'My dad eats good warm bread.', '§11', 'who', 'bašisa'],
     ['miroka bašisa', '(I) saw my dad.', '§11', 'who'], ['durka kųwu ro', 'We all slept.', '§2', 'who', 'ro'], ['dol pųwan fo baši', 'Dad likes bread too.', '§2', 'who', 'baši'],
-    ['maği fegu orko baši', 'Even Dad eats meat.', '§2', 'who', 'baši'], ['zan bru baši ği sa', 'Dad is bigger than me.', '§2', 'who', 'baši'],
+    ['maği fegu orko baši', 'Even Dad eats meat.', '§2', 'who', 'baši'], ['zan bru baši ği mwa', 'Dad is bigger than me.', '§2', 'who', 'baši'],
     ['ona maği pųwan baši', 'Dad is eating bread.', '§11', 'who', 'baši'], ['uce maği pųwan ro', 'We (not you) have eaten bread.', '§11', 'who', 'ro'],
     ['nie maği pųwan baši nājol', 'Dad doesn\'t eat bread there.', '§11', 'who', 'baši'], ['maği pųwan sa nëtsu', 'I eat bread here.', '§6', 'who', 'sa'],
     ['maği nuge pųwan to', 'You eat this bread.', '§11', 'who', 'to'], ['tsilo travaj baši', 'Dad\'s still working.', '§2', 'who', 'baši'],
@@ -95,20 +95,20 @@
     // §8 da clauses
     ['gātsu da ven', 'the man who\'s coming', '§8', 'da'], ['gātsu da miroka baši', 'the man who saw Dad', '§8', 'da'], ['gātsu da miroka ža baši', 'the man (that) Dad saw', '§8', 'da'],
     ['pųwan da mōka tsa baši', 'the bread (that) Dad made', '§8', 'da'], ['sosjete da travaj sa o tsa', 'the company I work for', '§8', 'da'],
-    ['tsuben da mun sa tse ža', 'the person I talk with', '§8', 'da'], ['vil da dzor sa nājol', 'the city where I live', '§8', 'da'],
+    ['tsuben da mun sa tse luwi', 'the person I talk with', '§8', 'da'], ['vil da dzor sa nājol', 'the city where I live', '§8', 'da'],
     ['ane da cohinka to an tsa', 'the year you were born', '§8', 'da'], ['žurne da venka ža an tsa', 'the day he came', '§8', 'da'],
     ['anze da ven baši', '(I) think (that) Dad is coming', '§8', 'da'], ['dëmka da hël', '(I) said (that) (I) was tired', '§8', 'da'],
     ['dëmka vuno da dzūši baši', 'Mom said Dad\'s late', '§2', 'da', 'vuno'], ['anze baši da ven to', 'Dad thinks you\'re coming', '§2', 'da', 'baši'],
     ['dëmšta pa šef da dzūši sa', 'tell the boss (that) I\'m late', '§2', 'da'], ['dëmka dzūli da tsilo hëg pųwan', 'Grandma said the bread was still warm', '§8', 'da', 'dzūli'],
     ['maği pųwan da mōka tsa ža zūti', '(I) eat the bread he made yesterday', '§8', 'da'], ['zūti, mağika pųwan da mōka tsa ža', 'yesterday (I) ate the bread he made', '§8', 'da'],
-    ['maği pųwan da mōka tsa baši', '(I) eat the bread (that) Dad made', '§11', 'da'], ['dzom da baši', 'Dad\'s house', '§4', 'da'], ['pųwan da sa', 'my bread', '§4', 'da'],
-    ['gātsu da fazomka tsa pa sa, e d\'ōzul da vunoto ža', 'the man who gave it to me was your mom\'s grandfather', '§2', 'da'],
+    ['maği pųwan da mōka tsa baši', '(I) eat the bread (that) Dad made', '§11', 'da'], ['dzom da baši', 'Dad\'s house', '§4', 'da'], ['pųwan da mwa', 'my bread', '§4', 'da'],
+    ['gātsu da fazomka tsa pa mwa, e d\'ōzul da vunoto ža', 'the man who gave it to me was your mom\'s grandfather', '§2', 'da'],
   ].map(([jo, en, sec, pt, s]) => ({ jo, en, src: 'grammar ' + sec, pt, s }));
 
   // ---------- the rapid tests (canon/stories, 2026-12-01): the Family Language side, one paragraph per turn ----------
   const RAPID = [
     { title: 'Rapid test 1', paras: [
-      'Ho, Chilly! Tërče to dzūši. Kluhemka žurne da to?', 'Wi, žaču, cri cenka tadilofra. Hemka žurne da sa; tēne to, o rëşka. Kluhem to?',
+      'Ho, Chilly! Tërče to dzūši. Kluhemka žurne da twa?', 'Wi, žaču, cri cenka tadilofra. Hemka žurne da mwa; tēne to, o rëşka. Kluhem to?',
       'Hem, tēne to. Me sanble cotso tsa. Dze kela an tadilel?',
       'Ona travaj an antrëpo. Nenturç tsol ze materjo da ze varjete šlode pa Gras, pa da šar mos ze parfen luks dzu. Vamkaši fara ği nuge fi drūfan, i vo miro zan an Frans i n\'an mond.',
       'Moču sanble hem tadil, ze šëmmi o ze parfen. Miroka kela frītil da Frans golų edo? Ğa mun an fransa?',
@@ -116,7 +116,7 @@
       'Gučo, dzor to nājol. Rišen! Dze kela ze tsuben an monfumo o žagli? Ğa nājol merkado?',
       'Surtu umtël monfumo ği ze drūfan vël. Rjas tsūųšuç. Dëmkaši fe tsuben da zan cjēlaron tsa tsūųšuç. Omdzë jōva, wir ce ro, u travaj o ze pasjon, o nājol jōva ile unval i n\'unvol. Dze zam fes žagli unbis ro afa tadil an ofra, i dzeda maği zam bru mağila omdzë jōva, i maği mağila zan plun an ofra. Blo abu žāįju tse ze dedza da dzu; kože ğur i baču ze dedza orko fe fube. Šo lurda nuge drūfan, i šo šlem tsa.',
       'Sanble lomtsunon. Gus kela pasjon to omdzë jōva? Ğa bëčin bru mağila šlažeç?',
-      'Dur omdzë jōva, o travaj an nųwi edo. Pafi adapte, o l\'a tadil da sa žāįju ği monfumo. Sosjete da travaj sa o tsa, marše tsa rjas ği ze sosjete an monfumo. Zan hirdzo jōva da sa ği travaj an monfumo. Hem. O tudzaši oha afer sa nuge staž an monfumo.',
+      'Dur omdzë jōva, o travaj an nųwi edo. Pafi adapte, o l\'a tadil da mwa žāįju ği monfumo. Sosjete da travaj sa o tsa, marše tsa rjas ği ze sosjete an monfumo. Zan hirdzo jōva da mwa ği travaj an monfumo. Hem. O tudzaši oha afer sa nuge staž an monfumo.',
       'Wa, afer! Hem tsa! Vam oha kela afer to? Hem ratsëm o nuge staž!',
       'Fi fabrik da trete i nenturç. Tudzas tsoltsu aržan i kemtsu zan ze pulcu da monfumo, tse šar nie dza trete ze materjo žëfëş da dzu, me fo nenturç tsa an monfumo, pa da nie pafi tsol tsa tsur froo dzu, i šar šer tsa.',
       'Sanble hem anhimal, o kųwu tsuben da monfumo. Ğa r\'uce gus fašu o tsa?', 'Hūtsu, me ner da trëneši fe tadil i fe gōžëmal pa monfumo.'] },
@@ -124,45 +124,46 @@
       'Ho, Emiley! Plum, o miro to! Gletseka to pa monfumo ije kusaluliva! Anzeka da voši to froo o tadil!',
       'Ho! Ūwin ulvenkaši kusaluliva, pafi sa jōsinsa! Īdul, metsuka vųwajaž da tadil; donk, gletseka sa pa dzom. Ğa r\'uce omto ze jugan? Kuši hi kamas mūju?',
       'Moču nōtsuka boguto sidzer dze zam fes tadil šlažeç. Ner da wīhuši ža an miro to! Mudz omto ze jugan; gūka fe vlamo bītsor ro an nuge ane. Sodorka kusaluliva tsa serdzëço tus sëmen. Mudz komsi ētokaši to tsa, Emiley. Zla miro Sābnākę i sa si pafika tudzasal nihil Lię an nuge ane.',
-      'Wa, tēne to, o dōka pa sa! Voši žos bogusa jeço; woži hël bogusa. Mūju, trëneši pųwan hëg i tsufekabra o jōva. Ğa pafikaši trëne fo ze banāta?',
-      'Miroka boguto žaču an merkado an plasa. Dōšta pa boguto da tsilo nonme jëmo ëro pa sa o ze nōmar šëmmi da fazomka tsa pa ža o l\'amuli da ža! Nie šar ēto, o vam maği fe pųwan da to! Mos cam pųwan to an kųwu Frans!',
-      'Dōši pa bogusa; tōtsol ğirpe bogusa! Te tenle to! Tudzaska dodor vlizir sa ğazasa jēha unval. Ğa ven to pa jōva an dzom da sa mūju?',
-      'Abon, a puwofa da to fi Silvia! A kela ane ža edo? Fujom tsa komsi zūti: e dza tru ane ža, i cenka ğur i mun.',
-      'A sëžo ane ža edo! Uce edo cenka ekol ža, i amu tsa. Tsëdam ža, me onurç tsūųšuç an dzom! Vam kus uliva ža tse ro mūju. Ğa hem tsa o to?',
+      'Wa, tēne to, o dōka pa mwa! Voši žos bogusa jeço; woži hël bogusa. Mūju, trëneši pųwan hëg i tsufekabra o jōva. Ğa pafikaši trëne fo ze banāta?',
+      'Miroka boguto žaču an merkado an plasa. Dōšta pa boguto da tsilo nonme jëmo ëro pa mwa o ze nōmar šëmmi da fazomka tsa pa luwi o l\'amuli da luwi! Nie šar ēto, o vam maği fe pųwan da twa! Mos cam pųwan to an kųwu Frans!',
+      'Dōši pa bogusa; tōtsol ğirpe bogusa! Te tenle to! Tudzaska dodor vlizir sa ğazasa jēha unval. Ğa ven to pa jōva an dzom da mwa mūju?',
+      'Abon, a puwofa da twa fi Silvia! A kela ane ža edo? Fujom tsa komsi zūti: e dza tru ane ža, i cenka ğur i mun.',
+      'A sëžo ane ža edo! Uce edo cenka ekol ža, i amu tsa. Tsëdam ža, me onurç tsūųšuç an dzom! Vam kus uliva ža tse ro mūju. Ğa hem tsa o twa?',
       'Gučo! Gus nu fube sa, me amu da vël abu, pa da tudzas dzu. Tudzas mos nultsë ze cjēlar i kultur da monfumo tsa.',
       'Šo hem to tse Silvia! Dëm ōzulsa da venši fēta da kusaluliva afa nano sëmen. Ğa pavo ūtuši o ro an nuge ane? Gus cam hocam to an monfumo!',
-      'Edo, šrešta te tenle kulom! Sanble minu da l\'ona mefëm hocam da sa, an ona eğor kųwu tsuben da monfumo. Anze da vo žordu tsa an nuge ane. Tsilo umğulç Martha sidzer trakka ği sen sa tus ane çūlën.',
+      'Edo, šrešta te tenle kulom! Sanble minu da l\'ona mefëm hocam da mwa, an ona eğor kųwu tsuben da monfumo. Anze da vo žordu tsa an nuge ane. Tsilo umğulç Martha sidzer trakka ği sen sa tus ane çūlën.',
       'Moču? Trakka to ği sen! Zadza: dzįjusoka hilom kųwu tsuben an plasa! Renunši tsa Martha. Me tsilo šar ūtu to tse l\'abu; nie nōbam dzu. Ğa omųwen ven pa fēta? Nājolši fes mağila.',
-      'Anze abu da l\'a Stromae sa an ūtu. Donk, wi, fërši fëral o dzu. Nie ulvenkaši fēta o kųwu unbis, me enųwu, plumka o munka tse to. Pafi gletse pa tadil; mudz metsu jōva. Ğa ven to pa dzom da vunosa o šrëlu?',
-      'Wi, šo vamkaši! Miroši to ogo. Momuršta vunoto o sa.'] },
+      'Anze abu da l\'a Stromae sa an ūtu. Donk, wi, fërši fëral o dzu. Nie ulvenkaši fēta o kųwu unbis, me enųwu, plumka o munka tse twa. Pafi gletse pa tadil; mudz metsu jōva. Ğa ven to pa dzom da vunosa o šrëlu?',
+      'Wi, šo vamkaši! Miroši to ogo. Momuršta vunoto o mwa.'] },
     { title: 'Rapid test 3', paras: [
       'Ho, Paul! Ğa šar mun hi? Rišen sidzer zūti. Dëmka sa tudzaši ğib ze banāta to pa molo, i ūwin venka. Ner da ğutseçka sa to.',
       'Bon, wi. Ētoka to, i ūwin venka to. Gučo nie dëvreka ğib ze nōmar banāta tus tsuben! Gūka ratsëm sa: tsifika Emil i tudzaska sa.',
-      'Ner. Fujom zrël sa. Ğirpeka tan sa an debul, i te dzūšika tsa pa wëdi to. Me nie a ēkuz tsa. Dëvreka tsol mesaž sa. Dōšta pa sa: pafi dze kela pa to sa? I tēneši fo Emil.',
-      'Hemkaši fe mesaž vëm, me hem to, Nico. Ner to da potsum jōsin an kultur da ro i an monfumo. Šo potsum dzēvosal da to pa sa.',
-      'Tēne to, Paul. An udzomį pon, tsolši mesaž; dzirho. Ven jōsin boču, i nie vam da žlenço fujom umtël to tse ğibal vlol. Trëneši ze udzomį banāta pa molo šlažeç, i ogo, bëčinši mağila o to i Emil. Dol maği kela jōsinto an metsu kusaluliva?',
-      'Si ğibkaši ze nōmar banāta to šlažeç, vruvukaši bozu da to, bogu. Zan olkle to. Ona anhim fe unbis žënri lubasa i abusa o sa ogo. Donk, ğa vo hi lëdel mūju? Pagareši nano turne to boču.',
-      'Nie šo olkle sa! Hem bozu da sa, tēne to. Me wi, mūju, pagareši nano turne sa; kemtsuka tsa to. Žlušta jōsinto ogo. Sanble unbis žënri da anhim dzu tsa. Ğa tsuwes to, u dza pagjer to da nie ner tsa?',
-      'Uce ner. Uce dōka Regina pa sa da nie šar ēto ža. Tōtsol pjade puwofa prensesbe da bašibe; šar ğutseç tsa sa. Si miro vunosa u bašisa to jēha, dōšta pa dzu da uce eprun ze gël da vamka dzu tsa ği Lyon. Ona tsos ze gël losan tobas maro wulto, an untan dzu, si nie a ro an dzom.',
+      'Ner. Fujom zrël sa. Ğirpeka tan sa an debul, i te dzūšika tsa pa wëdi to. Me nie a ēkuz tsa. Dëvreka tsol mesaž sa. Dōšta pa mwa: pafi dze kela pa twa sa? I tēneši fo Emil.',
+      'Hemkaši fe mesaž vëm, me hem to, Nico. Ner to da potsum jōsin an kultur da ro i an monfumo. Šo potsum dzēvosal da twa pa mwa.',
+      'Tēne to, Paul. An udzomį pon, tsolši mesaž; dzirho. Ven jōsin boču, i nie vam da žlenço fujom umtël to tse ğibal vlol. Trëneši ze udzomį banāta pa molo šlažeç, i ogo, bëčinši mağila o twa i Emil. Dol maği kela jōsinto an metsu kusaluliva?',
+      'Si ğibkaši ze nōmar banāta to šlažeç, vruvukaši bozu da twa, bogu. Zan olkle to. Ona anhim fe unbis žënri lubasa i abusa o mwa ogo. Donk, ğa vo hi lëdel mūju? Pagareši nano turne to boču.',
+      'Nie šo olkle sa! Hem bozu da mwa, tēne to. Me wi, mūju, pagareši nano turne sa; kemtsuka tsa to. Žlušta jōsinto ogo. Sanble unbis žënri da anhim dzu tsa. Ğa tsuwes to, u dza pagjer to da nie ner tsa?',
+      'Uce ner. Uce dōka Regina pa mwa da nie šar ēto ža. Tōtsol pjade puwofa prensesbe da bašibe; šar ğutseç tsa sa. Si miro vunosa u bašisa to jēha, dōšta pa dzu da uce eprun ze gël da vamka dzu tsa ği Lyon. Ona tsos ze gël losan tobas maro wulto, an untan dzu, si nie a ro an dzom.',
       'Gučo! Nie šar slis puwofa nōmar dzumibe! Dōši pa dzu, si miro dzu jēha: ze gël ği Lyon losan tobas maro wulto. Edo, vošta pa dzom i pagjeršta hilom ogo, Paul. Fazomta kofe pa Regina ği vova da Regina, i mūju miroši to pa lëdel.'] },
     { title: 'Rapid test 4', paras: [
-      'Rišen! Pųjes to sa. Wëdi merkado i gačin pa komprare pųwan i fe ūfo. Gus fo sak vlol sa, i sanble da dzučonaši tju. Ğa šar fër ğabar fro to pa sa?',
-      'Nu šrumbo! Ğuršta nąju nuge ğabar i pasaltso. Ğuršta pablatsa an dzëgun, i miroši untanel. Dzučonaši tju. An gačin da to, untankaši fe rētoran an ğabar i maği tsūųšuç. Nie firo dzučo an nuge gačin; donk hemši to afa maği.',
+      'Rišen! Pųjes to sa. Wëdi merkado i gačin pa komprare pųwan i fe ūfo. Gus fo sak vlol sa, i sanble da dzučonaši tju. Ğa šar fër ğabar fro to pa mwa?',
+      'Nu šrumbo! Ğuršta nąju nuge ğabar i pasaltso. Ğuršta pablatsa an dzëgun, i miroši untanel. Dzučonaši tju. An gačin da twa, untankaši fe rētoran an ğabar i maği tsūųšuç. Nie firo dzučo an nuge gačin; donk hemši to afa maği.',
       'Tēne to, šo tenle to! Hem gëdu sidzer dzučo! Sjamikaši kela rētoran to? Pelda sa, me nie maği fegu. I tsuwes tsūųšuç sa sidzer demande, o nie mun Talo šo ğal tsilo. Ğa tsųwë fe unbis tsëju pa demande?',
       'Moču? Mun Talo to šušo ğal, me nie ner to zogulę. Mun fo fransa zam fes ze dzëne tsuben nëtsu; donk nie murbëšta. Sjami Dzaža Horvo sa, voği ije dzëgun da ğurši to pablatsa nājol. Çašem kųwu engredjan posesër da tsa an monfumo. Donk nie dza mağiši hem mağila, me fo guši okazjon pa hųwagu kusal frūtsu da ro. Žaču metsuka kusaluliva ro; donk šo jas kųwu unbis an nuge cerçowam!',
-      'Šo tenle to! Cenka cëgu dza çufër sëmen çūlën. Dzaža Horvo, voği ije dzëgun: urti! Sanble kusal jas hëskoç. Šo vlico sa pa hųwagu tsa. Ğa ner to comį kela mağila nājol serdzëço? Ğa šar tsos sa ğūįwo golų šom dzučo, u pafi demande sa boču? A Lucas fašu da sa. A kela fašu da to?',
-      'Plum, o wir to! A Halak fašu da sa. Wa, çufër sëmen! Vam cëgu Talo to kalra? A fi drūfan monfumo, i cotso pa eprun nājol. Donk nie orko lučo ven zam fes ze tsuben an Frans pa monfumo. I cëgu i mun fransa zam fes ze tsuben da monfumo; donk surtu nie pafi cëgu Talo ze abumç tsuben. Ğuršta! Trëneši to nājol. Lučo mos zam šlode kųwu unbis ro, o mos ebi pretso unbis ği žāįju moču. Nie dzeda comį zan jëmo ëro fe kanbe pa to, i gus fo tasa tsa.',
-      'Plum fo, Halak! Tēne to sidzer ğur ğōko tse sa. Šo gansom to! Ğiderka dzūlisa an gačin vël nëtsu, i dzeda ūtuka klōča an Talo pa sa an fika sa. Dza zadza çufër lilše sa, donk vamka cëgu ze abumç, i kože rišoço ğiderka dzūlisa ği kamas. Jëmo ëro, šo hem pretso! Ğa tsųwë biblijotek u fe tsuben an monfumo da šar rëş sa ža sidzer ze olkle fašu da jōsin? Ğa cen dzučo? Anze da fe zunzu traka losan lase da sa.',
-      'Wi, anze da fo traka fe zunzu losan lase da sa. Ğuršta vëm! A biblijotek vël, an abumç pjorku da merkado. Šo bru batiman: cotso nie miro tsa. Nie ner sa šar rëş to kamas. A kela fašu da jōsin da dzūlito? Šar rëş ze tsuben sa o to, si nuzoši to an monfumo nano žurne.',
-      'E Marchetti fašu da jōsin da dzūlisa. E Livia fašu da dzūlisa. Farka dzūlisa ği nuge gačin, kože dzago kem ane çūlën. Nuzo sa an otel maro are tru nųwi. Donk klubi, polšta mesaž nājol, si lir fe unbis to. Šrešta! Uce eprun hi nëtsu! Šo tēne to sidzer kųwu unbis, Halak! Ğa šar komprare fe kafe u fe čacela sa o to?',
-      'Ë, nie zadza tsa. A dza tru kem sëžo ane sa, donk cohinka sa šo dzūši. Rëşši ze tsuben; si žos fe unbis, venši wëdi to. Hem sa; tēne to. E pagaman dzanča konversasjon da to. Žlušta mağila, i nuzošta cro!',
-      'Tēne to, Halak; šo potsum pa sa. Žlušta žurne! Fosum da pavo wir hi ije vo froo sa. Adzer!'] },
+      'Šo tenle to! Cenka cëgu dza çufër sëmen çūlën. Dzaža Horvo, voği ije dzëgun: urti! Sanble kusal jas hëskoç. Šo vlico sa pa hųwagu tsa. Ğa ner to comį kela mağila nājol serdzëço? Ğa šar tsos sa ğūįwo golų šom dzučo, u pafi demande sa boču? A Lucas fašu da mwa. A kela fašu da twa?',
+      'Plum, o wir to! A Halak fašu da mwa. Wa, çufër sëmen! Vam cëgu Talo to kalra? A fi drūfan monfumo, i cotso pa eprun nājol. Donk nie orko lučo ven zam fes ze tsuben an Frans pa monfumo. I cëgu i mun fransa zam fes ze tsuben da monfumo; donk surtu nie pafi cëgu Talo ze abumç tsuben. Ğuršta! Trëneši to nājol. Lučo mos zam šlode kųwu unbis ro, o mos ebi pretso unbis ği žāįju moču. Nie dzeda comį zan jëmo ëro fe kanbe pa twa, i gus fo tasa tsa.',
+      'Plum fo, Halak! Tēne to sidzer ğur ğōko tse mwa. Šo gansom to! Ğiderka dzūlisa an gačin vël nëtsu, i dzeda ūtuka klōča an Talo pa mwa an fika sa. Dza zadza çufër lilše sa, donk vamka cëgu ze abumç, i kože rišoço ğiderka dzūlisa ği kamas. Jëmo ëro, šo hem pretso! Ğa tsųwë biblijotek u fe tsuben an monfumo da šar rëş sa ža sidzer ze olkle fašu da jōsin? Ğa cen dzučo? Anze da fe zunzu traka losan lase da mwa.',
+      'Wi, anze da fo traka fe zunzu losan lase da mwa. Ğuršta vëm! A biblijotek vël, an abumç pjorku da merkado. Šo bru batiman: cotso nie miro tsa. Nie ner sa šar rëş to kamas. A kela fašu da jōsin da dzūlito? Šar rëş ze tsuben sa o twa, si nuzoši to an monfumo nano žurne.',
+      'E Marchetti fašu da jōsin da dzūlisa. E Livia fašu da dzūlisa. Farka dzūlisa ği nuge gačin, kože dzago kem ane çūlën. Nuzo sa an otel maro are tru nųwi. Donk klubi, polšta mesaž nājol, si lir fe unbis to. Šrešta! Uce eprun hi nëtsu! Šo tēne to sidzer kųwu unbis, Halak! Ğa šar komprare fe kafe u fe čacela sa o twa?',
+      'Ë, nie zadza tsa. A dza tru kem sëžo ane sa, donk cohinka sa šo dzūši. Rëşši ze tsuben; si žos fe unbis, venši wëdi to. Hem sa; tēne to. E pagaman dzanča konversasjon da twa. Žlušta mağila, i nuzošta cro!',
+      'Tēne to, Halak; šo potsum pa mwa. Žlušta žurne! Fosum da pavo wir hi ije vo froo sa. Adzer!'] },
   ];
 
   // ---------- reading a sentence ----------
   const LIAISON = { a: 'd', e: 'd', 'ğa': 'r', i: 'n', u: 'm', da: 'l', ze: 'l', o: 'l', pa: 'l', 'ği': 's', tse: 'l' };
   const SOUNDS = ['d', 'r', 'n', 'm', 'l', 's'];
   const PRON = ['sa', 'to', 'ža', 'tsa', 'hi', 'ro', 'tros', 'dzu'];
+  const STRESS = { mwa: 'sa', twa: 'to', luwi: 'ža' };   // v2.4.4: stressed forms after a preposition or da (grammar.md §6)
   const PREP = new Set(['tse', 'an', 'pa', 'ği', 'o', 'ije', 'afa', 'losan', 'lusin', 'da', 'cri', 'sidzer', 'ile', 'išo', 'juro', 'clodo', 'otrë', 'maro', 'nąju', 'golų', 'wëş']);
   // helper verbs (§5): root → what it does; some forms mean something of their own
   const HELP = { 'šar': 'can', vam: 'want to', pafi: 'have to / need to', vo: 'go and / be about to', dol: 'used to', 'flë': 'let (someone)', mos: 'make (someone)', nuzo: 'keep / stay', tudzas: 'help (someone)' };
@@ -222,10 +223,11 @@
       if (i >= 0) f.neg = { i, w: L[i], v: L[i] === 'nie' ? i + 1 : -1 }; }
     if (L[0] === 'ğa' && /\?/.test(jo)) f.ques = { i: 0, kind: 'ğa' }; else if (L[L.length - 1] === 'ne' && /\?\s*$/.test(jo)) f.ques = { i: L.length - 1, kind: 'ne' };
     { const i = L.findIndex(t => KW.includes(t)); if (i >= 0 && /[?!]/.test(jo)) f.kw = { i, w: L[i], excl: i === 0 && /!/.test(jo) && !/\?/.test(jo) }; }
-    { const i = L.findIndex((t, j) => ['hi', 'ro', 'tros', 'dzu'].includes(t) && j > 0); if (i >= 0 && en) f.pron = { i, w: L[i] }; }
+    { const i = L.findIndex((t, j) => ['hi', 'ro', 'tros', 'dzu'].includes(t) && j > 0); if (i >= 0 && en) f.pron = { i, w: L[i] };
+      else { const k = L.findIndex((t, j) => t in STRESS && j > 0 && (PREP.has(L[j - 1]) || L[j - 1] === 'fo')); if (k >= 0) f.pron = { i: k, w: L[k], str: true, p: L[k - 1] }; } }
     { const i = L.findIndex(t => { const a = WL.analyze(t).best; return a && (a.tags || []).some(x => ['my', 'your', 'his/her', 'our.incl', 'our.excl', "y'all's", 'their'].includes(x)); });
       if (i >= 0) { const tag = WL.analyze(L[i]).best.tags.find(x => ['my', 'your', 'his/her', 'our.incl', 'our.excl', "y'all's", 'their'].includes(x)); f.own = { i, kind: 'fam', tag, root: root(L[i])?.word?.normalize('NFC') || '' }; }
-      else { const j = L.findIndex((t, k) => t === 'da' && k > 0 && PRON.includes(L[k + 1] || '') && !isVerb(L[k + 1])); if (j >= 0 && en) f.own = { i: j + 1, kind: 'da', w: L[j + 1] }; } }
+      else { const j = L.findIndex((t, k) => t === 'da' && k > 0 && (PRON.includes(L[k + 1] || '') || (L[k + 1] || '') in STRESS) && !isVerb(L[k + 1])); if (j >= 0 && en) f.own = { i: j + 1, kind: 'da', w: L[j + 1] }; } }
     { const i = L.findIndex((t, j) => t === 'ze' && j < L.length - 1 && !PRON.includes(L[j + 1])); const a = L.indexOf('abu'); const n = L.findIndex((t, j) => NUM.slice(0, 12).includes(t) && j < L.length - 1 && root(L[j + 1]) && /noun/i.test(root(L[j + 1]).pos) && !['ër', 'pon', 'ane', 'ëro'].includes(L[j + 1]));
       if (i >= 0) f.plur = { i, kind: 'ze' }; else if (a >= 0) f.plur = { i: a, kind: 'abu' }; else if (n >= 0 && en) f.plur = { i: n, kind: 'num' }; }
     { const i = L.findIndex(t => ['zan', 'zam', 'can', 'cam', 'ğuwis'].includes(t)); if (i >= 0) f.cmp = { i, w: L[i] }; }
@@ -317,7 +319,7 @@
   const WHO = { i: 'I', you: 'you', we: 'we', he: 'he / she', she: 'he / she', it: 'it', they: 'they' };
   const TENSE = { PST: 'past (it happened)', FUT: 'future (it will happen)', WOULD: 'would (unreal or polite)', '': 'now (no ending)' };
   const KWM = { kela: 'what', kulom: 'who', kamas: 'where', kohra: 'when', kalra: 'why', kluhem: 'how', kula: 'whose', kani: 'which' };
-  const PRM = { sa: 'I / me', to: 'you', 'ža': 'he / she', tsa: 'it / them (things)', hi: 'we, including you', ro: 'we, not you', tros: 'you all', dzu: 'they (people)' };
+  const PRM = { mwa: 'me (stressed)', twa: 'you (stressed)', luwi: 'him / her (stressed)', sa: 'I / me', to: 'you', 'ža': 'he / she', tsa: 'it / them (things)', hi: 'we, including you', ro: 'we, not you', tros: 'you all', dzu: 'they (people)' };
   const OWNM = { my: 'my', your: 'your', 'his/her': 'his / her', 'our.incl': 'our (yours and mine)', 'our.excl': 'our (not yours)', "y'all's": "you all's", their: 'their' };
   const CMPM = { zan: 'more / -er', zam: 'most / -est', can: 'better', cam: 'best', 'ğuwis': 'as … as' };
   const NEGM = { nie: 'not', 'ūwin': 'never', nu: 'none / no', 'nōdzi': 'nowhere' };
@@ -330,7 +332,8 @@
     if (pt === 'who' && f.who?.s != null && f.who.s === T.length - 1 && T.length >= 3 && !/[,:;"“«]/.test(it.jo)) { const x = [T[T.length - 1], ...T.slice(0, -1)]; return { T: x, bad: 0, why: 'The subject goes <b>last</b>.' }; }
     if (pt === 'kw' && f.kw && f.kw.i > 0 && !f.kw.excl && f.kw.w !== 'kani') { const x = T.slice(); x.splice(f.kw.i, 1); x.unshift(T[f.kw.i]); return { T: x, bad: 0, why: 'A k-word stays <b>where the answer goes</b>; nothing moves to the front.' }; }
     if (pt === 'plur' && f.plur?.kind === 'num') { const x = T.slice(); x.splice(f.plur.i, 0, 'ze'); return { T: x, bad: f.plur.i, why: 'A number already says "more than one": <b>no ze</b>.' }; }
-    if (pt === 'own' && f.own?.kind === 'fam' && f.own.root) { const PR = { my: 'sa', your: 'to', 'his/her': 'ža', 'our.incl': 'hi', 'our.excl': 'ro', "y'all's": 'tros', their: 'dzu' }[f.own.tag]; if (!PR) return null;
+    if (pt === 'pron' && f.pron?.str) { const x = T.slice(); x[f.pron.i] = STRESS[f.pron.w]; return { T: x, bad: f.pron.i, why: `After <b>${L[f.pron.i - 1]}</b> the stressed form: <b>${L[f.pron.i - 1]} ${f.pron.w}</b>, not ${L[f.pron.i - 1]} ${STRESS[f.pron.w]}.` }; }
+    if (pt === 'own' && f.own?.kind === 'fam' && f.own.root) { const PR = { my: 'mwa', your: 'twa', 'his/her': 'luwi', 'our.incl': 'hi', 'our.excl': 'ro', "y'all's": 'tros', their: 'dzu' }[f.own.tag]; if (!PR) return null;
       const x = T.slice(); x.splice(f.own.i, 1, f.own.root, 'da', PR); return { T: x, bad: f.own.i + 1, why: `Family takes no <i>da</i>: the owner joins on: <b>${T[f.own.i]}</b>.` }; }
     if (pt === 'help' && f.help && tenseOf(L[f.help.i]) && L[f.help.i + 1]) { const tag = tenseOf(L[f.help.i]), id = { PST: 'past', FUT: 'fut', WOULD: 'would', CMD: 'cmd' }[tag];
       const r1 = root(L[f.help.i])?.word?.normalize('NFC'), r2 = root(L[f.help.i + 1])?.word?.normalize('NFC'); if (!r1 || !r2 || !id) return null;
@@ -399,13 +402,16 @@
       if (type === 'spot') { q.ask = 'Tap the <b>question word</b>.'; q.ans = f.kw.i; q.why = `<b>${w}</b> = ${KWM[w]}${f.kw.excl ? ' (first in an exclamation)' : f.kw.w === 'kani' ? ', before the noun (this/that spot)' : ', in the answer\'s spot'}.`; }
       if (type === 'why') ask3(`What does <b>${T[f.kw.i]}</b> ask?`, Object.values(KWM), KWM[w], f.kw.i);
       if (type === 'gap') { q.gap = f.kw.i; q.right = w; q.show = ''; q.opts = shuffle(uniq([w, ...shuffle(Object.keys(KWM).filter(x => x !== w)).slice(0, 3)])); q.why = `<b>${w}</b> = ${KWM[w]}.`; } }
-    if (pt === 'pron') { const w = f.pron.w;
+    if (pt === 'pron' && f.pron.str) { const w = f.pron.w, p = f.pron.p, why = `After <b>${p}</b> (a small word) I / you / he-she take the stressed form: <b>${w}</b> = ${PRM[w]}.`;
+      if (type === 'why') { ask3(`Why <b>${w}</b> and not <b>${STRESS[w]}</b>?`, [`it comes after ${p}`, 'it is the subject', 'it is the object', 'it starts the sentence'], `it comes after ${p}`, f.pron.i); q.why = why; }
+      if (type === 'gap') { q.gap = f.pron.i; q.right = w; q.show = ''; q.opts = shuffle(uniq([w, STRESS[w], ...shuffle(Object.keys(STRESS).filter(x => x !== w)).slice(0, 1), ...shuffle(['sa', 'to', 'ža'].filter(x => x !== STRESS[w])).slice(0, 1)])); q.why = why; } }
+    else if (pt === 'pron') { const w = f.pron.w;
       if (type === 'why') ask3(`Who is <b>${T[f.pron.i]}</b> here?`, Object.values(PRM), PRM[w], f.pron.i);
       if (type === 'gap') { q.gap = f.pron.i; q.right = w; q.show = ''; q.opts = shuffle(uniq([w, ...shuffle(['hi', 'ro', 'tros', 'dzu', 'sa', 'to'].filter(x => x !== w)).slice(0, 3)])); q.why = `<b>${w}</b> = ${PRM[w]}.`; } }
     if (pt === 'own') {
       if (type === 'spot') { q.ask = 'Tap the word that says <b>whose</b>.'; q.ans = f.own.i; q.why = `<b>${T[f.own.i]}</b>: a family word with the owner joined on (${OWNM[f.own.tag]}).`; }
       if (type === 'why') { if (f.own.kind === 'fam') ask3(`<b>${T[f.own.i]}</b>: whose?`, Object.values(OWNM), OWNM[f.own.tag], f.own.i);
-        else ask3(`<b>da ${T[f.own.i]}</b>: whose?`, ['my', 'your', 'his / her', 'its', 'our (yours and mine)', 'our (not yours)', "you all's", 'their'], { sa: 'my', to: 'your', 'ža': 'his / her', tsa: 'its', hi: 'our (yours and mine)', ro: 'our (not yours)', tros: "you all's", dzu: 'their' }[f.own.w], f.own.i); } }
+        else ask3(`<b>da ${T[f.own.i]}</b>: whose?`, ['my', 'your', 'his / her', 'its', 'our (yours and mine)', 'our (not yours)', "you all's", 'their'], { mwa: 'my', twa: 'your', luwi: 'his / her', sa: 'my', to: 'your', 'ža': 'his / her', tsa: 'its', hi: 'our (yours and mine)', ro: 'our (not yours)', tros: "you all's", dzu: 'their' }[f.own.w], f.own.i); } }
     if (pt === 'plur') { const K = { ze: 'ze: more than one', num: 'a number (so no ze)', abu: 'abu: children (odd plural)' };
       if (type === 'spot') { q.ask = 'Tap the word that makes it <b>more than one</b>.'; q.ans = f.plur.i; q.why = `<b>${T[f.plur.i]}</b>: ${K[f.plur.kind]}.`; }
       if (type === 'why') { q.ask = `Why is <b>${T[f.plur.i]}</b> there?`; q.opts = shuffle(Object.values(K)); q.right = K[f.plur.kind]; q.mark = f.plur.i; } }

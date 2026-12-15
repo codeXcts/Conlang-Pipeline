@@ -242,6 +242,7 @@ more: English has one word like this: a pear but an apple. Talo has ten, and the
 more: Learn three now: *i* (and) adds n', *u* (or) adds m', and *tse* (with) adds l'. So *pųwan i n'ūfo* (bread and water), *čavi u m'uliva* (lemon or olive), *tse l'abu* (with the children). *pa* (to) also adds l': *pa l'ekol*.
 more: The small word itself never changes. The sound goes on the next word, the one starting with a vowel.
 more: The common mistake is linking when the next word starts with a consonant. No vowel, no link: *baši i vuno*, *tse baši*.
+more: Listen for one more thing. When a word ends in the same vowel the next word starts with, they're said as one sound, long if either is long. *kųwu ūfo* (all the water) has a single long ū, and *nano ofra* (two evenings) sounds like nanofra. The spelling doesn't change. Different vowels keep a tiny break: *maği ūfo*.
 see: pųwan i n'ūfo = bread and water
 gloss: pųwan = bread · i = and · n'ūfo = water
 see: baši i vuno = Dad and Mom
@@ -416,7 +417,8 @@ idea: Commands with -šta | Add *-šta* to a verb to tell someone to do it: *mir
 ref: Week 2 · Lesson 1 · past and future endings
 more: English makes a command by dropping the you: Look! Eat! Talo adds an ending instead, just like the past and future.
 more: Step by step: take the plain verb, add *-šta*, and keep the rest in order: command · what · (who). *maği pųwan* becomes *mağišta pųwan!*, eat the bread!
-more: At home a command is the normal, friendly way to ask, not rude. Add *klubi* at the end to soften it: *fazomšta pųwan pa sa, klubi*, pass me the bread, please.
+more: At home a command is the normal, friendly way to ask, not rude. Add *klubi* at the end to soften it: *fazomšta pųwan pa mwa, klubi*, pass me the bread, please.
+more: Notice *pa mwa*, to me. After a small word like *pa*, Talo says *mwa* (me) in place of *sa*. You'll learn the whole rule in Week 5.
 more: Two chunks to learn whole: *hifošta ze cimu!* (wash your hands; *ze* is the plural word from Week 5) and *ëbjašta!* (be quiet).
 see: mirošta! = Look!
 gloss: mirošta = see (command)
@@ -424,7 +426,7 @@ see: mağišta! = Eat!
 gloss: mağišta = eat (command)
 see: venšta maği! = Come eat!
 see: hifošta ze cimu! = Wash (your) hands!
-see: fazomšta pųwan pa sa, klubi. = Pass me the bread, please.
+see: fazomšta pųwan pa mwa, klubi. = Pass me the bread, please.
 fix: maği → command | mağišta
 fix: hifo → command | hifošta
 fix: ven → command | venšta
@@ -434,8 +436,8 @@ fix: blo → command | blošta
 pick: *ētošta!* means… | Wait! | Eat! | Look!
 type: Come eat! | venšta maği!
 type: Wash (your) hands! | hifošta ze cimu!
-type: Pass me the bread, please. | fazomšta pųwan pa sa, klubi.
-hint: fazom: give · pa sa: to me
+type: Pass me the bread, please. | fazomšta pųwan pa mwa, klubi.
+hint: fazom: give · pa mwa: to me
 type: Do it! | dzešta tsa!
 hint: dze: do
 idea: Let's and don't | For let's, say *šta* + the plain verb + *hi*. For don't, put *nie* before a command.
@@ -464,7 +466,7 @@ read: nie munšta! | Don't talk!
 read: ëbjašta! | Be quiet!
 order: Don't eat it! | nie mağišta tsa
 read: hifošta ze cimu! | Wash (your) hands!
-read: fazomšta pųwan pa sa, klubi. | Pass me the bread, please. | Give me the bread, please.
+read: fazomšta pųwan pa mwa, klubi. | Pass me the bread, please. | Give me the bread, please.
 order: Let's play. | šta blo hi
 free: Write three orders you could give the kids at the pause, with klubi.
 say: venšta maği! = Come eat!
@@ -487,7 +489,7 @@ read: šta blo hi. | Let's play.
 read: venšta, klubi. | Come, please. | Come here, please.
 read: nie lëdelšta ūfo! | Don't drink the water! | Don't drink water!
 order: Let's eat. | šta maği hi
-order: Pass me the bread. | fazomšta pųwan pa sa
+order: Pass me the bread. | fazomšta pųwan pa mwa
 pick: "Don't look!" | nie mirošta! | mirošta nie! | šta miro nie!
 say: hifošta ze cimu! = Wash (your) hands!
 
@@ -1166,10 +1168,12 @@ todo: Sat · Point at things with Chilly and say whose each one is. · 10 min
 todo: Sun · Look at the can-do list. Redo the extra practice for anything you can't do yet. · 15 min
 kids: tus, nano, tru = one, two, three
 kids: fel, jëmo, dzago = four, five, six
+kids: sëžo, ğen, nam = seven, eight, nine
+kids: kem, olër, adzo = ten, eleven, twelve
 kids: gus kela žųwe to? = how many toys do you have?
 kids: vunoto = your mom
 kids: bašito = your dad
-kids: a nuge da sa. = this is mine.
+kids: a nuge da mwa. = this is mine.
 
 ### Lesson 1 · One, more, how many (Mon)
 words: ze, tus, nano, tru, fel, jëmo, dzago, sëžo, ğen, nam, kem, olër, adzo, fube, abu, žųwe, ğëco, kela
@@ -1338,37 +1342,68 @@ fix: čames vëno → this | nuge čames vëno
 say: lerbi šëmmi = a pretty flower
 
 ### Lesson 3 · Whose is it? (Fri)
-words: da, a, nuge, baši, vuno, bogu, žaso, ōzul, dzūli, ğadi, ğaza, lofa, luba, jōsin, abu
+words: da, a, nuge, mwa, twa, luwi, baši, vuno, bogu, žaso, ōzul, dzūli, ğadi, ğaza, lofa, luba, jōsin, abu
 idea: Of: da | For things, and for people who aren't family, use *da*: *dzom da baši*, Dad's house.
 more: English uses 's or my and your. Talo puts the thing first, then *da*, then the owner: house of Dad.
-more: Step by step: thing, *da*, owner. My bread is *pųwan da sa*, your cup is *čames da to*.
+more: Step by step: thing, *da*, owner. My bread is *pųwan da mwa*, your cup is *čames da twa*.
 ref: Week 1 · Lesson 2 · small people words
 more: *da* links before a vowel, like *ze*: *žųwe da l'abu*, the children's toy.
 ref: Week 1 · Lesson 3 · the linking sound
 more: The common mistake is putting the owner first, as in Dad's house. Thing first.
+more: For I and you, *da* takes *mwa* (me) and *twa* (you), not *sa* and *to*. The next card explains these words.
 see: dzom da baši = Dad's house
 gloss: dzom = house · da = of · baši = Dad
-see: pųwan da sa = my bread
-gloss: pųwan = bread · da = of · sa = I, me
+see: pųwan da mwa = my bread
+gloss: pųwan = bread · da = of · mwa = me
 see: žųwe da l'abu = the children's toy
-see: a nuge da sa. = This is mine.
+see: a nuge da mwa. = This is mine.
 see: a nuge žųwe da baši. = This toy is Dad's.
 pick: "Dad's house" | dzom da baši | baši da dzom | da baši dzom
-type: my bread | pųwan da sa
-type: your cup | čames da to
+type: my bread | pųwan da mwa
+type: your cup | čames da twa
 type: Mom's car | vųwatur da vuno
 type: the children's toy | žųwe da l'abu
-type: This is mine. | a nuge da sa
-fix: čames da sa → yours | čames da to
+type: This is mine. | a nuge da mwa
+fix: čames da mwa → yours | čames da twa
 order: This toy is Dad's. | a nuge žųwe da baši
 read: miro vųwatur da vuno. | (I) see Mom's car.
+idea: Me, you, him and her after small words | After a small word (*pa, tse, ği, o, da* and the rest), use *mwa* (me), *twa* (you) or *luwi* (him, her) in place of *sa, to, ža*.
+more: French does the same: *avec moi*, *pour toi*. Talo borrowed those three words, so they should feel familiar if you know a little French.
+more: Step by step: find the small word, then swap the pronoun. *pa sa* becomes *pa mwa* (to me). *tse to* becomes *tse twa* (with you). *ği ža* becomes *ği luwi* (from him, from her).
+more: Everywhere else the plain words stay. *miro sa to* is still you see me. And *tsa, hi, ro, tros, dzu* never change, so it's *tse hi*, with us.
+more: On their own, they add stress: *mwa!* is me!, *fo mwa* is me too, *a luwi* is it's him or it's her.
+more: The common mistake is *tse to* or *pa sa*. After a small word, it's always the stressed form.
+see: pa mwa = to me
+gloss: pa = to · mwa = me
+see: tse twa = with you
+gloss: tse = with · twa = you
+see: ği luwi = from him, from her
+see: fo mwa = me too
+see: fazomšta pųwan pa mwa, klubi. = Pass me the bread, please.
+pick: "to me" | pa mwa | pa sa | mwa pa
+pick: "with you" | tse twa | tse to | twa tse
+pick: "from him" | ği luwi | ği ža | luwi ği
+type: to me | pa mwa
+type: with you | tse twa
+type: from her | ği luwi
+type: for me | o mwa
+type: me too | fo mwa
+type: with us | tse hi | tse ro
+fix: pa sa → after a small word | pa mwa
+fix: tse to → after a small word | tse twa
+fix: ği ža → after a small word | ği luwi
+read: o twa | for you
+read: fo mwa | me too
+order: Pass me the bread. | fazomšta pųwan pa mwa
+say: pa mwa = to me
+say: tse twa = with you
 idea: Family is part of you | With family there's no *da*. The owner joins onto the word: *bašisa*, my dad.
 more: In Talo your family isn't something you own like a cup. They're part of you, so the little people word sticks straight onto them.
 more: Step by step: family word, then *sa*, *to*, *ža*, *hi* or another people word, written as one. *vuno* and *to* make *vunoto*, your mom. *abu* and *sa* make *abusa*, my children.
 ref: Week 1 · Lesson 2 · small people words
 more: The stress moves because the word got longer: BA-ši but ba-ŠI-sa.
 ref: Week 1 · Lesson 1 · where the stress goes
-more: The common mistake is *baši da sa*. For family, always join.
+more: The common mistake is *baši da mwa*. For family, always join.
 see: bašisa = my dad (ba-ŠI-sa)
 gloss: baši = Dad · sa = my
 see: vunoto = your mom (vu-NO-to)
@@ -1377,8 +1412,8 @@ see: jōsinhi = our family
 see: abusa = my children
 see: bogusa = my brother
 see: žasoto = your sister
-pick: "my dad" | bašisa | baši da sa | sa baši
-pick: "your cup" | čames da to | čamesto
+pick: "my dad" | bašisa | baši da mwa | sa baši
+pick: "your cup" | čames da twa | čamesto
 pick: Where's the stress in *bašisa*? | ba-ŠI-sa | BA-ši-sa | ba-ši-SA
 type: my mom | vunosa
 type: your dad | bašito
@@ -1391,15 +1426,15 @@ read: amu vunoža ža. | She loves her mom. | He loves his mom.
 read: ven ōzulsa mūju. | My grandpa is coming tomorrow. | My grandfather will come tomorrow. | My grandpa comes tomorrow.
 order: My dad eats bread. | maği pųwan bašisa
 type: Grandpa's dog | kabo da l'ōzul
-read: žųwe da to | your toy
+read: žųwe da twa | your toy
 free: Write who is in your family, using the joined words.
 say: bašisa = my dad
 say: vunoto = your mom
-say: a nuge da sa. = This is mine.
+say: a nuge da mwa. = This is mine.
 
 ### Extra · Lesson 3
 pick: "our house" | dzom da hi | dzomhi | hi da dzom
-pick: "his grandma" | dzūliža | dzūli da ža
+pick: "his grandma" | dzūliža | dzūli da luwi
 type: my grandpa | ōzulsa
 type: your grandma | dzūlito
 type: my son | ğadisa
@@ -1411,8 +1446,8 @@ read: lubasa | my wife
 read: dzom da l'ōzulsa | my grandpa's house
 read: miro bašisa sa. | I see my dad.
 order: Where's your mom? | a vunoto kamas
-order: my small dog | fi kabo da sa
-fix: vuno da sa → say it the family way | vunosa
+order: my small dog | fi kabo da mwa
+fix: vuno da mwa → say it the family way | vunosa
 fix: bogusa → his or her brother | boguža
 say: jōsinhi = our family
 

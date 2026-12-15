@@ -226,7 +226,7 @@ window.CONQUEST = (() => {
   const MOVES = {
     PST: ['past', '-ka', 'mağika pųwan', '(I) ate bread'], FUT: ['future', '-ši', 'mağiši pųwan', "(I)'ll eat bread"], WOULD: ['would', '-kaši', 'vamkaši fe ūfo', "(I)'d like some water"],
     CMD: ['command', '-šta', 'mağišta pųwan!', 'eat the bread!'], LETS: ["let's", 'šta … hi', 'šta maği hi', "let's eat"], ASP: ['already / in the middle of', 'uce / ona', 'uce maği pųwan', "(I)'ve eaten bread"],
-    CMP: ['comparison', 'zan … ği', 'zan bru baši ği sa', 'Dad is bigger than me'], Q: ['question', 'ğa / k-word', 'ğa mağika pųwan?', 'did (you) eat bread?'],
+    CMP: ['comparison', 'zan … ği', 'zan bru baši ği mwa', 'Dad is bigger than me'], Q: ['question', 'ğa / k-word', 'ğa mağika pųwan?', 'did (you) eat bread?'],
     NOT: ['not', 'nie', 'nie maği fegu', "(I) don't eat meat"], IF: ['if', 'si', 'si pelda to, mağišta pųwan!', "if you're hungry, eat bread!"],
     CL: ['joined clause', 'da / o + verb', 'anze da ven baši', '(I) think Dad is coming'],
   };
@@ -286,6 +286,10 @@ window.CONQUEST = (() => {
       X.forEach((x, k) => { if (k > 0 && adjAfter(x) && noun(X[k + 1]) && (verb(X[k - 1]) || /preposition|number/.test(pos(X[k - 1])) || ['ze', 'nuge', 'nōmar'].some(w => X[k - 1].f === F(w))))
         out.push([`<i>${esc(x.t)} ${esc(X[k + 1].t)}</i>`, `Describers go after the noun: <i>${esc(X[k + 1].t)} ${esc(x.t)}</i>.`]); });
     }
+    // v2.4.4: after a preposition or da, I / you / he-she take the stressed forms mwa / twa / luwi (grammar.md §6)
+    const STR = { sa: 'mwa', to: 'twa', 'ža': 'luwi' };
+    rows.forEach((x, k) => { const n = rows[k + 1], w = n && n.t.normalize('NFC').toLowerCase();
+      if (n && !n.brk && STR[w] && (/preposition/.test(pos(x)) || x.f === F('da')) && !tensed(x)) out.push([`<i>${esc(x.t)} ${esc(n.t)}</i>`, `After a small word, the stressed form: <i>${esc(x.t)} ${STR[w]}</i>.`]); });
     // liaisons: small words before a vowel bring back their hidden sound (no liaison before a silent ç)
     rows.forEach((x, k) => { const h = LIA[Object.keys(LIA).find(w => F(w) === x.f && x.t.toLowerCase() === w) ?? ''], n = rows[k + 1];
       if (h && n && !n.ap && !n.brk && /^[aeiouëāēīōū]/i.test(n.t)) out.push([`<i>${esc(x.t)} ${esc(n.t)}</i>`, `Liaison: <i>${esc(x.t)} ${h}'${esc(n.t)}</i>.`]); });
@@ -790,5 +794,5 @@ window.CONQUEST = (() => {
   function tick() { if (!root || document.visibilityState !== 'visible') return; if (!TEST) trySync(); rebuild(); if (S && !busy() && !view.sheet) render(); }
   const onVis = () => { if (document.visibilityState === 'visible' && root) { if (!TEST) trySync(); tick(); } };
   function close() { clearInterval(timer); document.removeEventListener('wl:synced', synced); document.removeEventListener('visibilitychange', onVis); root?.remove(); root = null; S = null; pts.clear(); if (EXIT) EXIT(); }
-  return { open, close, read, state: () => S };
+  return { open, close, read, slips: t => slips(read(t)), state: () => S };
 })();

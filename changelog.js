@@ -2,6 +2,18 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-15', version: 'v2.4.4',
+    groups: [
+      ['🗣️ Me, you, him/her (v2.4.4)', [
+        'New stressed pronouns: <i>mwa</i> me · <i>twa</i> you · <i>luwi</i> him/her. After a small word like <i>pa, tse, ği, o</i> and after <i>da</i> they replace <i>sa, to, ža</i>: <i>pa mwa</i> = to me · <i>pųwan da mwa</i> = my bread · <i>fo mwa</i> = me too',
+        '📘 Lessons, 💬 phrases, 📖 stories, ✍️ quiz sentences, 🧠 grammar practice and the word list all use the new forms. Kiss is now <i>bizu</i>',
+        '🧒 Lessons with Dada: Lesson 7, Brother and sister',
+        '🧠 Grammar practice: the 👥 Pronouns point now has exercises for <i>mwa, twa, luwi</i>',
+        '⚔️ Conquest: <i>pa sa</i> or <i>da to</i> counts as a slip now, like the other grammar checks',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-11', version: 'v2.4.3',
     groups: [
       ['🔎 Lookup (v2.4.3)', [

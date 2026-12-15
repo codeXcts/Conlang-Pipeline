@@ -2,6 +2,7 @@
 # Level 1 = simple, 2 = everyday, 3 = descriptions, comparisons, places, 4 = clauses, if/would, reported speech
 # Subject is dropped when clear. A "-" means only one form. The subject-said form is also correct.
 # Words checked against meaning_sheet.txt (2026-12-02). Tense, -šta and liaison rules from grammar.md.
+# Updated 2026-12-15: after a preposition or da the stressed pronouns mwa / twa / luwi (grammar.md §6). 4 rows changed.
 I drink tea. | lëdel wildu | lëdel wildu sa | 1
 I see the bus. | miro bus | miro bus sa | 1
 The train is fast. | vëm tren | - | 1
@@ -66,7 +67,7 @@ Answer me! | igëršta sa! | - | 2
 Call Grandma! | klašta dzūli! | - | 2
 Help me, please! | tudzašta sa, klubi! | - | 2
 Don't forget! | nie ğirpešta! | - | 2
-Remember my name. | zadzašta fašu da sa | - | 2
+Remember my name. | zadzašta fašu da mwa | - | 2
 Is the soup ready? | ğa omto suba? | - | 2
 The soup isn't ready yet. | nie uce omto suba | - | 2
 I have three brothers. | gus tru bogu | gus tru bogu sa | 2
@@ -82,8 +83,8 @@ We (including you) eat late. | maği dzūši hi | - | 3
 I'm going to the doctor. | vo pa medsen | vo pa medsen sa | 3
 The doctor said I'm sick. | dëmka medsen da gul sa | - | 3
 I have a headache. | gus larzomlase | gus larzomlase sa | 3
-My leg hurts. | vruvu peba da sa | - | 3
-My throat is sore. | tsel grën da sa | - | 3
+My leg hurts. | vruvu peba da mwa | - | 3
+My throat is sore. | tsel grën da mwa | - | 3
 Take the medicine! | ğëforšta medikaman! | - | 3
 Drink lots of water! | lëdelšta fes ūfo! | - | 3
 I'm tired but happy. | hël, me wīhu | hël sa, me wīhu sa | 3
@@ -144,7 +145,7 @@ After we eat, we'll walk. | afa maği hi, ğurši | afa maği hi, ğurši hi | 4
 Before I go to bed, I brush my teeth. | ije vo pa roği, dziru ze dagu | ije vo pa roği sa, dziru ze dagu sa | 4
 While Mom cooks, I set the table. | an ona bëčin vuno, monąjuzo | an ona bëčin vuno, monąjuzo sa | 4
 Even though I'm tired, I'm going to the park. | orko si hël, vo pa park | orko si hël sa, vo pa park sa | 4
-Dad told me a story. | dōka mečos baši pa sa | - | 4
+Dad told me a story. | dōka mečos baši pa mwa | - | 4
 I'm going to buy bread. | vo komprare pųwan | vo komprare pųwan sa | 4
 I went to buy milk. | zla komprare lamde | zla komprare lamde sa | 4
 I just woke up. | uce edo wedaka | uce edo wedaka sa | 4

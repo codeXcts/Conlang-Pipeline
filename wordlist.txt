@@ -330,7 +330,7 @@ w4411 | lųja /lja/ | Verb | cuddle
 w4455 | mač /matʃ/ | Noun | match (game)
 w4483 | fok /fok/ | Noun | seal (animal)
 w4490 | ski /ski/ | Noun | ski
-w4501 | mwa /mwa/ | Noun | kiss
+w4501 | mwa /mwa/ | Pronoun | me (stressed: me!, it's me, me too)
 w4502 | mųwa /mwa/ | Noun | month
 w4503 | dat /dat/ | Noun | date (on the calendar)
 w4519 | are /aʁe/ | Noun | bus stop
@@ -370,6 +370,7 @@ w6497 | čët /tʃət/ | interjection | pop! (a popping sound)
 w6522 | dzots /dzots/ | Noun | splinter (everyday)
 w6646 | kub /kub/ | Noun | block (toy), cube
 w6651 | māk /māk/ | Noun | mask
+w6809 | twa /twa/ | Pronoun | you (stressed, one person: you!, it's you, you too)
 w0006 | žlum /ʒlum/ | Verb | agree
 w0007 | olër /oləʁ/ | Number | eleven
 w0010 | ğogo /dʒoɡo/ | Noun | bump, lump (on the body)
@@ -959,6 +960,8 @@ w6784 | misa /misa/ | Noun | mass (church service)
 w6798 | šnel /ʃnel/ | interjection | quick! hurry up! (gruff)
 w6799 | raws /ʁaws/ | interjection | get out! (rude)
 w6805 | kazo /kazo/ | Noun | case (a situation: in this case)
+w6808 | bizu /bizu/ | Noun | kiss
+w6810 | luwi /luwi/ | Pronoun | him, her (stressed: him!, it's her, her too)
 w0001 | wišul /wiʃul/ | Noun | snow
 w0002 | romis /ʁomis/ | Adjective | cheerful
 w0020 | kalra /kalʁa/ | question word | why
@@ -1317,11 +1320,11 @@ w2091 | gorlu /ɡoʁlu/ | Verb | prefer
 w2108 | žitra /ʒitʁa/ | Verb | sign up, enroll
 w2116 | nilir /niliʁ/ | Noun | overtime (extra hours)
 w2135 | bamdza /bamdza/ | Noun | candy
-w2137 | hicam /çiθam/ | Noun | early bite (eaten apart, early morning)
+w2137 | hicam /çiθam/ | Noun | breakfast (the early bite, eaten apart in the early morning)
 w2163 | coçocëm /θoθəm/ | Verb | respect
 w2165 | šrinu /ʃʁinu/ | Noun | nostril
-w2171 | ronği /ʁondʒi/ | Noun | the pause meal
-w2172 | šrëlu /ʃʁəlu/ | Noun | evening bites (the light evening meal)
+w2171 | ronği /ʁondʒi/ | Noun | lunch (the pause meal)
+w2172 | šrëlu /ʃʁəlu/ | Noun | dinner (evening bites, the light evening meal)
 w2179 | čažlu /tʃaʒlu/ | Noun | snack
 w2180 | sluda /sluda/ | Noun | workday, weekday
 w2182 | rimše /ʁimʃe/ | Noun | hired hand
