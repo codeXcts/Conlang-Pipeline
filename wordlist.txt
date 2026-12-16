@@ -531,6 +531,7 @@ w1026 | žogu /ʒoɡu/ | Adjective | yellow
 w1027 | pafi /pafi/ | Verb | need
 w1029 | sjan /sjan/ | Verb | dance
 w1031 | čecu /tʃeθu/ | Adjective | skinny
+w1056 | zīno /zīno/ | Noun | great-grandmother
 w1066 | gātsu /ɡātsu/ | Noun | man
 w1067 | tsofo /tsofo/ | Noun | sock
 w1070 | onum /onum/ | Verb | draw
@@ -715,6 +716,7 @@ w2452 | fova /fova/ | Adjective | damp
 w2464 | čeçobi /tʃebi/ | Adjective | slippery
 w2487 | hime /çime/ | Verb | bloom
 w2497 | froo /fʁoo/ | Adverb | away
+w2511 | šëžu /ʃəʒu/ | Noun | husk
 w2515 | bror /bʁoʁ/ | Verb | leak
 w2518 | kula /kula/ | question word | whose
 w2526 | bude /bude/ | Adjective | fat
@@ -751,6 +753,7 @@ w2878 | dzuçotso /dzutso/ | Verb | describe
 w2887 | trum /tʁum/ | Noun | flock
 w2900 | rëdi /ʁədi/ | Verb | grate
 w2918 | lōçoda /lōda/ | Adjective | messy
+w2981 | hotsa /çotsa/ | Noun | only child
 w2983 | arğuç /aʁdʒu/ | Adjective | mean (unkind)
 w2995 | zįjanç /zjan/ | Adverb | back (returning)
 w3001 | donk /donk/ | conjunction | so, therefore
@@ -834,6 +837,7 @@ w3412 | poet /poet/ | Noun | poet
 w3422 | sizo /sizo/ | Noun | scissors
 w3446 | lare /laʁe/ | Noun | wool
 w3450 | čųwar /tʃwaʁ/ | Verb | dry (something)
+w3528 | čōba /tʃōba/ | Verb | blow on (to cool food)
 w3533 | abumç /abum/ | adjective (before-noun) | other
 w3545 | çazar /azaʁ/ | Adjective | cozy
 w3553 | enųwu /enwu/ | Adverb | anyway
@@ -851,6 +855,7 @@ w3765 | nōdzi /nōdzi/ | Adverb | nowhere
 w3781 | udzomį /udzom/ | adjective (before-noun) | next
 w3782 | doša /doʃa/ | noun (family) | daughter-in-law
 w3802 | node /node/ | Noun | note (a short written message)
+w3834 | zëho /zəço/ | Verb | sift
 w3836 | fąjar /fjaʁ/ | Verb | swap
 w3838 | tsane /tsane/ | preposition | according to
 w3841 | limo /limo/ | Noun | herb
@@ -863,6 +868,7 @@ w3899 | çëhim /əçim/ | Verb | pout
 w3903 | wudzo /wudzo/ | Verb | bark
 w3924 | çuğar /udʒaʁ/ | Verb | nibble
 w3940 | žaču /ʒatʃu/ | Adverb | recently
+w3953 | ciba /θiba/ | Noun | stake (plant support)
 w3963 | vebi /vebi/ | Noun | nut
 w3969 | weçogu /weɡu/ | Verb | dare
 w3974 | žlenço /ʒlen/ | Adverb | ever
@@ -883,6 +889,7 @@ w4136 | çažel /aʒel/ | Verb | brag
 w4141 | crawç /θʁaw/ | preposition | besides
 w4144 | niwu /niwu/ | noun (family) | sibling (brother or sister)
 w4156 | hogoço /çoɡo/ | Adjective | sure
+w4179 | gāze /ɡāze/ | Noun | parent
 w4189 | abos /abos/ | Adjective | thrifty
 w4222 | pōfuç /pōfu/ | Verb | rush
 w4224 | kōde /kōde/ | Noun | cork
@@ -892,12 +899,14 @@ w4259 | krun /kʁun/ | Noun | crust
 w4288 | ljul /ljul/ | Noun | leek
 w4318 | çušas /uʃas/ | Verb | tell on (tattle)
 w4344 | jitso /jitso/ | Adjective | similar
+w4350 | honu /çonu/ | Noun | great-grandfather
 w4351 | šubo /ʃubo/ | Noun | cloth
 w4356 | fōku /fōku/ | Noun | dimple
 w4374 | ğëwo /dʒəwo/ | Verb | lay (eggs)
 w4380 | ğutseç /dʒutse/ | Verb | rely on
 w4381 | caža /θaʒa/ | Noun | mess
 w4392 | pūcu /pūθu/ | Noun | bud
+w4398 | ğōša /dʒōʃa/ | Verb | take turns
 w4426 | lamçou /lamu/ | Adjective | real
 w4439 | tsāųzu /tsāzu/ | Adverb | straight ahead
 w4451 | suri /suʁi/ | Noun | computer mouse
@@ -930,17 +939,22 @@ w4841 | abon /abon/ | interjection | oh, I see
 w4844 | nisa /nisa/ | proper noun | Nice (the city)
 w4845 | gras /ɡʁas/ | proper noun | Grasse (the perfume town)
 w4850 | klip /klip/ | Noun | clip (short piece of audio or video)
+w4985 | hağu /çadʒu/ | Verb | pant
 w5193 | crur /θʁuʁ/ | Noun | scab
+w5202 | ciğe /θidʒe/ | Noun | seconds (a second helping)
 w5224 | zāpu /zāpu/ | Noun | barley
 w5309 | ğēçolo /dʒēlo/ | Noun | compost
 w5414 | nūçodo /nūdo/ | Noun | cartoon
 w5541 | žōge /ʒōɡe/ | Noun | jump rope
 w5583 | talo /talo/ | proper noun | Talo (the name of our language)
+w5631 | hēva /çēva/ | Verb | chill
 w5643 | luçofe /lufe/ | Noun | manure
 w5666 | sūbo /sūbo/ | Noun | animal
 w5668 | nedi /nedi/ | Noun | gum (of the mouth)
 w5719 | glur /ɡluʁ/ | Verb | drool
+w5725 | čaju /tʃaju/ | Noun | portion, serving
 w5777 | tōniç /tōni/ | Noun | bead
+w5825 | mōzë /mōzə/ | Verb | braise (cook slowly in a covered pot)
 w5843 | bōhu /bōçu/ | Noun | bubble
 w5858 | ēkuz /ēkuz/ | Noun | excuse
 w5910 | anfe /anfe/ | Adverb | in fact, actually
@@ -962,8 +976,11 @@ w6050 | sųwis /swis/ | proper noun | Switzerland
 w6052 | kors /koʁs/ | proper noun | Corsica
 w6110 | dulo /dulo/ | Adverb | halfway
 w6233 | hëra /çəʁa/ | Noun | rash
+w6412 | jaba /jaba/ | Noun | great-grandchild
 w6426 | šudzu /ʃudzu/ | Noun | cocoon
 w6431 | rožaç /ʁoʒa/ | Noun | sticker
+w6523 | rąwim /ʁwim/ | Verb | blush
+w6546 | rëme /ʁəme/ | Noun | embers
 w6597 | tsēgo /tsēɡo/ | Noun | steel
 w6613 | kani /kani/ | question word | which
 w6699 | gram /ɡʁam/ | Noun | gram
@@ -993,6 +1010,24 @@ w6839 | ābja /ābja/ | Noun | ą (silent a, letter name)
 w6840 | ībja /ībja/ | Noun | į (silent i, letter name)
 w6841 | ēbja /ēbja/ | Noun | ę (silent e, letter name)
 w6842 | ūbja /ūbja/ | Noun | ų (silent u, letter name)
+w6859 | nāųbi /nābi/ | Noun | aroma
+w6892 | hilaç /çila/ | Adjective | barren
+w7041 | fēwe /fēwe/ | Verb | skim
+w7108 | trëf /tʁəf/ | Noun | sluice (small water gate)
+w7414 | ruha /ʁuça/ | Noun | yolk
+w7554 | čēda /tʃēda/ | Noun | lime (for building)
+w7555 | lëği /lədʒi/ | Noun | sap
+w7568 | dzodi /dzodi/ | Verb | put up (preserve food in jars)
+w7717 | vēji /vēji/ | Noun | eldest child
+w7776 | hīwu /çīwu/ | Noun | youngest child
+w7806 | dinaç /dina/ | Verb | marinate
+w7865 | dzęwol /dzwol/ | Verb | squint
+w7935 | wëje /wəje/ | Verb | go off (food turning bad)
+w7941 | vrër /vʁəʁ/ | Noun | ford (shallow crossing)
+w7951 | jīsa /jīsa/ | Noun | relative
+w7985 | zēle /zēle/ | Noun | dove
+w8119 | vusa /vusa/ | Verb | drain
+w8214 | hīga /çīɡa/ | Noun | ray (of light)
 w0001 | wišul /wiʃul/ | Noun | snow
 w0002 | romis /ʁomis/ | Adjective | cheerful
 w0020 | kalra /kalʁa/ | question word | why
@@ -1158,6 +1193,7 @@ w0980 | palvo /palvo/ | Adverb | abroad
 w0984 | omkub /omkub/ | Adjective | hollow
 w0985 | untan /untan/ | Verb | enter
 w0987 | hrëja /çʁəja/ | Verb | vomit, throw up
+w0993 | sumos /sumos/ | Verb | wither
 w0994 | čųwoša /tʃwoʃa/ | Adjective | cruel
 w0995 | vlamo /vlamo/ | Noun | weather
 w1000 | codro /θodʁo/ | Noun | habit
@@ -1418,6 +1454,7 @@ w2494 | largu /laʁɡu/ | Verb | twist
 w2498 | grado /ɡʁado/ | Verb | untie
 w2502 | mumca /mumθa/ | Verb | lower
 w2505 | slelu /slelu/ | Verb | glue
+w2509 | tūčir /tūtʃiʁ/ | Verb | dye
 w2510 | šinus /ʃinus/ | Noun | colander
 w2513 | užrëm /uʒʁəm/ | Verb | aim
 w2516 | lëmjë /ləmjə/ | Verb | punch
@@ -1448,6 +1485,7 @@ w2642 | šowël /ʃowəl/ | Adjective | pregnant
 w2644 | hedir /çediʁ/ | Adjective | bald
 w2653 | činun /tʃinun/ | Adjective | blind
 w2669 | šordzu /ʃoʁdzu/ | Noun | shorts
+w2671 | žamjë /ʒamjə/ | Adjective | fuzzy, downy
 w2673 | movam /movam/ | Adjective | necessary
 w2688 | famįcu /famθu/ | Verb | shoot
 w2695 | šarhu /ʃaʁçu/ | Adjective | impossible
@@ -1457,6 +1495,7 @@ w2705 | žënri /ʒənʁi/ | Adjective | special
 w2707 | tsifer /tsifeʁ/ | Adjective | familiar
 w2712 | wudas /wudas/ | Noun | burrow
 w2717 | šlode /ʃlode/ | Adjective | local
+w2731 | ğolgë /dʒolɡə/ | Verb | gulp
 w2738 | olkom /olkom/ | Verb | crouch
 w2751 | danąko /danko/ | Verb | smell (to sniff)
 w2758 | dzanųwo /dzanwo/ | Noun | hunter
@@ -1605,13 +1644,16 @@ w3519 | zëfųja /zəfja/ | Verb | scold
 w3534 | rubim /ʁubim/ | Noun | circle
 w3535 | žlineç /ʒline/ | Adjective | curly
 w3538 | gëmar /ɡəmaʁ/ | Noun | boundary (of a field)
+w3546 | duplu /duplu/ | Verb | roll out (dough)
 w3561 | čevas /tʃevas/ | Noun | swallow (bird)
 w3575 | gelçoğa /ɡeldʒa/ | Verb | insist
 w3588 | ollarę /ollaʁ/ | Adjective | crooked
 w3605 | šigro /ʃiɡʁo/ | Adverb | aloud
+w3623 | žursi /ʒuʁsi/ | Adjective | cranky, fussy
 w3628 | wāįdzim /wādzim/ | Verb | mend
 w3632 | žaçuwu /ʒauwu/ | Verb | sprinkle
 w3636 | dzųjaju /dzjaju/ | Adjective | equal
+w3637 | vrura /vʁuʁa/ | Adjective | tipsy
 w3652 | vëçogets /vəɡets/ | Noun | chore
 w3655 | tsëmųnu /tsəmnu/ | Adjective | humble
 w3656 | kratso /kʁatso/ | Adjective | careless
@@ -1622,6 +1664,7 @@ w3678 | nihamç /niçam/ | Verb | shrink
 w3726 | serdzëço /seʁdzə/ | Adverb | around (about, roughly)
 w3727 | vleji /vleji/ | Noun | vineyard
 w3730 | žorgë /ʒoʁɡə/ | Adverb | meanwhile
+w3731 | sičar /sitʃaʁ/ | Verb | reheat
 w3733 | dorča /doʁtʃa/ | Noun | loom
 w3749 | drelo /dʁelo/ | Noun | stem
 w3755 | nuzusço /nuzus/ | Adjective | tough
@@ -1646,6 +1689,7 @@ w3947 | sulri /sulʁi/ | Noun | host
 w3951 | tramo /tʁamo/ | Adverb | nowadays
 w3962 | kūgesę /kūɡes/ | Verb | trade
 w3964 | ljatso /ljatso/ | Noun | olive grove
+w3973 | fëtsan /fətsan/ | Noun | ewe
 w3979 | nësos /nəsos/ | Noun | weasel
 w3986 | blajo /blajo/ | Noun | magpie
 w3996 | žūtasą /ʒūtas/ | Verb | hum
@@ -1663,6 +1707,7 @@ w4019 | çësdzes /əsdzes/ | Adjective | steady
 w4031 | pevër /pevəʁ/ | Noun | shutter (window)
 w4033 | zëdul /zədul/ | Verb | spell (say or write the letters)
 w4047 | dëjurų /dəjuʁ/ | Verb | thaw
+w4048 | clema /θlema/ | Noun | cove
 w4059 | larąja /laʁja/ | Verb | knit
 w4064 | jëdra /jədʁa/ | Noun | spindle
 w4067 | linği /lindʒi/ | Noun | wire
@@ -1675,6 +1720,7 @@ w4123 | drīcu /dʁīθu/ | Adjective | soggy
 w4138 | gurfo /ɡuʁfo/ | Adjective | strict
 w4139 | nūgël /nūɡəl/ | Verb | mumble
 w4149 | bërša /bəʁʃa/ | Adjective | clumsy
+w4153 | hënsi /çənsi/ | Verb | soothe
 w4158 | dzufërço /dzufəʁ/ | Verb | babysit
 w4162 | çikjos /ikjos/ | Adjective | crunchy
 w4163 | ğëlšo /dʒəlʃo/ | Noun | chickpea
@@ -1688,10 +1734,12 @@ w4209 | sënso /sənso/ | Verb | reward
 w4217 | frehiço /fʁeçi/ | Verb | gather
 w4225 | hlujo /çlujo/ | Noun | hose
 w4236 | nōbam /nōbam/ | Verb | care (about)
+w4239 | hebënę /çebən/ | Noun | charcoal
 w4242 | gožëmį /ɡoʒəm/ | Adverb | too much
 w4244 | olğur /oldʒuʁ/ | Adjective | lukewarm
 w4245 | ğirdëşço /dʒiʁdə/ | Noun | tape
 w4247 | vavarço /vavaʁ/ | Verb | overflow
+w4248 | gomdzu /ɡomdzu/ | Noun | resin
 w4269 | žūhum /ʒūçum/ | Noun | healer
 w4274 | zatre /zatʁe/ | Verb | shrug
 w4278 | šlažeç /ʃlaʒe/ | Adverb | alone (by oneself)
@@ -1781,43 +1829,64 @@ w4883 | mibul /mibul/ | Noun | daisy
 w4905 | klutsu /klutsu/ | Noun | clothespin
 w4910 | honęğa /çondʒa/ | Adjective | arrogant
 w4912 | hešëmį /çeʃəm/ | Adjective | offended
+w4935 | cirni /θiʁni/ | Noun | namesake
+w4959 | lovra /lovʁa/ | Noun | recipe
 w4969 | tunču /tuntʃu/ | Noun | stump
 w4971 | hebur /çebuʁ/ | Adjective | loyal
 w4979 | dersa /deʁsa/ | Verb | set up, put in place (a plan, a system)
+w4994 | jolžo /jolʒo/ | Noun | curd
 w5014 | dzamçoku /dzamku/ | Noun | pomegranate
 w5019 | sraze /sʁaze/ | Verb | skip over, leave out
 w5024 | šrūwu /ʃʁūwu/ | Verb | water (plants)
 w5046 | lōtom /lōtom/ | Verb | pity, feel sorry for
+w5066 | wënho /wənço/ | Verb | make up (after a quarrel)
 w5067 | zlība /zlība/ | Noun | wax
 w5070 | denši /denʃi/ | Noun | underwear
 w5074 | dzenvo /dzenvo/ | Verb | accuse
+w5086 | jurfëç /juʁfə/ | Adjective | chewy
 w5098 | hladzo /çladzo/ | Verb | dread
+w5185 | vilbeç /vilbe/ | Noun | flint
 w5195 | pindu /pindu/ | Noun | paw
 w5246 | pūçoglu /pūɡlu/ | Noun | pimple
 w5273 | šelžo /ʃelʒo/ | Adjective | determined
 w5296 | sëmzë /səmzə/ | Verb | grumble, whine
 w5304 | gwëra /ɡwəʁa/ | Verb | persuade, convince
 w5310 | rivun /ʁivun/ | Verb | get along (with)
+w5314 | brëha /bʁəça/ | Verb | bleat
+w5333 | zęjodu /zjodu/ | Noun | heirloom
 w5352 | lëdosį /lədos/ | Noun | page
 w5366 | pobar /pobaʁ/ | Noun | poppy
 w5397 | zlōfu /zlōfu/ | Adjective | amazed, impressed
+w5398 | beçozul /bezul/ | Noun | honor
 w5409 | šëzanį /ʃəzan/ | Noun | silk
+w5422 | mamhu /mamçu/ | Adjective | muggy (close, heavy air)
+w5428 | mjëvo /mjəvo/ | Verb | meow
 w5444 | dolçowo /dolwo/ | Noun | hallway
 w5446 | šojun /ʃojun/ | Verb | beg, plead
 w5447 | dzavul /dzavul/ | Adjective | fed up
 w5457 | kubun /kubun/ | Verb | mock, make fun of (unkindly)
 w5478 | zrīzu /zʁīzu/ | Noun | zipper
+w5511 | gëmųwi /ɡəmwi/ | Verb | groan
+w5563 | bonędzu /bondzu/ | Noun | cistern (rainwater tank)
+w5567 | lāęzlo /lāzlo/ | Noun | slate
 w5572 | kūğis /kūdʒis/ | Noun | pliers
 w5574 | lafri /lafʁi/ | Noun | birth
+w5587 | prādë /pʁādə/ | Noun | engagement
+w5593 | hluğu /çludʒu/ | Noun | thicket
+w5610 | nurër /nuʁəʁ/ | Noun | ivy
 w5635 | sadzomço /sadzom/ | Noun | living room
 w5641 | zurto /zuʁto/ | Verb | break up (end a relationship)
 w5655 | cumzu /θumzu/ | Noun | blister
+w5673 | žalęšu /ʒalʃu/ | Noun | foam
 w5680 | šluwi /ʃluwi/ | Noun | snot, booger
 w5688 | puvem /puvem/ | Noun | cushion
+w5697 | mamčë /mamtʃə/ | Adjective | mushy
 w5730 | kloro /kloʁo/ | Adjective | moved, touched (emotionally)
 w5743 | širçosa /ʃiʁsa/ | Noun | cypress
 w5751 | tamva /tamva/ | Verb | mind (object to)
+w5762 | hanhi /çançi/ | Verb | neigh
 w5767 | brumi /bʁumi/ | Adjective | swollen
+w5779 | dulte /dulte/ | Noun | vat
 w5782 | bemzi /bemzi/ | Noun | outlet (electric)
 w5787 | sadur /saduʁ/ | Verb | tolerate, put up with
 w5799 | vizërę /vizəʁ/ | Adjective | confident
@@ -1876,11 +1945,19 @@ w6227 | bagom /baɡom/ | Noun | beef
 w6248 | tubar /tubaʁ/ | Noun | shed
 w6258 | bondo /bondo/ | Noun | knob
 w6261 | magus /maɡus/ | Noun | cupboard
+w6269 | prëga /pʁəɡa/ | Verb | knock down with a pole (olives, nuts)
 w6292 | pëltu /pəltu/ | Noun | pork
 w6352 | pruzi /pʁuzi/ | Noun | straw (for drinking)
 w6363 | lojamç /lojam/ | Noun | tile (floor or wall)
+w6371 | brodzi /bʁodzi/ | Verb | boast
+w6384 | wolbë /wolbə/ | Noun | swell (of the sea)
 w6434 | žričaç /ʒʁitʃa/ | Noun | rust
+w6463 | tsešomç /tseʃom/ | Noun | mortar (for stones)
+w6472 | hemos /çemos/ | Adjective | moldy
+w6516 | bjige /bjiɡe/ | Verb | gobble, devour
+w6533 | tumča /tumtʃa/ | Verb | munch
 w6559 | lulęmi /lulmi/ | Noun | basil
+w6571 | nolva /nolva/ | Noun | newborn
 w6634 | fusil /fusil/ | Noun | winner
 w6639 | ërblo /əʁblo/ | Noun | playtime
 w6644 | tetin /tetin/ | Noun | pacifier
@@ -1922,6 +1999,54 @@ w6796 | šnaps /ʃnaps/ | Noun | schnapps, strong liquor
 w6797 | erzats /eʁzats/ | Noun | cheap substitute, fake (ersatz)
 w6843 | cēbja /θēbja/ | Noun | ç (silent c, letter name)
 w6844 | sēbja /sēbja/ | Noun | ş (silent s, letter name)
+w6858 | žaçemo /ʒaemo/ | Verb | gasp
+w6966 | jūkos /jūkos/ | Noun | hare
+w6972 | gelędë /ɡeldə/ | Noun | in-laws (as a group)
+w6973 | bulfu /bulfu/ | Noun | pack saddle
+w6975 | čuręle /tʃuʁle/ | Verb | dote on, fuss over
+w7022 | himfa /çimfa/ | Noun | fern
+w7024 | šëžas /ʃəʒas/ | Noun | hem
+w7031 | veląno /velno/ | Noun | nectar
+w7100 | srugaç /sʁuɡa/ | Verb | wring
+w7152 | vumba /vumba/ | Noun | patch (on cloth)
+w7166 | dendo /dendo/ | Adjective | sober
+w7228 | fumvu /fumvu/ | Noun | pollen
+w7238 | kjëdze /kjədze/ | Noun | grandparent
+w7251 | torbëç /toʁbə/ | Noun | filling (of a pastry)
+w7288 | krodo /kʁodo/ | Verb | choke
+w7362 | herza /çeʁza/ | Verb | wean
+w7399 | vimva /vimva/ | Noun | tendril
+w7466 | vlibaç /vliba/ | Noun | furrow
+w7475 | klogu /kloɡu/ | Verb | cluck
+w7613 | vemtsë /vemtsə/ | Noun | surname
+w7639 | dzormu /dzoʁmu/ | Verb | paddle
+w7649 | šëbum /ʃəbum/ | Noun | soot
+w7672 | hunęšu /çunʃu/ | Noun | heat haze
+w7679 | mifen /mifen/ | Adjective | savory (not sweet)
+w7683 | cūžomą /θūʒom/ | Noun | mercy
+w7696 | sraji /sʁaji/ | Noun | whey
+w7790 | djabo /djabo/ | Verb | bang
+w7827 | njëre /njəʁe/ | Verb | nag
+w7846 | lųjavu /ljavu/ | Noun | cradle
+w7852 | sumurę /sumuʁ/ | Noun | before-meal custom (a family's own thing done before the pause meal)
+w7873 | drōja /dʁōja/ | Noun | spade
+w7908 | ližam /liʒam/ | Noun | appetite
+w7968 | groğo /ɡʁodʒo/ | Noun | ravine
+w7975 | mōjën /mōjən/ | Verb | moo
+w7994 | cošul /θoʃul/ | Noun | talent (a natural gift)
+w8002 | sūčur /sūtʃuʁ/ | Verb | squeak
+w8040 | ğugra /dʒuɡʁa/ | Verb | roar
+w8133 | cilju /θilju/ | Noun | scythe
+w8158 | bjāžaço /bjāʒa/ | Adjective | crispy
+w8253 | ğorga /dʒoʁɡa/ | Noun | clod (lump of earth)
+w8346 | tumes /tumes/ | Noun | dibber (planting stick)
+w8349 | žuril /ʒuʁil/ | Noun | digger
+w8370 | holel /çolel/ | Noun | oil store
+w8383 | gëlon /gəlon/ | Adjective | seedy, full of seeds
+w8385 | zrëna /zʁəna/ | Adjective | grassy
+w8389 | ēguna /ēguna/ | Adjective | starry
+w8404 | rudzal /ʁudzal/ | Noun | scratch mark
+w8468 | ēgube /ēɡube/ | Noun | little star (pet name)
 w0021 | tulčer /tultʃeʁ/ | Noun | wolf
 w0036 | prunda /pʁunda/ | Noun | sack
 w0052 | guwewa /ɡuwewa/ | Noun | life
@@ -1997,6 +2122,7 @@ w0750 | krulva /kʁulva/ | Noun | forehead
 w0769 | dzaldun /dzaldun/ | Noun | seagull
 w0771 | harpru /çaʁpʁu/ | Noun | crow
 w0775 | foilnu /foilnu/ | Noun | squirrel
+w0777 | žirgre /ʒiʁɡʁe/ | Verb | creak
 w0783 | garčom /ɡaʁtʃom/ | Noun | fur
 w0792 | glafjë /ɡlafjə/ | Noun | dolphin
 w0815 | šarvac /ʃaʁvaθ/ | Noun | elephant
@@ -2087,6 +2213,7 @@ w1502 | kunšël /kunʃəl/ | Noun | fist
 w1508 | tongan /tonɡan/ | Noun | trunk (of a tree)
 w1514 | glalvo /ɡlalvo/ | Noun | pine
 w1519 | wërfus /wəʁfus/ | Noun | bride
+w1524 | žroğur /ʒʁodʒuʁ/ | Verb | croak (a frog)
 w1531 | vrogus /vʁoɡus/ | Noun | oak
 w1534 | slulim /slulim/ | Noun | vine
 w1536 | cuwaša /θuwaʃa/ | Adjective | soft
@@ -2153,12 +2280,14 @@ w2126 | pramanę /pʁaman/ | Adjective | sacred
 w2131 | conšunį /θonʃun/ | Verb | resist
 w2155 | bjodusį /bjodus/ | Adjective | absent
 w2178 | numęhus /numçus/ | Adjective | guilty
+w2207 | hrëšir /çʁəʃiʁ/ | Adjective | scratchy (rough on the skin)
 w2214 | vųwanvo /vwanvo/ | Verb | suffer
 w2228 | dųwabirų /dwabiʁ/ | Adjective | cute
 w2244 | klohëmę /kloçəm/ | Noun | apricot
 w2248 | nųwulba /nwulba/ | Verb | snore
 w2314 | jursar /juʁsaʁ/ | Noun | descendant
 w2315 | cupęjom /θupjom/ | Noun | drought
+w2325 | tsolven /tsolven/ | Noun | brook
 w2344 | ralųhinę /ʁalçin/ | Adjective | complete
 w2359 | pōvufuço /pōvufu/ | Verb | decorate
 w2360 | jumnęju /jumnju/ | Noun | bracelet
@@ -2169,6 +2298,7 @@ w2416 | nenturç /nentuʁ/ | Verb | pack
 w2420 | rurązus /ʁuʁzus/ | Adjective | tiny
 w2431 | rąjamul /ʁjamul/ | Noun | crate
 w2434 | žrāmosį /ʒʁāmos/ | Adjective | valuable
+w2446 | cedris /θedʁis/ | Noun | mare
 w2492 | somçotan /somtan/ | Noun | slipper
 w2523 | brondiço /bʁondi/ | Noun | future
 w2601 | rųwilëm /ʁwiləm/ | Noun | sponge
@@ -2182,11 +2312,14 @@ w2764 | čorgëmę /tʃoʁɡəm/ | Noun | earthquake
 w2779 | cerçowam /θeʁwam/ | Noun | season
 w2781 | lenįšus /lenʃus/ | Noun | spy
 w2787 | dzoręšalç /dzoʁʃal/ | Adjective | lame
+w2804 | cuntsol /θuntsol/ | Noun | pasture (grazing land)
 w2834 | ğësąturço /dʒəstuʁ/ | Noun | ladybug
+w2836 | crarpo /θʁaʁpo/ | Verb | gut (a fish)
 w2858 | amšųwos /amʃwos/ | Verb | admire
 w2863 | gūkąjos /ɡūkjos/ | Noun | dune
 w2882 | širpųwi /ʃiʁpwi/ | Verb | insult
 w2890 | grākąje /ɡʁākje/ | Verb | unlock
+w2943 | frolro /fʁolʁo/ | Verb | glance
 w2954 | flemfoço /flemfo/ | Noun | mug
 w2968 | jamįšri /jamʃʁi/ | Adverb | on purpose
 w3005 | šokola /ʃokola/ | Noun | chocolate
@@ -2282,12 +2415,15 @@ w3496 | bųwumus /bwumus/ | Verb | sip
 w3520 | bolzųwu /bolzwu/ | Verb | oppose
 w3555 | ğųwašlo /dʒwaʃlo/ | Verb | tremble
 w3580 | dzarçodro /dzaʁdʁo/ | Noun | riddle
+w3591 | šromsi /ʃʁomsi/ | Noun | gust
 w3613 | glawas /ɡlawas/ | Noun | teenager
 w3626 | trožųwa /tʁoʒwa/ | Verb | stick (to)
 w3640 | sųwëmmu /swəmmu/ | Verb | struggle
 w3695 | žudzųwus /ʒudzwus/ | Noun | purpose
 w3720 | pjijulço /pjijul/ | Noun | shrimp
 w3729 | balburį /balbuʁ/ | Verb | occur
+w3742 | vudjem /vudjem/ | Verb | leap
+w3756 | krëfël /kʁəfəl/ | Verb | crackle
 w3797 | bumğemę /bumdʒem/ | Verb | chat
 w3810 | hlëmamę /çləmam/ | Verb | slam
 w3819 | lolçotul /loltul/ | Noun | hood
@@ -2296,6 +2432,7 @@ w3901 | gaçogëda /ɡaɡəda/ | Verb | peek
 w3902 | žënğunų /ʒəndʒun/ | Verb | encourage
 w3908 | tsarūępëş /tsaʁūpə/ | Noun | storyteller
 w3928 | trašiną /tʁaʃin/ | Verb | scrape
+w3959 | vrinur /vʁinuʁ/ | Noun | torrent
 w3968 | kjonseço /kjonse/ | Noun | marsh
 w3977 | frunfo /fʁunfo/ | Noun | orchard
 w3983 | belčorų /beltʃoʁ/ | Verb | deliver
@@ -2303,6 +2440,7 @@ w3990 | ljofra /ljofʁa/ | Noun | liver
 w4007 | dzalkun /dzalkun/ | Noun | kidney
 w4036 | žëšųwir /ʒəʃwiʁ/ | Verb | stack
 w4066 | plorti /ploʁti/ | Noun | clearing (in a forest)
+w4070 | bjemno /bjemno/ | Verb | ferment
 w4071 | brogro /bʁoɡʁo/ | Noun | rolling pin
 w4079 | žëmmëlą /ʒəmməl/ | Verb | steer
 w4097 | pųwolër /pwoləʁ/ | Verb | trim
@@ -2327,6 +2465,7 @@ w4316 | drelčaç /dʁeltʃa/ | Adjective | selfish
 w4330 | čimbimę /tʃimbim/ | Adjective | tender
 w4337 | šlogerų /ʃloɡeʁ/ | Adjective | precious
 w4367 | klëjer /kləjeʁ/ | Verb | hatch
+w4407 | tjëdzër /tjədzəʁ/ | Verb | take after (a relative)
 w4413 | ğilmusų /dʒilmus/ | Verb | quit
 w4424 | limjeną /limjen/ | Verb | erase
 w4435 | pruganç /pʁuɡan/ | Verb | jog
@@ -2431,7 +2570,24 @@ w4840 | sanble /sanble/ | Verb | seem, sound like
 w4849 | direkt /diʁekt/ | Adverb | live (broadcast, as it happens)
 w4851 | podkāt /podkāt/ | Noun | podcast
 w4855 | vowula /vowula/ | Noun | space, room (free room for things)
+w4884 | kliğis /klidʒis/ | Verb | rattle, clatter
+w4923 | žāsrom /ʒāsʁom/ | Verb | rumble
+w4970 | fąjolir /fjoliʁ/ | Verb | sob
 w5004 | kempëlą /kempəl/ | Noun | leather
+w5078 | sërdëlç /səʁdəl/ | Noun | vow
+w5149 | žrorju /ʒʁoʁju/ | Adjective | greasy
+w5161 | cemoçru /θemoʁu/ | Noun | batter
+w5263 | žolpul /ʒolpul/ | Noun | lees (dregs of oil or wine)
+w5291 | farlus /faʁlus/ | Noun | pitchfork
+w5358 | šlomvi /ʃlomvi/ | Noun | swarm
+w5463 | tjolsi /tjolsi/ | Adjective | springy
+w5638 | prehor /pʁeçoʁ/ | Noun | reed
+w5639 | blëlum /bləlum/ | Verb | dazzle
+w5671 | blenul /blenul/ | Verb | gleam
+w5722 | plarvëç /plaʁvə/ | Noun | hemp
+w5804 | gronsa /ɡʁonsa/ | Verb | stuff (vegetables or pastry)
+w5812 | welrum /welʁum/ | Noun | honeycomb
+w5818 | vulgum /vulɡum/ | Noun | downpour
 w5851 | blaganį /blaɡan/ | Noun | wardrobe
 w5863 | posede /posede/ | Verb | own, possess
 w5884 | čečala /tʃetʃala/ | Noun | excitement
@@ -2490,6 +2646,14 @@ w6096 | dzënela /dzənela/ | Noun | youth
 w6101 | rjasal /ʁjasal/ | Noun | difference
 w6102 | jitsola /jitsola/ | Noun | similarity
 w6103 | šlemal /ʃlemal/ | Noun | slowness
+w6220 | famętël /famtəl/ | Verb | flicker
+w6222 | šuvrur /ʃuvʁuʁ/ | Verb | rustle
+w6228 | čiržam /tʃiʁʒam/ | Verb | jingle
+w6250 | kërhri /kəʁçʁi/ | Adjective | gritty
+w6295 | zlabor /zlaboʁ/ | Verb | stammer
+w6313 | dolras /dolʁas/ | Adjective | overcast
+w6374 | zjāter /zjāteʁ/ | Noun | cramp
+w6407 | lelžunç /lelʒun/ | Adjective | slimy
 w6621 | lalues /lalues/ | Noun | seesaw
 w6633 | ëmbual /əmbual/ | Noun | score
 w6645 | bavųwar /bavwaʁ/ | Noun | bib
@@ -2546,6 +2710,72 @@ w6804 | salame /salame/ | Noun | salami
 w6807 | tesera /teseʁa/ | Noun | ID card
 w6817 | ētrema /ētʁema/ | Noun | ë (letter name)
 w6845 | firose /fiʁose/ | Noun | length mark (the line over ī ē ā ō ū)
+w6877 | dzolkor /dzolkoʁ/ | Noun | quarry
+w7133 | telvëm /telvəm/ | Verb | whittle
+w7150 | blerha /bleʁça/ | Noun | linen
+w7159 | jinhum /jinçum/ | Noun | fin
+w7181 | pjomasę /pjomas/ | Noun | generation
+w7198 | prešarų /pʁeʃaʁ/ | Verb | stagger
+w7274 | lusrun /lusʁun/ | Noun | irrigation channel
+w7308 | blegam /bleɡam/ | Verb | thresh
+w7376 | jarvomą /jaʁvom/ | Noun | heir
+w7571 | trimorço /tʁimoʁ/ | Noun | cape (headland)
+w7609 | klalže /klalʒe/ | Verb | beat (eggs, batter)
+w7723 | diręsun /diʁsun/ | Verb | shimmer
+w7767 | minjem /minjem/ | Adjective | fertile
+w7869 | fratsus /fʁatsus/ | Verb | sharpen
+w7885 | kloğum /klodʒum/ | Noun | pickaxe
+w7956 | hrunru /çʁunʁu/ | Verb | purr
+w8066 | brummo /bʁummo/ | Verb | mash
+w8073 | hāgros /çāɡʁos/ | Verb | bray (a donkey)
+w8162 | bjimrë /bjimʁə/ | Noun | stallion
+w8274 | ğurdus /dʒuʁdus/ | Verb | thud
+w8299 | glifru /ɡlifʁu/ | Verb | sparkle
+w8347 | pādzeso /pādzeso/ | Noun | seedbed
+w8348 | pādzeli /pādzeli/ | Noun | sower
+w8359 | ahires /açiʁes/ | Noun | lever
+w8360 | olfuse /olfuse/ | Noun | twine (for tying up plants)
+w8368 | sjanil /sjanil/ | Noun | feast dancer
+w8376 | kaboso /kaboso/ | Noun | kennel
+w8378 | sjanel /sjanel/ | Noun | dance floor
+w8379 | žiwola /ʒiwola/ | Noun | peel, rind
+w8380 | lëğina /lədʒina/ | Adjective | sappy
+w8384 | vrulon /vʁulon/ | Adjective | weedy
+w8390 | bašuna /baʃuna/ | Adjective | shady
+w8393 | hlilon /çlilon/ | Adjective | icy
+w8398 | larena /laʁena/ | Adjective | woolly
+w8401 | ğogona /dʒogona/ | Adjective | lumpy
+w8405 | crimal /θʁimal/ | Noun | rip (in cloth)
+w8409 | fēwese /fēwese/ | Noun | skimming spoon
+w8410 | rëmese /ʁəmese/ | Noun | brazier
+w8411 | sādona /sādona/ | Adjective | boiled
+w8414 | mōzëna /mōzəna/ | Adjective | braised
+w8415 | hēvana /çēvana/ | Adjective | chilled
+w8417 | dzodila /dzodila/ | Noun | preserves (food put up in jars)
+w8420 | sukrel /sukʁel/ | Noun | sugar bowl
+w8429 | gāzela /ɡāzela/ | Noun | parenthood
+w8430 | fubela /fubela/ | Noun | childhood
+w8431 | jīsala /jīsala/ | Noun | kinship
+w8433 | endzela /endzela/ | Noun | marriage
+w8434 | endzeli /endzeli/ | Noun | matchmaker
+w8437 | laluse /laluse/ | Noun | rocking chair
+w8440 | zëhola /zəçola/ | Noun | siftings (what stays in the sieve)
+w8441 | fēwela /fēwela/ | Noun | skimmings
+w8443 | dzodise /dzodise/ | Noun | preserving jar
+w8447 | ruhana /ʁuçana/ | Adjective | deep yellow (like yolk)
+w8458 | tsëtsese /tsətsese/ | Noun | chewing gum
+w8459 | ezares /ezaʁes/ | Noun | baby spoon
+w8465 | nočala /notʃala/ | Noun | invitation
+w8466 | figabe /fiɡabe/ | Noun | little fig (pet name)
+w8470 | zēleso /zēleso/ | Noun | dove loft
+w8495 | čēdana /tʃēdana/ | Adjective | limy (of lime)
+w8497 | hīgana /çīɡana/ | Adjective | radiant
+w8516 | mōzëse /mōzəse/ | Noun | braising pot
+w8517 | wëjela /wəjela/ | Noun | spoilage
+w8524 | oratsio /oʁatsio/ | Noun | prayer
+w8528 | ankora /ankoʁa/ | Noun | anchor
+w8532 | dranil /dʁanil/ | Noun | mason (stonemason)
+w8533 | pjasil /pjasil/ | Noun | cobbler, shoemaker
 w0005 | monfumo /monfumo/ | proper noun | the town's name (the ridge)
 w0341 | tijente /tijente/ | interjection | hello, hi
 w0418 | duwesro /duwesʁo/ | Noun | forest
@@ -2851,6 +3081,82 @@ w6779 | inferno /infeʁno/ | Noun | hell
 w6788 | baptīma /baptīma/ | Noun | baptism
 w6800 | irwosęal /iʁwosal/ | Noun | pickle (something cured in brine)
 w6806 | izolado /izolado/ | Noun | city block
+w8350 | prëgase /pʁəgase/ | Noun | beating pole (for olives and nuts)
+w8351 | prëgali /pʁəgali/ | Noun | olive knocker (who beats the trees)
+w8354 | fağures /fadʒuʁes/ | Noun | millstone
+w8355 | fağuril /fadʒuʁil/ | Noun | miller
+w8356 | ğīčamil /dʒītʃamil/ | Noun | presser (works the press)
+w8357 | pundzise /pundzise/ | Noun | pestle
+w8358 | fëltsose /fəltsose/ | Noun | mallet
+w8361 | vamdase /vamdase/ | Noun | soaking tub
+w8362 | nësuril /nəsuʁil/ | Noun | distiller
+w8366 | geromil /geʁomil/ | Noun | weaver
+w8367 | geromel /geʁomel/ | Noun | weaving room
+w8369 | lamdeso /lamdeso/ | Noun | dairy
+w8373 | furčēda /fuʁtʃēda/ | Noun | lime kiln
+w8375 | pumfeso /pumfeso/ | Noun | rabbit hutch
+w8377 | tsazanel /tsazanel/ | Noun | goose pen
+w8381 | gomdzuna /gomdzuna/ | Adjective | resinous
+w8386 | šëmmina /ʃəmmina/ | Adjective | flowery
+w8387 | hīgalun /çīgalun/ | Noun | moonbeam
+w8392 | dzēleson /dzēleson/ | Adjective | dewy
+w8397 | čamtëna /tʃamtəna/ | Adjective | creamy
+w8400 | zlībana /zlībana/ | Adjective | waxy
+w8406 | cëtseres /θətseʁes/ | Noun | slicer
+w8408 | sinumel /sinumel/ | Noun | smokehouse
+w8412 | rirğina /ʁiʁdʒina/ | Adjective | grilled
+w8419 | sribose /sʁibose/ | Noun | salt pot
+w8422 | bjigeli /bjiɡeli/ | Noun | glutton
+w8423 | hemosal /çemosal/ | Noun | mold (on food)
+w8425 | ližamon /liʒamon/ | Adjective | appetizing
+w8426 | plëzola /pləzola/ | Noun | refill
+w8427 | sulrila /sulʁila/ | Noun | hospitality
+w8428 | daburel /dabuʁel/ | Noun | guest room
+w8432 | prādëli /pʁādəli/ | Noun | fiancé, fiancée
+w8435 | zangula /zanɡula/ | Noun | upbringing
+w8436 | tsumfiso /tsumfiso/ | Noun | baby's room
+w8438 | rirğili /ʁiʁdʒili/ | Noun | griller (who tends the embers)
+w8439 | jolžose /jolʒose/ | Noun | cheese mold (draining basket)
+w8442 | dodoril /dodoʁil/ | Noun | kneader (who makes the bread dough)
+w8444 | kanbeso /kanbeso/ | Noun | plate rack
+w8445 | šerğëso /ʃeʁdʒəso/ | Noun | knife block
+w8446 | bëčinal /bətʃinal/ | Noun | cooking (the activity)
+w8448 | ğolgëla /dʒolɡəla/ | Noun | a gulp
+w8449 | mifenal /mifenal/ | Noun | savory nibbles
+w8450 | žursila /ʒuʁsila/ | Noun | fussiness
+w8451 | herzala /çeʁzala/ | Noun | weaning
+w8452 | sribona /sʁibona/ | Adjective | salted
+w8455 | šiweval /ʃiweval/ | Noun | saltiness
+w8456 | ëmsiral /əmsiʁal/ | Noun | sourness
+w8457 | lëdelal /lədelal/ | Noun | beverage
+w8460 | wënhola /wənçola/ | Noun | reconciliation
+w8467 | gamurbe /ɡamuʁbe/ | Noun | little lamb (pet name)
+w8474 | nurëron /nuʁəʁon/ | Adjective | ivy-covered
+w8475 | šëbumon /ʃəbumon/ | Adjective | sooty
+w8478 | djabose /djabose/ | Noun | firecracker
+w8480 | sūčurse /sūtʃuʁse/ | Noun | squeaky toy
+w8482 | dzormuse /dzoʁmuse/ | Noun | paddle (tool)
+w8484 | brodzili /bʁodzili/ | Noun | boaster
+w8486 | njëreli /njəʁeli/ | Noun | nag (person)
+w8488 | tūčiril /tūtʃiʁil/ | Noun | dyer
+w8489 | tūčirel /tūtʃiʁel/ | Noun | dye works
+w8492 | vumbala /vumbala/ | Noun | patchwork
+w8494 | fumvuna /fumvuna/ | Adjective | pollen-dusted
+w8503 | mjëvola /mjəvola/ | Noun | a meow
+w8504 | brëhala /bʁəçala/ | Noun | a bleat
+w8505 | ğugrala /dʒuɡʁala/ | Noun | a roar
+w8506 | klogula /kloɡula/ | Noun | a cluck
+w8507 | žamjëla /ʒamjəla/ | Noun | fuzz, down
+w8508 | šëbumil /ʃəbumil/ | Noun | chimney sweep
+w8511 | brodzila /bʁodzila/ | Noun | boasting
+w8512 | ciljuli /θiljuli/ | Noun | reaper
+w8514 | vimvana /vimvana/ | Adjective | twining
+w8515 | sumosal /sumosal/ | Noun | wilting
+w8518 | vrurala /vʁuʁala/ | Noun | tipsiness
+w8519 | kjëdzela /kjədzela/ | Noun | grandparenthood
+w8522 | cirnila /θiʁnila/ | Noun | naming (a child after someone)
+w8523 | dendola /dendola/ | Noun | soberness
+w8530 | furpųwan /fuʁpwan/ | Noun | bread oven
 w2123 | dulorğëmį /duloʁdʒəm/ | Noun | toad
 w2161 | vohižųwus /voçiʒwus/ | Noun | radish
 w2342 | žųwasulžiç /ʒwasulʒi/ | Noun | raisin
@@ -3006,6 +3312,60 @@ w6735 | vendemja /vendemja/ | Noun | grape harvest
 w6757 | kalamaro /kalamaʁo/ | Noun | squid
 w6783 | ebīkobus /ebīkobus/ | Noun | bishop
 w6786 | prosesjo /pʁosesjo/ | Noun | procession
+w8352 | blegames /blegames/ | Noun | flail
+w8353 | blegamil /blegamil/ | Noun | thresher (person)
+w8363 | tumsunes /tumsunes/ | Noun | sheep shears
+w8364 | tumsunil /tumsunil/ | Noun | shearer
+w8365 | tumsunal /tumsunal/ | Noun | fleece
+w8371 | holžahim /çolʒaçim/ | Noun | jasmine oil
+w8372 | holromra /çolʁomʁa/ | Noun | rosemary oil
+w8374 | grurjuso /gʁuʁjuso/ | Noun | dovecote
+w8382 | minjemal /minjemal/ | Noun | fertility
+w8388 | čullunon /tʃullunon/ | Adjective | moonlit
+w8391 | jaltsomon /jaltsomon/ | Adjective | misty
+w8394 | hleōnona /çleōnona/ | Adjective | frosty
+w8395 | šromsina /ʃʁomsina/ | Adjective | gusty
+w8396 | kliğises /klidʒises/ | Noun | rattle (toy or shaker)
+w8399 | wenzlëna /wenzləna/ | Adjective | feathery
+w8402 | prënlona /pʁənlona/ | Adjective | grainy
+w8403 | grazrana /gʁazʁana/ | Adjective | floury, powdery
+w8407 | rjanhose /ʁjançose/ | Noun | steamer (pot)
+w8413 | rjanhona /ʁjançona/ | Adjective | steamed
+w8416 | bjemnona /bjemnona/ | Adjective | fermented
+w8418 | brummola /bʁummola/ | Noun | mash, purée
+w8421 | šlihemel /ʃliçemel/ | Noun | spice shelf
+w8424 | žrorjula /ʒʁoʁjula/ | Noun | grease
+w8453 | šlihemon /ʃliçemon/ | Adjective | spiced
+w8454 | kuwīpona /kuwīpona/ | Adjective | honeyed
+w8461 | tjëdzëral /tjədzəʁal/ | Noun | resemblance
+w8469 | kuwīpobe /kuwīpobe/ | Noun | little honey (pet name)
+w8471 | cuntsolil /θuntsolil/ | Noun | grazier (who keeps animals on pasture)
+w8472 | dzolkoril /dzolkoʁil/ | Noun | quarryman
+w8473 | blerhana /bleʁçana/ | Adjective | linen (made of linen)
+w8476 | prehorse /pʁeçoʁse/ | Noun | reed pipe
+w8477 | blenulal /blenulal/ | Noun | a gleam
+w8479 | čiržamse /tʃiʁʒamse/ | Noun | jingle bell
+w8481 | žāsromal /ʒāsʁomal/ | Noun | a rumble
+w8483 | vudjemal /vudjemal/ | Noun | a leap
+w8485 | zlaboril /zlaboʁil/ | Noun | stammerer
+w8487 | frolrola /fʁolʁola/ | Noun | a glance
+w8490 | fratsuses /fʁatsuses/ | Noun | whetstone
+w8491 | telvëmal /telvəmal/ | Noun | wood shavings
+w8493 | blenulon /blenulon/ | Adjective | gleaming
+w8496 | vulgumon /vulɡumon/ | Adjective | pouring (rain)
+w8498 | glifrula /ɡlifʁula/ | Noun | a sparkle
+w8499 | blëlumal /bləlumal/ | Noun | glare
+w8500 | šuvrural /ʃuvʁuʁal/ | Noun | a rustle
+w8501 | žirgrela /ʒiʁɡʁela/ | Noun | a creak
+w8502 | hrunrula /çʁunʁula/ | Noun | a purr
+w8509 | blerhaso /bleʁçaso/ | Noun | linen cupboard
+w8510 | fratsusil /fʁatsusil/ | Noun | knife grinder
+w8513 | lusrunil /lusʁunil/ | Noun | irrigator (who tends the channels)
+w8521 | ğurdusal /dʒuʁdusal/ | Noun | a thud
+w8526 | čimideri /tʃimideʁi/ | Noun | cemetery
+w8527 | konsiljo /konsiljo/ | Noun | council (town council)
+w8529 | kampanel /kampanel/ | Noun | bell tower
+w8531 | parfenil /paʁfenil/ | Noun | perfumer
 w2087 | horblūhomç /çoʁblūçom/ | Noun | gravel
 w2240 | vrolųječus /vʁoljetʃus/ | Noun | curse
 w2476 | krevolbas /kʁevolbas/ | Noun | grudge
@@ -3089,6 +3449,8 @@ w6772 | karnevale /kaʁnevale/ | Noun | carnival (Nice carnival)
 w6787 | peregrinu /peʁeɡʁinu/ | Noun | pilgrim
 w6790 | juramentu /juʁamentu/ | Noun | oath
 w6791 | sentensja /sentensja/ | Noun | sentence, verdict (in court)
+w8462 | blerjōsin /bleʁjōsin/ | Noun | family tree
+w8525 | sebultura /sebultuʁa/ | Noun | grave
 w2333 | trirhunįtol /tʁiʁçuntol/ | Noun | neighborhood
 w3153 | guvernëman /ɡuveʁnəman/ | Noun | government
 w3186 | supermarše /supeʁmaʁʃe/ | Noun | supermarket
@@ -3133,6 +3495,8 @@ w6628 | larzomtsōğu /laʁzomtsōdʒu/ | Noun | earache
 w6632 | madzapagjer /madzapaɡjeʁ/ | Noun | costume
 w6695 | tanperatur /tanpeʁatuʁ/ | Noun | temperature
 w6737 | tramuntana /tʁamuntana/ | Noun | north wind (tramontane)
+w8463 | lovrajōsin /lovʁajōsin/ | Noun | family recipe
+w8464 | gatodāboun /ɡatodāboun/ | Noun | wedding cake
 w3166 | elektrisite /elektʁisite/ | Noun | electricity
 w3192 | rezervasjon /ʁezeʁvasjon/ | Noun | reservation
 w3257 | enformasjon /enfoʁmasjon/ | Noun | information
@@ -3146,6 +3510,7 @@ w4807 | flağoswulto /fladʒoswulto/ | Noun | doorstep
 w6713 | pisaladjera /pisaladjeʁa/ | Noun | onion tart (pissaladière)
 w6756 | kontrabando /kontʁabando/ | Noun | smuggling, contraband
 w6766 | guvernadore /ɡuveʁnadoʁe/ | Noun | governor
+w8520 | bjonkoprādë /bjonkopʁādə/ | Noun | engagement ring
 w4670 | bjonkodāboun /bjonkodāboun/ | Noun | wedding ring
 w4705 | tësnurētanka /təsnuʁētanka/ | Noun | terrace wall (dry-stone)
 w5867 | konversasjon /konveʁsasjon/ | Noun | conversation
