@@ -242,7 +242,7 @@ more: English has one word like this: a pear but an apple. Talo has ten, and the
 more: Learn three now: *i* (and) adds n', *u* (or) adds m', and *tse* (with) adds l'. So *pųwan i n'ūfo* (bread and water), *čavi u m'uliva* (lemon or olive), *tse l'abu* (with the children). *pa* (to) also adds l': *pa l'ekol*.
 more: The small word itself never changes. The sound goes on the next word, the one starting with a vowel.
 more: The common mistake is linking when the next word starts with a consonant. No vowel, no link: *baši i vuno*, *tse baši*.
-more: Listen for one more thing. When a word ends in the same vowel the next word starts with, they're said as one sound, long if either is long. *kųwu ūfo* (all the water) has a single long ū, and *nano ofra* (two evenings) sounds like nanofra. The spelling doesn't change. Different vowels keep a tiny break: *maği ūfo*.
+more: Listen for one more thing. When a word ends in the same vowel the next word starts with, they're said as one sound, long if either is long. *kųwu ūfo* (all the water) has a single long ū, and *nano ofra* (two evenings) sounds like nanofra. The spelling doesn't change. Different vowels keep a tiny break: *maği ūfo*. Two exceptions keep the tiny break too: before a word that starts with a silent ç (*nano çafo*), and before the one-vowel small words *a, e, i, u, o*, so those little words never get swallowed.
 see: pųwan i n'ūfo = bread and water
 gloss: pųwan = bread · i = and · n'ūfo = water
 see: baši i vuno = Dad and Mom
@@ -1719,3 +1719,1034 @@ order: Dad had the key. | gūka kuwiču baši
 pick: "My brother has a new car." | gus zlëfi vųwatur bogusa | gus vųwatur zlëfi bogusa
 fix: ğa nājol fe pųwan? → answer none | nājol nu pųwan
 say: gus kabo ōzul. = Grandpa has a dog.
+
+## Week 7 · Small words, big help
+goal: Put the small words in their right spot, say when and where things happen, and compare people, ages and prices.
+can: say how often: tōtsol, dzeda, onlë, zjeno, āpul, ūwin
+can: say still, not anymore, just now, ever, maybe and of course
+can: say the day, the date, the time, how long ago and how soon
+can: say where something is: losan, lusin, rëlo, išo, maro, ile
+can: say bigger, biggest, better, best and as big as
+can: ask someone's age and ask what something costs
+todo: Tue · Say how often you do three things (tōtsol, zjeno, ūwin). · 5 min
+todo: Thu · At the pause, say where three things on the table are. · 5 min
+todo: Sat · Play shop with Chilly: ask prices with comį kela? · 10 min
+todo: Sun · Look at the can-do list. Redo the extra practice for anything you can't do yet. · 15 min
+kids: jēha, mūju = today, tomorrow
+kids: a žųwe lusin tobas. = the toy is under the table.
+kids: pavo! = again!
+kids: zan bru! = bigger!
+kids: a kela ane to? = how old are you?
+kids: zam bru! = the biggest!
+
+### Lesson 1 · How often, still, maybe (Mon)
+words: tōtsol, dzeda, onlë, zjeno, āpul, ūwin, pavo, tsilo, žūt, žlenço, kože, woži, bjensur, nuçohu, wadzu
+idea: How often: before the verb | Words like *tōtsol* (always) and *onlë* (often) go right before the verb: *onlë ven dzūli*.
+ref: Week 1 · Lesson 2 · verb first
+ref: Week 4 · Lesson 1 · never and none
+more: English moves these around: I often eat fish, sometimes I eat fish. Talo gives them one spot, the same spot as *nie*, right before the verb.
+more: From most to least: *tōtsol* always · *dzeda* usually · *onlë* often · *zjeno* sometimes · *āpul* rarely · *ūwin* never. *pavo* (again) sits there too.
+more: *ūwin* already means not, so no *nie* with it. With the others, *nie* comes first: *nie tōtsol maği*, (I) don't always eat.
+more: The common mistake is putting the word at the end, like a time word. *jēha* goes at the end. *onlë* goes before the verb.
+see: onlë ven dzūli. = Grandma comes often.
+gloss: onlë = often · ven = come · dzūli = Grandma
+see: zjeno maği slil. = (I) sometimes eat fish.
+gloss: zjeno = sometimes · maği = eat · slil = fish
+see: āpul lëdel lamde baši. = Dad rarely drinks milk.
+see: dzeda maği an dzom. = (I) usually eat at home.
+see: pavo mağika pųwan. = (I) ate bread again.
+pick: often | onlë | zjeno | āpul
+pick: rarely | āpul | onlë | dzeda
+pick: usually | dzeda | tōtsol | zjeno
+pick: "Dad is always late." | tōtsol dzūši baši | dzūši tōtsol baši | dzūši baši tōtsol
+type: Grandma comes often. | onlë ven dzūli
+type: (I) sometimes eat fish. | zjeno maği slil | zjeno maği slil sa
+type: (I) don't always eat meat. | nie tōtsol maği fegu | nie tōtsol maği fegu sa
+order: (I) usually eat at home. | dzeda maği an dzom
+read: tōtsol amu to. | (I) always love you. | (I) will always love you.
+read: āpul zla pa merkado vuno. | Mom rarely went to the market.
+idea: Still, not anymore, just, ever | *tsilo* (still), *žūt* (just now) and *žlenço* (ever) go before the verb too.
+more: Still: *tsilo travaj baši*, Dad is still working.
+more: Not anymore is *nie tsilo*, "not still": *nie tsilo dzor ro nëtsu*, we don't live here anymore.
+ref: Week 4 · Lesson 1 · not
+more: Just now: *žūt venka dzu*, they just came. Ever: *ğa žlenço miroka wadzu?*, have you ever seen the sea?
+more: The common mistake is making a new word for not anymore. There isn't one: *nie* plus *tsilo*.
+see: tsilo dur fube. = The child is still sleeping.
+gloss: tsilo = still · dur = sleep · fube = child
+see: nie tsilo dzor ro nëtsu. = We don't live here anymore.
+gloss: nie = not · tsilo = still · dzor = live · ro = we (not you) · nëtsu = here
+see: žūt venka dzu. = They just came.
+see: ğa žlenço miroka wadzu? = Have (you) ever seen the sea?
+type: Dad is still working. | tsilo travaj baši
+type: (I'm) not hungry anymore. | nie tsilo pelda | nie tsilo pelda sa
+type: They just came. | žūt venka dzu
+fix: travaj baši. → still | tsilo travaj baši.
+fix: tsilo pelda fube. → not anymore | nie tsilo pelda fube.
+read: ğa tsilo pelda to? | Are you still hungry?
+idea: Maybe, probably: at the front | *kože* (maybe), *woži* (probably) and *bjensur* (of course) start the sentence.
+more: These are words about the whole sentence, so they go before everything else.
+more: *kože voši dzu* is maybe they'll go. *woži venši baši* is Dad will probably come.
+more: *bjensur* (of course) and *nuçohu* (otherwise) go there too. A comment like *bjensur* takes a comma after it.
+see: kože voši dzu. = Maybe they'll go.
+gloss: kože = maybe · voši = go (future) · dzu = they
+see: woži venši baši. = Dad will probably come.
+gloss: woži = probably · venši = come (future) · baši = Dad
+see: bjensur, amu to. = Of course (I) love you.
+pick: "Maybe Mom is sleeping." | kože ona dur vuno | ona dur kože vuno | ona dur vuno kože
+type: Maybe (I'll) come. | kože venši | kože venši sa
+type: Dad will probably come. | woži venši baši
+order: Maybe they'll go. | kože voši dzu
+pick: never | ūwin | āpul | tsilo
+type: Dad often cooks. | onlë bëčin baši
+type: (We) usually eat at the table. | dzeda maği hi an tobas | dzeda maği ro an tobas
+read: zjeno zla pa merkado dzūli. | Grandma sometimes went to the market.
+fix: dzën fube. → rarely | āpul dzën fube.
+order: We don't live here anymore. | nie tsilo dzor ro nëtsu
+free: Write three true sentences about your week with tōtsol, zjeno and āpul.
+say: onlë ven dzūli. = Grandma comes often.
+say: tsilo dur fube. = The child is still sleeping.
+say: kože voši dzu. = Maybe they'll go.
+
+### Extra · Lesson 1
+pick: always | tōtsol | dzeda | pavo
+pick: again | pavo | tsilo | žūt
+pick: still | tsilo | pavo | žlenço
+type: (I) usually drink water. | dzeda lëdel ūfo | dzeda lëdel ūfo sa
+type: The child rarely cries. | āpul dzën fube
+type: (I) often see Grandpa. | onlë miro ōzul | onlë miro ōzul sa
+type: Maybe it rained. | kože dzučoka
+type: (I) never eat fish. | ūwin maği slil | ūwin maği slil sa
+type: We don't play anymore. | nie tsilo blo ro | nie tsilo blo hi
+read: pavo venši dzu. | They'll come again.
+read: tsilo ona maği baši. | Dad is still eating.
+read: nie tōtsol hël. | (I'm) not always tired.
+order: Grandma sometimes cooks stew. | zjeno bëčin cānë dzūli
+order: Have you ever seen a bear? | ğa žlenço miroka žinguwa to
+fix: ven vuno. → often | onlë ven vuno.
+fix: maği pųwan baši. → again (past) | pavo mağika pųwan baši.
+say: nie tsilo pelda. = (I'm) not hungry anymore.
+
+### Lesson 2 · Where and when (Wed)
+words: losan, lusin, rëlo, išo, maro, ile, lendi, mardi, merkrëdi, žëdi, vandrëdi, samdi, dimanš, mars, ër, du, afa, çūlën, sëmen, žurne, lenpur
+idea: Place words | *losan* on · *lusin* under · *rëlo* in front of · *išo* behind · *maro* beside · *ile* between. Each goes before its noun.
+ref: Week 6 · Lesson 2 · where with a
+more: These work like *an* and *tse*: the small word, then the thing. The whole piece goes at the end of the sentence.
+more: So the order is *a*, the thing, then where: *a minu lusin tobas*, the cat is under the table.
+more: Between takes a plural or two things: *ile ze kanbe*, between the plates.
+more: With me, you, him or her, use *mwa*, *twa*, *luwi*: *rëlo mwa*, in front of me.
+ref: Week 5 · Lesson 3 · me and you after small words
+see: a pųwan losan tobas. = The bread is on the table.
+gloss: a = is · pųwan = bread · losan = on · tobas = table
+see: a minu lusin tobas. = The cat is under the table.
+gloss: a = is · minu = cat · lusin = under · tobas = table
+see: a baši rëlo dzom. = Dad is in front of the house.
+see: a kabo išo wulto. = The dog is behind the door.
+see: tsošta maro mwa! = Sit beside me!
+pick: on | losan | lusin | ile
+pick: under | lusin | losan | maro
+pick: in front of | rëlo | išo | maro
+pick: behind | išo | rëlo | ile
+type: The cat is under the table. | a minu lusin tobas
+type: The bread is on the table. | a pųwan losan tobas
+type: The dog is behind the door. | a kabo išo wulto
+type: Sit beside me! | tsošta maro mwa!
+read: a kuwiču lusin roği. | The key is under the bed.
+order: The bread is between the plates. | a pųwan ile ze kanbe
+idea: Days and dates | A day stands alone: *venši mardi*. A date or month takes *an*: *an tru mars*.
+more: The days: *lendi* Monday · *mardi* Tuesday · *merkrëdi* Wednesday · *žëdi* Thursday · *vandrëdi* Friday · *samdi* Saturday · *dimanš* Sunday. If you know some French, they'll look familiar.
+more: A day works like *mūju*: put it at the end with nothing in front.
+more: A date is just the number and the month: *tru mars*, 3 March. Add *an* in front to say on or in.
+ref: Week 5 · Lesson 1 · counting
+see: venši mardi. = (I'll) come on Tuesday.
+gloss: venši = come (future) · mardi = Tuesday
+see: venši dzūli an mars. = Grandma will come in March.
+gloss: venši = come (future) · dzūli = Grandma · an = in · mars = March
+see: venši lenpur da mwa an tru mars. = My birthday is coming on 3 March.
+type: (I'll) come on Friday. | venši vandrëdi | venši vandrëdi sa
+type: Dad went to the market on Saturday. | zla pa merkado baši samdi
+type: in March | an mars
+pick: "on Monday" | lendi | an lendi | o lendi
+idea: Clock time, ago and in | *an tru ër* is at three. *çūlën* means ago and *afa* means in (from now).
+more: Hour: number plus *ër*. Half past adds *i du*: *an tru ër i du*. Minutes are *i* plus the number: *an tru ër i kem*, at 3:10.
+more: It's three now is *tru ër edo*.
+more: Ago goes after the time: *tru žurne çūlën*, three days ago. In three weeks goes the other way: *afa tru sëmen*.
+more: How long has no small word at all: *ētoka tus ër*, (I) waited an hour.
+see: mağiši hi an jëmo ër. = We'll eat at five.
+gloss: mağiši = eat (future) · hi = we (you and I) · an = at · jëmo = five · ër = hour
+see: tru ër edo. = It's three now.
+gloss: tru = three · ër = hour · edo = now
+see: an tru ër i du = at half past three
+see: miroka ža tru žurne çūlën. = (I) saw him three days ago.
+see: venši afa tru sëmen. = (It'll) come in three weeks.
+pick: "half past three" | an tru ër i du | an du tru ër | an tru i du ër
+pick: "two days ago" | nano žurne çūlën | çūlën nano žurne | afa nano žurne
+type: at three o'clock | an tru ër
+type: at half past six | an dzago ër i du
+type: (I) waited an hour. | ētoka tus ër | ētoka tus ër sa
+read: mağiši hi kohra? an sëžo ër. | When will we eat? At seven.
+read: venši vuno afa nano žurne. | Mom will come in two days.
+type: The ball is under the table. | a balon lusin tobas
+read: a vuno išo baši. | Mom is behind Dad.
+order: We'll eat at half past six. | mağiši hi an dzago ër i du
+type: Grandma came two days ago. | venka dzūli nano žurne çūlën
+fix: miroka ža afa tru žurne. → three days ago | miroka ža tru žurne çūlën.
+free: Write when you get up, when you eat and when your birthday is.
+say: a minu lusin tobas. = The cat is under the table.
+say: mağiši hi an jëmo ër. = We'll eat at five.
+say: venši mardi. = (I'll) come on Tuesday.
+
+### Extra · Lesson 2
+pick: Wednesday | merkrëdi | vandrëdi | mardi
+pick: Sunday | dimanš | samdi | lendi
+pick: Thursday | žëdi | žurne | mardi
+type: The ball is under the bed. | a balon lusin roği
+type: Mom is beside Dad. | a vuno maro baši
+type: The children are in front of the school. | a d'abu rëlo ekol
+type: (I'll) see you on Sunday. | miroši to dimanš
+type: It's eight now. | ğen ër edo
+type: at 3:10 | an tru ër i kem
+type: a week ago | tus sëmen çūlën
+read: a žųwe išo tobas. | The toy is behind the table.
+read: venka dzu fel žurne çūlën. | They came four days ago.
+read: travaj baši cri lendi. | Dad has worked since Monday. | Dad has been working since Monday.
+order: The cat is on the bed. | a minu losan roği
+order: Grandpa will come in March. | venši ōzul an mars
+fix: venši an mardi. → no small word | venši mardi.
+fix: a kabo lusin tobas. → on | a kabo losan tobas.
+say: a baši rëlo dzom. = Dad is in front of the house.
+
+### Lesson 3 · Bigger, older, how much (Fri)
+words: zan, zam, can, cam, ğuwis, dzūvo, vëm, šlem, šer, bonmarše, ane, comį, ëro, kela, merkado, komprare
+idea: More and most | *zan* (more) and *zam* (most) go right before the describing word. Than is *ği*.
+ref: Week 6 · Lesson 1 · describers are verbs
+more: English adds endings (bigger, biggest) or words (more careful, most careful). Talo only uses words: *zan bru* bigger, *zam bru* biggest.
+more: Step by step: *zan*, the describer, who, then *ği* and the other one: *zan bru baši ği vuno*, Dad is bigger than Mom.
+more: Than me or you uses the stressed words: *ği mwa*, *ği twa*.
+ref: Week 5 · Lesson 3 · me and you after small words
+more: Better and best are odd ones: *can* and *cam*, never *zan hem*.
+see: zan bru baši ği vuno. = Dad is bigger than Mom.
+gloss: zan = more · bru = big · baši = Dad · ği = than · vuno = Mom
+see: zam bru baši. = Dad is the biggest.
+gloss: zam = most · bru = big · baši = Dad
+see: zan dzūvo ğazato ği twa. = Your daughter is taller than you.
+see: can pųwan = better bread
+see: cam baši! = Dad is the best!
+pick: bigger | zan bru | zam bru | can bru
+pick: the best | cam | can | zam hem
+pick: "faster than me" | zan vëm ği mwa | zan vëm ği sa | vëm zan ği mwa
+type: Dad is taller than Mom. | zan dzūvo baši ği vuno
+type: (I'm) more tired than you. | zan hël ği twa | zan hël sa ği twa
+type: Mom is the best! | cam vuno!
+read: zan šlem rawu ği vųwatur. | A horse is slower than a car.
+read: zan duwiso jēha ği zūti. | It's colder today than yesterday.
+idea: As big as, and less | As big as is *ğuwis bru* plus *tse*. Less is *nie zan*.
+more: *ğuwis* means same, so *ğuwis bru to tse baši* is "same big you with Dad": you're as big as Dad.
+more: Less is just not more: *nie zan šer* is not more expensive. For smaller, use the opposite word: *zan fi*.
+more: More than a number takes *ği*: *zan ği tru fube*, more than three children.
+see: ğuwis bru to tse baši. = You're as big as Dad.
+gloss: ğuwis = same · bru = big · to = you · tse = with · baši = Dad
+see: nie zan šer. = (It's) not more expensive.
+see: gus zan ği tru fube. = (They) have more than three children.
+order: You're as big as Dad. | ğuwis bru to tse baši
+fix: zan hem pųwan → better | can pųwan
+idea: Ages and prices | Age is *a*, a number, then *ane*. Price is *comį*, then the amount.
+more: How old are you is *a kela ane to?*, "are how-many years you". The answer is *a tru ane*, three years old.
+more: Before a vowel number, *a* adds d': *a d'adzo ane*, twelve years old.
+ref: Week 1 · Lesson 3 · the linking sound
+more: How much does it cost is *comį kela?* The answer is *comį nano ëro*. The little hook in *comį* is silent.
+more: Per kilo is *o tus kilo*, "for one kilo".
+see: a kela ane to? = How old are you?
+gloss: a = is · kela = how many · ane = years · to = you
+see: a dzago ane ža. = She is six.
+gloss: a = is · dzago = six · ane = years · ža = she
+see: comį kela? = How much does it cost?
+see: comį nano ëro o tus kilo. = It costs two euros a kilo.
+see: te šer! = Too expensive!
+pick: "How old are you?" | a kela ane to? | kela ane a to? | a to kela ane?
+pick: cheap | bonmarše | šer | vëm
+type: The child is two. | a nano ane fube
+type: How much does it cost? | comį kela?
+type: It costs ten euros. | comį kem ëro
+type: (I'm) buying bread at the market. | ona komprare pųwan an merkado | ona komprare pųwan sa an merkado
+read: e fel ane ğazasa. | My daughter was four.
+read: nie šer, bonmarše! | (It's) not expensive, (it's) cheap!
+type: The house is bigger than the car. | zan bru dzom ği vųwatur
+type: How old is your daughter? | a kela ane ğazato?
+read: zan fi minu ği kabo. | The cat is smaller than the dog.
+pick: "the biggest" | zam bru | zan bru | cam bru
+type: (It's) cheap! | bonmarše!
+order: How old is your son? | a kela ane ğadito
+read: comį kela nuge pųwan? | How much does this bread cost? | How much is this bread?
+free: Write the age of everyone at home, then say who is older.
+say: a kela ane to? = How old are you?
+say: comį kela? = How much does it cost?
+say: cam vuno! = Mom is the best!
+
+### Extra · Lesson 3
+pick: taller | zan dzūvo | zam dzūvo | zan bru
+pick: the fastest | zam vëm | zan vëm | cam vëm
+pick: "three years old" | a tru ane | gus tru ane | gus ane tru
+type: smaller | zan fi
+type: the oldest | zam olkle
+type: Grandpa is older than Dad. | zan olkle ōzul ği baši
+type: The meat is more expensive than the bread. | zan šer fegu ği pųwan
+type: How old is he? | a kela ane ža?
+type: (I'm) ten. | a kem ane | a kem ane sa
+type: It costs three euros. | comį tru ëro
+read: cam mağila! | the best meal | (It's) the best meal!
+read: a d'olër ane boguto? | Is your brother eleven?
+read: zan vël pa dzom ği s'ekol. | closer to home than to school | (It's) closer to home than to school.
+order: She is bigger than me. | zan bru ža ği mwa
+fix: zan bru baši. → most | zam bru baši.
+fix: comį nano ëro. → ask the price | comį kela?
+say: ğuwis bru to tse baši. = You're as big as Dad.
+
+## Week 8 · Longer sentences
+goal: Join sentences with and, but, so, when, before, because, if and that, so you can tell what happened and why.
+can: join two sentences with i, u, me and donk
+can: say when something happens with an, ije, afa and pa
+can: say why, what if, even though and so that
+can: say what you think or what someone said with da
+can: say the man who came, the bread Dad made, the house where I live
+todo: Tue · Tell what you did today using ije and afa. · 5 min
+todo: Thu · At the pause, give two reasons with o. · 5 min
+todo: Sat · Play "if…" with Chilly: one starts with si, the other finishes. · 10 min
+todo: Sun · Look at the can-do list. Redo the extra practice for anything you can't do yet. · 15 min
+kids: an ven baši, mağiši hi. = when Dad comes, we'll eat.
+kids: hifošta ze cimu ije maği! = wash your hands before eating!
+kids: kalra? o! = why? because!
+kids: me nie vam dur. = but I don't want to sleep.
+kids: si pelda to, mağišta! = if you're hungry, eat!
+kids: ētošta pa ven vuno. = wait until Mom comes.
+
+### Lesson 1 · And, but, when, before, after (Mon)
+words: i, u, me, donk, an, ona, ije, afa, ta, metsu, srin, hifo
+idea: And, or, but, so | *i* and · *u* or · *me* but · *donk* so. They sit between the two pieces, like English.
+ref: Week 1 · Lesson 3 · the linking sound
+more: *me* and *donk* come from French (mais, donc). *i* and *u* are Talo's own.
+more: *i* and *u* link before a vowel: *i n'uliva*, *u m'uliva*. *me* and *donk* don't.
+more: Each half keeps verb first. When the doer changes, say it: *nie maği slil sa, me maği tsa to*, I don't eat fish but you do.
+see: hël, me nie vam dur. = (I'm) tired, but (I) don't want to sleep.
+gloss: hël = tired · me = but · nie = not · vam = want · dur = sleep
+see: dzūši, donk šta vo hi. = (It's) late, so let's go.
+gloss: dzūši = late · donk = so · šta = let's · vo = go · hi = we (you and I)
+see: ta, zla pa dzom ro. = Then we went home.
+pick: but | me | donk | ta
+pick: so | donk | me | u
+type: (I'm) hungry, but (I'm) tired. | pelda, me hël
+type: (It's) cold, so (I'll) stay inside. | duwiso, donk nuzoši ğūįwo
+read: pelda, donk mağiši hi. | (I'm) hungry, so we'll eat.
+fix: fegu u uliva → add the linking sound | fegu u m'uliva
+idea: When, while, before, after | A small word plus a verb starts a second sentence: *an* when · *ije* before · *afa* after · *an ona* while.
+ref: Week 1 · Lesson 3 · extras go last
+more: You know *an* as "at" and *afa* as "after" with a noun. With a verb after it, the same word joins a whole sentence.
+more: Inside the new part nothing changes: verb first, person last. *ije maği*, before eating. *afa metsu to*, after you finish.
+more: The joined part goes last. To set the scene, put it first with a comma: *an ven baši, mağiši hi*.
+more: The common mistake is a k-word for when. *kohra* only asks a question. To join, use *an*.
+see: an ven baši, mağiši hi. = When Dad comes, we'll eat.
+gloss: an = when · ven = come · baši = Dad · mağiši = eat (future) · hi = we (you and I)
+see: hifošta cimu ije maği. = Wash (your) hands before eating.
+gloss: hifošta = wash (command) · cimu = hand · ije = before · maği = eat
+see: mağiši hi afa metsu to. = We'll eat after you finish.
+see: nie munšta an ona maği! = Don't talk while eating!
+pick: while | an ona | an | ije
+pick: before | ije | afa | an ona
+pick: "When will Dad come?" uses | kohra | an | pa
+type: When Dad comes, we'll eat. | an ven baši, mağiši hi
+type: Wash (your) hands before eating. | hifošta cimu ije maği | hifošta ze cimu ije maği
+type: Don't talk while eating! | nie munšta an ona maği!
+order: We'll eat after you finish. | mağiši hi afa metsu to
+read: afa mağika, durka baši. | After eating, Dad slept.
+read: an srinka to, miroka sa to. | When you got up, you saw me.
+pick: or | u | i | me
+type: Dad and Mom | baši i vuno
+type: (I'm) tired, so (I'll) sleep. | hël, donk durši | hël, donk durši sa
+read: maği pųwan i lëdel ūfo. | (I) eat bread and drink water.
+read: an hël to, duršta! | When you're tired, sleep!
+order: We went home after eating. | zla pa dzom ro afa mağika
+type: While Mom was cooking, Dad slept. | an ona bëčinka vuno, durka baši
+fix: hël. nie vam dur. → join with but | hël, me nie vam dur.
+pick: "We'll eat when Dad comes." | mağiši hi an ven baši | mağiši hi kohra ven baši | an mağiši hi, ven baši
+free: Write what you do before you sleep and after you get up.
+say: an ven baši, mağiši hi. = When Dad comes, we'll eat.
+say: hël, me nie vam dur. = (I'm) tired, but (I) don't want to sleep.
+
+### Extra · Lesson 1
+pick: and | i | u | o
+pick: then, after that | ta | donk | me
+type: bread or olives | pųwan u m'uliva
+type: (I) want to go, but (I) can't. | vam vo, me nie šar
+type: (I'll) sleep after eating. | durši afa maği | durši afa maği sa
+type: Before (you) go, eat! | ije vo, mağišta!
+type: (I) played while Mom cooked. | bloka an ona bëčinka vuno
+read: an dzučo, a ro ğūįwo. | When it rains, we're inside.
+read: mağika ro, ta zla pa roği. | We ate, then (we) went to bed.
+read: nie vam maği, me vam lëdel. | (I) don't want to eat, but (I) want to drink.
+read: ije dur, sëršta liber. | Before sleeping, read a book.
+order: When Mom comes, we'll play. | an ven vuno, bloši hi
+fix: kohra ven baši, mağiši hi. → join with when | an ven baši, mağiši hi.
+fix: hifošta cimu afa maği. → before | hifošta cimu ije maği.
+pick: "Wash (your) hands after eating." | hifošta cimu afa maği. | hifošta cimu ije maği. | hifošta cimu pa maği.
+say: hifošta cimu ije maği. = Wash (your) hands before eating.
+
+### Lesson 2 · Until, because, if (Wed)
+words: pa, ēto, o, si, orko, cri, kalra, urğo, pelda, aržan, gus, vųwatur
+idea: Until, because, since | *pa* until · *o* because · *cri* since. Same pattern: small word, then the sentence.
+more: *ēto pa ven baši* is wait until Dad comes. It works with a noun too: *pa l'ofra*, until evening.
+more: Because answers *kalra*: *dur to kalra? o hël.* Why are you sleeping? Because (I'm) tired.
+more: *o* and *pa* link before a vowel: *o l'urğo*, because (I'm) full.
+ref: Week 1 · Lesson 3 · the linking sound
+see: ēto pa ven baši. = (I'll) wait until Dad comes.
+gloss: ēto = wait · pa = until · ven = come · baši = Dad
+see: dur o hël. = (I'm) sleeping because (I'm) tired.
+gloss: dur = sleep · o = because · hël = tired
+see: nie maği o l'urğo. = (I'm) not eating because (I'm) full.
+pick: because | o | pa | cri
+pick: until | pa | o | ije
+type: Wait until Mom comes! | ētošta pa ven vuno!
+type: (I'm) eating because (I'm) hungry. | maği o pelda
+read: dzën fube kalra? o pelda. | Why is the child crying? Because (he's) hungry. | Why is the child crying? Because (she's) hungry.
+idea: If and even though | *si* is if. *orko si* (even if) is although. *si nie* is unless.
+more: *si* is borrowed from French and only starts a sentence part: *si pelda to, mağišta pųwan*, if you're hungry, eat bread.
+more: Unless is just *si* plus *nie*: *si nie venši ža, mağiši hi*, unless he comes, we'll eat.
+more: *orko* means even, so *orko si* is "even if", which is how Talo says although.
+see: si pelda to, mağišta pųwan! = If you're hungry, eat bread!
+gloss: si = if · pelda = hungry · to = you · mağišta = eat (command) · pųwan = bread
+see: si nie venši ža, mağiši hi. = Unless he comes, we'll eat.
+gloss: si = if · nie = not · venši = come (future) · ža = he · mağiši = eat (future) · hi = we
+see: orko si dzučoka, zla pa merkado ro. = Although it rained, we went to the market.
+type: If you're tired, sleep! | si hël to, duršta!
+type: Although it rained, (I) went. | orko si dzučoka, zla | orko si dzučoka, zla sa
+order: If you're hungry, eat! | si pelda to mağišta
+idea: If it weren't so: -ka and -kaši | For something unreal, *si* takes the past *-ka* and the other half takes *-kaši*.
+ref: Week 2 · Lesson 3 · the would ending
+more: Real: *si venši baši, mağiši hi*, if Dad comes we'll eat. It may well happen.
+more: Unreal: *si gūka aržan, komprarekaši vųwatur*, if (I) had money, (I'd) buy a car. I don't have it.
+more: The *si* part looks past, but it means "if it were so". The other part gets *-kaši*, would.
+see: si gūka aržan, komprarekaši vųwatur. = If (I) had money, (I'd) buy a car.
+gloss: si = if · gūka = have (past) · aržan = money · komprarekaši = buy (would) · vųwatur = car
+see: si nerka, venkaši. = If (I) had known, (I'd) have come.
+pick: "If I had money, I'd buy bread." | si gūka aržan, komprarekaši pųwan | si gus aržan, komprareši pųwan | si gūšikaši aržan, komprare pųwan
+fix: komprare vųwatur. → would | komprarekaši vųwatur.
+type: If (I) had money, (I'd) buy a house. | si gūka aržan, komprarekaši dzom
+idea: So that | *pa da* means so that, when someone else does the next thing: *ëbjašta pa da dur abu*.
+more: If the same person does both, just put the verbs in a row: *zla komprare pųwan*, (I) went to buy bread.
+see: ëbjašta pa da dur abu. = Be quiet so the kids can sleep.
+see: zla komprare pųwan. = (I) went to buy bread.
+type: Be quiet so Dad can sleep. | ëbjašta pa da dur baši
+type: Mom went to buy milk. | zla komprare lamde vuno
+pick: so that (someone else does it) | pa da | o da | orko
+read: zla baču dzūli. | (I) went to visit Grandma.
+pick: unless | si nie | orko si | pa
+type: Why are you tired? | hël to kalra?
+type: If (you're) thirsty, drink! | si rulke, lëdelšta! | si rulke to, lëdelšta!
+order: If it rains, we'll stay inside. | si dzučo nuzoši hi ğūįwo
+type: (I) can't sleep because (it's) very hot. | nie šar dur o šo žom | nie šar dur sa o šo žom
+read: orko si gul baši, travaj. | Although Dad is sick, he's working. | Although Dad is sick, he works.
+type: If (I) had time, (I'd) play. | si gūka tan, blokaši | si gūka tan, blokaši sa
+read: si vamka, zlaši. | If (I) wanted to, (I'd) go.
+free: Write one real "if" and one unreal "if".
+say: si pelda to, mağišta pųwan! = If you're hungry, eat bread!
+say: dur o hël. = (I'm) sleeping because (I'm) tired.
+
+### Extra · Lesson 2
+pick: if | si | o | an
+pick: although | orko si | si nie | orko an
+pick: since | cri | pa | afa
+type: (I'll) wait until evening. | ētoši pa l'ofra | ētoši pa l'ofra sa
+type: (I'm) drinking because (I'm) thirsty. | lëdel o rulke
+type: If (it's) cold, stay inside! | si duwiso, nuzošta ğūįwo!
+type: Unless you come, (I) won't go. | si nie venši to, nie voši
+read: orko si hël, travaj baši. | Although he's tired, Dad is working. | Although (he's) tired, Dad works.
+read: si venši dzu, bëčinši cānë. | If they come, (I'll) cook stew.
+read: orko an dur to, amu to. | Even when you sleep, (I) love you.
+read: cri zūti, gul fube. | The child has been sick since yesterday.
+order: Wait until Dad comes! | ētošta pa ven baši
+order: (I'm) not eating because (I'm) full. | nie maği o l'urğo
+fix: o urğo → add the linking sound | o l'urğo
+fix: maği pųwan. → because hungry | maği pųwan o pelda.
+say: ētošta pa ven vuno! = Wait until Mom comes!
+
+### Lesson 3 · That, who, which (Fri)
+words: da, anze, dëm, ner, nājol, gātsu, dzumi, vil, dzor, mos, travaj, sosjete
+idea: Think that, say that | *da* before a verb means that: *anze da ven baši*, (I) think Dad is coming.
+ref: Week 5 · Lesson 3 · of
+more: You know *da* as of. Before a verb it opens a new sentence instead.
+more: The that part goes last, even after the person thinking: *dëmka vuno da dzūši baši*, Mom said Dad's late.
+more: Keep the tense the person used. Grandma said the bread was still warm is "said that still warm the bread", because her words were "it's still warm".
+more: Don't know if uses *si*, not *da*: *nie ner si ven baši*.
+see: anze da ven baši. = (I) think Dad is coming.
+gloss: anze = think · da = that · ven = come · baši = Dad
+see: dëmka vuno da dzūši baši. = Mom said Dad's late.
+gloss: dëmka = say (past) · vuno = Mom · da = that · dzūši = late · baši = Dad
+see: nie ner si venši ža. = (I) don't know if he'll come.
+see: nie ner a baši kamas. = (I) don't know where Dad is.
+pick: "(I) think it's good." | anze da hem tsa | anze si hem tsa | anze hem da tsa
+type: (I) think Mom is coming. | anze da ven vuno | anze da ven vuno sa
+type: (I) don't know if Dad is coming. | nie ner si ven baši | nie ner sa si ven baši
+read: dëmka da hël. | (I) said (I) was tired.
+read: nie ner a kuwiču kamas. | (I) don't know where the key is.
+idea: Who and which | *da* plus a verb after a noun describes it: *gātsu da ven*, the man who's coming.
+more: If the noun does the action, add nothing: *gātsu da miroka baši*, the man who saw Dad.
+more: If something else does it, keep a small word in the empty spot: *gātsu da miroka ža baši*, the man Dad saw.
+more: The same goes after a small word: *tsuben da mun sa tse luwi*, the person I talk with.
+ref: Week 5 · Lesson 3 · me and you after small words
+more: Where takes *nājol*: *vil da dzor sa nājol*, the city where I live.
+see: gātsu da ven = the man who's coming
+gloss: gātsu = man · da = who · ven = come
+see: pųwan da mōka tsa baši = the bread Dad made
+gloss: pųwan = bread · da = that · mōka = make (past) · tsa = it · baši = Dad
+see: dzom da dzor sa nājol = the house where I live
+see: sosjete da travaj sa o tsa = the company I work for
+pick: "the man who saw Dad" | gātsu da miroka baši | gātsu da miroka ža baši | gātsu kulom miroka baši
+pick: "the man Dad saw" | gātsu da miroka ža baši | gātsu da miroka baši | baši da miroka gātsu
+type: the woman who is singing | dzumi da l'ona ūtu
+type: (I) eat the bread Dad made. | maği pųwan da mōka tsa baši
+order: the city where I live | vil da dzor sa nājol
+read: a magīter gātsu da ven. | The man who's coming is a teacher.
+pick: "that" after *anze* | da | si | ğa
+type: (I) think Grandma is sleeping. | anze da l'ona dur dzūli
+type: Mom said (she) was tired. | dëmka vuno da hël
+type: (I) know Dad is coming. | ner da ven baši | ner sa da ven baši
+read: ğa r'anze to da venši dzu? | Do you think they'll come?
+read: nie ner si omto mağila. | (I) don't know if the meal is ready.
+type: a man who works | gātsu da travaj
+type: the woman (I) saw | dzumi da miroka ža | dzumi da miroka ža sa
+order: The child who's hungry is crying. | dzën fube da pelda
+pick: "the city where I live" | vil da dzor sa nājol | vil kamas dzor sa | vil da nājol dzor sa
+type: the day (he) came | žurne da venka ža an tsa
+fix: dzom da dzor sa → add there | dzom da dzor sa nājol
+order: (I) think it's good. | anze da hem tsa
+type: Tell Mom (that) I'm late. | dëmšta pa vuno da dzūši sa
+free: Write two sentences: one with "anze da", one about a person "da" does something.
+say: anze da ven baši. = (I) think Dad is coming.
+say: pųwan da mōka tsa baši = the bread Dad made
+
+### Extra · Lesson 3
+type: Grandma said (she) was hungry. | dëmka dzūli da pelda
+type: (I) think (it's) late. | anze da dzūši | anze da dzūši sa
+type: the child who is crying | fube da l'ona dzën
+type: the meal (I) made | mağila da mōka tsa | mağila da mōka tsa sa
+type: (I) don't know who is coming. | nie ner ven kulom
+read: miro gātsu da l'ona dur. | (I) see the man who is sleeping.
+read: dol cānë da bëčin tsa vuno. | (I) like the stew Mom cooks.
+read: anze baši da ven to. | Dad thinks you're coming.
+read: tsuben da mun sa tse luwi | the person I talk with
+order: Mom said (I) was late. | dëmka vuno da dzūši sa
+order: the man who saw me | gātsu da miroka sa
+fix: ven baši. → (I) think that | anze da ven baši.
+fix: gātsu da miroka baši → the man Dad saw | gātsu da miroka ža baši
+pick: "(I) don't know if (it's) ready." | nie ner si omto | nie ner da omto | nie ner ğa omto
+pick: "the house where (I) sleep" | dzom da dur nājol | dzom kamas dur | dzom da nājol dur
+say: nie ner si venši ža. = (I) don't know if he'll come.
+
+## Week 9 · Sounding natural
+goal: Build new words from ones you know, get around town, talk about the day and the weather, and sound like a real person.
+can: make words with -be, -al, -on, -il, ul- and mo-
+can: name the parts of the day and the meals, and say what the weather is doing
+can: ask where something is and follow left, right, up and down
+can: say your name and ask someone else's
+can: use ne?, jo, ale!, wa! and fo mwa
+can: be polite with strangers: bonžur, silvuple, mersi, pardon
+todo: Tue · Make three new words with -be and say them to the kids. · 5 min
+todo: Thu · At the pause, react to everything with a talk word (wa! ne? jo!). · 5 min
+todo: Sat · Play shop with Chilly: outside words only. · 10 min
+todo: Sun · Look at the can-do list. Redo the extra practice for anything you can't do yet. · 15 min
+kids: bašibe, vunobe = Daddy, Mommy
+kids: kabobe, minube = puppy, kitten
+kids: wa! = wow!
+kids: au! = ouch!
+kids: ona dzučo! = it's raining!
+kids: kla ce kela to? = what's your name?
+
+### Lesson 1 · Building words (Mon)
+words: dur, maği, amu, hëg, dzom, kabo, minu, baši, bëčin, ğëdza, žisi, tenle, omto, dze, sër, oha
+idea: Small and dear: -be | Add *-be* to a noun to make it small or sweet: *dzom* house, *dzombe* little house.
+more: English does it here and there (dog, doggy; book, booklet). In Talo any noun can take *-be*.
+more: It's also how you show affection: *baši* Dad, *bašibe* Daddy. *minube* is a kitten and *kabobe* a puppy.
+more: With "my", *-be* comes first: *bašibesa*, my daddy.
+ref: Week 5 · Lesson 3 · family words join
+see: bašibe = Daddy
+gloss: baši = Dad · -be = dear
+see: kabobe = puppy
+gloss: kabo = dog · -be = little
+see: minube = kitten
+see: dzombe = little house
+type: kitten | minube
+type: my daddy | bašibesa
+read: kabobe | puppy | a puppy
+idea: A verb or describer as a thing | *-al* after a consonant and *-la* after a vowel make a noun.
+ref: Week 1 · Lesson 1 · where the stress goes
+more: *dur* sleep gives *dural*, a nap. *maği* eat gives *mağila*, a meal. *amu* love gives *amula*, love.
+more: It works on describers too: *hëg* warm gives *hëgal*, warmth.
+more: The other direction is *-on* or *-na*, which makes a describer: *dur* gives *duron*, asleep. *dzom* gives *dzomon*, homey.
+see: dural = a nap
+gloss: dur = sleep · -al = makes a noun
+see: amula = love
+gloss: amu = love · -la = makes a noun
+see: duron = asleep
+see: hëgal = warmth
+pick: meal | mağila | mağina | mağibe
+pick: asleep | duron | dural | durbe
+type: a nap | dural
+type: warmth | hëgal
+fix: dur → noun | dural
+idea: Who does it, not, again | *-il* or *-li* is the doer. *ul-* is un-. *mo-* or *om-* is re-.
+more: *bëčin* cook gives *bëčinil*, a cook. *ğëdza* teach gives *ğëdzali*, a teacher.
+more: *ul-* flips a word: *žisi* safe, *ulžisi* unsafe.
+more: Again is *mo-* before a consonant and *om-* before a vowel: *modze* redo, *omoha* reopen.
+see: ğëdzali = teacher
+gloss: ğëdza = teach · -li = one who
+see: ulžisi = unsafe
+gloss: ul- = un- · žisi = safe
+see: modos = retell
+see: omoha = reopen
+pick: unkind | ultenle | motenle | tenleal
+pick: redo | modze | uldze | dzebe
+pick: a cook | bëčinil | bëčinbe | ulbëčin
+type: not ready | ulomto
+type: unsafe | ulžisi
+fix: sër → again | mosër
+read: nie ulžisi, žisi! | (It's) not unsafe, (it's) safe!
+pick: little house | dzombe | dzomon | uldzom
+pick: warmth | hëgal | hëgon | hëgbe
+type: gentleness | ēğela
+type: loving | amuna
+type: little hug | kofebe
+read: a bëčinil baši. | Dad is a cook.
+type: Reread it! | mosëršta tsa!
+pick: retell | modos | uldos | dosbe
+read: ğëdzali | teacher | a teacher
+fix: kofe → small and sweet | kofebe
+free: Build three words you haven't seen, from words you know, and say what they mean.
+say: bašibe = Daddy
+say: dural = a nap
+say: ulžisi = unsafe
+
+### Extra · Lesson 1
+pick: little bird | žafabe | žafal | ulžafa
+pick: reopen | omoha | mooha | uloha
+pick: gentle plus ness | ēğela | ēğebe | ēğeon
+type: little cat | minube
+type: puppy | kabobe
+type: a meal | mağila
+type: love (the thing) | amula
+type: teacher | ğëdzali
+type: reread | mosër
+type: unkind | ultenle
+read: duron fube. | The child is asleep.
+read: mağika hem mağila. | (I) ate a good meal.
+read: ulomto mağila. | The meal isn't ready. | The meal is not ready.
+fix: baši → dear | bašibe
+fix: hëg → noun | hëgal
+fix: dzešta tsa! → again | modzešta tsa!
+say: kabobe = puppy
+
+### Lesson 2 · Around town, around the day (Wed)
+words: gjo, purço, ofra, nųwi, hicam, ronği, šrëlu, čažlu, dzučo, duwiso, žom, hëg, vlamo, pacolo, pawadzu, pasaltso, pablatsa, gar, dzëgun, ğabar, vël, tsur, kla, ce
+idea: Parts of the day and meals | *gjo* morning · *purço* afternoon · *ofra* evening · *nųwi* night. *hicam* breakfast · *ronği* lunch · *šrëlu* supper.
+more: The meals carry the family's day: *hicam* is the early bite eaten apart, *ronği* is the pause meal shared at midday, and *šrëlu* is the light evening meal.
+more: *an* plus a part of the day is in it: *an gjo*, in the morning. You can open a sentence with it, with a comma.
+more: A snack is *čažlu*.
+see: an gjo, mağika hicam. = In the morning, (I) ate breakfast.
+gloss: an = in · gjo = morning · mağika = eat (past) · hicam = breakfast
+see: mağiši hi ronği an dzom. = We'll eat lunch at home.
+gloss: mağiši = eat (future) · hi = we · ronği = lunch · an = at · dzom = home
+see: ona bëčin šrëlu vuno. = Mom is cooking supper.
+pick: lunch | ronği | hicam | šrëlu
+pick: in the evening | an ofra | an gjo | an purço
+type: in the afternoon | an purço
+type: (I) ate a snack. | mağika čažlu | mağika čažlu sa
+idea: Weather | The weather word is the verb, with nobody after it: *dzučoka*, it rained.
+ref: Week 6 · Lesson 1 · describers are verbs
+more: English needs an "it": it's raining, it's cold. Talo just says the word.
+more: *dzučo* rain · *duwiso* cold · *žom* hot · *hëg* warm. They take endings: *dzučoši*, it'll rain.
+more: How's the weather is *kluhem vlamo?*
+see: ona dzučo. = It's raining.
+gloss: ona = right now · dzučo = rain
+see: duwisoka zūti. = It was cold yesterday.
+gloss: duwisoka = cold (past) · zūti = yesterday
+see: kluhem vlamo? = How's the weather?
+type: It will rain tomorrow. | dzučoši mūju
+type: (It's) very hot today. | šo žom jēha
+read: kluhem vlamo? šo duwiso! | How's the weather? Very cold!
+idea: Finding your way | *a gar kamas?* asks where the station is. *pasaltso* is to the right, *pablatsa* to the left.
+more: Give directions with commands: *ğuršta*, walk. *ğuršta pablatsa an dzëgun*, go left at the corner.
+ref: Week 2 · Lesson 2 · commands
+more: *vël pa* is near and *tsur ği* is far from.
+more: In the hills, *pacolo* is uphill and *pawadzu* is downhill.
+see: a gar kamas? = Where's the station?
+gloss: a = is · gar = station · kamas = where
+see: ğuršta pablatsa an dzëgun. = Go left at the corner.
+gloss: ğuršta = walk (command) · pablatsa = to the left · an = at · dzëgun = corner
+see: ğuršta nąju nuge ğabar i pasaltso. = Walk along this road and go right.
+see: a gar vël pa l'ekol. = The station is near the school.
+see: ğurka pacolo. = (I) walked uphill.
+pick: to the right | pasaltso | pablatsa | pacolo
+pick: downhill | pawadzu | pacolo | pablatsa
+type: Where's the station? | a gar kamas?
+type: Go right! | ğuršta pasaltso!
+type: far from home | tsur ği dzom
+idea: Names | My name is *kla ce* plus the name. Ask with *kla ce kela to?*
+ref: Week 4 · Lesson 3 · the k-words
+more: It means "I call myself". *ce* is myself, yourself or each other.
+more: The question keeps *kela* where the name would go.
+see: kla ce Chilly. = My name is Chilly.
+gloss: kla = call · ce = myself
+see: kla ce kela to? = What's your name?
+type: What's your name? | kla ce kela to?
+pick: afternoon | purço | gjo | ofra
+pick: supper | šrëlu | ronği | hicam
+type: at night | an nųwi
+type: It was hot yesterday. | žomka zūti
+read: dzučoši mūju, ne? | It'll rain tomorrow, right?
+type: The house is far from school. | a dzom tsur ği s'ekol
+order: Walk along this road. | ğuršta nąju nuge ğabar
+read: a merkado vël pa dzom. | The market is near the house. | The market is close to home.
+type: Go straight ahead! | ğuršta tsāųzu!
+read: kla ce Mira. | My name is Mira.
+fix: an gjo, mağika ronği. → breakfast | an gjo, mağika hicam.
+type: It's raining. | ona dzučo
+free: Write how to get from home to somewhere you know, in two or three commands.
+say: kla ce kela to? = What's your name?
+say: ona dzučo. = It's raining.
+say: a gar kamas? = Where's the station?
+
+### Extra · Lesson 2
+pick: breakfast | hicam | ronği | čažlu
+pick: night | nųwi | ofra | purço
+pick: uphill | pacolo | pawadzu | pasaltso
+type: in the morning | an gjo
+type: It rained. | dzučoka
+type: (It's) cold. | duwiso
+type: Go left! | ğuršta pablatsa!
+type: near the house | vël pa dzom
+type: Where's the school? | a d'ekol kamas?
+type: My name is Chilly. | kla ce Chilly
+read: an ofra, mağiši hi šrëlu. | In the evening, we'll eat supper.
+read: tsur ği gar. | far from the station
+read: hëg jēha, ne? | It's warm today, right?
+order: Go left at the corner. | ğuršta pablatsa an dzëgun
+fix: dzučo. → future | dzučoši.
+fix: ğuršta pasaltso. → left | ğuršta pablatsa.
+say: an gjo, mağika hicam. = In the morning, (I) ate breakfast.
+
+### Lesson 3 · Talk words and polite words (Fri)
+words: ne, jo, dza, ale, wa, au, uš, ho, bon, fo, moču, gučo, bonžur, orëvųwar, silvuple, mersi, pardon, dakor, nurišen, lenpur, felisite
+idea: Little words that make it sound real | *ne?* right? · *jo* I tell you! · *ale!* come on! · *dza* just.
+ref: Week 4 · Lesson 2 · ne
+more: *frūtsu, jo!* insists: it IS delicious. *ale, mağišta!* is come on, eat!
+more: *dza* before a command softens it: *dza venšta nëtsu*, just come here.
+more: Quick reactions: *wa!* wow · *au!* ouch · *uš!* oops · *ho!* hey. Really? is *moču?* with your voice going up.
+more: Me too is *fo mwa*. With *nie* in the first sentence, the same words mean me neither.
+see: wa, frūtsu, jo! = Wow, it's delicious, I tell you!
+gloss: wa = wow · frūtsu = delicious · jo = I tell you
+see: ale, mağišta! = Come on, eat!
+gloss: ale = come on · mağišta = eat (command)
+see: dza venšta nëtsu. = Just come here.
+see: kluhem bru! = How big!
+see: kela dzom! = What a house!
+pick: oops! | uš! | au! | ho!
+pick: ouch! | au! | wa! | uš!
+pick: "come on!" | ale! | dza! | moču!
+type: me too | fo mwa
+type: (It's) late, right? | dzūši, ne?
+type: How pretty! | kluhem lerbi!
+idea: Outside words | At home: *tēne*, *adzer*, *klubi*. With strangers: *mersi*, *orëvųwar*, *silvuple*.
+more: Talo has a second set of words, borrowed from French, for shops, officials and people you don't know.
+more: *bonžur* hello · *orëvųwar* goodbye · *silvuple* please · *mersi* thank you · *pardon* sorry, excuse me · *dakor* OK.
+more: With strangers, ask instead of ordering: *ğa šar tudzas sa to?*, could you help me?
+ref: Week 3 · Lesson 1 · helper first
+more: The home answer to *tēne* is *nurišen*, you're welcome.
+see: bonžur! vamkaši fe pųwan, silvuple. = Hello! (I'd) like some bread, please.
+gloss: bonžur = hello (outside) · vamkaši = want (would) · fe = some · pųwan = bread · silvuple = please (outside)
+see: ğa šar tudzas sa to? = Could you help me?
+gloss: ğa = (yes/no question) · šar = can · tudzas = help · sa = me · to = you
+see: dakor, mersi! orëvųwar. = OK, thank you! Goodbye.
+see: tēne to! nurišen. = Thank you! You're welcome.
+pick: You thank a shopkeeper. | mersi | tēne to | nurišen
+pick: You thank Chilly. | tēne to | mersi | pardon
+pick: You bump into a stranger. | pardon | rišen | bon
+type: hello (to a stranger) | bonžur
+type: Could you help me? | ğa šar tudzas sa to?
+read: comį kela, silvuple? | How much is it, please?
+idea: Good wishes | *hem lenpur!* happy birthday · *felisite!* congratulations · *çulešta!* cheers.
+more: *hem* goes before the noun: good birthday. The *ç* in *çulešta* is silent.
+ref: Week 5 · Lesson 2 · the before-group
+see: hem lenpur! = Happy birthday!
+see: felisite to! = Congratulations!
+see: çulešta! = Cheers!
+type: Happy birthday! | hem lenpur!
+pick: hey! | ho! | au! | uš!
+pick: um… | ë | bon | jo
+type: Wow, how big! | wa, kluhem bru!
+type: Certainly. | gučo
+read: bon, šta maği hi. | Well, let's eat.
+type: Thank you. (at home) | tēne to
+type: Excuse me. (to a stranger) | pardon
+type: Goodbye. (to a stranger) | orëvųwar
+pick: A shopkeeper says *bonžur*. You say | bonžur | adzer | anmūči
+order: Come on, come here! | ale venšta nëtsu
+read: ë… nie ner. | Um… I don't know.
+type: Really? | moču?
+free: Write a short talk at a bakery: hello, what you'd like, the price, thank you, goodbye.
+say: wa, frūtsu, jo! = Wow, it's delicious, I tell you!
+say: ğa šar tudzas sa to? = Could you help me?
+say: hem lenpur! = Happy birthday!
+
+### Extra · Lesson 3
+pick: goodbye (outside) | orëvųwar | adzer | bonžur
+pick: OK (outside) | dakor | bon | hem
+pick: "Just come here." | dza venšta nëtsu | venšta nëtsu jo | ale venšta dza
+type: please (to a stranger) | silvuple
+type: thank you (to a stranger) | mersi
+type: you're welcome | nurišen
+type: Congratulations! | felisite to! | felisite!
+type: Cheers! | çulešta!
+type: Come on, sleep! | ale, duršta!
+type: Just sit. | dza tsošta.
+read: moču? | Really?
+read: nie dol fegu. fo mwa. | (I) don't like meat. Me neither.
+read: sidzer fegu, nie dol. | As for meat, (I) don't like it.
+read: pardon, a gar kamas? | Excuse me, where's the station?
+order: Could you help me? | ğa šar tudzas sa to
+fix: frūtsu. → insist | frūtsu, jo!
+say: dza venšta nëtsu. = Just come here.
+
+## Week 10 · The pause, for real
+goal: Hold a whole conversation at the pause, read a real story, and check everything from the last ten weeks.
+can: get through a meal at the table in Talo only
+can: read a 17-line story and say what happened
+can: tell what you did yesterday and what you'll do tomorrow
+can: ask and answer about people, places, times and prices
+can: write your own short dialogue
+todo: Tue · Act the dialogue from Lesson 1 with Chilly, both parts. · 10 min
+todo: Thu · Read the story aloud once without looking at the English. · 10 min
+todo: Sat · Have a whole pause meal in Talo. · 20 min
+todo: Sun · Look at the can-do lists from Weeks 1 to 10. Pick the two weakest and redo them. · 20 min
+kids: šta maği hi. = let's eat.
+kids: zan, klubi! = more, please!
+kids: urğo! = I'm full!
+kids: cam mağila! = the best meal!
+kids: tēne to. nurišen! = thank you. you're welcome!
+kids: nie jōžešta! = don't eat alone!
+
+### Lesson 1 · A pause, start to finish (Mon)
+words: jōva, ronği, tsos, maro, plëzo, ūfo, pųwan, cānë, urğo, frūtsu, ğōko
+idea: Before the meal | Read this scene aloud twice, then cover the English.
+more: Everything here is from earlier weeks. If a line stops you, open that week again.
+more: Read it once as Chilly and once as yourself.
+ref: Week 7 · Lesson 2 · clock time
+see: ğa r'omto mağila? = Is the meal ready?
+see: hūtsu! an tru ër i du. = Not yet! At half past three.
+see: ale, hël sa, i pelda! = Come on, I'm tired and hungry!
+see: ētošta pa metsu! = Wait until (I) finish!
+see: dakor, dakor. ğa šar tudzas to sa? = OK, OK. Can (I) help you?
+see: wi, klubi. polšta ze kanbe losan tobas. = Yes, please. Put the plates on the table.
+pick: *hūtsu!* here means | not yet | of course | too late
+pick: *polšta ze kanbe losan tobas* means | put the plates on the table | wash the plates | the plates are under the table
+type: Is the meal ready? | ğa r'omto mağila?
+type: Put the bread on the table. | polšta pųwan losan tobas
+read: ētošta pa metsu! | Wait until (I) finish!
+read: pelda, me nie omto mağila. | (I'm) hungry, but the meal isn't ready.
+idea: At the table | Sit, serve, eat, and talk about your day.
+see: venšta, tsošta maro mwa. = Come, sit beside me.
+see: plëzošta ūfo pa luwi, klubi. = Pour her some water, please.
+see: wa, frūtsu! mōka tsa to kluhem? = Wow, delicious! How did you make it?
+see: kluhemka žurne da twa? = How was your day?
+see: hemka! miroka dzūli an merkado. = It was good! (I) saw Grandma at the market.
+see: moču? dëmka kela ža? = Really? What did she say?
+see: dëmka da venši dimanš. = (She) said (she'll) come on Sunday.
+pick: *plëzošta ūfo pa luwi* means | pour her some water | drink your water | give me the water
+pick: *kluhemka žurne da twa?* asks | how your day was | when you came | what day it is
+type: Come, sit beside me. | venšta, tsošta maro mwa
+type: How was your day? | kluhemka žurne da twa?
+type: (She) said (she'll) come on Sunday. | dëmka da venši dimanš
+order: I saw Grandma at the market. | miroka dzūli an merkado
+read: moču? dëmka kela ža? | Really? What did she say?
+fix: tsošta maro sa. → after a small word | tsošta maro mwa.
+idea: After the meal | Full, thanks, and what's next.
+see: ğa zan? = More?
+see: nie, tēne to. urğo! = No, thank you. (I'm) full!
+see: cam mağila, jo! = The best meal, I tell you!
+see: nurišen! = You're welcome!
+see: afa jōva, šta ğur hi. = After the pause, let's walk.
+see: kože. vam dur sa. = Maybe. I want to sleep.
+type: No, thank you. (I'm) full. | nie, tēne to. urğo | nie, tēne to. urğo sa
+type: After the pause, let's walk. | afa jōva, šta ğur hi
+read: kože. vam dur sa. | Maybe. I want to sleep.
+fix: afa jōva, šta ğurši hi. → let's | afa jōva, šta ğur hi.
+pick: Someone says *tēne to*. You answer | nurišen | mersi | rišen
+type: I saw Grandma at the market. | miroka dzūli an merkado
+type: Pour her some water. | plëzošta ūfo pa luwi
+read: hūtsu! | Not yet! | Later!
+order: What did she say? | dëmka kela ža
+type: Can you help me? | ğa šar tudzas sa to?
+free: Write what you would say at the table from "sit" to "thank you".
+say: kluhemka žurne da twa? = How was your day?
+say: cam mağila, jo! = The best meal, I tell you!
+say: nurišen! = You're welcome!
+
+### Extra · Lesson 1
+type: Let's eat. | šta maği hi
+type: More, please! | zan, klubi!
+type: (I'm) hungry and thirsty. | pelda i rulke
+type: The meal was delicious. | frūtsuka mağila
+type: Pour Dad some water. | plëzošta ūfo pa baši
+type: Give me the bread, please. | fazomšta pųwan pa mwa, klubi
+type: Don't eat alone! | nie jōžešta!
+type: Wash (your) hands before eating. | hifošta cimu ije maği | hifošta ze cimu ije maği
+type: Who made the stew? | mōka cānë kulom?
+read: mōka tsa dzūli. | Grandma made it.
+read: te fes! nie šar maği zan. | Too much! (I) can't eat more.
+read: ğa nājol fe pųwan? | Is there any bread?
+order: Come eat with us! | venšta maği tse ro
+fix: plëzošta ūfo pa ža. → after a small word | plëzošta ūfo pa luwi.
+pick: "Is there any water?" | ğa nājol fe ūfo? | ğa gus nājol ūfo? | ğa a fe ūfo?
+say: venšta, tsošta maro mwa. = Come, sit beside me.
+
+### Lesson 2 · A story: the odd one out (Wed)
+words: čāmi, jugan, žloro, banāta, guwunes, jōvaso, tësnurētanka, hrōmu, dzumibe, romocolo, ğures, unur, rēnu
+idea: Part 1: the olive harvest | Read for the gist first. You don't need every word.
+more: This is the family's first real story. In it, a village picks olives, and one old man eats by himself at the pause.
+more: New words: *jugan* green olive · *žloro* black olive · *banāta* basket · *guwunes* press · *jōvaso* the pause place · *tësnurētanka* terrace wall · *hrōmu* stranger.
+see: an žinuliva, zla kųwu tsuben da Monfumo pacolo an unval. = At olive time, everyone in Monfumo went up the slope in the morning.
+see: kuska ze jugan i ze žloro, i ğibka ze banāta pa guwunes. = (They) picked green olives and black olives, and carried the baskets to the press.
+see: an jōva, zla kųwu jōsin pa jōvaso. = At the pause, every family went to its pause place.
+see: me nuzoka tus olkle gātsu šlažeç maro tësnurētanka. = But one old man stayed by himself beside the terrace wall.
+see: e hrōmu ža. nerka ža nu tsuben. = He was a stranger. Nobody knew him.
+see: ohaka banāta da luwi, i cenka maği pųwan. = (He) opened his basket and started to eat bread.
+pick: Where did everyone go in the morning? | up the slope | to the market | to the sea
+pick: Who stayed by himself? | an old man | a little girl | Grandma
+pick: *nerka ža nu tsuben* means | nobody knew him | he knew nobody | he was nobody
+idea: Part 2: the invitation | A girl sees him. Watch for the quotes.
+ref: Week 9 · Lesson 3 · talk words
+more: *jōže* means eating the pause meal alone, which this family just doesn't do.
+more: *ğures* is a walking stick, *romocolo* the foot of the hill, and *unur* is welcome, said to a guest.
+see: miroka ža fi dzumibe, Mira. = A little girl, Mira, saw him.
+see: ğolka pa luwi, i dëmka: "Nie jōžešta! Venšta, wonšešta jōva tse ro!" = (She) ran to him and said: "Don't eat alone! Come, share the pause with us!"
+see: zemčika gātsu. "Hël, i tsur jōvaso da tros," dëmka ža. = The man smiled. "I'm tired, and your pause place is far," he said.
+see: "Nie tsur! A d'an romocolo. Šta vo hi," dëmka Mira, i fazomka ğures pa luwi. = "It's not far! It's at the foot of the hill. Let's go," said Mira, and handed him a walking stick.
+see: ğurka nano dzu pawadzu, pa jōvaso. = The two of them walked down the slope, to the pause place.
+pick: What does Mira tell him? | not to eat alone | to go home | to pick olives
+pick: Why doesn't he want to come at first? | he's tired and it's far | he isn't hungry | he has to work
+type: Don't eat alone! | nie jōžešta!
+type: Let's go. | šta vo hi
+idea: Part 3: at the pause place | The end. Then read all 17 lines again.
+see: nājolka cānë, pųwan hëg i hol losan tobas. = There was stew, warm bread and oil on the table.
+see: dëmka dzūli: "Unur! Tsošta, mağišta!" = Grandma said: "Welcome! Sit, eat!"
+see: mağika kųwu dzu ğōko, i hluka. šo jōvanaka ronği. = They all ate together, and laughed. The pause meal had that warm, everyone's-here feeling.
+see: afa ronği, dëmka gātsu: "Zūti, e čāmi sa. Jēha, wonše jōva tse tros." = After the meal, the man said: "Yesterday I was the odd one out. Today I share the pause with you."
+see: "Venšta fo mūju," dëmka dzūli. "Tsilo nājol fes uliva!" = "Come tomorrow too," said Grandma. "There are still lots of olives!"
+see: i n'an rēnu da l'udzomį žurne, dëmka kųwu dzu pa luwi: "Miroto!" = And at the first meeting of the next day, they all said to him: "Miroto!"
+pick: What was on the table? | stew, warm bread and oil | fish and lemons | only bread
+pick: Why is *miroto* at the end special? | they greet him like one of their own on a new day | it means goodbye | he forgot their names
+read: tsilo nājol fes uliva. | There are still lots of olives.
+read: zūti, e čāmi sa. | Yesterday I was the odd one out.
+type: Come tomorrow too. | venšta fo mūju
+pick: *žinuliva* is | olive time | the olive press | the pause place
+pick: What did they carry to the press? | baskets | walking sticks | tables
+read: zla kųwu jōsin pa jōvaso. | Every family went to its pause place.
+pick: What was the old man eating at first? | bread | fish | stew
+read: nerka ža nu tsuben. | Nobody knew him.
+read: šta vo hi. | Let's go.
+type: Sit, eat! | tsošta, mağišta!
+read: mağika kųwu dzu ğōko. | They all ate together.
+order: A little girl saw him. | miroka ža fi dzumibe
+type: Yesterday I was the odd one out. | zūti, e čāmi sa
+read: wonše jōva tse tros. | (I) share the pause with you. | (I'm) sharing the pause with you.
+pick: Who says welcome? | Grandma | Mira | the old man
+type: (I'm) tired. | hël | hël sa
+free: Tell the story again in three or four short Talo sentences.
+say: nie jōžešta! = Don't eat alone!
+say: venšta, wonšešta jōva tse ro! = Come, share the pause with us!
+
+### Extra · Lesson 2
+pick: *jōvaso* is | the pause place | the pause meal | the olive press
+pick: *hrōmu* is | a stranger | a neighbor | a basket
+pick: *unur!* is | welcome, to a guest | welcome home | goodbye
+read: kuska ze l'uliva. | (They) picked olives. | (I) picked olives.
+read: ğibka banāta baši. | Dad carried a basket.
+read: miroka ža vuno. | Mom saw him. | Mom saw her.
+read: nerka tsa nu tsuben. | Nobody knew it.
+type: (They) picked olives. | kuska ze l'uliva
+type: He was a stranger. | e hrōmu ža
+type: There was stew on the table. | nājolka cānë losan tobas
+type: The man smiled. | zemčika gātsu
+type: They all laughed. | hluka kųwu dzu
+order: (We) walked down the slope. | ğurka ro pawadzu
+order: There are still lots of olives. | tsilo nājol fes uliva
+fix: ğolka pa ža. → after a small word | ğolka pa luwi.
+say: unur! tsošta, mağišta! = Welcome! Sit, eat!
+
+### Lesson 3 · Ten weeks in one go (Fri)
+words: maği, vo, a, nājol, gus, šar, vam, pafi, si, da
+idea: The test | No new words today. Answer without looking back, then see which weeks to redo.
+more: Cover the English and hide the hints. A miss tells you which week to open again.
+ref: Week 1 · Lesson 2 · verb first
+type: (I) love you. | amu to | amu to sa
+hint: Week 1
+type: Dad ate bread. | mağika pųwan baši
+hint: Week 2
+type: Let's eat. | šta maği hi
+hint: Week 2
+type: (I) want to sleep. | vam dur | vam dur sa
+hint: Week 3
+type: (I) went home. | zla pa dzom | zla pa dzom sa
+hint: Week 3
+type: (I) never eat meat. | ūwin maği fegu | ūwin maği fegu sa
+hint: Week 4
+type: Who's coming? | ven kulom?
+hint: Week 4
+type: these three good breads | nuge tru hem pųwan
+hint: Week 5
+type: my mom | vunosa
+hint: Week 5
+type: The water was very cold. | šo duwisoka ūfo
+hint: Week 6
+type: There's no milk. | nājol nu lamde
+hint: Week 6
+type: The cat is under the bed. | a minu lusin roği
+hint: Week 7
+type: Grandma is older than Mom. | zan olkle dzūli ği vuno
+hint: Week 7
+type: When Mom comes, we'll play. | an ven vuno, bloši hi
+hint: Week 8
+type: (I) think Dad is tired. | anze da hël baši | anze da hël baši sa
+hint: Week 8
+type: little house | dzombe
+hint: Week 9
+read: ğa gus kuwiču to? | Do you have the key?
+read: pafikaši vo, me nie vam. | (I) should go, but (I) don't want to.
+read: si gūka aržan, zlaši pa Paris. | If (I) had money, (I'd) go to Paris.
+read: a d'uliva tsa, ne? | It's an olive, right?
+fix: vamka mağika. → one ending only | vamka maği.
+fix: maği nie fegu. → word order | nie maği fegu.
+fix: pųwan da sa → after of | pųwan da mwa
+fix: ze fube → children | abu
+pick: "What do you eat?" | maği kela to? | kela maği to? | maği to kela?
+pick: "my bread" | pųwan da mwa | pųwansa | mwa pųwan
+pick: "Dad is at home." | a baši an dzom | an dzom a baši | baši a an dzom
+free: Write your own pause dialogue, at least eight lines: a greeting, a question, a time, a because, and a thank you.
+say: šta maği hi. = Let's eat.
+say: zla pa dzom. = (I) went home.
+
+### Extra · Lesson 3
+type: (I'll) see you at the pause. | miroši to an jōva
+type: Wash (your) hands! | hifošta ze cimu!
+type: Can you play? | ğa šar blo to?
+type: Where's Dad? | a baši kamas?
+type: There are three birds in the yard. | nājol tru žafa an tašun
+type: in three weeks | afa tru sëmen
+type: If you're hungry, eat! | si pelda to, mağišta!
+type: the bread Dad made | pųwan da mōka tsa baši
+type: (I'm) still tired. | tsilo hël | tsilo hël sa
+type: How old are you? | a kela ane to?
+read: nie tsilo dzor ro nëtsu. | We don't live here anymore.
+read: cam vuno! | Mom is the best!
+read: dëmka vuno da dzūši baši. | Mom said Dad's late.
+order: Did you wash your hands? | ğa hifoka ze cimu to
+order: I don't like beans. | nie dol miva sa
+fix: miro to sa. → past | miroka to sa.
+fix: gus kuwiču. → past | gūka kuwiču.
+say: cam mağila, jo! = The best meal, I tell you!
