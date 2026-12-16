@@ -407,8 +407,8 @@
   const TABS = [['home.html', '🏠', 'Home', []], ['learn.html', '📘', 'Learn', ['lessons.html', 'sheet.html', 'flashcards.html', 'quiz.html', 'pile.html', 'check.html', 'new.html', 'lesson.html', 'alphabet.html']],
     ['reader.html', '📖', 'Read & Listen', []], ['progress.html', '👪', 'Family', []]];
   const MORE_STUDY = [['index.html', '🔎', 'Lookup'], ['phrasebook.html', '💬', 'Phrases'], ['pile.html', '📌', 'My pile'],
-    ['record.html', '🎙', 'Record'], ['grading.html', '📝', 'Grading'], ['games.html', '🎈', 'Kids'], ['talpals.html', '🐾', 'TalPals'], ['conquest.html', '⚔️', 'Conquest']];
-  const WORKSHOP_PAGES = ['workshop.html', 'forms.html', 'builder.html', 'glosser.html', 'insights.html', 'storywords.html', 'reports.html', 'grammar.html'];
+    ['grammar.html', '🧠', 'Grammar'], ['record.html', '🎙', 'Record'], ['grading.html', '📝', 'Grading'], ['games.html', '🎈', 'Kids'], ['talpals.html', '🐾', 'TalPals'], ['conquest.html', '⚔️', 'Conquest']];
+  const WORKSHOP_PAGES = ['workshop.html', 'forms.html', 'builder.html', 'glosser.html', 'insights.html', 'storywords.html', 'reports.html'];
   // the kids app (games.html) has its own three tabs
   // drawn tab icons (v2.0.8): line icons that take the look's color
   const TABICON = {
@@ -429,7 +429,7 @@
   // v2.0.7: Read & Listen, Family and the ☰ More pages remember where you were (this app session); study tabs always start fresh
   const TABMEM = 'wl.tabmem', NAMES_MORE = { 'index.html': '🔎 Lookup', 'phrasebook.html': '💬 Phrases', 'record.html': '🎙 Record', 'grading.html': '📝 Grading',
     'workshop.html': '🛠 Workshop', 'settings.html': '⚙️ Settings', 'forms.html': '📐 Forms', 'builder.html': '🔧 Build', 'glosser.html': '🧩 Gloss', 'insights.html': '📊 Insights',
-    'storywords.html': '📜 Story word list', 'reports.html': '🐞 Reports', 'grammar.html': '🧩 Grammar track', 'talpals.html': '🐾 TalPals', 'conquest.html': '⚔️ Conquest' };
+    'storywords.html': '📜 Story word list', 'reports.html': '🐞 Reports', 'grammar.html': '🧠 Grammar', 'talpals.html': '🐾 TalPals', 'conquest.html': '⚔️ Conquest' };
   const tabMem = () => { try { return JSON.parse(sessionStorage.getItem(TABMEM)) || {}; } catch { return {}; } };
   function rememberTab() {
     const h = here(), g = h === 'reader.html' ? 'reader.html' : h === 'progress.html' ? 'progress.html' : NAMES_MORE[h] ? 'more' : null;
@@ -656,7 +656,10 @@
   const LOOK = 'wl.look';
   const LOOKS = { bright: { label: 'Bright', note: 'Playful', bg: '#fff7ec', dots: ['#4b3fc7', '#ffc23d', '#e8513f'], font: 'Poppins, system-ui', bar: '#4b3fc7' },
     terrace: { label: 'Terrace', note: 'Playful · warm', bg: '#fbf4e8', dots: ['#b9482a', '#f2c14e', '#5f6d27'], font: 'Poppins, system-ui', bar: '#b9482a' },
-    olive: { label: 'Olive grove', note: 'Cozy · olive hills', bg: '#f7f1e5', dots: ['#56652a', '#a94e34', '#ebeed8'], font: 'Lora, Georgia, serif', bar: '#56652a' } };
+    olive: { label: 'Olive grove', note: 'Cozy · olive hills', bg: '#f7f1e5', dots: ['#56652a', '#a94e34', '#ebeed8'], font: 'Lora, Georgia, serif', bar: '#56652a' },
+    sea: { label: 'Sea', note: 'Playful · blues', bg: '#eef5fb', dots: ['#1f5fae', '#39a0a8', '#ffc94a'], font: 'Poppins, system-ui', bar: '#1f5fae' },
+    blossom: { label: 'Blossom', note: 'Soft · flowers', bg: '#fdf3f5', dots: ['#b8406e', '#f2a7c3', '#5f8a4e'], font: 'Lora, Georgia, serif', bar: '#b8406e' },
+    mono: { label: 'Mono', note: 'Plain · a dash of color', bg: '#f4f4f2', dots: ['#111111', '#ffd400', '#e0262f'], font: 'Poppins, system-ui', bar: '#111111' } };
   function look(p = me()) { const x = (store.get(LOOK, {}) || {})[p]; return x && LOOKS[x.k] ? x.k : 'bright'; }
   function applyLook() {
     const k = look(); document.documentElement.setAttribute('data-look', k);
@@ -1507,7 +1510,7 @@
       d.showModal();
     });
   }
-  const ADULT = /\/(index\.html)?$|\/(home|lessons|flashcards|quiz|phrasebook|reader|glosser|builder|forms|conquest)\.html$/;
+  const ADULT = /\/(index\.html)?$|\/(home|lessons|flashcards|quiz|phrasebook|reader|glosser|builder|forms|conquest|grammar)\.html$/;
   document.addEventListener('DOMContentLoaded', () => {
     if (ADULT.test(location.pathname) && !store.get(ME_OK, null) && !sessionStorage.getItem('wl.who.later'))
       setTimeout(() => { if (!document.querySelector('dialog[open]')) askWho().then(n => { if (n) location.reload(); }); }, 900);
@@ -1663,6 +1666,55 @@
     };
   }
 
+  // ---------- ⚑ This looks wrong (v2.4.7): a one-tap report on any word, quiz question, sentence or story line ----------
+  // A small ⚑ is added to these spots; the report carries the page, the item and the version by itself.
+  const FLAG_SPOTS = ['.q .prompt', '.rd .line .jo', '#wlSheet .morph', '.qbig', '.ex .jo', '.pairq b', '.sent', '[data-flagme]'];
+  const FLAG_WHY = ['Spelling looks off', 'Wrong meaning', 'Marked me wrong', 'Sounds wrong', 'Broken screen', 'Other'];
+  function flagSheet(item) {
+    let sh = document.getElementById('flagSheet');
+    if (!sh) { sh = document.createElement('div'); sh.id = 'flagSheet'; sh.className = 'more'; document.body.appendChild(sh); }
+    const page = PAGE_NAMES[here()] || document.title, detail = (window.WL && WL.pageDetail) || '';
+    let why = '';
+    sh.innerHTML = `<div class="panel">
+      <div class="row"><b class="grow" style="font-size:20px">⚑ This looks wrong</b><button class="chip" data-fx aria-label="Close">✕</button></div>
+      <div style="background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:8px 12px; margin:8px 0; font-size:13px; color:var(--muted); line-height:1.5">
+        Sent with it: <b style="color:var(--ink)">${esc(page)}${detail ? ' · ' + esc(detail) : ''} · ${esc(item.slice(0, 80))}</b><br>${esc(VERSION.split(' ')[0])} · ${esc(kidsLocked() ? (store.get('wl.kids.me', null) || me()) : me())}</div>
+      <div style="font-size:14px; font-weight:600">What's off? <span class="muted" style="font-weight:500">(one tap is enough)</span></div>
+      <div class="row" style="gap:6px; flex-wrap:wrap; margin:8px 0">${FLAG_WHY.map(k => `<button class="chip" data-fw="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+      <input id="flagNote" placeholder="Note (optional)" style="width:100%; font-size:16px">
+      <div id="flagShot"></div>
+      <div class="row" style="margin-top:10px; gap:8px"><label class="chip" style="display:inline-flex; align-items:center; min-height:44px; cursor:pointer">📷 Screenshot<input type="file" accept="image/*" hidden id="flagFile"></label>
+        <span class="grow"></span><button class="primary" data-fsend disabled style="background:var(--bad); border-color:var(--bad)">Send</button></div></div>`;
+    sh.classList.add('open');
+    let shot = null;
+    const close = () => sh.classList.remove('open');
+    sh.onclick = e => { if (e.target === sh || e.target.closest('[data-fx]')) close(); };
+    sh.querySelectorAll('[data-fw]').forEach(b => b.onclick = () => { why = b.dataset.fw; sh.querySelectorAll('[data-fw]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('[data-fsend]', sh).disabled = false; });
+    $('#flagFile', sh).onchange = async e => { const f = e.target.files[0]; if (!f) return; try { shot = await shrinkImage(f); $('#flagShot', sh).innerHTML = `<img src="${shot}" alt="" style="max-height:100px; border-radius:10px; margin-top:8px">`; } catch { toast('Could not use that picture'); } };
+    $('[data-fsend]', sh).onclick = () => {
+      const note = $('#flagNote', sh).value.trim();
+      const dev = window.SYNC ? SYNC.device() : { id: 'phone', label: '' };
+      const r = { app: 'family-language-report', v: 1, at: Date.now(), device: dev.id, label: (window.SYNC && SYNC.cfg()?.label) || dev.label || '', person: kidsLocked() ? (store.get('wl.kids.me', null) || me()) : me(),
+        page, detail, version: VERSION, ua: navigator.userAgent, kind: 'Looks wrong', text: `⚑ ${why}: “${item}”${note ? '\n' + note : ''}`, item, why, shot,
+        env: { look: LOOKS[look()].label, theme: theme(), kids: kidsMode() ? 'kids-only' : '', w: innerWidth, sync: !!(window.SYNC && SYNC.on()) } };
+      close();
+      if (window.SYNC && SYNC.on()) { SYNC.sendReport(r); toast('⚑ Sent. Thank you!'); }
+      else { const l = store.get(REP_LOCAL, []) || []; l.unshift(r); if (!store.set(REP_LOCAL, l.slice(0, 40))) { r.shot = null; l[0] = r; store.set(REP_LOCAL, l.slice(0, 40)); }
+        store.set('wl.reports.badge', l.filter(x => !x.done).length); toast('⚑ Saved on this phone. Thank you!'); }
+    };
+  }
+  function addFlags(root = document) {
+    if (here() === 'games.html') return;
+    root.querySelectorAll?.(FLAG_SPOTS.join(',')).forEach(el => {
+      if (el.querySelector(':scope > .flagb') || el.closest('#flagSheet, #reportSheet, .flagb') || !el.textContent.trim()) return;
+      const b = document.createElement('button'); b.className = 'flagb'; b.type = 'button'; b.setAttribute('aria-label', 'This looks wrong'); b.textContent = '⚑';
+      el.appendChild(b);
+    });
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('.flagb'); if (!b) return; e.preventDefault(); e.stopPropagation();
+    const el = b.parentElement, item = (el.dataset.flagme || el.textContent.replace('⚑', '')).replace(/\s+/g, ' ').trim(); flagSheet(item); }, true);
+  new MutationObserver(ms => { if (ms.some(m => m.addedNodes.length)) addFlags(); }).observe(document.documentElement, { childList: true, subtree: true });
+
   // ---------- auto-load a word list file sitting next to the pages ----------
   // When the tools are served (GitHub Pages etc.), every page checks for wordlist.txt / words.json.
   // If the file changed since last time, it replaces the stored list. Opened as file://, browsers block this.
@@ -1741,7 +1793,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.4.6 · 2026-12-15';
+  const VERSION = 'v2.4.7 · 2026-12-15';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1776,7 +1828,7 @@
     ['week', 'home', "📘 This week's lesson card", '', 1, []],
     ['recap', 'home', '📅 Weekly recap card', '', 1, []],
     ['famgoal', 'home', '👪 Family goal card', '', 1, []],
-    ['grammar', 'home', '🧠 Grammar track', 'Home card and the Grammar page', 0, ['grammar.html']],
+    ['grammar', 'home', '🧠 Grammar', 'the Grammar tab (Say it, Change it, Write and check, Rule book) and its Home card', 1, ['grammar.html']],
     ['check', 'home', '📏 Level check', '', 1, ['check.html']],
     ['lessons', 'learn', '📘 Lessons', '', 1, ['lesson.html', 'sheet.html', 'lessons.html']],
     ['cards', 'learn', '🃏 Cards', '', 1, ['flashcards.html']],

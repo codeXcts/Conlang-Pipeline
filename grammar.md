@@ -1,9 +1,9 @@
 # Grammar
 Owner: Grammar chat
 Last updated: 2026-12-15
-Status: Draft
+Status: Stable (Chilly, 2026-12-15, after the stress test)
 
-Upstream: lore is Stable; phonology is Stable (2026-11-11). Grammar items stay [Draft] until Chilly confirms them.
+Upstream: lore is Stable; phonology is Stable (2026-11-11). Every item is Locked. New gaps found in use are still ruled and added.
 
 Culture tie-ins (from the Lore request, now resolved): see §12.
 
@@ -42,6 +42,7 @@ Culture tie-ins (from the Lore request, now resolved): see §12.
 - Stress doesn't change: the hidden sound just starts the next word's first syllable (*ğa r'ēğe* = "ğa rē-ğe").
 - **Everything else is left alone:** a vowel-final content word before a vowel-initial word keeps both vowels, with a tiny break, like Spanish or Italian (*maği ūfo*, *baši i ofra* apart from the liaison on *i*).
 - [Locked] **Same vowel meets same vowel: they merge in speech** (Chilly, 2026-12-08; replaces the break for this case). When a word ends in the same vowel the next word starts with (short or long), it's said as one vowel; if either is long, the merged vowel is long. Spelling doesn't change, and each word keeps its stress: *nano ofra* (two evenings) said /nanofʁa/ · *kųwu ūfo* (all the water) → one long /ū/. Only vowels that are actually said: a word ending in a silent letter ends in a consonant sound, so nothing merges (*banę ēğe*). The liaison words (*a, e, ğa, i, u, da, ze, o, pa, ği, tse*) still take their hidden sound instead: *da l'a*, *pa l'abu*.
+  - [Locked] **Two exceptions keep the small break** (Chilly via Phonology, 2026-12-15): (1) before a word starting with a silent ç (it once began with k, like no liaison): *nano çafo* /nano.afo/; (2) before the one-vowel small words *a, e, i, u, o*, so the grammar word is still heard: *mama a d'an dzom* (not one long /a/). Not chosen for now: a liaison or elision fix for those small words.
 - Not chosen: liaison on every vowel-final word; one fixed linking sound (z or n); a break between identical vowels (the old rule, until 2026-12-08); merging only the exact same letter.
 
 [Locked] From canon/lore.md: FSI category 2 difficulty; real irregularity and history; strangeness budget of 2–3 unusual features shared by the whole language; dinner-table family use.
@@ -145,12 +146,15 @@ Current word list: `wordlist-v1.8.txt`. All forms in §9 carried over with the s
 | Extras, manner and amount | *kalo, šigro, šlažeç, kuse, gadzu, zogulę, tsūųšuç, gožëmį* | *sëršta šigro!* = read aloud! · *mağika zogulę* = (I) ate a lot |
 
 - *nōdzi* (nowhere) already means "not", like *ūwin*: no *nie*: *vo nōdzi* = (I) go nowhere.
+- [Locked] **Sentence comments in a longer sentence: two spots, two meanings** (Chilly, 2026-12-15). At the very start they comment on the whole sentence: *aparaman, dëmka vuno da uce venka ža* = apparently Mom said he'd already come (doubting she said it). Right after a joiner (*da, si, an* …) they comment on that clause only: *dëmka vuno da aparaman uce venka ža* = Mom said that apparently he'd already come (doubting he came).
 - [Locked] **Times vs occasion** (Chilly, 2026-12-02): *pon* counts (*nano pon* = twice, §2 above); Lexicon's noun *fa* (an occasion) takes this/that and describers like any noun: *nuge fa* = this time · *an udzomį fa* = next time. Not chosen: *nano fa*; *fa* for counting.
 - [Locked] **Outside of / far from: place adverb + *ği*** (Chilly, 2026-12-01): *a tadil da mwa žāįju ği monfumo* = my job is outside (of) the town. Not chosen: a new preposition.
+- [Locked] **Instead of = *gadzu ği* + noun or clause** (Chilly, 2026-12-15), like *žāįju ği*: *maği pųwan gadzu ği fegu* = (I) eat bread instead of meat · *gadzu ği šre tele, sëršta liber!* = instead of watching TV, read a book! Not chosen: *gadzu* straight before the noun.
 - [Locked] **To the right / left = *pasaltso* / *pablatsa*** (Chilly, 2026-12-01), fused set adverbs like *pacolo* (*saltso*/*blatsa* are before-noun describers, so they can't follow *pa* bare): *ğuršta nąju nuge ğabar i pasaltso* = walk along this street and (go) right · *ğuršta pablatsa an dzëgun* = go left at the corner. Not chosen: *pa saltsola*; a "side" noun.
 - [Locked] **An adverb can be the whole predicate, in the verb slot** (Chilly, 2026-11-17), like a describer: *boču sa!* = me first! · *tōtsol boču to* = you're always first · *ğūįwo baši* = Dad's inside. Not chosen: always adding a verb.
   - [Locked] **Where someone is: both ways are fine** (Chilly, 2026-11-17): the adverb alone is the short, everyday form (*ğūįwo baši*); *a* works too (*a baši ğūįwo*, *a baši an dzom*). Not chosen: adverb-predicates only for non-place words; *a* only with a preposition phrase.
 - [Locked] **A long subject can go first**, with a comma and *ža*/*tsa*/*dzu* holding its place at the end (Chilly, 2026-11-17): *gātsu da fazomka tsa pa mwa, e d'ōzul da vunoto ža* = the man who gave it to me was your mom's grandfather. Short subjects stay at the end. Not chosen: always last; *sidzer* X.
+  - [Locked] **Also inside a clause** (Chilly, 2026-12-15): a long subject of a *si*/*an*/… clause goes before the joiner, with *ža*/*tsa*/*dzu* in its place: *dzumi da žorduka ljoče cimu da boguža medsen, si nie dōka ža pa hi …* = if the woman whose brother's hands the doctor refused to treat hadn't told us … Not chosen: leaving it at the end.
 
 [Locked] **Quantity words: very, many, all, never, some, none, every, only, also, too** (Chilly, 2026-11-12/13/14; first four answer requests/2026-11-12-lexicon-to-grammar-very-many-all.md).
 - ***šo* (very) goes right before the word it strengthens**, like English *very* / French *très*: *šo žom ūfo* = the water is very hot · *šo bru dzom* = a very big house. [Locked] Also before a verb: *šo amu to* = (I) love you very much.
@@ -171,9 +175,11 @@ Current word list: `wordlist-v1.8.txt`. All forms in §9 carried over with the s
 - **More / -er:** *zan* goes right before the describer, like *šo*: *zan bru baši* = Dad is bigger.
 - **Than = *ği* (from)**, in the extras slot, like Japanese *yori*: *zan bru baši ği mwa* = Dad is bigger than me · *zan hël ği twa* = (I'm) more tired than you.
 - **Most / -est = *zam*** (pairs with *zan*), in the same spot: *zam bru baši* = Dad is the biggest. Best = *cam* (irregular, below): *cam pųwan* = the best bread.
+- In a noun phrase too, *zan* / *zam* go right before the describer (confirmed 2026-12-15): *zan bru dzom* = a bigger house · *tru zam dzëne fube* = the three youngest children.
 - **As … as = *ğuwis* … *tse*** ("same-big with"): *ğuwis bru to tse baši* = you're as big as Dad.
 - **Less = *nie zan*** ("not more"): *nie zan bru dzom ği twa* = the house isn't bigger than you. For the opposite, use the opposite describer: *zan fi dzom* = the house is smaller.
 - [Locked] **Better / best are irregular: *can* / *cam*** (Chilly, 2026-11-16), not *zan hem* / *zam hem*. They echo *zan*/*zam* but aren't built from *hem*. Used like *hem*: before the noun or as the verb: *can pųwan* = better bread · *cam baši* = Dad is the best · *can ği twa* = (it's) better than you(rs). Not chosen: *šun/šum*, *dun/dum*, *hin/him*.
+- [Locked] **The more … the more = *zan* …, *zan* …** (Chilly, 2026-12-15), like French *plus … plus*: each half starts with *zan* right before its verb: *zan cëgu to, zan zuja tsa* = the more you learn, the easier it is. The less = *ulzan*: *ulzan dur to, zan hël to* = the less you sleep, the more tired you are. Not chosen: *an zan …, zan …*; rephrasing with *tse*.
 - [Locked] **More / less than a number = *zan ği* / *nie zan ği* + number** (Chilly, 2026-12-10): *nuzoka ğūįwo zan ği nano sëmen* = (I) stayed inside more than two weeks · *gus zan ği tru fube* = (they) have more than three children. Not chosen: *zan* alone before the number.
 - [Locked] **Near to = *vël pa*; far from = *tsur ği*** (Chilly, 2026-12-10): *a dzom vël pa ekol* = the house is near the school · *šo zan vël pa dzom* = much closer to home (*šo* before *zan*). Not chosen: *vël ği*, *vël da*.
 - Not chosen: than = *ije* or a new word; most = *zan … ği kųwu*, *šo zan*, or *zer*, *kri*, *pol*; as…as = *fo … tse*, *ğuwis … ği*; a new "less" word.
@@ -187,10 +193,12 @@ Current word list: `wordlist-v1.8.txt`. All forms in §9 carried over with the s
 - Not chosen: *a* + noun; *gus … tsa*; *a nājol*; *gus nājol*; *nājol gus*; a new single word.
 
 [Locked] **Myself / each other: *ce*** (Chilly, 2026-11-14), one word for both, like French *se*, in the object slot: *hifo ce* = (I) wash myself · *miroka ce ža* = he saw himself · *kofe ce hi* = we hug each other. Not chosen: *së*, *su*, *žë*; a self word + *tus … tus*; reusing *ğuwis*.
+- [Locked] **Own / each other's / to each other: *ce* after *da* and prepositions** (Chilly, 2026-12-15), the same one form (no stressed form): *tsënka vųwatur da ce ža* = he fixed his own car · *hifoka cimu da ce dzu* = they washed each other's (or their own) hands · *fazomka ze pjas pa ce dzu* = they gave each other their shoes. Own vs each other: context, as with *ce* alone. Not chosen: *da ce* for own only (each other's = *da abumç*); no new rule.
 
 [Locked] **Make / let someone do: verbs in a row** (Chilly, 2026-11-14), like other verb + verb (§5): *mos* (make) or *flë* (leave, let, like French *laisser*) + verb + who: *mos dur fube* = (I) make the child sleep · *flëšta dur fube!* = let the child sleep! Not chosen: a causative ending.
 
 [Locked] **Help someone do: *tudzas* works like *mos*** (Chilly, 2026-12-01): helper verb – second verb – its object – who is helped – helper: *tudzaska dodor vlizir sa ğazasa* = my daughter helped me knead the dough · *tudzaši oha sosjete sa* = (it)'ll help me open a business. Not chosen: helped person first; *pa da*.
+- [Locked] **Persuade, allow, forbid, ask, encourage someone to do: the same pattern** (Chilly, 2026-12-15): verb – second verb – its object – the person – subject: *gwëraka šom pagjer bogusa* = (I) persuaded my brother to stop pretending · *vacanka dur ğazasa* = (I) let my daughter sleep · *rëşka ven baši* = (I) asked Dad to come. Not chosen: *pa* + person + *da* clause; person as object + *pa da*.
 
 [Locked] **Rob / steal: *kabiç* takes either object** (Chilly, 2026-11-17; Lexicon question): the victim as object = rob: *kabiç sa to!* = you're robbing me! · the thing as object = steal, victim with *ği*: *kabiçka aržan ği mwa* = (someone) stole money from me. Not chosen: one frame only.
 
@@ -328,6 +336,7 @@ Known so far:
 [Locked] **"To be": describers need no be-word; *a* is only for "where", "is a…" and age** (Chilly, 2026-11-13; replaces the 2026-11-12 "for now" be-word rule for describers).
 - **Describing: the describer is the verb** (option A), using the free describer → verb switch (§3). It takes the endings directly: *žom ūfo* = the water is hot · *žomka ūfo* = the water was hot · *nie omto pųwan* = the bread isn't ready · *omtoši pųwan tju* = the bread will be ready soon · *ulmu baši* = Dad is busy · *rulke* = (I'm) thirsty · *ğa rulke?* = are (you) thirsty? · *omtošta!* = be ready!
 - **Weather** (confirmed 2026-12-10): a weather noun or describer is the verb with no subject: *dzučoka* = it rained · *duwisoka* = it was cold · *nājolka dzučo* (there was rain) also works.
+- **Easy / hard to do** (confirmed 2026-12-15, already covered): the describer is the verb and the action is a clause subject: *zuja maği pųwan* = the bread is easy to eat · *cotso cëgu Talo?* = is Talo hard to learn?
 - With *šo*: *šo gul bašisa* = my dad is very sick.
 - **The be-word *a*** stays for three jobs, and takes the endings like any verb: **a** = is · **e** = was (irregular, §5) · **aši** = will be · **ašta!** = be…!
   - Where: *a baši an dzom* = Dad is at the house · *a to nëtsu!* = you're here! · *ğa r'e baši nājol?* = was Dad there? A place adverb alone also works: *ğūįwo baši* = Dad's inside (§2).
@@ -420,6 +429,7 @@ Known so far:
 | *komsi* | like, as if (Lexicon's word; Chilly, 2026-11-18) | *dzešta tsa komsi dze baši* = do it like Dad does · unreal: *mun ža komsi nerkaši kųwu* = he talks as if he knew everything. The verb takes *-kaši* only when the clause is unreal (like unreal *si*, §5); otherwise its normal tense. With no verb, a bare word (Chilly, 2026-12-01): *fujom tsa komsi zūti* = it feels like yesterday · *ven komsi baši* = (he) comes like Dad; no *-kaši* then. |
 
 - **Position:** like time words, the clause goes **after the main clause** (extras slot) by default, or **first** to set the scene, with a comma: *afa metsu to, mağiši hi*.
+- [Locked] **So … that = *šo* X … *pa* + clause** (Chilly, 2026-12-15), *pa* = "until, to the point that", like Japanese *hodo*: *šo ğafu ža pa nie munši tse twa* = he's so angry (that) he won't talk to you · *šo hëlka pa durka* = (I) was so tired (that I) fell asleep. Not chosen: *šo* X *da* + clause; *šo* X, *donk* ….
 - *si* has no preposition meaning; it only starts clauses.
 
 [Locked] **Relative and "that" clauses: *da* + clause** (Chilly, 2026-11-13). Fits the rule above: *da* (of) followed by a verb starts a clause.
@@ -432,11 +442,13 @@ Known so far:
 - [Locked] **Reported speech keeps the tense as it was said** (Chilly, 2026-11-16), like Japanese: *dëmka dzūli da tsilo hëg pųwan* = Grandma said the bread was still warm (she said "it's still warm"). Not chosen: English-style backshift.
 - [Locked] **Gaps in the clause and long sentences** (Chilly, 2026-11-16): an extra right after a *da* clause belongs to the **inner** verb: *maği pųwan da mōka tsa ža zūti* = (I) eat the bread he made yesterday. To tie it to the main verb, put it first: *zūti, mağika pųwan da mōka tsa ža* = yesterday (I) ate the bread he made. Not chosen: a comma rule.
 - [Locked] **Whose = *kula*** (Chilly, 2026-11-16), a k-word (KU-la, echoes *kulom* who). It takes the owner slot: *dzom kula?* = whose house? · *a nuge kula?* = whose is this? And it starts a whose-clause after the noun: *gātsu kula bru dzom* = the man whose house is big (the owned thing then works as the clause's subject). Not chosen: echo *da* + pronoun; *kude*, *kabi*.
+- [Locked] **Whose, when the owned thing is not the subject: a *da* clause with a pointing-back owner** (Chilly, 2026-12-15), like the preposition gap: *bogusa, da odimka vųwatur da luwi to* = my brother, whose car you borrowed. With a family word, the joined pronoun points back: *dzumi da žorduka ljoče cimu da boguža medsen* = the woman whose brother's hands the doctor refused to treat. Not chosen: *kula* with the first noun owned; both.
 - **Indirect questions:** "if/whether" = *si*: *nie ner si ven baši* = (I) don't know if Dad is coming. Question words stay where the answer goes, no *da*: *nie ner a baši kamas* = (I) don't know where Dad is.
 - *da* + noun = "of"; *da* + verb = "that". A noun used freely as a verb (§3) can blur it (*pųwan da kofe*); context decides.
 - Not chosen: a new relative word; no marker; context only or fronting the subject for object gaps; no marker for "think that"; *ğa* for "whether".
 - [Locked] **Although = *orko si*** ("even if") (Chilly, 2026-11-16): *orko si dzučoka, zla pa merkado ro* = even though it rained, we went to the market. Same positions as other joiners.
 - [Locked] **Even when = *orko an*** (Chilly, 2026-12-01), like *orko si*: *orko an dur to, amu to* = even when you sleep, I love you. Not chosen: *orko si* only.
+- [Locked] **As soon as = *jeço an*** + clause (Chilly, 2026-12-15), "right away when", built like *orko an*: *jeço an ven baši, mağiši hi* = as soon as Dad comes, we'll eat. Not chosen: *dza afa*; *an* … *jeço*.
 - [Locked] **Purpose** (Chilly, 2026-11-16): same subject = verbs in a row (§5): *zla komprare pųwan* = (I) went (out) to buy bread. Different subject = ***pa da*** + clause ("so that"): *ëbjašta pa da dur abu* = be quiet so the kids can sleep. Not chosen: *o da* always.
 - Not chosen: new words for because/when; all new joiners; clause always first; *if* = *ša*, *ju*, *re*.
 
@@ -568,7 +580,7 @@ Note: *ğa* (question) and *ği* (from) differ only in the vowel. They sit in di
 | kalra | /kalʁa/ | why | w0020 | v1.3 |
 | kluhem | /kluçem/ | how | w0465 | v1.3 |
 | kula | /kula/ | whose | w2518 | v1.8 |
-| kani | /kani/ | which (this/that slot; Chilly 2026-12-08; form pending Lexicon's check) | — | — |
+| kani | /kani/ | which (this/that slot; Chilly 2026-12-08) | w6613 | Lexicon (checked) |
 
 ### Demonstratives
 [Locked] N set, chosen by Chilly, 2026-11-12.
@@ -741,4 +753,3 @@ Lore asked Grammar to design, with Chilly, how lore §5–6 show up in the gramm
 - [Locked] **Not in the grammar** (offered, not chosen): a "together" verb word; odd-number counting; day parts as grammatical time words. The five-part day stays a vocabulary matter (Lexicon). Odd numbers: not in the grammar (numbers are base 10).
 - Strangeness budget used: inclusive/exclusive "we", family possession, silent letters (3 of 3; status.md).
 - [Locked] **Budget ruling** (Chilly via Coordinator, 2026-11-16): these spend **no** slot: irregular verbs and a few suppletive forms (§4, §5), word-building endings and prefixes (§3), silent letters coming back before endings (§0), and an optional topic-starter word (§8).
-

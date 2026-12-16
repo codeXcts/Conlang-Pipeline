@@ -158,3 +158,8 @@ a.autoback { display: inline-flex; align-items: center; min-height: 44px; font-w
 .say .say-l b { font-size: 20px; line-height: 1.2; }
 .say .say-l small { display: block; font-size: 12px; color: var(--muted); text-align: center; max-width: 120px; line-height: 1.25; }
 .say .say-n { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+
+/* v2.4.7 ⚑ This looks wrong */
+.flagb { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 30px; height: 30px; min-height: 0 !important; min-width: 0 !important;
+  margin-left: 6px; padding: 0 !important; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 14px !important; font-weight: 400; line-height: 1; opacity: .55; }
+.flagb:hover, .flagb:focus-visible { opacity: 1; color: var(--bad); border-color: var(--bad); }

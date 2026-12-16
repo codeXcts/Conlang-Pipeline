@@ -2,8 +2,24 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-15', version: 'v2.4.6',
+    day: '2026-12-15', version: 'v2.4.7',
     groups: [
+      ['🧠 Grammar gets its own tab (v2.4.7)', [
+        'Grammar moved out of the Workshop into ☰ More → 🧠 Grammar, for everyone',
+        '🛠 Say it: pick the action, what, who, where and when, then past, future, not, question or command. The app puts the Talo sentence together by the rules and colours each part: tap a colour to see why it goes there',
+        '🔁 Change it: real sentences from the lessons and stories to turn into a question, a “not” sentence, the past or the future',
+        '✍️ Write and check: write your own sentence and the app points out slips (word order, endings, <i>nie</i>, <i>ze</i>, <i>pa mwa</i>, family words, liaisons) with a Fix it button and the rule',
+        '📚 Rule book: the newest rules have a NEW badge, and the practice points have a live “Try it” panel',
+        'Sentences the app builds are marked BUILT BY THE APP; real ones are marked CANON',
+        '📘 Lessons end with a new step: build one of the lesson’s sentences from its words',
+      ]],
+      ['✨ Also new', [
+        '🎨 Three new looks in Settings: 🌊 Sea (blues), 🌸 Blossom (pinks and flowers) and ⬛ Mono (black, white and grey with a dash of yellow and red)',
+        '⚑ This looks wrong: a small flag on words, quiz questions, sentences and story lines. One tap, pick what’s off, send. The page and the word go with it',
+        '🎙 Alphabet: record all the letter names in one go, one after another',
+        '🧒 Kids: ✏️ Trace it! on every letter, with stars',
+        '📅 The Sunday family recap is bigger: most practice, most days, grammar and stories, and everyone’s week',
+      ]],
       ['🔠 The alphabet (v2.4.6)', [
         'New 🔠 Alphabet in 📘 Learn: all 28 letters with their names (<i>ā, bē, cē…</i>), their sound and a word for each. Long letters (<i>ā = a firose</i>) and the six silent letters (<i>ābja, cēbja…</i>) have their own tabs and pages',
         'Tap a letter for its page: more words, the tricky bits (ç has no liaison, n sounds like m before p) and record its name with 🎙',

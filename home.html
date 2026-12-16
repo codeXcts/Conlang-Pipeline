@@ -92,14 +92,27 @@
         <div class="muted" style="font-size:14px">${st.days ? `<span class="flame" data-days="${st.days}">🔥</span> ${st.days}-day streak${st.today ? '' : ' · practise today to keep it'}` : 'Practise today to start a streak'}<br>${n >= g ? '🎯 Today\'s goal done!' : `${g - n} more to fill today's ring`}</div></div></div>
 
       ${checklistCard(me)}
-      ${(() => { // 📅 weekly recap card (top of Home so it's seen on Monday; 📄 = the full generated report), Sundays (this week) and Mondays (last week); ✕ hides it for that week on this phone
+      ${(() => { // 📅 weekly family recap (v2.4.7: the big Sunday card), Sundays (this week) and Mondays (last week); ✕ hides it for that week on this phone
         const dow = new Date().getDay(); if (dow !== 0 && dow !== 1) return '';
         const keys = WL.recapDays(); if (WL.store.get('wl.recap.hide', '') === keys[0]) return '';
-        const ppl = WL.familyNames().map(n => ({ n, t: keys.reduce((s, k) => s + Object.values(WL.activity(n)[k] || {}).reduce((a, b) => a + b, 0), 0) })).filter(x => x.t).sort((a, b) => b.t - a.t);
-        const tot = ppl.reduce((s, x) => s + x.t, 0), st = WL.familyNames().reduce((s, n) => s + WL.storiesReadIn(n, keys), 0);
-        return `<div class="card row" data-perm="recap" style="gap:12px; position:relative; border:2px solid #e0a400"><a href="progress.html#recap" class="grow row" style="gap:12px; text-decoration:none; color:inherit"><span style="font-size:30px">📅</span>
-          <div class="grow"><div class="kick">${dow === 0 ? 'This week' : 'Last week'} · recap</div><b>${tot} practised together</b><small class="muted" style="display:block">${ppl[0] ? `👑 ${esc(ppl[0].n)}` : 'A quiet week'}${st ? ` · 📖 ${st} stor${st > 1 ? 'ies' : 'y'} read` : ''} · tap for the whole week</small></div><span>›</span></a>
-          <div style="display:flex; flex-direction:column; gap:6px"><a class="chip" href="progress.html#report" aria-label="Full family report" style="min-width:44px; text-align:center; text-decoration:none">📄</a><button class="chip" data-hiderecap aria-label="Hide the recap this week" style="min-width:44px">✕</button></div></div>`; })()}
+        const sumK = (n, kind) => keys.reduce((s, k) => s + Object.entries(WL.activity(n)[k] || {}).reduce((a, [kk, v]) => a + (!kind || kk === kind ? v : 0), 0), 0);
+        const ppl = WL.familyNames().map(n => ({ n, t: sumK(n), g: sumK(n, 'grammar'), d: keys.filter(k => Object.values(WL.activity(n)[k] || {}).some(v => v)).length, av: WL.personAvatar?.(n) || '' })).filter(x => x.t).sort((a, b) => b.t - a.t);
+        const tot = ppl.reduce((s, x) => s + x.t, 0), st = WL.familyNames().reduce((s, n) => s + WL.storiesReadIn(n, keys), 0), gr = ppl.reduce((s, x) => s + x.g, 0);
+        const days = [...ppl].sort((a, b) => b.d - a.d)[0];
+        const fmt = k => new Date(k + 'T12:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+        const tile = (k, v, d) => `<div style="background:rgba(255,255,255,.09); border-radius:14px; padding:10px 12px"><div style="font-size:12px; color:#c9c4ff">${k}</div><div style="font-size:18px; font-weight:700">${v}</div>${d ? `<div style="font-size:12px; color:#c9c4ff">${d}</div>` : ''}</div>`;
+        return `<div class="card" data-perm="recap" style="background:#1e1b3a; color:#fff; border:0; box-shadow:none; padding:16px">
+          <div class="row"><span style="flex:1; font-size:12px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:#c9c4ff">Our week · ${fmt(keys[0])}–${fmt(keys[6])}</span>
+            <a class="chip" href="progress.html#report" aria-label="Full family report" style="min-width:44px; text-align:center; text-decoration:none; background:rgba(255,255,255,.1); color:#fff; border:0">📄</a>
+            <button class="chip" data-hiderecap aria-label="Hide the recap this week" style="min-width:44px; background:rgba(255,255,255,.1); color:#fff; border:0">✕</button></div>
+          <a href="progress.html#recap" style="display:flex; align-items:center; gap:12px; margin:10px 0 12px; text-decoration:none; color:inherit">
+            <span style="width:54px; height:54px; border-radius:50%; background:#ffc23d; display:flex; align-items:center; justify-content:center; font-size:28px">${ppl[0] ? '🏆' : '🌙'}</span>
+            <span><span style="display:block; font-size:13px; color:#c9c4ff">${ppl[0] ? 'Most practice' : 'A quiet week'}</span><b style="font-size:22px">${ppl[0] ? `${esc(ppl[0].n)} · ${ppl[0].t}` : 'Next week!'}</b></span></a>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px">
+            ${tile('Most days practised', days ? `${esc(days.n)} · ${days.d}` : '—', 'of 7 days')}${tile('Family total', tot, 'practised together')}
+            ${tile('Grammar', gr, 'answers and sentences')}${tile('Stories read', st, '')}</div>
+          ${ppl.length > 1 ? `<div style="margin-top:12px">${ppl.map((x, i) => `<div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-top:${i ? '1px solid rgba(255,255,255,.12)' : '0'}"><span style="width:22px; font-weight:800; color:#c9c4ff">${i + 1}</span><span style="font-size:20px">${x.av}</span><span style="flex:1; font-weight:600">${esc(x.n)}</span><span style="font-size:13px; color:#c9c4ff">${x.d} day${x.d === 1 ? '' : 's'}</span><b style="width:44px; text-align:right">${x.t}</b></div>`).join('')}</div>` : ''}
+        </div>`; })()}
       <div data-perm="check">${CHECK.homeCard(me)}</div>
       <div class="card" data-perm="tonight" id="tonight">
         <div class="kick">Tonight · about 15 minutes ${WL.info("Three steps, most nights:\n1. Review: cards, fill-the-gap phrases and a word quiz, only words you've met. Set its length in 📘 Learn → My pace.\n2. Story time: read or listen to the story that suits you best (or skip it).\n3. Tonight's phrase: use it for real at home, then tick your name.\nAny practice keeps your streak.")}</div>

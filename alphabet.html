@@ -85,7 +85,8 @@
         <button data-hear="${esc(r.name.split(' ')[0])}" aria-label="Hear the name">🔊</button></a>`).join('')}
       ${filt === 'long' ? `<p class="muted">The line on top is the <b>${ABC.MARK}</b>. A long vowel is held longer: kept under the stress, optional elsewhere. Long vowels only come where an old s was lost before a consonant.</p>` : ''}
       <div class="row" style="gap:10px; margin-top:14px; flex-wrap:nowrap"><a class="primary" href="#practice" style="flex:1; text-align:center; padding:13px; border-radius:12px; text-decoration:none; font-weight:700; background:var(--accent); color:var(--on-accent, #fff)">Practice letters</a>
-        <a href="#l/${encodeURIComponent('ç')}" style="text-align:center; padding:12px 16px; border-radius:12px; text-decoration:none; border:1px solid var(--line); background:var(--panel); color:inherit; font-weight:600">Silent letters</a></div>`;
+        <a href="#l/${encodeURIComponent('ç')}" style="text-align:center; padding:12px 16px; border-radius:12px; text-decoration:none; border:1px solid var(--line); background:var(--panel); color:inherit; font-weight:600">Silent letters</a></div>
+      ${window.AUDIO ? `<a href="#record" style="display:flex; align-items:center; gap:10px; margin-top:10px; padding:12px 14px; border-radius:12px; text-decoration:none; border:1px solid var(--line); background:var(--panel); color:inherit"><span style="font-size:24px">🎙</span><span class="grow"><b>Record all the names</b><small class="muted" style="display:block">${runItems().filter(x => AUDIO.has(ABC.nameKey(x.name))).length} of ${runItems().length} done · one after another</small></span><span>›</span></a>` : ''}`;
     $('#app').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filt = b.dataset.f; chart(); });
     $('#app').querySelectorAll('[data-hear]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); hearName(b.dataset.hear); });
   }
@@ -226,15 +227,50 @@
     $('#again').onclick = practice;
   }
 
+  // ---------- 🎙 recording run (v2.4.7): every letter name, one after another ----------
+  const runItems = () => [...ABC.LETTERS.map(x => ({ g: x.l, name: x.name, ipa: '/' + x.ipa + '/' })), ...ABC.SILENT.map(x => ({ g: x.l, name: x.name, ipa: 'silent · was ' + x.ghost }))];
+  let RUN = null;
+  function recordRun() {
+    WL.pageDetail = 'Recording run';
+    const it = runItems();
+    if (!RUN) { const first = it.findIndex(x => !AUDIO.has(ABC.nameKey(x.name))); RUN = { i: first < 0 ? 0 : first, last: null }; }
+    if (RUN.i >= it.length) { $('#app').innerHTML = `<div class="hdr"><a class="back" href="#" aria-label="Back">←</a><h1>🎙 Recording run</h1></div>
+        <div class="empty-state"><p style="font-size:44px">🎉</p><p><b>All ${it.length} names recorded.</b></p><p><a href="#">🔠 Back to the alphabet</a></p></div>`; RUN = null; return; }
+    const x = it[RUN.i], key = ABC.nameKey(x.name), recd = it.filter(y => AUDIO.has(ABC.nameKey(y.name))).length, on = AUDIO.recording?.() ;
+    $('#app').innerHTML = `
+      <div class="hdr"><a class="back" href="#" aria-label="Stop">✕</a><h1 style="font-size:20px">🎙 Letter names</h1><span class="muted" style="font-weight:700">${RUN.i + 1} / ${it.length}</span></div>
+      <div class="meter ok"><i style="width:${Math.round(recd / it.length * 100)}%"></i></div>
+      <div class="card" style="text-align:center; padding:24px 12px; margin-top:12px"><div class="muted">The name of the letter</div>
+        <div style="font-size:72px; font-weight:800; line-height:1.1">${esc(x.g)}</div><div style="font-size:34px; font-weight:700; color:var(--accent)">${esc(x.name)}</div>
+        <div class="muted ipa" style="font-size:16px">${esc(x.ipa)}</div>${AUDIO.has(key) ? '<div class="pill good" style="display:inline-block; margin-top:8px">✓ recorded · tap to redo</div>' : ''}</div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:8px; margin:6px 0 12px">
+        <button id="rbtn" aria-label="Record" style="width:104px; height:104px; border-radius:50%; border:6px solid var(--bad-soft); background:var(--bad); display:flex; align-items:center; justify-content:center; padding:0"><span id="rdot" style="width:34px; height:34px; border-radius:50%; background:#fff"></span></button>
+        <div id="rmsg" style="font-weight:700; color:var(--bad)">Tap, say “${esc(x.name)}”, tap again</div>
+        <div class="muted" style="font-size:13px">It plays back, then moves on by itself.</div></div>
+      <div class="row" style="gap:8px"><button class="grow" id="rredo" ${RUN.last == null ? 'disabled' : ''}>↺ Redo last</button><button class="grow" id="rskip">Skip ›</button></div>
+      <div class="kick" style="margin-top:14px">Up next</div>
+      <div class="row" style="gap:8px">${it.slice(RUN.i + 1, RUN.i + 5).map(y => `<span style="flex:1; text-align:center; border:1px solid var(--line); border-radius:12px; padding:8px 0; font-size:18px; font-weight:700; background:var(--panel)">${esc(y.name)}</span>`).join('')}</div>`;
+    let going = false;
+    $('#rbtn').onclick = () => {
+      if (!going) { going = true; $('#rdot').style.borderRadius = '6px'; $('#rmsg').textContent = 'Recording… tap to stop';
+        AUDIO.toggleRecord(key, { quiet: true, onSaved: async k => { $('#rmsg').textContent = 'Saved ✓'; await AUDIO.playWait?.(k); RUN.last = RUN.i; RUN.i++; setTimeout(recordRun, 350); },
+          onShort: () => { going = false; recordRun(); } }); }
+      else { AUDIO.toggleRecord(key); }
+    };
+    $('#rskip').onclick = () => { AUDIO.stop?.(); RUN.i++; recordRun(); };
+    $('#rredo').onclick = () => { AUDIO.stop?.(); if (RUN.last != null) { RUN.i = RUN.last; RUN.last = null; recordRun(); } };
+  }
+
   function route() {
     const h = decodeURIComponent(location.hash.slice(1));
     if (h === 'practice') practice();
+    else if (h === 'record' && window.AUDIO) recordRun();
     else if (h.startsWith('l/')) letter(h.slice(2));
     else chart();
     scrollTo(0, 0);
   }
-  window.addEventListener('hashchange', route);
-  document.addEventListener('wl:words', () => { if (!location.hash.startsWith('#practice')) route(); });
+  window.addEventListener('hashchange', () => { if (location.hash !== '#record') { RUN = null; window.AUDIO?.stop?.(); } route(); });
+  document.addEventListener('wl:words', () => { if (!location.hash.startsWith('#practice') && location.hash !== '#record') route(); });
   if (window.AUDIO) AUDIO.ready.then(paint);
   route();
 })();

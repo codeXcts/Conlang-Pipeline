@@ -178,7 +178,15 @@
   function build() {
     let steps = L.ls.steps;
     if (s.redo?.length) { const R = new Set(s.redo); steps = steps.filter(st => st.t === 'q' ? R.has(qidOf(st, st.q)) : st.t === 'say' ? st.items.some(q => R.has(qidOf(st, q))) : false); }
-    screens = [...steps, { t: 'wrap' }];
+    const bs = !s.redo?.length && !isExtra() ? buildStep(steps) : null;   // v2.4.7: put one of the lesson's own sentences together
+    screens = [...steps, ...(bs ? [bs] : []), { t: 'wrap' }];
+  }
+  function buildStep(steps) {
+    const its = steps.filter(x => x.t === 'see').flatMap(x => x.items || []).filter(p => p.jo && p.en && !/[,;:]/.test(p.jo));
+    const ok = its.map(p => ({ p, T: p.jo.replace(/[.!?…]+$/, '').trim().split(/\s+/) })).filter(x => x.T.length >= 3 && x.T.length <= 7);
+    if (!ok.length) return null;
+    const pick = ok.sort((a, b) => b.T.length - a.T.length)[0];
+    return { t: 'build', jo: pick.p.jo, en: pick.p.en, T: pick.T, end: (pick.p.jo.match(/[.!?…]+$/) || [''])[0] };
   }
   function play() {
     if (legacy(s)) { location.hash = `w${W}-l${N}`; return; }
@@ -204,6 +212,7 @@
     if (st.t === 'idea') return `Idea ${screens.slice(0, pos + 1).filter(x => x.t === 'idea').length} of ${screens.filter(x => x.t === 'idea').length}`;
     if (st.t === 'see') return 'See it';
     if (st.t === 'say') return 'Say it aloud';
+    if (st.t === 'build') return 'Build it';
     if (st.t === 'q') return `Practice ${screens.slice(0, pos + 1).filter(x => x.t === 'q').length} of ${screens.filter(x => x.t === 'q').length}`;
     return 'Done';
   }
@@ -215,7 +224,7 @@
     if (st.t === 'wrap') return wrap();
     let html = bar(pos, label(pos));
     const nav = (next, back = pos > 0) => `<div class="navrow">${back ? '<button id="back">← Back</button>' : ''}<button class="primary" id="next">${next}</button></div>`;
-    const nextName = () => { const n = screens[pos + 1]; return !n || n.t === 'wrap' ? 'Finish →' : n.t === 'idea' ? 'Next idea →' : n.t === 'see' ? 'See it →' : n.t === 'say' ? 'Say it →' : 'Practice →'; };
+    const nextName = () => { const n = screens[pos + 1]; return !n || n.t === 'wrap' ? 'Finish →' : n.t === 'idea' ? 'Next idea →' : n.t === 'see' ? 'See it →' : n.t === 'say' ? 'Say it →' : n.t === 'build' ? 'Build a sentence →' : 'Practice →'; };
     if (st.t === 'idea') {
       html += `<div class="card" style="margin-top:12px">${ideaHTML(st)}</div>
         <div class="muted" style="font-size:13px; text-align:center">Tap a purple word for its meaning and 🔤 how to say it</div>` + nav(nextName());
@@ -227,9 +236,27 @@
       html += `<div class="row"><div class="qk grow">Read each line aloud</div>${ruleFor(st) != null ? '<button class="chip" id="rule">📖 Rule</button>' : ''}</div><div class="muted" style="font-size:14px; margin:4px 0 10px">Tick it when you've said it. 🎙 records it for Chilly (optional).</div>
         <div class="card">${st.items.map(q => { const id = qidOf(st, q), k = 'say' + id, on = s.ans[id] === 'said';
           return `<div class="chkrow"><span class="box ${on ? 'on' : ''}" data-said="${esc(id)}" role="checkbox" aria-checked="${on}">${on ? '✓' : ''}</span><div class="grow"><b style="font-size:19px">${tw(q.q)}</b><div>${!s.cover || revealed.has(k) ? `<span class="en">${esc(q.en || '')}</span>` : `<span class="cover" data-rev="${k}">tap to see</span>`}</div></div>${window.AUDIO ? AUDIO.html(SHEETS.voiceKey(me(), W, N, id), true) : ''}</div>`; }).join('')}</div>` + nav(nextName());
+    } else if (st.t === 'build') {
+      const got = s.ans._build || [], done = s.ans._buildOk != null;
+      const tiles = st._tiles || (st._tiles = (() => { const t = st.T.map((w, i) => ({ w, i })); for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; })());
+      html += `<div class="qk" style="margin-top:10px">🧠 New step · Build a sentence</div><div class="qbig" style="font-size:22px">Say it in Talo: <span style="color:var(--accent)">${esc(st.en)}</span></div>
+        <div class="muted" style="font-size:14px; margin:6px 0">Put the words in Talo order: verb first, then what, then who, then the extras.</div>
+        <div class="card" style="min-height:58px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; ${done ? (s.ans._buildOk ? 'border-color:var(--good); background:var(--good-soft)' : 'border-color:var(--bad); background:var(--bad-soft)') : 'border-style:dashed'}">
+          ${got.map((i, k) => `<button class="chip" data-bk="${k}" style="font-size:18px; font-weight:700" ${done ? 'disabled' : ''}>${esc(st.T[i])}</button>`).join('') || '<span class="muted">Tap the words below</span>'}</div>
+        <div class="row" style="flex-wrap:wrap; gap:8px; justify-content:center">${tiles.map(x => `<button data-bt="${x.i}" style="font-size:19px; font-weight:700; min-height:48px; padding:0 14px; border-radius:12px" ${got.includes(x.i) || done ? 'disabled' : ''}>${esc(x.w)}</button>`).join('')}</div>
+        ${done ? `<div class="fb ${s.ans._buildOk ? 'ok' : 'chk'}" style="margin-top:12px"><b>${s.ans._buildOk ? '✅ Right!' : 'The lesson says:'}</b> <span style="color:var(--ink)">${esc(st.jo)}</span>
+          <div class="muted" style="font-size:14px; margin-top:4px">Talo order is verb – object – subject, then the extras (where, when). Try more in 🧠 Grammar → 🛠 Say it.</div></div>` + nav(nextName())
+          : `<div class="navrow">${pos > 0 ? '<button id="back">← Back</button>' : ''}<button id="bskip">Skip</button><button class="primary" id="bchk" ${got.length === st.T.length ? '' : 'disabled'}>Check</button></div>`}`;
     } else html += question(st, pos, nextName());
     if (st.t !== 'q' && refRow(st)) html = html.replace(/<div class="navrow">(?![\s\S]*<div class="navrow">)/, refRow(st) + '<div class="navrow">');
     $('#app').innerHTML = html;
+    if (st.t === 'build') {
+      const got = s.ans._build = s.ans._build || [];
+      document.querySelectorAll('[data-bt]').forEach(b => b.onclick = () => { got.push(+b.dataset.bt); save(); draw(pos); });
+      document.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => { got.splice(+b.dataset.bk, 1); save(); draw(pos); });
+      if ($('#bchk')) $('#bchk').onclick = () => { const ok = WL.fold(got.map(i => st.T[i]).join(' ')) === WL.fold(st.T.join(' ')); s.ans._buildOk = ok; save(); WL.answer?.(me(), 'g:lesson-build', ok, 'grammar'); draw(pos); };
+      if ($('#bskip')) $('#bskip').onclick = () => go(pos + 1);
+    }
     bind(st, pos);
   }
 

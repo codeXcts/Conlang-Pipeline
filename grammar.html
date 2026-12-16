@@ -50,6 +50,35 @@
   .bk .lk { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px; background: var(--good-soft); color: var(--good); vertical-align: 1px; }
   .bk .dr { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px; background: #f6e7b8; color: #7a5b00; vertical-align: 1px; }
   .bk mark { background: #ffe58a; color: inherit; border-radius: 3px; }
+  /* v2.4.7 Grammar tab */
+  .tools4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .tools4 a { display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: inherit; text-decoration: none; min-height: 104px; }
+  .tools4 .ti { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .tools4 b { font-size: 16px; } .tools4 small { color: var(--muted); font-size: 13px; line-height: 1.35; }
+  .newb { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #fff1b8; color: #6b4e00; vertical-align: 1px; }
+  .built { font-size: 11px; font-weight: 800; letter-spacing: .4px; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .canon { font-size: 11px; font-weight: 800; letter-spacing: .4px; padding: 3px 8px; border-radius: 999px; background: var(--good-soft); color: var(--good); }
+  .sp { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; margin: 10px 0 6px; }
+  .sp button { font: inherit; font-size: 22px; font-weight: 700; padding: 2px 9px; border-radius: 9px; border: 0; min-height: 40px; cursor: pointer; }
+  .r-v { background: #ecebff; color: #3a2fa8; } .r-o { background: #fff0dc; color: #8a4500; } .r-s { background: #dcf5e9; color: #0e6b47; } .r-x { background: #e3f3ff; color: #1d5f99; } .r-q { background: #f2eefc; color: #5b3f8f; }
+  @media (prefers-color-scheme: dark) { .r-v { background: #2c2860; color: #c9c4ff; } .r-o { background: #3d2a12; color: #ffc98a; } .r-s { background: #163a2c; color: #8fe3bf; } .r-x { background: #16304d; color: #9fcbff; } .r-q { background: #2d2440; color: #cdb8f2; } }
+  .slot { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 12px; min-height: 52px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); margin-top: 6px; font: inherit; color: inherit; }
+  .slot .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; } .slot .k { width: 70px; font-size: 13px; color: var(--muted); font-weight: 600; }
+  .slot b { display: block; font-size: 15px; } .slot small { color: var(--muted); font-size: 13px; } .slot .x { margin-left: auto; color: var(--muted); }
+  .seg3 { display: flex; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-top: 10px; }
+  .seg3 button { flex: 1; border: 0; border-radius: 0; min-height: 44px; font-size: 14px; font-weight: 600; background: var(--panel); }
+  .seg3 button + button { border-left: 1px solid var(--line); }
+  .seg3 button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
+  .why { border-radius: 14px; padding: 10px 12px; font-size: 14.5px; line-height: 1.5; margin-top: 10px; }
+  .pk { max-height: 52vh; overflow-y: auto; margin-top: 8px; }
+  .pk button { display: flex; width: 100%; gap: 10px; align-items: baseline; text-align: left; padding: 10px 6px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; min-height: 44px; font: inherit; color: inherit; }
+  .pk button b { min-width: 90px; } .pk button small { color: var(--muted); }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .issue { border: 1px solid var(--bad); background: var(--bad-soft); border-radius: 14px; padding: 10px 12px; margin-top: 10px; }
+  .issue b { color: var(--bad); }
+  .bad-u { text-decoration: underline wavy var(--bad); text-underline-offset: 5px; background: var(--bad-soft); border-radius: 5px; padding: 0 3px; }
+  .wb { display: inline-flex; flex-direction: column; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 5px 9px; margin: 3px; background: var(--panel); }
+  .wb b { font-size: 15px; } .wb small { color: var(--muted); font-size: 12px; }
   .toc a { display: block; padding: 8px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; } .toc a:first-child { border-top: 0; }
 </style>
 </head>
@@ -61,6 +90,7 @@
 <script src="lessons.js"></script>
 <script src="stories.js"></script>
 <script src="grammar.js"></script>
+<script src="talogram.js"></script>
 <script>
 (() => {
   const { $, esc } = WL, G = GRAMMAR;
@@ -71,23 +101,274 @@
   const srcOf = it => it.srcs.slice(0, 2).join(' · ');
   const whenTxt = d => { const n = G.daysUntil(d); return n <= 0 ? 'due now' : n === 1 ? 'next tomorrow' : `next in ${n} days`; };
 
-  // ---------- 🧠 Grammar home (G2) ----------
+  // ---------- 🧠 Grammar tab home (v2.4.7: its own tab in ☰ More, out of the Workshop) ----------
+  // the rulings since 8 Dec, newest first (canon/grammar-freeze-log.md and grammar.md; examples copied from canon)
+  const NEWR = [
+    ['The more … the more', 'zan cëgu to, zan zuja tsa', 'the more you learn, the easier it is', 2],
+    ['So … that', 'šo hëlka pa durka', '(I) was so tired (that I) fell asleep', 8],
+    ['Instead of', 'maği pųwan gadzu ği fegu', '(I) eat bread instead of meat', 2],
+    ['As soon as', 'jeço an ven baši, mağiši hi', "as soon as Dad comes, we'll eat", 8],
+    ['Own / each other’s', 'tsënka vųwatur da ce ža', 'he fixed his own car', 2],
+    ['Ask, let, persuade someone to do', 'rëşka ven baši', '(I) asked Dad to come', 2],
+    ['Stressed pronouns mwa, twa, luwi', 'fazomka pųwan vuno pa mwa', 'Mom gave me bread', 6],
+    ['Not … anymore', 'nie tsilo peldaka', "(he) wasn't hungry anymore", 2],
+    ['Near to', 'a dzom vël pa ekol', 'the house is near the school', 2],
+    ['A noun describing a noun', 'gato da šokola', 'chocolate cake', 4],
+    ['More than a number', 'gus zan ği tru fube', '(they) have more than three children', 2],
+    ['Which', 'dol kani pųwan to?', 'which bread do you like?', 7]];
   function hub() {
     const st = G.state(me()), plan = G.plan(me()), due = plan.reduce((a, x) => a + x.n, 0);
-    const total = G.corpus().filter(it => it.pts.length).length, sk = WL.streak(me());
+    const sk = WL.streak(me()), showN = hub.all ? NEWR.length : 4;
     $('#app').innerHTML = `
-      <div class="hdr"><a class="back" href="${backHref()}" aria-label="Back">←</a><h1>🧠 Grammar</h1>${WL.info('Short daily practice of the grammar points you find hardest. Every sentence is canon: lessons, sheet keys, stories, the rapid tests and grammar.md. Points you miss come back sooner; points you get right wait longer.\nAnswers count for your streak, rings and the family race.', 'About the grammar track')}</div>
-      <div class="card row" style="gap:12px"><div class="grow"><b style="font-size:18px">${due ? `${due} due today` : 'All caught up'}</b><div class="muted">${G.POINTS.length} points · ${total} canon sentences · 🔥 ${sk.days} day${sk.days === 1 ? '' : 's'}</div></div>
-        <button class="primary gbtn" id="go" style="padding:14px 18px; font-size:17px">${due ? '▶ Start' : '▶ Practise anyway'}</button></div>
+      <div class="hdr"><a class="back" href="${backHref()}" aria-label="Back">←</a><h1>🧠 Grammar</h1>${WL.info('Put your words together.\n🛠 Say it builds a sentence from the parts you pick, by the rules in grammar.md.\n🔁 Change it turns real canon sentences around.\n✍️ Write and check reads your own sentence.\n📚 The Rule book has every rule.\nSentences the app builds are marked BUILT BY THE APP; canon ones are marked CANON.', 'About Grammar')}</div>
+      <div class="card" style="background:var(--accent); color:var(--on-accent); border-color:var(--accent)">
+        <div class="kick" style="color:inherit; opacity:.85">Today</div>
+        <div style="font-size:19px; font-weight:700; margin:4px 0 8px">${due ? `${due} short question${due === 1 ? '' : 's'} due` : 'All caught up'} · 🔥 ${sk.days} day${sk.days === 1 ? '' : 's'}</div>
+        ${plan.length ? `<div class="row" style="gap:6px; flex-wrap:wrap; margin-bottom:10px">${plan.slice(0, 4).map(p => `<span style="font-size:12px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(255,255,255,.2)">${esc(G.byId[p.id]?.name || p.id)}</span>`).join('')}</div>` : ''}
+        <button id="go" style="background:#fff; color:#2a2160; border:0; font-weight:700; padding:12px 18px; border-radius:12px">${due ? '▶ Start practice' : '▶ Practise anyway'}</button></div>
+      <div class="tools4">
+        <a href="#say"><span class="ti" style="background:#ecebff">🛠</span><b>Say it</b><small>Pick the parts, see the sentence</small></a>
+        <a href="#change"><span class="ti" style="background:#fff0dc">🔁</span><b>Change it</b><small>Make it past, a question, not…</small></a>
+        <a href="#write"><span class="ti" style="background:#dcf5e9">✍️</span><b>Write & check</b><small>Your own sentence, checked</small></a>
+        <a href="#book"><span class="ti" style="background:#e3f3ff">📚</span><b>Rule book</b><small>Every rule, with live examples</small></a></div>
+      <div class="card"><div class="row"><div class="kick gr grow">New rules</div><span class="muted" style="font-size:13px">grammar.md · Dec</span></div>
+        ${NEWR.slice(0, showN).map(([t, jo, en, sec]) => `<a class="gp" href="#book/${sec}"><span class="newb">NEW</span><div class="grow"><b>${esc(t)}</b><small><i>${esc(jo)}</i> · ${esc(en)}</small></div><span>›</span></a>`).join('')}
+        ${hub.all ? '' : `<button class="chip" id="allNew" style="margin-top:6px">All ${NEWR.length} new rules</button>`}</div>
       ${isAdmin() ? `<a class="card row" href="#check" style="gap:12px; text-decoration:none; color:inherit"><span style="font-size:26px">🔍</span><div class="grow"><b>Grammar ↔ lessons check</b><small class="muted" style="display:block">which lessons use a point before teaching it · for the Learning chat</small></div><span>›</span></a>` : ''}
-      <a class="card row" href="#book" style="gap:12px; text-decoration:none; color:inherit; border:2px solid var(--gr)"><span style="font-size:28px">📚</span><div class="grow"><b>Rule book</b><small class="muted" style="display:block">every rule, with examples · search</small></div><span>›</span></a>
       ${(() => { const open = G.POINTS.filter(P => G.isOpen(P.id)), shut = G.POINTS.filter(P => !G.isOpen(P.id));
         const row = P => { const x = st.pts[P.id], n = G.pointItems(P.id).length, d = plan.find(p => p.id === P.id), lk = !G.isOpen(P.id);
           return `<a class="gp ${lk ? 'lock' : ''}" href="#rule-${P.id}"><span class="ic">${P.ic}</span><div class="grow"><b>${esc(P.name)}</b>
             <small>${esc(P.sub)} · ${n} sentences · ${lk ? '🔒 ' + esc(G.lockWhy(P.id)) : d ? `${d.n} due` : x?.due ? whenTxt(x.due) : 'new'}</small>${lk ? '' : strBar(G.strength(x))}</div><span>›</span></a>`; };
-        return `<div class="card"><div class="kick gr">Your points · ${open.length} of ${G.POINTS.length}</div>${open.map(row).join('') || '<p class="muted">No points open yet: they open as the lessons teach them.</p>'}</div>
+        return `<div class="card"><div class="kick gr">Your practice points · ${open.length} of ${G.POINTS.length}</div>${open.map(row).join('') || '<p class="muted">No points open yet: they open as the lessons teach them.</p>'}</div>
           ${shut.length ? `<div class="card"><div class="kick gr">Coming with the lessons</div>${shut.map(row).join('')}</div>` : ''}`; })()}`;
     $('#go').onclick = () => start(null, !due);
+    if ($('#allNew')) $('#allNew').onclick = () => { hub.all = true; hub(); };
+  }
+
+  // ---------- 🛠 Say it ----------
+  const SAYK = 'wl.say.last';
+  let SAY = null;
+  const sayDefault = () => ({ kind: 'verb', v: 'maği', obj: { w: 'pųwan', adj: ['hëg'] }, subj: { w: 'baši' }, where: { prep: 'an', n: { w: 'dzom' } }, when: 'zūti', tense: 'past' });
+  const pname = p => !p ? '' : p.pron ? `${p.pron}` : [p.det, p.num != null ? TG.NUMS[p.num] : '', p.quant, p.pl ? 'ze' : '', p.w, ...(p.adj || [])].filter(Boolean).join(' ') + (p.owner ? ` · ${p.owner}'s` : '');
+  const pen = p => !p ? '' : p.pron ? TG.PRON[p.pron].en + (TG.PRON[p.pron].note ? ` (${TG.PRON[p.pron].note})` : '') : TG.sense(TG.findW(p.w)) + ((p.adj || []).length ? ', ' + p.adj.map(a => TG.sense(TG.findW(a))).join(', ') : '');
+  function say() {
+    if (!SAY) SAY = WL.store.get(SAYK, null) || sayDefault();
+    const s = SAY, R = TG.build(s), cmd = s.tense === 'cmd', lets = s.tense === 'lets';
+    WL.store.set(SAYK, s);
+    const VK = { verb: 'Action', desc: 'Describing', where: 'Where it is' };
+    const slot = (k, key, val, en, col, clear) => `<button class="slot" data-slot="${key}"><span class="dot" style="background:${col}"></span><span class="k">${k}</span><span><b>${val ? esc(val) : '<span class="muted" style="font-weight:500">+ add</span>'}</b>${en ? `<small>${esc(en)}</small>` : ''}</span>${val && clear ? `<span class="x" data-clear="${key}" role="button" aria-label="Remove">✕</span>` : '<span class="x">›</span>'}</button>`;
+    const whereTxt = s.where ? (s.where.adv || `${s.where.prep} ${pname(s.where.n)}`) : '';
+    const whereEn = s.where ? (s.where.adv ? TG.sense(TG.findW(s.where.adv)) : `${(TG.PREPS.find(p => p[0] === s.where.prep) || [])[1] || ''} · ${pen(s.where.n)}`) : '';
+    $('#app').innerHTML = `
+      <div class="hdr"><a class="back" href="#" aria-label="Back to Grammar">←</a><h1>🛠 Say it</h1><button class="chip" id="clr">Clear</button></div>
+      <div class="card">
+        <div class="row"><span class="built grow" style="flex:none">BUILT BY THE APP</span><span class="grow"></span>${R.text ? `<button class="chip" id="hear" aria-label="Hear it">🔊</button>` : ''}</div>
+        <div class="sp">${R.toks.length ? R.toks.map((t, i) => `<button class="r-${t.role}" data-w="${i}">${esc(t.t)}</button>`).join('') + (s.q ? '<span style="font-size:22px; font-weight:700">?</span>' : cmd ? '<span style="font-size:22px; font-weight:700">!</span>' : '') : '<span class="muted">Pick an action to start.</span>'}</div>
+        <div class="muted" style="font-size:15px">${esc(R.en)}</div>
+        <div class="muted" style="font-size:12px; margin-top:4px">Tap a colour to see why it goes there. The English is rough.</div>
+        <div id="whyBox"></div></div>
+      <div class="seg3" style="margin-top:0">${Object.entries(VK).map(([k, l]) => `<button data-kind="${k}" aria-pressed="${s.kind === k}">${l}</button>`).join('')}</div>
+      ${s.kind === 'where' ? '' : slot(s.kind === 'desc' ? 'Describer' : 'Action', 'v', s.v, TG.sense(TG.findW(s.v)), '#4b3fc7')}
+      ${s.kind === 'verb' ? slot('What', 'obj', pname(s.obj), pen(s.obj), '#c46a00', true) : ''}
+      ${cmd ? '' : slot('Who', 'subj', pname(s.subj) || 'sa', pen(s.subj || { pron: 'sa' }), '#12875a')}
+      ${slot('Where', 'where', whereTxt, whereEn, '#1f6fb2', true)}
+      ${slot('When', 'when', s.when, s.when ? TG.sense(TG.findW(s.when)) : '', '#1f6fb2', true)}
+      <details style="margin-top:6px"><summary class="muted" style="padding:8px 4px">More: to whom, with whom, how</summary>
+        ${s.kind === 'verb' ? slot('To whom', 'to', pname(s.to), pen(s.to), '#1f6fb2', true) : ''}
+        ${slot('With', 'with', pname(s.with), pen(s.with), '#1f6fb2', true)}
+        ${slot('How', 'how', s.how, s.how ? TG.sense(TG.findW(s.how)) : '', '#1f6fb2', true)}</details>
+      <div class="seg3">${[['now', 'Now'], ['past', 'Past'], ['fut', 'Future'], ['would', 'Would']].map(([k, l]) => `<button data-t="${k}" aria-pressed="${s.tense === k}">${l}</button>`).join('')}</div>
+      <div class="opts">
+        <button class="chip" data-tog="neg" aria-pressed="${!!s.neg}">${s.neg ? '✓ ' : ''}Not</button>
+        <button class="chip" data-tog="q" aria-pressed="${!!s.q}" ${cmd || lets ? 'disabled' : ''}>${s.q ? '✓ ' : ''}Question</button>
+        ${s.kind === 'verb' ? `<button class="chip" data-t="cmd" aria-pressed="${cmd}">${cmd ? '✓ ' : ''}Command</button><button class="chip" data-t="lets" aria-pressed="${lets}">${lets ? '✓ ' : ''}Let's</button>` : ''}
+        ${!cmd ? `<button class="chip" data-asp="ona" aria-pressed="${s.asp === 'ona'}">${s.asp === 'ona' ? '✓ ' : ''}right now (ona)</button><button class="chip" data-asp="uce" aria-pressed="${s.asp === 'uce'}">${s.asp === 'uce' ? '✓ ' : ''}already (uce)</button>` : ''}
+        ${!cmd && !lets && s.subj?.pron ? `<button class="chip" data-tog="sayS" aria-pressed="${!!s.sayS}">${s.sayS ? '✓ ' : ''}Say who</button>` : ''}</div>
+      <div class="row" style="gap:8px; margin-top:14px">
+        <button class="grow" id="pile" style="border:1px solid var(--accent); color:var(--accent)">📌 Save to my pile</button>
+        <button class="primary grow" id="write">✍️ Try writing it</button></div>`;
+    const re = () => say();
+    $('#clr').onclick = () => { SAY = { kind: 'verb', v: '', tense: 'now' }; re(); };
+    document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { s.kind = b.dataset.kind; if (s.kind !== 'verb') { s.obj = null; s.to = null; if (['cmd', 'lets'].includes(s.tense)) s.tense = 'now'; }
+      if (s.kind === 'desc' && !TG.isAdjE(TG.findW(s.v))) s.v = 'hëg'; if (s.kind === 'verb' && !TG.isVerbE(TG.findW(s.v))) s.v = 'maği';
+      if (s.kind === 'where' && !s.where) s.where = { prep: 'an', n: { w: 'dzom' } }; re(); });
+    document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { s.tense = s.tense === b.dataset.t && ['cmd', 'lets'].includes(b.dataset.t) ? 'now' : b.dataset.t; if (['cmd', 'lets'].includes(s.tense)) { s.q = false; } re(); });
+    document.querySelectorAll('[data-tog]').forEach(b => b.onclick = () => { s[b.dataset.tog] = !s[b.dataset.tog]; re(); });
+    document.querySelectorAll('[data-asp]').forEach(b => b.onclick = () => { s.asp = s.asp === b.dataset.asp ? '' : b.dataset.asp; re(); });
+    document.querySelectorAll('[data-clear]').forEach(b => b.onclick = e => { e.stopPropagation(); s[b.dataset.clear] = null; re(); });
+    document.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => pickSlot(b.dataset.slot));
+    document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const t = R.toks[+b.dataset.w]; const c = { v: '#ecebff', o: '#fff0dc', s: '#dcf5e9', x: '#e3f3ff', q: '#f2eefc' }[t.role];
+      $('#whyBox').innerHTML = `<div class="why r-${t.role}"><b>${esc(t.t)}</b> · ${esc(t.why || 'Part of the noun group.')}</div>`; });
+    if ($('#hear')) $('#hear').onclick = () => { const toks = R.toks.map(t => t.t.replace(/^[a-zš]'/, '')); if (window.AUDIO && AUDIO.playSeq) AUDIO.playSeq(toks); else WL.toast('No recordings for built sentences yet'); };
+    $('#pile').onclick = () => { if (!R.text) return; const k = 'wl.say.saved.' + me(); const a = WL.store.get(k, []) || []; a.unshift({ jo: R.text, en: R.en, at: Date.now() }); WL.store.set(k, a.slice(0, 50)); WL.toast('📌 Saved in Grammar → Say it'); WL.activity?.('grammar'); };
+    $('#write').onclick = () => { WRITE = { en: R.en.replace(/^\(\w+\) /, ''), jo: '' }; location.hash = 'write'; };
+  }
+  // a picker sheet: words of one kind, searchable
+  function sheet(title, html, after) {
+    const d = document.createElement('dialog'); d.className = 'tip'; d.style.width = 'min(96vw, 440px)';
+    d.innerHTML = `<div class="row"><b class="grow" style="font-size:17px">${title}</b><button class="chip" data-x aria-label="Close">✕</button></div>${html}`;
+    document.body.appendChild(d); const end = () => { d.close(); d.remove(); };
+    d.querySelector('[data-x]').onclick = end; d.addEventListener('cancel', end); d.showModal(); after(d, end);
+  }
+  // without a search, the everyday words first (all from the word list)
+  const START = ['baši', 'vuno', 'fube', 'dzūli', 'ōzul', 'bogu', 'žaso', 'dedza', 'pųwan', 'ūfo', 'dzom', 'mağila', 'uliva', 'kabo', 'minu', 'liber', 'ekol', 'merkado', 'vųwatur', 'cloja', 'tobas', 'šenmo', 'čavi', 'fegu', 'slil', 'cānë', 'kafe', 'lamde', 'tsufe', 'žafa', 'bler', 'ort',
+    'maği', 'miro', 'vo', 'ven', 'dur', 'mun', 'dol', 'amu', 'gus', 'mos', 'fazom', 'lëdel', 'sër', 'clu', 'ner', 'vam', 'travaj', 'blo', 'bëčin', 'cëgu', 'tudzas', 'hifo', 'ēto', 'sjan', 'ūtu', 'ğur', 'eğor', 'komprare', 'trëne',
+    'hëg', 'žom', 'duwiso', 'bru', 'fi', 'hem', 'mal', 'olkle', 'zlëfi', 'frūtsu', 'hël', 'wīhu', 'ūvë', 'pelda', 'rulke', 'gul', 'omto', 'ulmu', 'vëm', 'šlem', 'lerbi', 'žagli'];
+  function wordList(filter, q, limit = 60) {
+    const f = WL.fold(q || '').trim();
+    if (!f) { const st = START.map(w => TG.findW(w)).filter(e => e && filter(e)); if (st.length > 8) return st; }
+    return WL.words().filter(e => e.meaning && !/letter name|length mark/.test(e.meaning) && filter(e) && !/[\s']/.test(e.word) && (!f || WL.fold(e.word).startsWith(f) || WL.fold(e.meaning).split(/[^a-z]+/).some(x => x.startsWith(f))))
+      .sort((a, b) => (f ? (WL.fold(a.word).startsWith(f) ? 0 : 1) - (WL.fold(b.word).startsWith(f) ? 0 : 1) : 0) || a.word.length - b.word.length).slice(0, limit);
+  }
+  function pickWord(title, filter, cb, extra = '') {
+    sheet(title, `${extra}<input type="search" id="pq" placeholder="Search Talo or English" style="width:100%; margin-top:8px; font-size:17px"><div class="pk" id="pl"></div>`, (d, end) => {
+      const draw = () => { const ws = wordList(filter, d.querySelector('#pq').value);
+        d.querySelector('#pl').innerHTML = ws.map(e => `<button data-id="${e.id}"><b>${esc(e.word)}</b><small>${esc(e.meaning)}</small></button>`).join('') || '<p class="muted">Nothing found.</p>';
+        d.querySelectorAll('#pl [data-id]').forEach(b => b.onclick = () => { const e = WL.words().find(x => x.id === b.dataset.id); end(); cb(e.word, d); }); };
+      d.querySelector('#pq').oninput = draw; draw(); });
+  }
+  const isNoun = e => TG.isNounE(e) && !/proper noun/.test(e.pos.toLowerCase()) || /family/i.test(e.pos);
+  // a person or thing: pronoun chips + noun search + options
+  function pickNP(title, cur, cb, opts = {}) {
+    const p = Object.assign({}, cur || {});
+    const pr = Object.keys(TG.PRON).filter(k => opts.person ? k !== 'tsa' : true);
+    sheet(title, `
+      <div class="opts">${pr.map(k => `<button class="chip" data-pr="${k}" aria-pressed="${p.pron === k}">${k} <small class="muted">${esc(TG.PRON[k].en)}${TG.PRON[k].note ? ' · ' + TG.PRON[k].note : ''}</small></button>`).join('')}</div>
+      <div class="muted" style="margin-top:10px; font-size:13px">or a noun:</div>
+      <input type="search" id="pq" placeholder="Search nouns (bread, Dad, house…)" style="width:100%; font-size:17px">
+      <div class="pk" id="pl" style="max-height:30vh"></div>
+      <div id="po"></div>`, (d, end) => {
+      const opt = () => {
+        if (!p.w) { d.querySelector('#po').innerHTML = ''; return; }
+        d.querySelector('#po').innerHTML = `<div class="card" style="margin:8px 0 0; padding:10px"><b>${esc(p.w)}</b> <span class="muted">${esc(TG.sense(TG.findW(p.w)))}</span>
+          <div class="opts"><button class="chip" data-o="one" aria-pressed="${!p.pl && p.num == null && !p.quant}">one</button><button class="chip" data-o="pl" aria-pressed="${!!p.pl}">more (ze)</button>
+            <select id="pn" style="min-height:40px"><option value="">number…</option>${TG.NUMS.map((n, i) => `<option value="${i}" ${p.num === i ? 'selected' : ''}>${n} · ${TG.NUM_EN[i]}</option>`).join('')}</select></div>
+          <div class="opts"><button class="chip" data-d="" aria-pressed="${!p.det}">—</button><button class="chip" data-d="nuge" aria-pressed="${p.det === 'nuge'}">nuge (this)</button><button class="chip" data-d="nōmar" aria-pressed="${p.det === 'nōmar'}">nōmar (that)</button></div>
+          <div class="opts"><span class="muted" style="font-size:13px; align-self:center">whose:</span>${['', 'sa', 'to', 'ža', 'hi', 'ro', 'dzu'].map(o => `<button class="chip" data-ow="${o}" aria-pressed="${(p.owner || '') === o}">${o ? esc(o) : '—'}</button>`).join('')}</div>
+          <div class="opts"><button class="chip" id="adj">+ describer${(p.adj || []).length ? ': ' + p.adj.join(', ') : ''}</button>${(p.adj || []).length ? '<button class="chip" id="adjx">✕</button>' : ''}</div>
+          <button class="primary" id="ok" style="width:100%; margin-top:10px">Use it</button></div>`;
+        d.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { p.pl = b.dataset.o === 'pl'; delete p.num; delete p.quant; opt(); });
+        d.querySelector('#pn').onchange = e => { if (e.target.value === '') delete p.num; else { p.num = +e.target.value; p.pl = false; } opt(); };
+        d.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { p.det = b.dataset.d || undefined; opt(); });
+        d.querySelectorAll('[data-ow]').forEach(b => b.onclick = () => { p.owner = b.dataset.ow || undefined; opt(); });
+        d.querySelector('#adj').onclick = () => pickWord('Add a describer', e => TG.isAdjE(e), w => { p.adj = [...(p.adj || []), w].slice(-2); reopen(); });
+        if (d.querySelector('#adjx')) d.querySelector('#adjx').onclick = () => { p.adj = []; opt(); };
+        d.querySelector('#ok').onclick = () => { end(); delete p.pron; cb(p); };
+      };
+      const reopen = () => { end(); pickNP(title, p, cb, opts); };
+      const draw = () => { const ws = wordList(isNoun, d.querySelector('#pq').value, 40);
+        d.querySelector('#pl').innerHTML = ws.map(e => `<button data-id="${e.id}"><b>${esc(e.word)}</b><small>${esc(e.meaning)}</small></button>`).join('');
+        d.querySelectorAll('#pl [data-id]').forEach(b => b.onclick = () => { p.w = WL.words().find(x => x.id === b.dataset.id).word; delete p.pron; p.adj = []; opt(); }); };
+      d.querySelectorAll('[data-pr]').forEach(b => b.onclick = () => { end(); cb({ pron: b.dataset.pr }); });
+      d.querySelector('#pq').oninput = draw; draw(); opt(); });
+  }
+  function pickSlot(k) {
+    const s = SAY, re = () => say();
+    if (k === 'v') return pickWord(s.kind === 'desc' ? 'Pick a describer' : 'Pick an action', s.kind === 'desc' ? (e => TG.isAdjE(e)) : (e => TG.isVerbE(e)), w => { s.v = w; re(); });
+    if (k === 'obj') return pickNP('What', s.obj, p => { s.obj = p; re(); });
+    if (k === 'subj') return pickNP('Who', s.subj, p => { s.subj = p; re(); }, { person: true });
+    if (k === 'to') return pickNP('To whom', s.to, p => { s.to = p; re(); }, { person: true });
+    if (k === 'with') return pickNP('With', s.with, p => { s.with = p; re(); });
+    if (k === 'when') return sheet('When', `<div class="pk">${TG.TIMES.filter(t => TG.findW(t)).map(t => `<button data-t="${t}"><b>${esc(t)}</b><small>${esc(TG.findW(t).meaning)}</small></button>`).join('')}</div>`,
+      (d, end) => d.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { end(); s.when = b.dataset.t; re(); }));
+    if (k === 'how') return pickWord('How', e => TG.isAdjE(e) && !TG.isBeforeAdj(e) || TG.HOW.includes(e.word), w => { s.how = w; re(); },
+      '<div class="muted" style="font-size:13px">A describer works bare as “-ly” (§2).</div>');
+    if (k === 'where') return sheet('Where', `<div class="muted" style="font-size:13px">A place word:</div>
+        <div class="opts">${TG.PLACE_ADV.filter(t => TG.findW(t)).map(t => `<button class="chip" data-a="${t}">${t} <small class="muted">${esc(TG.sense(TG.findW(t)))}</small></button>`).join('')}</div>
+        <div class="muted" style="font-size:13px; margin-top:10px">or a preposition + a noun:</div>
+        <div class="opts">${TG.PREPS.filter(p => TG.findW(p[0])).map(([p, en]) => `<button class="chip" data-p="${p}">${p} <small class="muted">${esc(en)}</small></button>`).join('')}</div>`,
+      (d, end) => { d.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { end(); s.where = { adv: b.dataset.a }; re(); });
+        d.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { end(); pickNP(`${b.dataset.p} …`, s.where?.n, n => { s.where = { prep: b.dataset.p, n }; re(); }); }); });
+  }
+
+  // ---------- 🔁 Change it ----------
+  let CH = null;
+  function changeIt() {
+    if (!CH || CH.i >= CH.qs.length) { const qs = TG.drills(8); if (!qs.length) { $('#app').innerHTML = `<div class="hdr"><a class="back" href="#">←</a><h1>🔁 Change it</h1></div><p class="muted">No sentences yet: the word list is still loading.</p>`; return; }
+      CH = { qs, i: 0, r: 0 }; WL.flow?.start('grammar', 'change'); }
+    const q = CH.qs[CH.i]; let built = [], done = false;
+    const draw = () => {
+      $('#app').innerHTML = `
+        <div class="bar2"><span class="grow">🔁 Change it · ${CH.i + 1} of ${CH.qs.length}</span><button id="stop">Stop</button></div>
+        <div class="card"><div class="row" style="gap:6px"><span class="canon">CANON</span><span class="muted" style="font-size:13px">${esc(q.it.srcs.slice(0, 1).join(''))}</span></div>
+          <div style="font-size:22px; font-weight:700; margin-top:6px">${esc(q.it.jo)}</div><div class="muted">${esc(q.it.en)}</div></div>
+        <h2 style="font-size:19px; margin:4px 0 8px">${esc(q.ch.label)}</h2>
+        <div class="slots" id="ans" style="${done ? (CH.last ? 'border-color:var(--good); background:var(--good-soft)' : 'border-color:var(--bad); background:var(--bad-soft)') : ''}">${built.map((t, i) => `<button class="tok" data-b="${i}">${esc(t)}</button>`).join('') || '<span class="muted" style="align-self:center">Tap the tiles in order</span>'}</div>
+        <div class="tiles">${q.tiles.map((t, i) => `<button data-t="${i}" ${q.used?.[i] ? 'disabled style="opacity:.3"' : ''}>${esc(t)}</button>`).join('')}</div>
+        <div id="fb"></div>
+        ${done ? `<button class="primary gbtn" id="next" style="width:100%; margin-top:12px; padding:14px">${CH.i + 1 < CH.qs.length ? 'Next' : 'Finish'}</button>` : `<button class="primary gbtn" id="chk" style="width:100%; margin-top:12px; padding:14px" ${built.length ? '' : 'disabled'}>Check</button>`}`;
+      $('#stop').onclick = () => { CH = null; location.hash = ''; };
+      if (!done) {
+        document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const i = +b.dataset.t; q.used = q.used || {}; q.used[i] = 1; built.push(q.tiles[i]); (q.order = q.order || []).push(i); draw(); });
+        document.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const k = +b.dataset.b; built.splice(k, 1); const ti = q.order.splice(k, 1)[0]; delete q.used[ti]; draw(); });
+        if ($('#chk')) $('#chk').onclick = () => { done = true; const ok = WL.fold(built.join(' ')) === WL.fold(q.ch.toks.join(' ')); CH.last = ok; if (ok) CH.r++;
+          WL.answer?.(me(), 'g:change-' + q.ch.kind, ok, 'grammar'); WL.flow?.step('grammar', 'change', `question ${CH.i + 1}`); draw();
+          $('#fb').innerHTML = `<div class="card fb ${ok ? 'fok' : 'fno'}"><b style="color:${ok ? 'var(--good)' : 'var(--bad)'}">${ok ? '✓ Right' : '✗ Not quite'}</b>
+            ${ok ? '' : `<div style="font-size:19px; font-weight:700; margin-top:6px">${esc(q.ch.text)}</div>`}<div style="margin-top:6px">${q.ch.why}</div></div>`; };
+      } else {
+        $('#fb').innerHTML = $('#fb').innerHTML || '';
+        $('#next').onclick = () => { CH.i++; if (CH.i >= CH.qs.length) return changeDone(); changeIt(); };
+      }
+    };
+    draw();
+  }
+  function changeDone() {
+    WL.flow?.end('grammar', 'change');
+    $('#app').innerHTML = `<div class="empty-state" style="padding:20px 10px"><p style="font-size:44px">🔁</p><p style="font-size:20px"><b>${CH.r} of ${CH.qs.length} right</b></p></div>
+      <button class="primary gbtn" id="again" style="width:100%; padding:14px">Another 8</button><div style="text-align:center; margin-top:10px"><a href="#" class="chip">🧠 Grammar home</a></div>`;
+    CH = null; $('#again').onclick = () => changeIt();
+  }
+
+  // ---------- ✍️ Write and check ----------
+  let WRITE = { en: '', jo: '' };
+  function writeIt() {
+    $('#app').innerHTML = `
+      <div class="hdr"><a class="back" href="#" aria-label="Back to Grammar">←</a><h1>✍️ Write and check</h1></div>
+      <label class="muted" for="wen" style="font-size:13px; font-weight:600">What you want to say (optional)</label>
+      <input id="wen" value="${esc(WRITE.en)}" placeholder="Mom gave me bread" style="width:100%; font-size:16px; margin:4px 0 10px" data-ac="on">
+      <label class="muted" for="wjo" style="font-size:13px; font-weight:600">Your Talo</label>
+      <textarea id="wjo" rows="2" style="width:100%; font-size:20px; font-weight:600; margin-top:4px" placeholder="fazomka pųwan vuno pa mwa">${esc(WRITE.jo)}</textarea>
+      <button class="primary gbtn" id="wchk" style="width:100%; margin-top:10px; padding:14px">Check</button>
+      <div id="wout"></div>`;
+    const go = () => {
+      WRITE.jo = $('#wjo').value; WRITE.en = $('#wen').value;
+      const t = WRITE.jo.trim(); if (!t) return;
+      const iss = TG.check(t), { T } = TG.split(t), bad = new Set(iss.flatMap(x => x.at));
+      const gloss = T.map(w => { const a = WL.analyze(w).best; return `<span class="wb"><b>${esc(w)}</b><small>${a ? esc(WL.glossOf(a)) : '?'}</small></span>`; }).join('');
+      $('#wout').innerHTML = `<div class="card" style="margin-top:12px"><div style="font-size:21px; font-weight:700; line-height:1.6">${T.map((w, i) => bad.has(i) ? `<span class="bad-u">${esc(w)}</span>` : esc(w)).join(' ')}</div>
+          ${WRITE.en ? `<div class="muted">${esc(WRITE.en)}</div>` : ''}</div>
+        ${iss.length ? iss.map((x, k) => `<div class="issue"><b>${x.msg}</b>${x.sec ? ` <span class="muted" style="font-size:12px">${x.sec}</span>` : ''}<div style="margin-top:4px; font-size:14.5px; line-height:1.5">${x.why}</div>
+            <div class="row" style="gap:8px; margin-top:8px">${x.fix ? `<button class="chip" data-fix="${k}" style="border-color:var(--bad)">Fix it</button>` : ''}${x.sec ? `<a class="chip" href="#book/${x.sec.replace('§', '')}">See the rule</a>` : ''}</div></div>`).join('')
+          : `<div class="card fb fok" style="margin-top:10px"><b style="color:var(--good)">✓ No slips found</b><div class="muted" style="margin-top:4px">The checker looks at word order, endings, nie, ze, pronouns after prepositions, family words and liaisons. It can't tell if the meaning is what you wanted, so check the word-by-word line too.</div></div>`}
+        <div class="kick gr" style="margin-top:14px">Word by word</div><div>${gloss}</div>
+        <button id="wsave" style="width:100%; margin-top:12px">📌 Save to my pile</button>`;
+      document.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => { $('#wjo').value = TG.applyFix($('#wjo').value.trim(), iss[+b.dataset.fix]); go(); });
+      $('#wsave').onclick = () => { const k = 'wl.say.saved.' + me(); const a = WL.store.get(k, []) || []; a.unshift({ jo: t, en: WRITE.en, at: Date.now(), mine: 1 }); WL.store.set(k, a.slice(0, 50)); WL.toast('📌 Saved'); };
+      WL.activity?.('grammar');
+    };
+    $('#wchk').onclick = go;
+    if (WRITE.jo) go();
+  }
+
+  // ---------- live “Try it” panel on rule cards ----------
+  const TRY = { tense: ['Now', 'Past', 'Future', 'Would', 'Not', 'Question'], neg: ['Now', 'Not', 'Past', 'Not past'], ques: ['Now', 'Question', 'Past', 'Question past'], cmd: ['Command', "Don't", "Let's", "Let's not"] };
+  function tryIt(id) {
+    if (!TRY[id] || !window.TG) return '';
+    return `<div class="card" id="tryc"><div class="kick gr">Try it <span class="built" style="margin-left:6px">BUILT BY THE APP</span></div>
+      <div class="opts" id="tryo">${TRY[id].map((k, i) => `<button class="chip" data-tr="${i}" aria-pressed="${i === (id === 'tense' ? 1 : 1)}">${k}</button>`).join('')}</div><div id="tryout"></div></div>`;
+  }
+  function tryWire(id) {
+    if (!$('#tryc')) return;
+    const spec = k => {
+      const base = id === 'cmd' ? { kind: 'verb', v: 'maği', obj: { w: 'pųwan' } } : { kind: 'verb', v: 'miro', obj: { pron: 'sa' }, subj: { pron: 'to' }, sayS: true };
+      const M = { Now: {}, Past: { tense: 'past' }, Future: { tense: 'fut' }, Would: { tense: 'would' }, Not: { neg: 1 }, Question: { q: 1 }, 'Not past': { neg: 1, tense: 'past' }, 'Question past': { q: 1, tense: 'past' },
+        Command: { tense: 'cmd' }, "Don't": { tense: 'cmd', neg: 1 }, "Let's": { tense: 'lets' }, "Let's not": { tense: 'lets', neg: 1 } };
+      return Object.assign(base, M[k]); };
+    const show = i => { const k = TRY[id][i], R = TG.build(spec(k));
+      document.querySelectorAll('#tryo [data-tr]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.tr === i));
+      $('#tryout').innerHTML = `<div class="sp">${R.toks.map(t => `<span class="r-${t.role}" style="font-size:24px; font-weight:700; padding:2px 8px; border-radius:8px">${esc(t.t)}</span>`).join('')}</div>
+        <div class="muted">${esc(R.en)}</div><div class="muted" style="font-size:13px; margin-top:4px">${esc(R.toks.filter(t => t.role !== 'o' && t.role !== 's').map(t => t.why).filter(Boolean)[0] || '')}</div>`; };
+    document.querySelectorAll('#tryo [data-tr]').forEach(b => b.onclick = () => show(+b.dataset.tr)); show(1);
   }
 
   // ---------- rule card (G3) ----------
@@ -99,6 +380,7 @@
     $('#app').innerHTML = `
       <div class="hdr"><a class="back" href="#" aria-label="Back to Grammar">←</a><h1>${P.ic} ${esc(P.name)}</h1></div>
       <div class="card rule"><div class="kick gr">The rule · grammar ${P.sec}</div>${P.rule}</div>
+      ${tryIt(id)}
       <div class="card"><div class="kick gr">From canon</div><div id="exs">${exHTML(ex.slice(0, 4))}</div>
         ${its.length > 4 ? `<button class="chip" id="all" style="margin-top:6px">All ${its.length} ›</button>` : ''}</div>
       ${G.isOpen(id) ? `<button class="primary gbtn" id="go" style="width:100%; padding:14px; font-size:17px">▶ Practise ${esc(P.name.toLowerCase())}${d ? ` (${d.n} due)` : ''}</button>`
@@ -106,6 +388,7 @@
       <div style="text-align:center; margin-top:10px"><a class="chip" href="#book/${P.sec.replace('§', '')}">📚 More in the rule book (${P.sec})</a>${P.taught ? ` <a class="chip" href="lesson.html#w${P.taught[0]}-l${P.taught[1]}">📘 Week ${P.taught[0]} · Lesson ${P.taught[1]}</a>` : ''}</div>`;
     if ($('#all')) $('#all').onclick = () => { $('#exs').innerHTML = exHTML([...ex, ...its.filter(x => !x.en)]); $('#all').remove(); };
     if ($('#go')) $('#go').onclick = () => start(id, !d);
+    tryWire(id);
   }
   function ruleDialog(id) {
     const P = G.byId[id], d = document.createElement('dialog'); d.className = 'tip';
@@ -220,7 +503,7 @@
         <small>${x.r}/${x.n} · ${x.ivl <= 1 ? 'again tomorrow' : `next in ${x.ivl} days`}</small>${strBar(x.s)}</div></div>`).join('')}</div>` : ''}
       ${missed.length ? `<div class="card"><div class="kick gr">Missed</div>${missed.map(x => `<div class="ex"><div class="jo">${esc(x.q.it.jo)}</div>
         <div class="en">${esc(ans(x))}${x.q.right && x.q.type !== 'order' ? ` · right: ${esc(x.q.right)}` : ''}</div></div>`).join('')}</div>` : ''}
-      <a class="primary gbtn" href="${backHref()}" style="display:block; text-align:center; padding:14px; border-radius:12px; text-decoration:none">🏠 ${backHref() === 'workshop.html' ? 'Back to the Workshop' : 'Back home'}</a>
+      <a class="primary gbtn" href="${backHref()}" style="display:block; text-align:center; padding:14px; border-radius:12px; text-decoration:none">🏠 Back home</a>
       <div style="text-align:center; margin-top:10px"><a href="#" class="chip">🧠 Grammar home</a></div>`;
     S = null; history.replaceState(null, '', '#done');
     WL.pageDetail = '';
@@ -266,7 +549,7 @@
       <button class="primary gbtn" id="ccopy" style="width:100%; padding:13px; font-size:16px">📋 Copy for the Learning chat</button>`;
     $('#ccopy').onclick = () => navigator.clipboard?.writeText(txt).then(() => WL.toast('Copied. Paste it into the Learning chat.'), () => WL.download(`grammar-lessons-check-${WL.day()}.md`, txt, 'text/markdown'));
   }
-  const backHref = () => !WL.can || WL.can('workshop') ? 'workshop.html' : 'home.html';
+  const backHref = () => 'home.html';
 
   // ---------- 📚 Rule book: canon/grammar.md (grammar.md next to the app), plus the point cards ----------
   let BOOK = null, bookNotes = false, bookQ = '';
@@ -292,7 +575,7 @@
     let h = esc(t);
     if (!bookNotes) h = h.replace(/\s*\((?:Chilly|Lexicon|Phonology|Coordinator|Grammar|Locked per)\b[^()]*\)/g, '').replace(/\s*Not chosen:[^.]*(\.|$)/g, '');
     h = h.replace(/\[Locked\]/g, '<span class="lk">Locked</span>').replace(/\[Draft\]/g, '<span class="dr">Draft</span>')
-      .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*([^*]+)\*/g, (_, a, w) => `${a}<i class="tw">${w}</i>`).replace(/`([^`]+)`/g, '<code>$1</code>');
+      .replace(/\*\*((?:[^*]|\*(?!\*))+)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*([^*]+)\*/g, (_, a, w) => `${a}<i class="tw">${w}</i>`).replace(/`([^`]+)`/g, '<code>$1</code>');
     if (bookQ) { const q = esc(bookQ).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); h = h.replace(new RegExp(`(${q})(?![^<]*>)`, 'gi'), '<mark>$1</mark>'); }
     return h;
   }
@@ -310,7 +593,11 @@
   }
   const txtOf = b => b.t === 'table' ? b.rows.flat().join(' ') : b.t === 'list' ? b.items.map(x => x.t).join(' ') : b.text;
   const keep = b => bookNotes || !/^\s*(Not chosen|Rejected by Chilly)/.test(txtOf(b));
+  const isNew = b => /2026-12-(0[89]|[123]\d)/.test(txtOf(b));
+  const NEWTAG = '<span class="newb">NEW</span> ';
   function blockHTML(b) {
+    if (b.t === 'p' && isNew(b)) return `<p>${NEWTAG}${inline(b.text)}</p>`;
+    if (b.t === 'list') return `<ul>${b.items.filter(x => bookNotes || !/^Not chosen/.test(x.t)).map(x => `<li${x.d ? ' style="margin-left:16px"' : ''}>${/2026-12-(0[89]|[123]\d)/.test(x.t) ? NEWTAG : ''}${inline(x.t)}</li>`).join('')}</ul>`;
     if (b.t === 'h3') return `<h3>${inline(b.text)}</h3>`;
     if (b.t === 'p') return `<p>${inline(b.text)}</p>`;
     if (b.t === 'list') return `<ul>${b.items.filter(x => bookNotes || !/^Not chosen/.test(x.t)).map(x => `<li${x.d ? ' style="margin-left:16px"' : ''}>${inline(x.t)}</li>`).join('')}</ul>`;
@@ -355,20 +642,22 @@
     const h = location.hash.slice(1);
     if (h === 'book' || h.startsWith('book/')) return book(h.startsWith('book/') ? h.slice(5) : null);
     if (h === 'check') return lessonCheck();
+    if (h === 'say') return say();
+    if (h === 'change') return changeIt();
+    if (h === 'write') return writeIt();
     if (h.startsWith('rule-')) return rule(h.slice(5));
     if (h === 'go' && S) return ask();
     if (h === 'done') return;
     S = null; hub();
   }
   function render() { WL.pageDetail = ''; route(); }
-  window.addEventListener('hashchange', () => { if (location.hash === '#go' || location.hash === '#done') return; route(); });
-  async function gate() {
-    if (sessionStorage.getItem(UNLOCK) || WL.gateOpen() || (WL.perm?.active?.() && WL.can('grammar'))) return render();
-    $('#app').innerHTML = `<div class="empty-state"><p style="font-size:44px">🔒</p><p>The grammar track is in the Workshop, for grown-ups.</p><p><button class="primary" id="unlock">Unlock</button></p></div>`;
-    $('#unlock').onclick = async () => { if (await WL.grownUp('The Workshop')) { sessionStorage.setItem(UNLOCK, '1'); render(); } };
-    $('#unlock').click();
+  window.addEventListener('hashchange', () => { if (location.hash === '#go' || location.hash === '#done') return; if (location.hash !== '#change') CH = null; route(); });
+  async function gate() {   // v2.4.7: its own tab in ☰ More; only kids mode needs the grown-up lock
+    if (!WL.kidsLocked?.() || sessionStorage.getItem(UNLOCK) || WL.gateOpen()) return render();
+    $('#app').innerHTML = `<div class="empty-state"><p style="font-size:44px">🔒</p><p>Grammar is for grown-ups.</p><p><button class="primary" id="unlock">Unlock</button></p></div>`;
+    $('#unlock').onclick = async () => { if (await WL.grownUp('Grammar')) { sessionStorage.setItem(UNLOCK, '1'); render(); } };
   }
-  document.addEventListener('wl:words', () => { if (!S && !location.hash.startsWith('#book') && (sessionStorage.getItem(UNLOCK) || WL.gateOpen())) route(); });
+  document.addEventListener('wl:words', () => { if (!S && !CH && !document.querySelector('dialog[open]') && location.hash !== '#write' && !location.hash.startsWith('#book')) route(); });
   gate();
 })();
 </script>

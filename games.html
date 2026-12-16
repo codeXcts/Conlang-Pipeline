@@ -772,6 +772,7 @@
   const abcGlyph = l => `${esc(ABC.upper(l))}<small>${esc(l)}</small>`;
   function kAbc(sub) {
     if (sub === 'play') return abcPlay();
+    if (sub.startsWith('trace/')) return abcTrace(decodeURIComponent(sub.slice(6)));
     if (sub) return abcCard(decodeURIComponent(sub));
     const p = player(); kidLook(p?.look || null); topbar('🔤 Letters');
     if (needPlayer()) return;
@@ -784,6 +785,60 @@
       <button class="kidbtn g1" id="abcgo" style="justify-content:center; margin-top:18px">▶️ Find the letter!</button>`;
     $('#app').querySelectorAll('[data-l]').forEach(b => b.onclick = () => { location.hash = 'abc/' + encodeURIComponent(b.dataset.l); });
     $('#abcgo').onclick = () => { location.hash = 'abc/play'; };
+  }
+  // ✏️ Trace the letter (v2.4.7): the big letter is the guide; a finger draws over it; stars for how much of it is covered
+  function abcTrace(l) {
+    const p = player(); kidLook(p?.look || null);
+    if (!ABC.byL[l] && !ABC.SILENT.find(y => y.l === l)) { location.hash = 'abc'; return; }
+    topbar(`✏️ Trace ${esc(ABC.upper(l))}${esc(l)}`);
+    if (needPlayer()) return;
+    let big = true;
+    const draw = () => {
+      const g = big ? ABC.upper(l) : l, x = ABC.byL[l];
+      $('#app').innerHTML = `
+        <div class="kcard" style="padding:8px; border-color:#8ecae6; touch-action:none"><canvas id="tc" style="width:100%; height:380px; display:block; touch-action:none; border-radius:18px; background:#fff"></canvas></div>
+        <div class="kcard krow" style="border-color:#ffb703"><button class="abcsay" id="sayN" aria-label="Hear its name" style="flex:none">🔊</button>
+          <div class="grow"><div style="font-size:26px; font-weight:900">${esc(ABC.upper(l))} ${esc(l)} · ${esc((x || ABC.SILENT.find(y => y.l === l)).name)}</div>
+          <div class="muted" style="font-weight:700" id="tmsg">Go over the grey letter with your finger!</div></div></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+          <button class="kidbtn" id="tAgain" style="justify-content:center">↺ Again</button>
+          <button class="kidbtn g1" id="tSwap" style="justify-content:center">${big ? 'Small ' + esc(l) : 'Big ' + esc(ABC.upper(l))}</button></div>
+        <p style="text-align:center"><a class="glink" href="#abc/${encodeURIComponent(l)}">‹ Back to ${esc(ABC.upper(l))}${esc(l)}</a></p>`;
+      const cv = $('#tc'), r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+      cv.width = r.width * dpr; cv.height = r.height * dpr;
+      const c = cv.getContext('2d'); c.scale(dpr, dpr);
+      const W = r.width, H = r.height, fs = Math.min(H * .82, W * (g.length > 1 ? .5 : .85));
+      // the guide, drawn once on a hidden canvas so the drawing can be scored against it
+      const gd = document.createElement('canvas'); gd.width = W; gd.height = H; const gc = gd.getContext('2d');
+      gc.font = `900 ${fs}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`; gc.textAlign = 'center'; gc.textBaseline = 'middle'; gc.fillText(g, W / 2, H / 2 + fs * .04);
+      const gData = gc.getImageData(0, 0, W, H).data, guide = [];
+      for (let y = 0; y < H; y += 6) for (let x2 = 0; x2 < W; x2 += 6) if (gData[(y * W + x2) * 4 + 3] > 120) guide.push([x2, y]);
+      const paintGuide = () => { c.clearRect(0, 0, W, H); c.font = gc.font; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#e7f3f9'; c.fillText(g, W / 2, H / 2 + fs * .04);
+        c.setLineDash([4, 12]); c.lineWidth = 3; c.strokeStyle = '#8ecae6'; c.strokeText(g, W / 2, H / 2 + fs * .04); c.setLineDash([]); };
+      paintGuide();
+      const pts = []; let down = false, last = null, scored = false;
+      const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+      cv.onpointerdown = e => { if (scored) return; down = true; last = at(e); cv.setPointerCapture(e.pointerId); pts.push(last); };
+      cv.onpointermove = e => { if (!down) return; const q = at(e); c.strokeStyle = '#fb8500'; c.lineWidth = Math.max(18, fs * .1); c.lineCap = 'round'; c.lineJoin = 'round';
+        c.beginPath(); c.moveTo(last[0], last[1]); c.lineTo(q[0], q[1]); c.stroke(); last = q; pts.push(q); };
+      cv.onpointerup = () => { down = false; clearTimeout(cv._t); cv._t = setTimeout(score, 900); };
+      function score() {
+        if (pts.length < 8 || scored) return;
+        const rad = Math.max(18, fs * .1) * .9, r2 = rad * rad;
+        const near = (x2, y) => pts.some(q => (q[0] - x2) ** 2 + (q[1] - y) ** 2 < r2);
+        const cover = guide.filter(([x2, y]) => near(x2, y)).length / Math.max(1, guide.length);
+        const inside = pts.filter(([x2, y]) => gData[(Math.round(y) * W + Math.round(x2)) * 4 + 3] > 40 || guide.some(q => (q[0] - x2) ** 2 + (q[1] - y) ** 2 < 400)).length / pts.length;
+        const stars = cover > .8 && inside > .7 ? 3 : cover > .6 && inside > .6 ? 2 : cover > .4 ? 1 : 0;
+        if (!stars) { $('#tmsg').textContent = 'Keep going over the grey letter!'; return; }
+        scored = true;
+        $('#tmsg').innerHTML = `${'⭐'.repeat(stars)} ${stars === 3 ? 'Perfect!' : stars === 2 ? 'Great tracing!' : 'Nice! Try for more stars?'}`;
+        sfx.yes(); if (stars === 3) confetti(40);
+        const pl = player(); if (pl) { pl.trace = pl.trace || {}; pl.trace[l] = Math.max(pl.trace[l] || 0, stars); savePlayers(pl); WL.log(me, 'kids'); }
+      }
+      $('#tAgain').onclick = draw; $('#tSwap').onclick = () => { big = !big; draw(); };
+      $('#sayN').onclick = () => { const nm = (ABC.byL[l] || ABC.SILENT.find(y => y.l === l)).name; if (!abcPlayName(nm)) toast('Ask a grown-up to say it!'); };
+    };
+    draw();
   }
   function abcCard(l) {
     const p = player(); kidLook(p?.look || null);
@@ -810,7 +865,8 @@
         <div class="muted" style="font-size:18px; font-weight:700">${esc(PICS.firstGloss(exW.meaning))}${q ? ` · say <b>${esc(exW.ipa || '')}</b>` : ''}</div>
         ${window.AUDIO && AUDIO.has('w:' + exW.id) ? `<button class="chip" data-hw="${esc(exW.id)}" style="font-size:17px; margin-top:6px">🔊 Hear it</button>` : ''}</div></div>` : ''}
       ${more.length ? `<div class="kh">More with ${esc(l)}</div><div class="abcmore">${more.map(w => `<button data-hw="${esc(w.id)}">${PICS.picHTML({ kind: 'emoji', src: PICS.emojiFor(w) })}${hl(w.word)}</button>`).join('')}</div>` : ''}
-      <button class="kidbtn g3" id="saidL" style="justify-content:center; margin-top:14px" ${said ? 'disabled' : ''}>${said ? '⭐ We said it together!' : '🗣️ We said it together!'}</button>
+      <button class="kidbtn g2" id="traceL" style="justify-content:center; margin-top:14px">✏️ Trace it!${p?.trace?.[l] ? ' ' + '⭐'.repeat(p.trace[l]) : ''}</button>
+      <button class="kidbtn g3" id="saidL" style="justify-content:center; margin-top:10px" ${said ? 'disabled' : ''}>${said ? '⭐ We said it together!' : '🗣️ We said it together!'}</button>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
         <button class="kidbtn" data-to="${esc(prev)}" style="justify-content:center">‹ ${esc(ABC.upper(prev))}${esc(prev)}</button>
         <button class="kidbtn g1" data-to="${esc(next)}" style="justify-content:center">${esc(ABC.upper(next))}${esc(next)} ›</button></div>
@@ -819,6 +875,7 @@
     if (abcHasName(name)) setTimeout(() => abcPlayName(name), 400);
     $('#app').querySelectorAll('[data-hw]').forEach(b => b.onclick = () => { if (window.AUDIO && AUDIO.has('w:' + b.dataset.hw)) AUDIO.play('w:' + b.dataset.hw); else sfx.tick(); });
     $('#app').querySelectorAll('[data-to]').forEach(b => b.onclick = () => { location.hash = 'abc/' + encodeURIComponent(b.dataset.to); });
+    $('#traceL').onclick = () => { location.hash = 'abc/trace/' + encodeURIComponent(l); };
     $('#saidL').onclick = () => { const pl = player(); if (!pl) return;
       pl.abc = pl.abc || {}; pl.abc[l] = today(); savePlayers(pl); WL.log(me, 'kids'); sfx.yes(); confetti(40);
       $('#saidL').disabled = true; $('#saidL').textContent = '⭐ We said it together!';
