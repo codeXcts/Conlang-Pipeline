@@ -103,7 +103,7 @@
   let EX = null;
   function example(w) {
     if (!w?.id || !window.LESSONS || !WL.words().length) return null;
-    if (!EX) { EX = new Map(); const cw = LESSONS.currentN?.() ?? 99;
+    if (!EX) { EX = new Map(); const cw = window.ROAD?.week?.() ?? 99;
       for (const wk of LESSONS.load()) if (wk.n <= cw) for (const ls of wk.lessons) for (const st of ls.steps || []) if (st.t === 'see') for (const it of st.items) {
         const T = WL.tokensOf(it.jo); if (T.length < 2 || T.length > 6 || !it.en) continue;
         for (const t of T) { const r = WL.rootOf(t); if (!r) continue; const x = EX.get(r.id); if (!x || T.length < x.n && T.length > 2 || x.n < 3 && T.length > x.n) EX.set(r.id, { jo: it.jo, en: it.en, n: T.length }); } } }

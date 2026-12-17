@@ -50,7 +50,7 @@
 
   // ⚙️ Settings hub (v2.0.9): rows like the Workshop; each opens its own page (#id). Only the family/data pages are locked.
   const SECTIONS = [
-    ['look', '🎨', 'Look & display', 'you', false], ['talo', '🌗', 'Talo mode', 'you', false], ['me', '🙂', 'My picture and reminders', 'you', false], ['report', '🐞', 'Report a problem', 'you', false],
+    ['look', '🎨', 'Look & display', 'you', false], ['learn', '🛤️', 'How you learn', 'you', false], ['talo', '🌗', 'Talo mode', 'you', false], ['me', '🙂', 'My picture and reminders', 'you', false], ['report', '🐞', 'Report a problem', 'you', false],
     ['tour', '🧭', 'Take the tour', 'you', false], ['whatsnew', '📝', "What's new", 'you', false], ['about', 'ℹ️', 'About this app', 'you', false],
     ['people', '👥', 'People', 'family', true], ['kids', '🎈', "Kids' players", 'family', true],
     ['lessons', '📘', 'Lessons', 'family', true], ['secret', '🔑', 'Secret answer', 'family', true],
@@ -63,6 +63,7 @@
     const TH = { auto: 'match phone', light: 'light', dark: 'dark' }, kids = (store.get('wl.kids.players', []) || []).filter(k => WL.isKid(k.name));
     return {
       look: () => `${WL.LOOKS[WL.look()].label} · ${TH[WL.theme()] || 'match phone'} · text ${['1', '1.15', '1.3', '1.45'].indexOf(String(WL.textSize())) + 1} of 4 · animations ${WL.motion()}`,
+      learn: () => ROAD.on() ? 'at your own pace: one long road of short stops' : 'week by week: three lessons a week',
       talo: () => SHELL.talo() ? 'on · buttons are in Talo, English underneath' : 'off · put the app’s buttons in Talo',
       me: () => `${WL.me()} · picture${window.CHECK ? '' : ''}, tonight's phrase, level check`,
       report: () => WL.shakeOn() ? 'shake the phone, or tap here' : 'tap here to send a problem or an idea',
@@ -93,7 +94,7 @@
       return;
     }
     const body = {
-      look: '<div id="lookCard"></div>', talo: '<div class="card" id="taloCard"></div>', me: '<div id="meCard"></div>', report: '<div class="card" id="reportCard"></div>', whatsnew: '<div id="newCard"></div>', about: '<div class="card" id="appCard"></div>',
+      learn: '<div id="learnCard"></div>',      look: '<div id="lookCard"></div>', talo: '<div class="card" id="taloCard"></div>', me: '<div id="meCard"></div>', report: '<div class="card" id="reportCard"></div>', whatsnew: '<div id="newCard"></div>', about: '<div class="card" id="appCard"></div>',
       people: '<div class="card" id="peopleCard"></div>', kids: '<div class="card" id="kidsCard"></div>', lessons: '<div class="card" id="lessonCard"></div>',
       secret: '<div class="card" id="secretCard"></div>', sync: '<div class="card" id="syncCard"></div>',
       backup: `<div class="card">
@@ -107,7 +108,7 @@
       media: '<div class="card" id="mediaCard"></div>', words: '<div class="card" id="wordsCard"></div>',
     }[id];
     $('#app').innerHTML = top + body + (locked ? lockRow() : '');
-    ({ talo: drawTalo, me: drawMe, look: drawLook, report: drawReport, whatsnew: drawNew, about: drawApp, people: drawPeople, kids: drawKids, secret: drawSecret,
+    ({ learn: drawLearn, talo: drawTalo, me: drawMe, look: drawLook, report: drawReport, whatsnew: drawNew, about: drawApp, people: drawPeople, kids: drawKids, secret: drawSecret,
        sync: () => drawSync(), backup: bindBackup, media: drawMedia, words: drawWords,
        lessons: () => window.drawLessonSettings($('#lessonCard')) })[id]();
     bindLock();
@@ -128,6 +129,31 @@
     if (WL.kidsMode()) $('#app').insertAdjacentHTML('beforeend', '<div class="row" style="margin-top:10px"><button class="grow" data-relock>🔒 Back to kids mode</button></div>');
     if ($('#bkLater')) $('#bkLater').onclick = () => { store.set('wl.backup.snooze', Date.now() + 7 * 864e5); render(); };
     bindLock();
+  }
+  // 🛤 how you learn (v2.7.0): just for you, on every phone
+  function drawLearn() {
+    const me = WL.me(), A = ART, p = A.palette('morning'), road = ROAD.on(me), kid = WL.isKid(me), c = n => getComputedStyle(document.documentElement).getPropertyValue('--c' + n).trim() || '#4b3fc7';
+    const wk = `<rect width="150" height="170" fill="${p.sky1}"/><path d="M0 46 Q75 24 150 40 V170 H0Z" fill="${p.h1}"/><path d="M0 112 Q75 88 150 120 V170 H0Z" fill="${p.h2}"/>${A.town(112, 44, .32, p)}<path d="M74 176 Q40 172 40 146 C40 124 104 130 104 108 C104 86 48 98 48 74 C48 54 100 62 108 48" stroke="#f7e6bf" stroke-width="12" fill="none" stroke-linecap="round"/>${[[40, 146, 2, 'Mon', 1], [104, 108, 1, 'Wed', -1], [48, 74, 0, 'Fri', 1]].map(([x, y, k, t, s]) => `<circle cx="${x}" cy="${y}" r="14" fill="${k ? c(k) : '#d9d2c4'}" stroke="#fff" stroke-width="3"/><rect x="${s > 0 ? x + 18 : x - 52}" y="${y - 10}" width="34" height="20" rx="10" fill="#fffdf6"/><text x="${x + s * 35}" y="${y + 4}" text-anchor="middle" font-family="Poppins, system-ui" font-size="11.5" font-weight="700" fill="#1e1b3a">${t}</text>`).join('')}`;
+    const pts = [...Array(8).keys()].map(i => [75 + 27 * Math.sin(i * 1.05), 158 - i * 24]);
+    const rd = `<rect width="150" height="170" fill="${p.h2}"/><path d="M0 56 Q75 30 150 62 V170 H0Z" fill="${p.h1}"/><path d="M0 128 Q75 104 150 120 V170 H0Z" fill="${p.h2}"/>${A.tree(24, 64, .75, p)}${A.tree(130, 160, .85, p)}${A.tree(24, 150, .65, p)}${A.tree(130, 50, .6, p)}<path d="M75 176 ${pts.map(([x, y]) => `L${x.toFixed(0)} ${y}`).join(' ')}" stroke="#f7e6bf" stroke-width="11" fill="none" stroke-linejoin="round"/>${pts.map(([x, y], i) => `<circle cx="${x.toFixed(0)}" cy="${y}" r="${i === 2 ? 12 : 9.5}" fill="${i < 2 ? c(2) : i === 2 ? c(1) : '#fff8e8'}" stroke="${i < 3 ? '#fff' : '#cdb98f'}" stroke-width="2.8"/>`).join('')}`;
+    const way = (k, on, t, s, g) => `<button class="way" data-way="${k}" aria-pressed="${on}"><svg class="pic" aria-hidden="true" viewBox="0 0 150 170" preserveAspectRatio="xMidYMid slice">${g}</svg><span class="tx"><b>${t}</b><small>${s}</small>${on ? `<span class="pillb" style="margin-top:8px; min-height:34px; background:var(--accent); color:var(--on-accent)">${A.ic('check', 18, 'currentColor')} Yours now</span>` : ''}</span></button>`;
+    const st = road ? ROAD.state(me) : null;
+    $('#learnCard').innerHTML = kid ? '<div class="card">Kids have their own lessons in the Kids app.</div>' : `<p class="muted" style="margin-top:0">Just for ${esc(me)}. Everyone picks their own.</p><div class="lway">
+      ${way('week', !road, 'Week by week', 'Three lessons a week, about 20 minutes each, with a checklist for the days between.', wk)}
+      ${way('road', road, 'At my own pace', 'One long road of 5 minute stops. Do one or do ten. Nothing waits for a day.', rd)}</div>
+      ${road ? `<div class="card" style="margin-top:14px"><b>${st.cur ? `You’re in “${esc(st.cur.title)}”` : 'You’ve walked the whole road'}</b><div class="muted" style="margin:2px 0 10px">Stops you’ve done stay done, wherever you start.</div><div class="row"><button id="rdFrom">Start somewhere else</button><a href="learn.html#lessons"><button class="primary">Go to the road</button></a></div></div>` : ''}
+      <p class="muted" style="text-align:center">Switch any time. Lessons you’ve finished count on both.</p>`;
+    $('#learnCard').querySelectorAll('[data-way]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-pressed') === 'true') return; if (b.dataset.way === 'week') { ROAD.setMode(me, 'week'); drawLearn(); return toast('Week by week it is'); }
+      const had = ROAD.get(me).start, left = ROAD.left(me); if (had || !left) { ROAD.setMode(me, 'road', had ? null : ROAD.stretches()[0].w); location.href = 'learn.html#lessons'; } else from(left); });
+    if ($('#rdFrom')) $('#rdFrom').onclick = () => from(ROAD.left(me));
+  }
+  function from(left) {
+    const me = WL.me(), L = ROAD.stretches(), row = (w, t, s, k) => `<button class="hrow k${k}" data-from="${w}" style="margin-top:10px"><span class="g"><b>${t}</b><small>${s}</small></span></button>`, x = left && ROAD.stretch(left);
+    const d = SHELL.up(`<div class="row" style="flex-wrap:nowrap"><h2 class="grow">Where do you want to start?</h2>${SHELL.closeB}</div>
+      ${x && x.w !== L[0].w ? row(x.w, 'Where I left off', `Stretch ${x.w}: ${esc(x.title)}`, 5) : ''}${row(L[0].w, 'From the beginning', `Stretch ${L[0].w}: ${esc(L[0].title)}`, 4)}
+      <label style="display:block; margin-top:16px; font-weight:700">Or pick a stretch<select id="rdPick" style="width:100%; margin-top:6px"><option value="">Choose…</option>${L.map(s => `<option value="${s.w}">${s.w} · ${esc(s.title)}</option>`).join('')}</select></label>`);
+    const go = w => { ROAD.setMode(me, 'road', +w); location.href = 'learn.html#lessons'; };
+    d.querySelectorAll('[data-from]').forEach(b => b.onclick = () => go(b.dataset.from)); d.querySelector('#rdPick').onchange = e => e.target.value && go(e.target.value);
   }
   function drawTalo() { const on = SHELL.talo(), T = SHELL.TALO; $('#taloCard').innerHTML = `<p style="margin-top:0">The app's buttons and titles in Talo, with the English small underneath. Words that Talo doesn't have yet stay in English. Just for ${esc(WL.me())}, on every phone.</p>
       <div class="row"><button class="${on ? 'primary' : ''}" data-tm="1">On</button><button class="${on ? '' : 'primary'}" data-tm="0">Off</button></div>

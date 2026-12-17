@@ -96,13 +96,18 @@
     return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), shared: { lessons: store.get('wl.lessons.current', null), secret: store.get('wl.gate.secret', null), trash: store.get('wl.trash', null), famgoal: store.get('wl.famgoal', null), perm: store.get('wl.perm', null), side: sideData(), stories: { added: (store.get('wl.reader.texts', []) || []).filter(t => !t.builtin), removed: store.get('wl.reader.removed', {}) || {} }, tonight: { pick: store.get('wl.tonight.pick', null), ticks: store.get('wl.tonight.ticks', null) } }, people };
   }
   // side data (v2.3.4): other 'talo.*' records that every phone should share; each has its own t and the newest wins
-  const SIDE_RE = /^talo\.(pals\.(p\..+|cfg|optin)|conquest\.(game|p\..+)|board\.p\..+|ring\.p\..+)$/;   // v2.5.0: + the family board (one list per person) and whose ring was celebrated today
+  const SIDE_RE = /^talo\.(pals\.(p\..+|cfg|optin)|conquest\.(game|p\..+)|board\.p\..+|ring\.p\..+|road\.p\..+)$/;   // v2.5.0: + the family board (one list per person) and whose ring was celebrated today
   // v2.3.6: one save per player (talo.pals.p.<name>), settings, who opted in · v2.3.8: ⚔️ Conquest · v2.3.9: one Conquest move list per person (talo.conquest.p.<name>)
   function sideData() { const out = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (SIDE_RE.test(k)) out[k] = store.get(k, null); } } catch {} return out; }
   function mergeSide(side) { for (const [k, v] of Object.entries(side || {})) { if (!SIDE_RE.test(k) || !v || typeof v !== 'object') continue; const mine = store.get(k, null);
     if (mine && /^talo\.board\./.test(k)) {   // one person writing from two phones: keep both phones' messages
       const id = e => e.id + '|' + e.k + '|' + e.at + '|' + (e.r || ''), have = new Set((mine.ev || []).map(id)), add = (v.ev || []).filter(e => !have.has(id(e)));
       if (add.length) store.set(k, { t: Math.max(mine.t || 0, v.t || 0), ev: [...(mine.ev || []), ...add].sort((a, b) => a.at - b.at) }); continue; }
+    if (mine && /^talo\.road\./.test(k)) {   // 🛤 stops done on either phone stay done; the way of learning and the starting point: the latest choice
+      const big = (a, b) => { const o = { ...a }; for (const [q, n] of Object.entries(b || {})) if (o[q] == null || Math.abs(n) > Math.abs(o[q])) o[q] = n; return o; }, early = (a, b) => { const o = { ...a }; for (const [q, n] of Object.entries(b || {})) o[q] = o[q] ? Math.min(o[q], n) : n; return o; };
+      const x = { ...mine, done: early(mine.done, v.done), miss: big(mine.miss, v.miss), met: { ...v.met, ...mine.met } };
+      if ((v.mt || 0) > (mine.mt || 0)) { x.mode = v.mode; x.mt = v.mt; } if ((v.st || 0) > (mine.st || 0)) { x.start = v.start; x.st = v.st; }
+      if (JSON.stringify(x) !== JSON.stringify(mine)) { x.t = Math.max(mine.t || 0, v.t || 0); store.set(k, x); } continue; }
     if (!mine || (v.t || 0) > (mine.t || 0)) store.set(k, v); } }
   const fingerprint = s => JSON.stringify({ ...s, updated: 0 });
 

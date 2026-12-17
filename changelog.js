@@ -2,6 +2,22 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-17', version: 'v2.7.0',
+    groups: [
+      ['🛤️ Learn at your own pace (v2.7.0)', [
+        'New in Settings → How you learn: keep the weekly lessons, or walk one long road of short stops. Everyone picks their own, and you can switch any time',
+        'On the road, each stop teaches one idea in about 5 minutes, then offers you the next one. Every stop opens with a few questions from before',
+        'The road climbs from the harbour to the town. Past a gate you haven’t reached, the land is grey; the colour comes in when you get there',
+        'A town check opens each gate. Know a stretch already? Open the whole road and jump ahead',
+        'Two stops count as one lesson on your daily checklist. Your own writing is checked on the spot, next to sentences from the lesson',
+      ]],
+      ['🩹 Small fixes (v2.7.0)', [
+        'Break it down opens on top of the phrase quiz, so you keep your place',
+        'In Settings, tap the gear again to go back to the page you were on',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-17', version: 'v2.6.3',
     groups: [
       ['🐾 Top bar (v2.6.3)', [

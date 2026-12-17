@@ -83,7 +83,7 @@
     // new cards: shortest/commonest first (list order), shuffled lightly
     const room = Math.max(0, (WL.mix.active() ? WL.pace(cfg.who).nw : cfg.newPerDay) - state.newCount);
     // this week's lesson words come first among new cards (all of them in lesson mode)
-    const cur = window.LESSONS && LESSONS.currentN() != null ? lessonIds(LESSONS.currentN()) : new Set();
+    const cur = window.LESSONS && ROAD.week() != null ? lessonIds(ROAD.week()) : new Set();
     const lessonFresh = fresh.filter(x => cur.has(x.w.id)), otherFresh = fresh.filter(x => !cur.has(x.w.id));
     const newOnes = lessonWeek != null || deck === 'pile' ? fresh
       : [...lessonFresh.sort(() => Math.random() - .5), ...otherFresh.slice(0, room * 3).sort(() => Math.random() - .5)].slice(0, room);

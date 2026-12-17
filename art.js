@@ -169,5 +169,5 @@
   // readable text on the sky right now
   const onSky = () => part() === 'evening' || dark() ? '#fff' : mix(palette().ink, '#000000', .1);
 
-  window.ART = { onSky, scene, ic, flag, av, AV, part, PARTS, palette, dark, look, town, tree, cyp, mix, LOOKP };
+  window.ART = { onSky, scene, ic, flag, av, AV, part, PARTS, palette, dark, look, town, house, tree, cyp, mix, LOOKP };
 })();

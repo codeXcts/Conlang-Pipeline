@@ -119,3 +119,100 @@
   window.LESSONS = { isApp, KIND_TITLE, parse, load, refresh, current, currentN, setCurrent, words, phrases, allPhrases, KEY: CUR };
   refresh();
 })();
+
+/* 🛤 At my own pace (v2.7.0): the same lessons as one long road of short stops. No lesson text changes:
+ *   each idea of a lesson = one stop (its idea, examples and practice) · what's left at the end = "Put it together" · each week ends at a town gate (its week check).
+ * Saved per person as talo.road.p.<name> = { t, mode: 'road' | 'week', mt, start, st, done: { 'w-l-i': time }, miss: { 'w-l-A.1': time }, met: { w: 1 } } and synced as side data;
+ * two phones are joined (sync.js), so nothing done is lost. A lesson finished week by week counts here too, and the other way round (ROAD.lessonDone).
+ */
+(function () {
+  'use strict';
+  const store = WL.store, K = n => 'talo.road.p.' + n;
+  const get = p => store.get(K(p), null) || {};
+  const put = (p, d) => { d.t = Date.now(); store.set(K(p), d); memo = {}; document.dispatchEvent(new CustomEvent('wl:road')); };
+  const on = (p = WL.me()) => !!p && get(p).mode === 'road' && !WL.isKid?.(p) && LESSONS.load().length > 0;
+  let memo = {}, cut = null, cutOf = null;
+  const isQ = s => s.t === 'q', plain = t => String(t || '').replace(/\*/g, '');
+  const mins = steps => { let m = 0; for (const s of steps) m += s.t === 'idea' ? .7 : s.t === 'see' ? .18 * s.items.length : s.t === 'say' ? .2 * s.items.length : s.q.kind === 'free' ? 1 : .38; return Math.max(2, Math.round(m + .8)); };   // + the warm-up
+
+  // ---------- cutting a lesson ----------
+  function parts(w, ls) {
+    const S = ls.steps || [], at = S.map((s, i) => s.t === 'idea' ? i : -1).filter(i => i >= 0), out = [], rest = [];
+    const add = (kind, title, steps, idea) => out.push({ w, l: ls.n, i: out.length + 1, key: `${w}-${ls.n}-${out.length + 1}`, kind, title: plain(title), steps, idea, qn: steps.filter(isQ).length, min: mins(steps) });
+    if (!S.length) return out;
+    if (!at.length) rest.push(...S);
+    at.forEach((a, n) => {
+      const last = n === at.length - 1; let steps = S.slice(n ? a : 0, last ? S.length : at[n + 1]);
+      if (last) {   // the lesson's closing practice belongs to "Put it together": the free question, the lines to say, and the mixed questions at the end
+        const qs = steps.filter(s => isQ(s) && s.q.kind !== 'free'), keep = new Set(qs.slice(0, qs.length <= 4 ? Math.max(1, qs.length - 2) : Math.max(4, Math.min(7, Math.round(qs.length * .45)))));
+        rest.push(...steps.filter(s => s.t === 'say' || isQ(s) && !keep.has(s))); steps = steps.filter(s => s.t === 'idea' || s.t === 'see' || keep.has(s));
+      }
+      const many = steps.filter(isQ).slice(12); if (many.length > 1) { rest.push(...many); steps = steps.filter(s => !many.includes(s)); }   // a stop stays short: the overflow comes back in "Put it together"
+      add('i', S[a].title || ls.title, steps, S[a]);
+    });
+    if (rest.length) { const n = Math.ceil(rest.filter(isQ).length / 16) || 1, size = Math.ceil(rest.length / n);   // a very long closing part (a test) becomes two stops
+      for (let k = 0; k < n; k++) add('t', ls.title, rest.slice(k * size, (k + 1) * size), null); }
+    return out;
+  }
+  // [{ w, title, stops: [stop…, gate], extras: [lesson numbers] }] for every week in lessons.txt
+  function stretches() {
+    const L = LESSONS.load(); if (cutOf === L) return cut; cutOf = L; memo = {};
+    return cut = L.map(wk => { const stops = wk.lessons.filter(x => x.n && x.steps?.length).flatMap(x => parts(wk.n, x));
+      const ends = {}; for (const s of stops) ends[s.l] = s.key;
+      for (const x of wk.lessons) if (x.extra?.steps?.length && ends[x.n]) stops.find(s => s.key === ends[x.n]).extra = x.n;
+      stops.push({ w: wk.n, key: 'g' + wk.n, kind: 'g', title: 'Town check', steps: [], qn: 0, min: 5 });
+      return { w: wk.n, title: wk.title, can: wk.can, stops }; }).filter(x => x.stops.length > 1);
+  }
+  const stretch = w => stretches().find(x => x.w === +w) || null;
+  const stopOf = key => { for (const s of stretches()) { const x = s.stops.find(y => y.key === key); if (x) return x; } return null; };
+
+  // ---------- where someone is ----------
+  const sheetDone = (p, w, l) => { const x = (store.get('wl.sheets.' + p, {}) || {})[`${w}-${l}`]; return !!(x && (x.done || x.sent || x.review)); };
+  const passedAt = (p, w) => +((WL.readLog?.(p).weeks || {})[w] || 0);
+  function state(p = WL.me()) {
+    const d = get(p), L = stretches(), log = passedAt, k = p + '|' + (d.t || 0) + '|' + JSON.stringify(WL.readLog?.(p).weeks || {}) + '|' + L.length;
+    if (memo.k === k && Date.now() - memo.at < 1500) return memo.v;
+    const st = d.st || 0, done = s => s.kind === 'g' ? !!log(p, s.w) : !!d.done?.[s.key] || sheetDone(p, s.w, s.l);
+    // the stretch you're in: where you chose to start, or further if you have passed a gate or done a stop beyond it since
+    let i = Math.max(0, L.findIndex(x => x.w === (d.start || L[0]?.w)));
+    L.forEach((x, n) => { if (n < i) return; if (log(p, x.w) > st && st) i = Math.min(L.length, n + 1); else if (x.stops.some(s => s.kind !== 'g' && (d.done?.[s.key] || 0) > st)) i = n; });
+    while (i < L.length && done(L[i].stops[L[i].stops.length - 1]) && L[i].stops.every(done)) i++;
+    const cur = L[i] || null, now = cur ? cur.stops.find(s => !done(s)) || cur.stops[cur.stops.length - 1] : null, atGate = !!now && now.kind === 'g';
+    const v = { p, i, cur, now, done, atGate, end: !cur, last: L[L.length - 1]?.w || 0,
+      count: x => ({ d: x.stops.filter(done).length, n: x.stops.length }),
+      // 'done' · 'now' · 'open' (anything behind you) · 'next' (ahead in this stretch) · 'far' (past a gate)
+      of(s) { const n = L.findIndex(x => x.w === s.w); if (done(s)) return 'done'; if (n < i) return 'open'; if (n > i) return 'far'; return s === now ? 'now' : 'next'; },
+      extraOpen(s) { const n = L.findIndex(x => x.w === s.w); return done(s) || n < i; } };
+    memo = { k, at: Date.now(), v }; return v;
+  }
+  const lessonDone = (p, w, l) => { const s = stretch(w)?.stops.filter(x => x.l === l); return !!s?.length && s.every(x => get(p).done?.[x.key]); };
+  const after = key => { const all = stretches().flatMap(x => x.stops), i = all.findIndex(x => x.key === key); return all[i + 1] || null; };
+  // the week whose words a person is at: their own stretch on the road, else the family's "this week"
+  const week = (p = WL.me()) => { if (!on(p)) return LESSONS.currentN(); const s = state(p); return s.cur ? s.cur.w : s.last; };
+
+  // ---------- changes ----------
+  function setMode(p, mode, start) { const d = get(p); d.mode = mode; d.mt = Date.now(); if (start) { d.start = start; d.st = Date.now(); } put(p, d); document.dispatchEvent(new CustomEvent('wl:lessons')); }
+  function finish(p, key) { const d = get(p), first = !d.done?.[key]; (d.done ||= {})[key] ||= Date.now(); put(p, d); return first; }
+  function miss(p, id, right) { const d = get(p), m = (d.miss ||= {}); if (right) { if (!m[id]) return; m[id] = -Date.now(); } else m[id] = Date.now(); const ks = Object.keys(m); if (ks.length > 160) for (const k of ks.sort((a, b) => Math.abs(m[a]) - Math.abs(m[b])).slice(0, ks.length - 160)) delete m[k]; put(p, d); }
+  function met(p, w) { const d = get(p); if (d.met?.[w]) return false; (d.met ||= {})[w] = 1; put(p, d); return true; }   // the colour past a gate comes in once
+  // where a new walker could pick up: after the last lesson they finished
+  function left(p) { let w = 0, all = false; for (const x of stretches()) { const ls = [...new Set(x.stops.filter(s => s.l).map(s => s.l))], n = ls.filter(l => sheetDone(p, x.w, l) || lessonDone(p, x.w, l)).length; if (n) { w = x.w; all = n === ls.length; } }
+    if (!w) return null; const L = stretches(), i = L.findIndex(x => x.w === w); return all && L[i + 1] ? L[i + 1].w : w; }
+
+  // ---------- a few older questions, missed ones first ----------
+  function older(p, stop, n) {
+    const d = get(p), L = stretches(), pool = [], S = state(p), lim = stop ? L.findIndex(x => x.w === stop.w) : L.length;
+    for (let i = Math.max(0, stop ? lim - 3 : 0); i <= Math.min(lim, L.length - 1); i++) for (const s of L[i].stops) {
+      if (s.kind === 'g' || stop && (s.w === stop.w && (s.l > stop.l || s.l === stop.l && s.i >= stop.i))) continue;
+      if (!S.done(s) && i >= S.i) continue;
+      for (const x of s.steps) if (isQ(x) && x.q.kind !== 'free') pool.push({ w: s.w, l: s.l, ex: x.ex, n: x.q.n, kind: x.q.kind, id: `${s.w}-${s.l}-${x.ex}.${x.q.n}` });
+    }
+    const sh = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const bad = sh(pool.filter(x => (d.miss?.[x.id] || 0) > 0)), rest = sh(pool.filter(x => !((d.miss?.[x.id] || 0) > 0))), out = [];
+    for (const x of [...bad.slice(0, Math.ceil(n * .7)), ...rest, ...bad.slice(Math.ceil(n * .7))]) { if (out.length >= n) break; if (out.filter(y => y.kind === x.kind).length >= Math.ceil(n / 2) && rest.length > n * 2) continue; out.push(x); }
+    return out;
+  }
+  // half a lesson each: two stops make one "lesson" on the checklist (Chilly, 2026-12-17)
+  const stopsOn = (p, d) => { try { return (WL.usage(p).done || []).filter(x => x.k === 'stop' && WL.day(new Date(x.t)) === d).length; } catch { return 0; } };
+  window.ROAD = { on, get, state, stretches, stretch, stopOf, after, week, setMode, finish, miss, met, left, older, lessonDone, stopsOn, plain };
+})();

@@ -53,7 +53,7 @@
       <div class="ph" style="font-size:32px; margin-top:6px">${esc(ph.jo)}</div>
       <div style="font-size:16px">${WL.ipaHTML(ph.jo)}</div>
       <div class="muted" style="font-size:16px">${esc(ph.en)}</div>
-      <div class="row" style="margin-top:10px">${voice ? `<button data-play>▶ ${esc(AUDIO.by(key) || 'Play')}</button>` : ''}<button data-card>🃏 Card</button><a href="glosser.html?t=${encodeURIComponent(ph.jo)}"><button>🔎 Break it down</button></a></div>
+      <div class="row" style="margin-top:10px">${voice ? `<button data-play>▶ ${esc(AUDIO.by(key) || 'Play')}</button>` : ''}<button data-card>🃏 Card</button><button data-breakdown="${esc(ph.jo)}">🔎 Break it down</button></div>
       <div class="kick" style="margin-top:16px">Who said it at home? ${WL.info('Tap your name when you used tonight\'s phrase for real: at dinner, at bedtime, anywhere at home. When everyone has, the family gets a 👪 tick. Ticks don\'t count toward goals or streaks.')}</div>
       <div class="saidby">${all.map(n => { const on = ticks.find(x => x.name === n);
         return `<button data-tick="${esc(n)}" class="${on ? 'y' : ''}" aria-pressed="${!!on}">${on ? '✓ ' : ''}${esc(label(n))}${on ? ` · ${new Date(on.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}</button>`; }).join('') || '<span class="muted">Add people in ⚙️ Settings</span>'}</div>

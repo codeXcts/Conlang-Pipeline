@@ -114,7 +114,7 @@ window.CONQUEST = (() => {
   const ago = t => { const m = Math.round((now() - t) / 60e3); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
 
   // ----- moves: start with 4; 1 comes back every 2 hours (up to 8); learning and losing a spot add extra moves on top -----
-  const earned = p => { if (!S.start) return 0; try { return (WL.usage(nm(p))?.done || []).filter(d => d.t >= S.start && d.t <= (S.done?.at || Infinity) && EARN.has(d.k)).length; } catch { return 0; } };
+  const earned = p => { if (!S.start) return 0; try { return (WL.usage(nm(p))?.done || []).filter(d => d.t >= S.start && d.t <= (S.done?.at || Infinity) && (EARN.has(d.k) || d.k === 'stop')).reduce((s, d) => s + (d.k === 'stop' ? .5 : 1), 0) | 0; } catch { return 0; } };
   function moveState(p, T) {
     const c = S.cfg, R = Math.max(1, c.regenH) * H; let bank = c.start, t0 = S.start, extraUsed = 0;
     const adv = t => { if (bank >= c.cap) { t0 = t; return; } const k = Math.floor((t - t0) / R); if (k > 0) { bank = Math.min(c.cap, bank + k); t0 = bank >= c.cap ? t : t0 + k * R; } };

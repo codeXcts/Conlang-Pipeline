@@ -465,7 +465,7 @@
     return Math.min(1, Math.log2(1 + (x.ivl || 0)) / Math.log2(31)) * .5 + acc * .3 + R * .2;
   }
   // a point opens for a learner once the lesson that teaches it is done; admins (and everyone, before profiles are set up) have them all
-  function lessonDone(p, w, l) { const x = (store.get('wl.sheets.' + p, {}) || {})[`${w}-${l}`]; return !!(x && (x.done || x.sent || x.review)); }
+  function lessonDone(p, w, l) { const x = (store.get('wl.sheets.' + p, {}) || {})[`${w}-${l}`]; return !!(x && (x.done || x.sent || x.review)) || !!window.ROAD?.lessonDone(p, w, l); }
   function isOpen(id, p = WL.me()) {
     const P = byId[id]; if (!P) return false;
     if (!WL.perm?.active?.() || WL.perm.roleOf(p) === 'admin' || (WL.perm.isAdminDevice() && !WL.perm.previewing())) return true;

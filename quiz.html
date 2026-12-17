@@ -373,6 +373,23 @@
     $('#preset').onclick = () => { if (confirm('Reset all phrase progress?')) { pstats = {}; store.set(PSK(), pstats); phraseSetup(); } };
   }
 
+  // 🛤 the town check at the end of a stretch: straight into ten phrases, 7 right opens the gate
+  let gateW = 0, gateCfg = null;
+  const gateHome = () => { location.href = 'learn.html#lessons'; };
+  async function gateRun(w) {
+    inPhrase = true; gateW = w; await LESSONS.refresh(); if (gateW !== w) return;
+    gateCfg ||= pcfg; pcfg = { ...gateCfg, cats: ['📘 Week ' + w], len: 10 }; pstats = loadPstats();
+    const pool = phrasePool(); if (!pool.length) { pcfg = gateCfg; gateW = 0; return phraseSetup(); }
+    phraseRound(pickRound(pool));
+  }
+  function gateEnd(results) {
+    const ok = results.filter(r => r.good).length, w = gateW, pass = results.length >= 5 && ok / results.length >= .7, st = ROAD.state(), nx = ROAD.stretches().find(x => x.w > w), missed = results.filter(r => !r.good);
+    ST.on('done', { hero: 'me', exit: 'learn.html#lessons' });
+    $('#app').innerHTML = ST.head(pass ? 'Through the gate!' : 'The gate stays shut for now', pass ? nx ? `Next stretch: ${esc(nx.title)}` : 'That was the last gate. You’ve walked the whole road.' : `Seven out of ten opens it. Try again whenever you like.`)
+      + ST.stats([[`${ok}/${results.length}`, 'right', 4], [`+${results.length}`, 'points', 2]]) + ST.rows('Practise these', missed.map(r => [esc(r.p.phrase), esc(r.p.meaning)]))
+      + `<div class="stfoot">${pass ? '<a class="stbig" href="learn.html#lessons">Keep walking</a>' : '<a class="stgh" href="learn.html#lessons" style="display:flex; align-items:center; justify-content:center; text-decoration:none">Back to the road</a><button class="primary" id="again">Try again</button>'}</div>`;
+    if ($('#again')) $('#again').onclick = () => gateRun(w); void st;
+  }
   function phraseRound(qs) { WL.flow?.start('quiz', 'phrases');
     let i = 0, score = 0;
     const results = [];
@@ -430,7 +447,7 @@
           <div class="${good ? 'ans' : 'stcard'}"><span class="lo" style="font-size:22px">${esc(p.phrase)}</span> ${window.AUDIO ? AUDIO.html(AUDIO.phraseKey(p.phrase)) : ''}</div>
           ${p.wbw ? `<div class="wbw2" style="color:inherit">${esc(p.wbw)}</div>` : ''}${p.note ? `<div class="sub">${esc(p.note)}</div>` : ''}
           ${v && v.level === 'near' ? `<div class="sub">Dotted words: right word, different spelling.</div>` : ''}
-          <div class="strow"><a class="stgh" href="glosser.html?t=${encodeURIComponent(p.phrase)}" target="_blank" style="display:flex; align-items:center; justify-content:center; text-decoration:none">Break it down</a>${!good && !gaveUp ? `<button class="stgh" id="mine">I was right</button>` : ''}<button class="stbig" id="next">Keep walking</button></div>` });
+          <div class="strow"><button class="stgh" data-breakdown="${esc(p.phrase)}">Break it down</button>${!good && !gaveUp ? `<button class="stgh" id="mine">I was right</button>` : ''}<button class="stbig" id="next">Keep walking</button></div>` });
         $('#btns').remove(); $('#keys').remove();
         $('#next').onclick = () => { i++; ask(); };
         if (window.AUDIO) AUDIO.play(AUDIO.phraseKey(p.phrase));
@@ -455,7 +472,7 @@
   }
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && document.activeElement?.id === 'next') { e.preventDefault(); $('#next').click(); } });
 
-  function phraseEnd(qs, results, score) { { const wk = pcfg.cats.length === 1 && /Week (\d+)/.exec(pcfg.cats[0]); if (wk && results.length >= 5 && results.filter(r => r.good).length / results.length >= .7) WL.markWeek?.(WL.me(), +wk[1]); } WL.flow?.end('quiz', 'phrases');
+  function phraseEnd(qs, results, score) { { const wk = pcfg.cats.length === 1 && /Week (\d+)/.exec(pcfg.cats[0]); if (wk && results.length >= 5 && results.filter(r => r.good).length / results.length >= .7) WL.markWeek?.(WL.me(), +wk[1]); } WL.flow?.end('quiz', 'phrases'); if (gateW) return gateEnd(results);
     const pct = score / qs.length;
     const missed = results.filter(r => !r.good);
     $('#app').innerHTML = doneTop(pct >= .95 ? 'Flawless!' : pct >= .7 ? 'Strong work' : 'Keep at it', pct >= .7 ? '' : 'It sticks with practice', [[`${num(score)}/${qs.length}`, 'right', 4], [`+${qs.length}`, 'points', 2]])
@@ -751,7 +768,7 @@
   const CONTENT = /noun|verb|adjective|adverb|number/i;
   function gapItems(n) {
     const L = window.LESSONS; if (!L) return [];
-    const cur = L.currentN(), weeks = L.load().filter(w => cur == null || w.n <= cur);
+    const cur = ROAD.week(), weeks = L.load().filter(w => cur == null || w.n <= cur);
     const knownIds = WL.known(WL.me());
     const pileKeys = new Set(Object.keys(WL.pile(WL.me()).phrases));
     const items = [];
@@ -837,7 +854,7 @@
     ask();
   }
   const byHash = () => { if (location.hash === '#mix-phrases') return mixPhrases(); if (location.hash === '#mix-words') return mixWords();
-    const lm = location.hash.match(/^#lesson-(\d+)/); if (lm) { pcfg.cats = ['📘 Week ' + lm[1]]; store.set(PCKEY, pcfg); return phraseSetup(); }
+    const lm = location.hash.match(/^#lesson-(\d+)/); gateW = 0; if (lm && window.ROAD?.on()) return gateRun(+lm[1]); if (lm) { pcfg.cats = ['📘 Week ' + lm[1]]; store.set(PCKEY, pcfg); return phraseSetup(); }
     if (location.hash === '#pile') { phraseSetup(); if ($('#ppile')) $('#ppile').click(); return; }
     return location.hash === '#phrases' ? phraseSetup() : location.hash === '#listen' ? listenSetup() : location.hash === '#drills' ? drillSetup() : setup(); };
   byHash();

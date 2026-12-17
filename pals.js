@@ -659,7 +659,7 @@ return {SC,art,W,H};
   function grownSync() {
     if (!GROWN) return [];
     const c = cfg(), L = (S.led ||= {}), got = [], dayPts = d => Object.values(WL.activity(NAME, true)[d] || {}).reduce((s, v) => s + v, 0);
-    const lessonsOn = d => { try { return (WL.usage(NAME).done || []).filter(x => (x.k === 'lesson' || x.k === 'extra') && WL.day(new Date(x.t)) === d).length; } catch { return 0; } };
+    const lessonsOn = d => { try { return (WL.usage(NAME).done || []).filter(x => WL.day(new Date(x.t)) === d).reduce((s, x) => s + (x.k === 'lesson' || x.k === 'extra' ? 1 : x.k === 'stop' ? .5 : 0), 0) | 0; } catch { return 0; } };
     const knownNow = []; try { for (const [id, s] of WL.strength(NAME)) if (s.level === 'known' || s.level === 'solid') knownNow.push(id); } catch {}
     if (!S.gKnownInit) { S.gKnown = {}; for (const id of knownNow) S.gKnown[id] = S.start; S.gKnownInit = 1; }   // words already known at opt-in don't pay
     const newKnown = knownNow.filter(id => !S.gKnown[id]);

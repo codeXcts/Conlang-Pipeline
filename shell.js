@@ -63,7 +63,8 @@
   const COL = [1, 3, 2, 4, 6, 5];
   function ring(me = WL.me()) {
     const list = WL.goals?.today(me); let it;
-    if (list) it = list.map(x => ({ k: x.key, t: SHORT[x.key] || x.label, long: x.key === 'tonight' ? "Tonight's phrase" : x.label, ic: ICON[x.key] || 'star', done: x.done, have: x.have, target: x.target, href: HREF[x.key] || '', act: x.key === 'tonight' ? 'phrase' : '' }));
+    const rd = (store.get('talo.road.p.' + me, null) || {}).mode === 'road', st2 = x => rd && x.key === 'lesson';   // on the road a lesson is two stops
+    if (list) it = list.map(x => st2(x) ? { k: 'lesson', t: 'Stops', long: `Walk ${x.target * 2} stops`, ic: 'book', done: x.done, have: Math.round(x.have * 2), target: x.target * 2, href: HREF.lesson, act: '' } : ({ k: x.key, t: SHORT[x.key] || x.label, long: x.key === 'tonight' ? "Tonight's phrase" : x.label, ic: ICON[x.key] || 'star', done: x.done, have: x.have, target: x.target, href: HREF[x.key] || '', act: x.key === 'tonight' ? 'phrase' : '' }));
     else {
       const mx = WL.mix, nx = mx.next(), ts = WL.tonightState(me), ph = WL.tonightPhrase?.();
       it = [{ k: 'review', t: 'Review', long: 'Review', ic: 'cards', done: mx.isDone(), have: mx.state().done.length, target: 3, href: nx ? nx.href : 'flashcards.html' },
@@ -100,7 +101,7 @@
       <button data-top="streak" aria-label="${st.days} day streak" class="${st.today ? '' : 'off0'}">${A.ic('flame', 25, st.today ? 'var(--fire)' : 'var(--muted)', st.today ? '#ffd23f' : 'var(--line)')}<span class="flame" data-days="${st.days}">${st.days}</span></button>
       <a href="progress.html#race" aria-label="${pos === '–' ? 'The family race' : pos + ' in the family race'}">${A.ic('race', 24, 'var(--flagc)', '#fff')}${pos}</a>
       <button type="button" data-report aria-label="Report a problem">${A.ic('bug', 25, '#e5352b', '#e5352b', 'var(--panel)')}</button>
-      <a href="settings.html" aria-label="Settings" class="${pg === 'settings.html' ? 'mgon' : ''}">${A.ic('gear', 24, 'var(--gear)', 'var(--panel)')}</a>
+      <a href="settings.html" aria-label="${pg === 'settings.html' ? 'Settings, tap to go back' : 'Settings'}" class="${pg === 'settings.html' ? 'mgon' : ''}">${A.ic('gear', 24, 'var(--gear)', 'var(--panel)')}</a>
       ${admin ? `<a href="${mg ? 'learn.html' : 'manage.html'}" data-crown aria-label="${mg ? 'Back to learning' : 'Manage'}" class="${mg ? 'mgon' : ''}">${A.ic('crown', 26, 'var(--crown)', '#fff3c4')}${w.n && !mg ? `<span class="tbadge">${w.n > 9 ? '9+' : w.n}</span>` : ''}</a>` : `<a href="talpals.html" aria-label="TalPals" class="${pg === 'talpals.html' ? 'mgon' : ''}">${A.ic('paw', 26, '#9b5fd0', '#b984e6')}</a>`}</header>`;
   }
   function mountTop() {
@@ -118,6 +119,23 @@
   }
 
   // ---------- sheets behind the flag and the flame ----------
+  // 🔎 Break it down, on top of the page (v2.7.0): the quiz or lesson underneath keeps its place
+  function breakDown(text) {
+    const toks = WL.tokensOf(text), rows = toks.map(t => { const r = WL.analyze(t); return { t, r, e: r.best?.parts?.find(q => q.type === 'root')?.entry, g: r.best ? WL.glossOf(r.best) : '' }; });
+    const d = up(`<div class="row" style="flex-wrap:nowrap"><h2 class="grow">Break it down</h2>${closeB}</div><div class="rlo" style="margin:8px 0 12px">${esc(text)}</div>
+      ${rows.map(x => `<button class="lkrow" data-bw="${esc(x.t)}" style="background:var(--s2); margin-top:6px"><span class="grow"><span class="t">${esc(x.t)}</span><span class="e">${x.r.best ? `${WL.morphHTML(x.r.best)}${x.e?.meaning ? ' · ' + esc(x.e.meaning.split(/;(?![^(]*\))/)[0]) : ''}` : 'a name, or not in the word list'}</span></span>${A.ic('lens', 22, 'var(--muted)', 'var(--panel)')}</button>`).join('')}
+      <p class="muted" style="margin:12px 0 0">Tap a word for its card and how to say it.</p>`);
+    d.querySelectorAll('[data-bw]').forEach(b => b.onclick = () => WL.wordSheet(b.dataset.bw));
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-breakdown]'); if (b) { e.preventDefault(); e.stopPropagation(); breakDown(b.dataset.breakdown); } }, true);
+  // ⚙️ the gear is a way in and back out: in Settings it returns to the page (and the spot) you came from
+  const FROM = 'talo.settings.from', SPOT = 'talo.settings.spot';
+  document.addEventListener('click', e => { const g = e.target.closest('.topbar a[aria-label^="Settings"], .topbar a[data-gearback]'); if (!g) return;
+    if (pg !== 'settings.html') { try { sessionStorage.setItem(FROM, JSON.stringify({ u: (pg || 'learn.html') + location.search + location.hash, y: Math.round(scrollY) })); } catch {} return; }
+    e.preventDefault(); let f = null; try { f = JSON.parse(sessionStorage.getItem(FROM)); sessionStorage.setItem(SPOT, JSON.stringify(f)); } catch {} location.href = f?.u || 'learn.html'; });
+  if (pg !== 'settings.html') { let f = null; try { f = JSON.parse(sessionStorage.getItem(SPOT)); sessionStorage.removeItem(SPOT); } catch {}
+    if (f?.y > 40 && f.u.split(/[?#]/)[0] === pg) { let n = 0, stop = false; for (const ev of ['touchstart', 'wheel', 'keydown']) addEventListener(ev, () => { stop = true; }, { once: true, passive: true });
+      const go = () => { if (stop || document.body.classList.contains('roadpage')) return; scrollTo(0, f.y); if (Math.abs(scrollY - f.y) > 4 && n++ < 12) setTimeout(go, 150); }; addEventListener('load', () => setTimeout(go, 60)); } }
   function up(html) { $('.upsheet')?.remove(); const d = document.createElement('div'); d.className = 'upsheet'; d.setAttribute('role', 'dialog'); d.innerHTML = `<div class="p">${html}</div>`; document.body.appendChild(d);
     d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.remove(); }); return d; }
   const closeB = `<button class="rnd" data-x aria-label="Close">${A.ic('x', 20, 'var(--ink)')}</button>`;
@@ -316,7 +334,7 @@
 
   // ---------- start ----------
   const skyCol = () => kind === 'focus' ? getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#fff' : A.palette().sky1;
-  window.SHELL = { kind, need, isAdmin, waiting, talo, setTalo, TALO, tlHTML, ring, ringSVG, arc, sky: skyCol, scene: sky, up, closeB, openLookup, closeLookup, lookOK, celebrateRing, maybeCelebrate, tour, tourDue, mountTop, ord, levelSheet, streakSheet };
+  window.SHELL = { kind, need, isAdmin, waiting, talo, setTalo, TALO, tlHTML, ring, ringSVG, arc, sky: skyCol, scene: sky, up, closeB, openLookup, closeLookup, lookOK, celebrateRing, maybeCelebrate, tour, tourDue, mountTop, breakDown, ord, levelSheet, streakSheet };
   const start = () => { frame(); mountTop(); WL.applyLook(); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
   for (const ev of ['wl:synced', 'wl:badge', 'wl:me', 'wl:perm', 'wl:goal']) document.addEventListener(ev, mountTop);

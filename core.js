@@ -774,14 +774,14 @@
   const knownMemo = new Map();
   function knownList(p = me()) {
     const L = window.LESSONS, cards = store.get('wl.cards.state.' + p, null)?.cards || {}, log = readLog(p);
-    const sig = [lib.words.length, L?.currentN?.(), L?.load?.().length, Object.keys(cards).length, Object.keys(log.stories || {}).length, Object.keys(log.placed || {}).length, JSON.stringify(wordStats(p)).length, isKid(p)].join('|');
+    const sig = [lib.words.length, window.ROAD ? ROAD.week(p) : L?.currentN?.(), L?.load?.().length, Object.keys(cards).length, Object.keys(log.stories || {}).length, Object.keys(log.placed || {}).length, JSON.stringify(wordStats(p)).length, isKid(p)].join('|');
     const hit = knownMemo.get(p); if (hit && hit.sig === sig) return hit.list;
     const out = new Map();
     const add = (e, src, week, t) => { if (e && e.meaning && !out.has(e.id)) out.set(e.id, { e, src, week, t: t || 0 }); };
     if (isKid(p)) {
       for (const [id, s] of Object.entries(wordStats(p))) if (s.r >= 4 && s.r / Math.max(1, s.r + s.w) >= .7) add(lib.words.find(w => w.id === id), 'games', null, s.last);
     } else {
-      const cur = L?.currentN?.();
+      const cur = window.ROAD ? ROAD.week(p) : L?.currentN?.();   // on the road: your own stretch
       const weeks = (L?.load?.() || []).filter(w => cur == null || w.n <= cur).sort((a, b) => b.n - a.n);
       for (const w of weeks) {
         for (const x of L.words(w)) add(x.e, 'lesson', w.n);
@@ -1174,7 +1174,7 @@
   }, true);
 
   // move or drop everything stored under a person's name
-  const PERSON_KEYS = ['wl.cards.state.', 'wl.pile.', 'wl.quiz.phr.stats.', 'wl.wstats.', 'wl.drill.stats.', 'wl.mycards.', 'wl.known.', 'wl.alog.', 'wl.grammar.'];
+  const PERSON_KEYS = ['wl.cards.state.', 'wl.pile.', 'wl.quiz.phr.stats.', 'wl.wstats.', 'wl.drill.stats.', 'wl.mycards.', 'wl.known.', 'wl.alog.', 'wl.grammar.', 'talo.road.p.'];
   function renamePersonData(old, n) {
     for (const k of PERSON_KEYS) { const v = store.get(k + old, null); if (v != null) { store.set(k + n, v); store.set(k + old, null); } }
     const a = store.get(ACT, {}); if (a[old]) { a[n] = a[old]; delete a[old]; store.set(ACT, a); }
@@ -1780,7 +1780,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.6.3 · 2026-12-17';
+  const VERSION = 'v2.7.0 · 2026-12-17';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -2018,7 +2018,7 @@
   const dayOf = t => WL.day(new Date(t));
   function have(n, key, d = WL.day()) {
     const raw = WL.activityRaw(n)[d] || {};
-    if (key === 'lesson') { try { return (WL.usage(n).done || []).filter(x => (x.k === 'lesson' || x.k === 'extra') && dayOf(x.t) === d).length; } catch { return 0; } }
+    if (key === 'lesson') { try { const D = (WL.usage(n).done || []).filter(x => dayOf(x.t) === d); return D.filter(x => x.k === 'lesson' || x.k === 'extra').length + D.filter(x => x.k === 'stop').length / 2; } catch { return 0; } }   // v2.7.0: two stops on the road = one lesson
     if (key === 'story') return raw.read || 0;
     if (key === 'dada') { try { const s = JSON.parse(localStorage.getItem('talo.pals.p.' + n) || '{}'); return (s.lessonLog || []).filter(x => x.d === d).length; } catch { return 0; } }
     if (key === 'tonight') return WL.ticksFor(d).some(x => x.name === n) ? 1 : 0;

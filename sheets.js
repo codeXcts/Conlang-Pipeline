@@ -199,6 +199,7 @@
   const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const dayIdx = (ls, k) => { const i = DAYS.findIndex(d => d.toLowerCase() === String(ls.day || '').slice(0, 3).toLowerCase()); return i >= 0 ? i : [0, 2, 4][k] ?? 0; };
   function unlock(p, w, l) {
+    if (window.ROAD?.on(p)) return { open: true };   // 🛤 at their own pace: nothing waits for a day
     if (+l > 100) return unlock(p, w, +l - 100);   // extra practice opens with its lesson
     const weeks = LESSONS.load(), cur = LESSONS.currentN(), wk = weeks.find(x => x.n === +w);
     if (!wk) return { open: true };
@@ -212,7 +213,7 @@
     if (k > 0) prev = { w: +w, l: wk.lessons[k - 1].n, t: `Lesson ${wk.lessons[k - 1].n}` };
     else { const pw = [...weeks].reverse().find(x => x.n < +w && x.lessons.some(y => y.ex?.length)); const pl = pw && [...pw.lessons].reverse().find(y => y.ex?.length);
       if (pl) prev = { w: pw.n, l: pl.n, t: `Week ${pw.n} · Lesson ${pl.n}` }; }
-    if (!prev || get(p, prev.w, prev.l).sent) return { open: true };
+    if (!prev || get(p, prev.w, prev.l).sent || window.ROAD?.lessonDone(p, prev.w, prev.l)) return { open: true };
     return { open: false, why: +w === cur ? `Opens ${({ Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' })[DAYS[di]]}, or when ${prev.t} is sent` : `Opens when ${prev.t} is sent` };
   }
 
