@@ -1,4 +1,4 @@
-/* ⚔️ Conquest (v2.3.8): grown-up head-to-head map game. Page: conquest.html (☰ More → ⚔️ Conquest).
+/* ⚔️ Conquest (v2.3.8): grown-up head-to-head map game. Page: conquest.html (Family → Conquest).
  * The 🧪 Testing page opens a separate test copy with test controls: CONQUEST.open(host, { test: true }).
  * Concept: project file claude/conquest-plan.md. Two players share a map of monfumo; claim a spot by writing a Talo
  * sentence about it, take the other player's spot (once the map is full) by answering their sentence. Each retake
@@ -303,8 +303,8 @@ window.CONQUEST = (() => {
     const parts = [[`${R.ids.length} different word${R.ids.length === 1 ? '' : 's'}`, R.ids.length]];
     if (fresh.length) parts.push([`New for you this round: ${fresh.slice(0, 4).map(i => WL.words().find(w => w.id === i)?.word).filter(Boolean).map(esc).map(w => '<i>' + w + '</i>').join(', ')}${fresh.length > 4 ? '…' : ''}`, fresh.length]);
     R.moves.forEach(m => parts.push([`Harder move: ${MOVES[m][0]} (<i>${esc(MOVES[m][1])}</i>)`, 2]));
-    const sl = slips(R);
-    sl.forEach(([w, fix]) => parts.push([`✏️ ${w}<br><span style="color:#7a6f60">${fix}</span>`, -S.cfg.slip]));
+    // v2.5.0: slips are shown with a Fix it and the rule; they never cost points
+    const sl = window.TG ? TG.check(text).filter(x => !/isn't in the word list/.test(x.msg)) : slips(R).map(([msg, why]) => ({ msg, why }));
     const pts = Math.max(0, parts.reduce((a, x) => a + x[1], 0));
     const checks = [];
     const hasTile = tile && R.rows.some(x => x.e?.id === tile.id || x.f === fold(id));
@@ -520,13 +520,14 @@ window.CONQUEST = (() => {
     box.innerHTML = `<div class="row"><button class="bk" data-c="x">✕</button><div><div style="font-weight:800;font-size:17px">${({ take: 'Take', claim: 'Claim', fix: 'Fix' })[mode]} ${t.ic} ${esc(id)}</div><div class="en">${esc(t.en)} · need ${need0} pts · ${S.cfg.land[t.s]} land</div></div></div>
       ${mode === 'take' ? `<div class="quote"><div class="lbl" style="color:#a24a22">${esc(nm(S.own[id]))} said</div>${esc(pl?.text || '')}<div class="rd" style="margin-top:4px">📖 ${esc(read(pl?.text || '').lit)}</div></div>` : ''}
       <div class="box"><textarea id="cqT" placeholder="${mode === 'take' ? 'Answer in Talo… pick up one of their words' : 'Write in Talo… use the word ' + esc(id)}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"></textarea><div class="rd" id="cqR" style="border-top:1px dashed #e6dac4;padding-top:7px">📖 The reader shows what it understands as you type.</div></div>
+      <div id="cqF"></div>
       <div class="card" id="cqM"></div>
       <div class="srch">🔍<input id="cqQ" placeholder="Find a word (English or Talo)" autocomplete="off"></div><div class="res" id="cqS" hidden></div>
       <div class="chips" id="cqC"></div>
       <details style="margin-top:12px"><summary class="lbl" style="cursor:pointer">📚 Show me how (harder moves, +2 each)</summary>
         ${Object.values(MOVES).map(v => `<div class="mr" style="border-top:1px solid #f0e6d4;padding:6px 0"><span><b>${esc(v[0])}</b> <span class="en">${esc(v[1])}</span><br><i>${esc(v[2])}</i> <span class="en">= ${esc(v[3])}</span></span></div>`).join('')}
         <p class="note">Examples from grammar.md.</p></details>
-      <p class="note">Test build · the reader is word by word and can miss valid sentences.</p>
+      <p class="note">The reader is word by word and can miss valid sentences.</p>
       <button class="btn send" id="cqGo" disabled>⚔️ Send</button>`;
     root.appendChild(box);
     const ta = box.querySelector('#cqT'); if (mode === 'fix') ta.value = pl?.text || '';
@@ -544,6 +545,8 @@ window.CONQUEST = (() => {
       box.querySelector('#cqM').innerHTML = (sc ? sc.parts.map(([l, n]) => `<div class="mr"><span>${l}</span><b style="${n < 0 ? 'color:#b3261e' : ''}">${n < 0 ? '−' + -n : '+' + n}</b></div>`).join('') + sc.checks.map(([ok, l]) => `<div class="mr"><span>${ok === null ? '⚠️' : ok ? '✅' : '⭕'} ${l}</span></div>`).join('') : '<div class="mr"><span>Points show up as you write.</span></div>') +
         `<div class="trk"><div class="fill" style="width:${Math.min(100, pts / Math.max(need, pts, 1) * 100)}%"></div><div class="goal" style="left:${Math.min(99, need / Math.max(need, pts, 1) * 100)}%"></div></div>
         <div class="mr" style="margin-top:5px"><b>${pts} / ${need} pts</b><b class="${sc?.ok ? 'cA' : ''}">${sc?.ok ? 'Enough ✓' : pts >= need ? 'Check the list above' : `${need - pts} more`}</b></div>`;
+      const is = sc?.sl[0], fx = box.querySelector('#cqF');
+      fx.innerHTML = is ? `<div class="box" style="margin-top:8px;border:2px solid #e8b04a;background:#fff8e6"><b style="font-size:15px">${is.msg}</b><div class="rd" style="margin-top:3px">${is.why}</div><div style="display:flex;gap:10px;align-items:center;margin-top:8px">${is.fix ? '<button class="wc n" data-c="fix" style="min-height:40px;padding:0 16px">Fix it</button>' : ''}<span class="rd" style="flex:1">No points lost: you can send it as it is.${sc.sl.length > 1 ? ` ${sc.sl.length - 1} more after this one.` : ''}</span></div></div>` : '';
       const go = box.querySelector('#cqGo'); go.disabled = !sc?.ok; go.textContent = mode === 'take' ? `⚔️ Send · take ${id}` : mode === 'fix' ? `✏️ Save the fix · unlock ${id}` : `✍️ Send · claim ${id}`;
       go.onclick = () => { if (sc?.ok) { box.remove(); mode === 'fix' ? applyFix(id, v, sc) : apply(id, v, sc, mode); } };
     }
@@ -553,7 +556,7 @@ window.CONQUEST = (() => {
       const f = fold(q), hits = [...words.filter(w => fold(w.word).startsWith(f)), ...words.filter(w => new RegExp('(^|[^a-z])' + q.replace(/[^a-z ]/g, '')).test(w.meaning.toLowerCase()))];
       const uniq = [...new Map(hits.map(w => [w.id, w])).values()].sort((a, b) => a.word.length - b.word.length).slice(0, 7);
       out.hidden = false; out.innerHTML = uniq.length ? uniq.map(w => `<button data-w="${esc(w.word)}"><b>${esc(w.word)}</b><span class="en">${esc(w.meaning)}</span><span class="add">+</span></button>`).join('') : '<button disabled class="en">No word yet</button>'; };
-    box.addEventListener('click', e => { const w = e.target.closest('[data-w]'); if (w) insert(w.dataset.w); if (e.target.closest('[data-c="x"]')) { box.remove(); if (mode === 'fix') WL.toast('Not fixed yet: the spot stays on hold'); } });
+    box.addEventListener('click', e => { const w = e.target.closest('[data-w]'); if (w) insert(w.dataset.w); if (e.target.closest('[data-c="fix"]')) { const is = score(ta.value.trim(), m, id, mode).sl[0]; if (is?.fix) { ta.value = TG.applyFix(ta.value.trim(), is); upd(); } return; } if (e.target.closest('[data-c="x"]')) { box.remove(); if (mode === 'fix') WL.toast('Not fixed yet: the spot stays on hold'); } });
     upd(); ta.focus();
   }
 
@@ -632,7 +635,7 @@ window.CONQUEST = (() => {
       ${(showCodes ? holds().map(i => `<p class="en">🔒 ${esc(i)}: code <b>${esc(S.hold[i].code)}</b> · writer ${esc(nm(S.hold[i].writer))}</p>`).join('') || '<p class="en">Nothing on hold.</p>' : '')}
       <div class="lbl" style="margin-top:12px">Numbers</div>
       ${num('Round length (hours, ±6)', 'hours')}${num('Mercy rule (% of land, ±5)', 'mercy')}${num('Claim small spot (pts)', 'claim', 'S')}${num('Claim medium spot (pts)', 'claim', 'M')}${num('Claim big spot (pts)', 'claim', 'B')}${num('Price rise per takeover', 'step')}
-      ${num('Moves to start', 'start')}${num('Hours per move back', 'regenH')}${num('Most moves saved', 'cap')}${num('Points lost per grammar slip', 'slip')}${num('Land: small', 'land', 'S')}${num('Land: medium', 'land', 'M')}${num('Land: big', 'land', 'B')}
+      ${num('Moves to start', 'start')}${num('Hours per move back', 'regenH')}${num('Most moves saved', 'cap')}${num('Land: small', 'land', 'S')}${num('Land: medium', 'land', 'M')}${num('Land: big', 'land', 'B')}
       <p class="note">Round ends ${new Date(S.end).toLocaleString()} · time travel ${Math.round((ls.get(SKEWK, 0) || 0) / H)}h</p></div>`; };
   }
   function testAct(t, v, k, sub) {
@@ -712,7 +715,7 @@ window.CONQUEST = (() => {
     root.innerHTML = `<div class="cmp" style="padding-bottom:30px"><div class="row"><button class="bk" data-a="exit">‹</button><div class="ttl">⚔️ Conquest</div></div>
       <div style="text-align:center;margin-top:22px"><div style="font-size:54px">⚔️</div><div class="tw" style="font-size:24px">Conquer monfumo</div>
       <p class="en" style="margin:8px 6px 0;font-size:14px;line-height:1.45">A head-to-head game for two grown-ups. Claim spots of the town with your own Talo sentences. Once the map is full, take the other player's spots by answering their sentences. Most land when the timer runs out wins.</p></div>
-      <div class="card" style="margin-top:18px"><div class="lbl">How it works</div><div class="rd" style="font-size:13.5px;line-height:1.5">🏠 You each start from a home (a different pair each round) and spread to spots that touch your land.<br>🎯 ${DEF.start} moves to start, 1 more every ${DEF.regenH} hours (up to ${DEF.cap}); learning and losing a spot earn extra.<br>📖 The reader scores your sentence: more words, new words and harder grammar score more; slips cost points.<br>⚑ Think a sentence is wrong? Flag it. The spot waits until you settle it together.<br>⏳ A round lasts ${DEF.hours} hours, or ends early if someone holds ${DEF.mercy}% of the land.</div></div>
+      <div class="card" style="margin-top:18px"><div class="lbl">How it works</div><div class="rd" style="font-size:13.5px;line-height:1.5">🏠 You each start from a home (a different pair each round) and spread to spots that touch your land.<br>🎯 ${DEF.start} moves to start, 1 more every ${DEF.regenH} hours (up to ${DEF.cap}); learning and losing a spot earn extra.<br>📖 The reader scores your sentence: more words, new words and harder grammar score more. A grammar slip is shown with the rule and a fix, and never costs points.<br>⚑ Think a sentence is wrong? Flag it. The spot waits until you settle it together.<br>⏳ A round lasts ${DEF.hours} hours, or ends early if someone holds ${DEF.mercy}% of the land.</div></div>
       ${!meN ? '<p class="en" style="text-align:center;margin-top:16px">Pick who you are on the Home page first.</p>'
         : others.length ? `<div class="lbl" style="margin-top:16px">${esc(meN)}, who do you want to play?</div><div class="tc" style="grid-template-columns:1fr">${others.map(n => `<button data-a="vs" data-n="${esc(n)}" style="padding:14px">⚔️ ${esc(n)}</button>`).join('')}</div>`
         : '<p class="en" style="text-align:center;margin-top:16px">Conquest needs a second grown-up in the family list.</p>'}

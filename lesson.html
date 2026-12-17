@@ -14,7 +14,9 @@
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="v2.css">
 <link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="shell.css">
 <script src="look.js"></script>
+<script src="art.js"></script>
 <style>
 /* 📘 app-first lesson player (v2.2) */
 .lnav { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
@@ -53,12 +55,15 @@
 .gl { font-size: 13px; color: var(--muted); margin-top: 2px; }
 .para { font-size: 16px; line-height: 1.55; margin: 10px 0 0; }
 .navrow { display: flex; gap: 8px; margin-top: 14px; } .navrow button { flex: 1; min-height: 48px; }
+  .autoback { display: none !important; }   /* this page has its own ✕ and ← */
 </style>
 </head>
 
 <body>
 <main id="app"></main>
 <script src="core.js"></script>
+<script src="shell.js"></script>
+<script src="talogram.js"></script>
 <script src="sync.js"></script>
 <script src="audio.js"></script>
 <script src="lessons.js"></script>
@@ -182,10 +187,11 @@
     screens = [...steps, ...(bs ? [bs] : []), { t: 'wrap' }];
   }
   function buildStep(steps) {
-    const its = steps.filter(x => x.t === 'see').flatMap(x => x.items || []).filter(p => p.jo && p.en && !/[,;:]/.test(p.jo));
-    const ok = its.map(p => ({ p, T: p.jo.replace(/[.!?…]+$/, '').trim().split(/\s+/) })).filter(x => x.T.length >= 3 && x.T.length <= 7);
+    const its = steps.filter(x => x.t === 'see').flatMap(x => x.items || []).filter(p => p.jo && p.en && !/[;:—"“]/.test(p.jo));
+    const ok = its.map(p => ({ p, T: p.jo.replace(/[.!?…]+$/, '').replace(/,/g, '').trim().split(/\s+/) })).map(x => ({ ...x, two: /\b(si|me|donk)\b/.test(x.p.jo.toLowerCase()) || window.TG?.partOf(x.p.jo) ? 1 : 0 })).filter(x => x.T.length >= 3 && x.T.length <= (x.two ? 9 : 7) && (x.two || !/,/.test(x.p.jo)));
     if (!ok.length) return null;
-    const pick = ok.sort((a, b) => b.T.length - a.T.length)[0];
+    // v2.5.0: a lesson about questions or longer sentences builds one of those (when at least two of its sentences are)
+    const two = ok.filter(x => x.two), pick = (two.length > 1 ? two : ok).sort((a, b) => b.T.length - a.T.length)[0];
     return { t: 'build', jo: pick.p.jo, en: pick.p.en, T: pick.T, end: (pick.p.jo.match(/[.!?…]+$/) || [''])[0] };
   }
   function play() {

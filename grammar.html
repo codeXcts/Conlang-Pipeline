@@ -14,15 +14,17 @@
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="v2.css">
 <link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="shell.css">
 <script src="look.js"></script>
+<script src="art.js"></script>
 <style>
-  :root { --gr: #5b3f8f; }
-  @media (prefers-color-scheme: dark) { :root { --gr: #a58ad6; } }
+  :root { --gr: var(--accent); }
+  @media (prefers-color-scheme: dark) { :root { --gr: var(--accent); } }
   .gp { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
   .gp:first-of-type { border-top: 0; }
   .gp .ic { font-size: 26px; width: 34px; text-align: center; } .gp small { display: block; color: var(--muted); font-size: 13px; }
   .str { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 6px; width: 100%; } .str i { display: block; height: 100%; border-radius: 4px; }
-  .gbtn, .primary.gbtn, a.gbtn { background: var(--gr); border-color: var(--gr); color: #fff; }
+  .gbtn, .primary.gbtn, a.gbtn { background: var(--gr); border-color: var(--gr); color: var(--on-accent, #fff); }
   .sent { font-size: 26px; font-weight: 700; line-height: 1.6; text-align: center; }
   .tok { display: inline-block; padding: 2px 8px; margin: 3px 2px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel); font: inherit; color: inherit; cursor: pointer; }
   .tok.ok { border-color: var(--good); background: var(--good-soft); color: var(--good); } .tok.no { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
@@ -36,8 +38,8 @@
   .rule { font-size: 16px; line-height: 1.55; } .rule b { color: var(--gr); }
   .ex { padding: 8px 0; border-top: 1px solid var(--line); } .ex:first-of-type { border-top: 0; } .ex .jo { font-size: 19px; font-weight: 700; } .ex .en { color: var(--muted); font-size: 14px; }
   .mark { font-family: ui-monospace, monospace; font-size: 12px; color: var(--gr); }
-  .bar2 { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 10px 14px; margin: -12px -12px 10px; background: #5b3f8f; color: #fff; font-weight: 600; font-size: 14px; }
-  .bar2 button { background: none; border: 0; color: #fff; text-decoration: underline; font: inherit; padding: 6px; min-height: 0; }
+  .bar2 { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 10px 14px; margin: -12px -12px 10px; background: var(--accent); color: var(--on-accent, #fff); font-weight: 600; font-size: 14px; }
+  .bar2 button { background: none; border: 0; color: inherit; text-decoration: underline; font: inherit; padding: 6px; min-height: 0; }
   .fb { margin-top: 12px; } .fb.fok { border-color: var(--good); } .fb.fno { border-color: var(--bad); } .nw { white-space: nowrap; }
   input.wr { width: 100%; font-size: 20px; }
   .kick.gr { color: var(--gr); }
@@ -60,8 +62,10 @@
   .canon { font-size: 11px; font-weight: 800; letter-spacing: .4px; padding: 3px 8px; border-radius: 999px; background: var(--good-soft); color: var(--good); }
   .sp { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; margin: 10px 0 6px; }
   .sp button { font: inherit; font-size: 22px; font-weight: 700; padding: 2px 9px; border-radius: 9px; border: 0; min-height: 40px; cursor: pointer; }
+  .r-k { background: #fde7f0; color: #9b2c5a; } .r-j { background: #fff1b8; color: #6b4e00; }
+  .sayh { margin: 20px 0 4px; font-size: 17px; } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; } .two button { text-align: left; padding: 10px 12px; border: 2px solid var(--line); border-radius: 18px; display: block; } .two button[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); } .two small, .two span { display: block; font-size: 12.5px; color: var(--muted); } .two b { font-size: 16px; overflow-wrap: anywhere; }
   .r-v { background: #ecebff; color: #3a2fa8; } .r-o { background: #fff0dc; color: #8a4500; } .r-s { background: #dcf5e9; color: #0e6b47; } .r-x { background: #e3f3ff; color: #1d5f99; } .r-q { background: #f2eefc; color: #5b3f8f; }
-  @media (prefers-color-scheme: dark) { .r-v { background: #2c2860; color: #c9c4ff; } .r-o { background: #3d2a12; color: #ffc98a; } .r-s { background: #163a2c; color: #8fe3bf; } .r-x { background: #16304d; color: #9fcbff; } .r-q { background: #2d2440; color: #cdb8f2; } }
+  @media (prefers-color-scheme: dark) { .r-k { background: #43203a; color: #ffb3d0; } .r-j { background: #4a3f14; color: #ffe08a; } .r-v { background: #2c2860; color: #c9c4ff; } .r-o { background: #3d2a12; color: #ffc98a; } .r-s { background: #163a2c; color: #8fe3bf; } .r-x { background: #16304d; color: #9fcbff; } .r-q { background: #2d2440; color: #cdb8f2; } }
   .slot { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 12px; min-height: 52px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); margin-top: 6px; font: inherit; color: inherit; }
   .slot .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; } .slot .k { width: 70px; font-size: 13px; color: var(--muted); font-weight: 600; }
   .slot b { display: block; font-size: 15px; } .slot small { color: var(--muted); font-size: 13px; } .slot .x { margin-left: auto; color: var(--muted); }
@@ -85,6 +89,7 @@
 <body>
 <main id="app"></main>
 <script src="core.js"></script>
+<script src="shell.js"></script>
 <script src="sync.js"></script>
 <script src="audio.js"></script>
 <script src="lessons.js"></script>
@@ -101,9 +106,11 @@
   const srcOf = it => it.srcs.slice(0, 2).join(' · ');
   const whenTxt = d => { const n = G.daysUntil(d); return n <= 0 ? 'due now' : n === 1 ? 'next tomorrow' : `next in ${n} days`; };
 
-  // ---------- 🧠 Grammar tab home (v2.4.7: its own tab in ☰ More, out of the Workshop) ----------
+  // ---------- grammar drills (v2.5.0: in Learn → Practise; Say it and Write are on Talk) ----------
   // the rulings since 8 Dec, newest first (canon/grammar-freeze-log.md and grammar.md; examples copied from canon)
   const NEWR = [
+    ['Two describers', 'pųwan hëg i šiwev', 'warm salty bread', 2],
+    ['Not all', 'nie mağika kųwu', "(I) didn't eat it all", 2],
     ['The more … the more', 'zan cëgu to, zan zuja tsa', 'the more you learn, the easier it is', 2],
     ['So … that', 'šo hëlka pa durka', '(I) was so tired (that I) fell asleep', 8],
     ['Instead of', 'maği pųwan gadzu ği fegu', '(I) eat bread instead of meat', 2],
@@ -120,16 +127,16 @@
     const st = G.state(me()), plan = G.plan(me()), due = plan.reduce((a, x) => a + x.n, 0);
     const sk = WL.streak(me()), showN = hub.all ? NEWR.length : 4;
     $('#app').innerHTML = `
-      <div class="hdr"><a class="back" href="${backHref()}" aria-label="Back">←</a><h1>🧠 Grammar</h1>${WL.info('Put your words together.\n🛠 Say it builds a sentence from the parts you pick, by the rules in grammar.md.\n🔁 Change it turns real canon sentences around.\n✍️ Write and check reads your own sentence.\n📚 The Rule book has every rule.\nSentences the app builds are marked BUILT BY THE APP; canon ones are marked CANON.', 'About Grammar')}</div>
+      <div class="hdr"><a class="back" href="learn.html#practise" aria-label="Back to Learn">‹</a><h1>Grammar drills</h1>${WL.info('Today asks short questions on the points that are due, with real Talo sentences.\nChange it turns sentences around, asks with the question words, and joins two sentences.\nBuilding your own sentences (Say it, Write) is on the Talk tab. The Rule book is in Learn, Library.')}</div>
       <div class="card" style="background:var(--accent); color:var(--on-accent); border-color:var(--accent)">
         <div class="kick" style="color:inherit; opacity:.85">Today</div>
         <div style="font-size:19px; font-weight:700; margin:4px 0 8px">${due ? `${due} short question${due === 1 ? '' : 's'} due` : 'All caught up'} · 🔥 ${sk.days} day${sk.days === 1 ? '' : 's'}</div>
         ${plan.length ? `<div class="row" style="gap:6px; flex-wrap:wrap; margin-bottom:10px">${plan.slice(0, 4).map(p => `<span style="font-size:12px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(255,255,255,.2)">${esc(G.byId[p.id]?.name || p.id)}</span>`).join('')}</div>` : ''}
         <button id="go" style="background:#fff; color:#2a2160; border:0; font-weight:700; padding:12px 18px; border-radius:12px">${due ? '▶ Start practice' : '▶ Practise anyway'}</button></div>
       <div class="tools4">
-        <a href="#say"><span class="ti" style="background:#ecebff">🛠</span><b>Say it</b><small>Pick the parts, see the sentence</small></a>
         <a href="#change"><span class="ti" style="background:#fff0dc">🔁</span><b>Change it</b><small>Make it past, a question, not…</small></a>
-        <a href="#write"><span class="ti" style="background:#dcf5e9">✍️</span><b>Write & check</b><small>Your own sentence, checked</small></a>
+        <a href="#ask"><span class="ti" style="background:#fde7f0">❓</span><b>Ask it</b><small>Who, what, where, when, why…</small></a>
+        <a href="#join"><span class="ti" style="background:#fff1b8">⛓️</span><b>Join it</b><small>If, because, but, when, so…</small></a>
         <a href="#book"><span class="ti" style="background:#e3f3ff">📚</span><b>Rule book</b><small>Every rule, with live examples</small></a></div>
       <div class="card"><div class="row"><div class="kick gr grow">New rules</div><span class="muted" style="font-size:13px">grammar.md · Dec</span></div>
         ${NEWR.slice(0, showN).map(([t, jo, en, sec]) => `<a class="gp" href="#book/${sec}"><span class="newb">NEW</span><div class="grow"><b>${esc(t)}</b><small><i>${esc(jo)}</i> · ${esc(en)}</small></div><span>›</span></a>`).join('')}
@@ -148,31 +155,38 @@
   // ---------- 🛠 Say it ----------
   const SAYK = 'wl.say.last';
   let SAY = null;
+  // v2.5.0: two sentences in one. SAYJ = { j: joiner, first, a, b: the two specs, on: 'a' | 'b' }; SAY is the one being edited
+  const SAYJK = 'wl.say.join'; let SAYJ = null;
   const sayDefault = () => ({ kind: 'verb', v: 'maği', obj: { w: 'pųwan', adj: ['hëg'] }, subj: { w: 'baši' }, where: { prep: 'an', n: { w: 'dzom' } }, when: 'zūti', tense: 'past' });
   const pname = p => !p ? '' : p.pron ? `${p.pron}` : [p.det, p.num != null ? TG.NUMS[p.num] : '', p.quant, p.pl ? 'ze' : '', p.w, ...(p.adj || [])].filter(Boolean).join(' ') + (p.owner ? ` · ${p.owner}'s` : '');
   const pen = p => !p ? '' : p.pron ? TG.PRON[p.pron].en + (TG.PRON[p.pron].note ? ` (${TG.PRON[p.pron].note})` : '') : TG.sense(TG.findW(p.w)) + ((p.adj || []).length ? ', ' + p.adj.map(a => TG.sense(TG.findW(a))).join(', ') : '');
   function say() {
-    if (!SAY) SAY = WL.store.get(SAYK, null) || sayDefault();
-    const s = SAY, R = TG.build(s), cmd = s.tense === 'cmd', lets = s.tense === 'lets';
-    WL.store.set(SAYK, s);
+    if (!SAY) { SAYJ = WL.store.get(SAYJK, null); if (SAYJ && !TG.JOIN[SAYJ.j]) SAYJ = null; SAY = SAYJ ? SAYJ[SAYJ.on] : WL.store.get(SAYK, null) || sayDefault(); }
+    const J = SAYJ && TG.JOIN[SAYJ.j], side = !!J && !!J.sub && SAYJ.on === 'a';   // the side clause only tells: no question, no command
+    if (side) { SAY.q = false; SAY.ask = ''; if (['cmd', 'lets'].includes(SAY.tense)) SAY.tense = 'now'; }
+    const s = SAY, cmd = s.tense === 'cmd', lets = s.tense === 'lets', ask = !cmd && !lets && !side ? s.ask || '' : '';
+    if (J) { SAYJ[SAYJ.on] = s; WL.store.set(SAYJK, SAYJ); } else { WL.store.set(SAYJK, null); WL.store.set(SAYK, s); }
+    const R = J ? TG.join(SAYJ.a, SAYJ.b, SAYJ.j, SAYJ.first) : TG.build(s);
+    const re = () => say();
     const VK = { verb: 'Action', desc: 'Describing', where: 'Where it is' };
     const slot = (k, key, val, en, col, clear) => `<button class="slot" data-slot="${key}"><span class="dot" style="background:${col}"></span><span class="k">${k}</span><span><b>${val ? esc(val) : '<span class="muted" style="font-weight:500">+ add</span>'}</b>${en ? `<small>${esc(en)}</small>` : ''}</span>${val && clear ? `<span class="x" data-clear="${key}" role="button" aria-label="Remove">✕</span>` : '<span class="x">›</span>'}</button>`;
     const whereTxt = s.where ? (s.where.adv || `${s.where.prep} ${pname(s.where.n)}`) : '';
     const whereEn = s.where ? (s.where.adv ? TG.sense(TG.findW(s.where.adv)) : `${(TG.PREPS.find(p => p[0] === s.where.prep) || [])[1] || ''} · ${pen(s.where.n)}`) : '';
     $('#app').innerHTML = `
-      <div class="hdr"><a class="back" href="#" aria-label="Back to Grammar">←</a><h1>🛠 Say it</h1><button class="chip" id="clr">Clear</button></div>
+      <div class="hdr"><a class="back" href="talk.html" aria-label="Back to Talk">‹</a><h1>🛠 Say it</h1><button class="chip" id="clr">Clear</button></div>
       <div class="card">
         <div class="row"><span class="built grow" style="flex:none">BUILT BY THE APP</span><span class="grow"></span>${R.text ? `<button class="chip" id="hear" aria-label="Hear it">🔊</button>` : ''}</div>
-        <div class="sp">${R.toks.length ? R.toks.map((t, i) => `<button class="r-${t.role}" data-w="${i}">${esc(t.t)}</button>`).join('') + (s.q ? '<span style="font-size:22px; font-weight:700">?</span>' : cmd ? '<span style="font-size:22px; font-weight:700">!</span>' : '') : '<span class="muted">Pick an action to start.</span>'}</div>
+        <div class="sp">${R.toks.length ? R.toks.map((t, i) => t.role === 'p' ? '<span style="font-size:22px; font-weight:700; margin-left:-4px">,</span>' : `<button class="r-${t.role}" data-w="${i}">${esc(t.t)}</button>`).join('') + (R.end ? `<span style="font-size:22px; font-weight:700">${R.end}</span>` : '') : '<span class="muted">Pick an action to start.</span>'}</div>
         <div class="muted" style="font-size:15px">${esc(R.en)}</div>
         <div class="muted" style="font-size:12px; margin-top:4px">Tap a colour to see why it goes there. The English is rough.</div>
-        <div id="whyBox"></div></div>
+        <div id="whyBox">${J ? `<div class="why r-j">${esc(J.why)} ${J.sub ? SAYJ.first ?? J.first ? 'This part comes first, with a comma.' : 'This part comes after the main one.' : ''} Each part keeps its own verb-first order (§8).</div>` : ask ? `<div class="why r-k">${askWhy(ask, s)}</div>` : ''}</div></div>
+      ${J ? `<div class="two">${['a', 'b'].map((k, i) => { const x = TG.build(k === 'a' && J.neg ? { ...SAYJ.a, neg: true } : SAYJ[k]); return `<button data-part="${k}" aria-pressed="${SAYJ.on === k}"><small>Sentence ${i + 1}${J.sub ? (i ? ' · the main one' : ` · the ${J.en} part`) : ''}</small><b>${esc(x.text) || '…'}</b><span>${esc(x.en)}</span></button>`; }).join('')}</div>` : ''}
       <div class="seg3" style="margin-top:0">${Object.entries(VK).map(([k, l]) => `<button data-kind="${k}" aria-pressed="${s.kind === k}">${l}</button>`).join('')}</div>
       ${s.kind === 'where' ? '' : slot(s.kind === 'desc' ? 'Describer' : 'Action', 'v', s.v, TG.sense(TG.findW(s.v)), '#4b3fc7')}
-      ${s.kind === 'verb' ? slot('What', 'obj', pname(s.obj), pen(s.obj), '#c46a00', true) : ''}
-      ${cmd ? '' : slot('Who', 'subj', pname(s.subj) || 'sa', pen(s.subj || { pron: 'sa' }), '#12875a')}
-      ${slot('Where', 'where', whereTxt, whereEn, '#1f6fb2', true)}
-      ${slot('When', 'when', s.when, s.when ? TG.sense(TG.findW(s.when)) : '', '#1f6fb2', true)}
+      ${s.kind === 'verb' && ask !== 'kela' ? slot('What', 'obj', pname(s.obj), pen(s.obj), '#c46a00', true) : ''}
+      ${cmd || ask === 'kulom' ? '' : slot('Who', 'subj', pname(s.subj) || 'sa', pen(s.subj || { pron: 'sa' }), '#12875a')}
+      ${ask === 'kamas' ? '' : slot('Where', 'where', whereTxt, whereEn, '#1f6fb2', true)}
+      ${ask === 'kohra' ? '' : slot('When', 'when', s.when, s.when ? TG.sense(TG.findW(s.when)) : '', '#1f6fb2', true)}
       <details style="margin-top:6px"><summary class="muted" style="padding:8px 4px">More: to whom, with whom, how</summary>
         ${s.kind === 'verb' ? slot('To whom', 'to', pname(s.to), pen(s.to), '#1f6fb2', true) : ''}
         ${slot('With', 'with', pname(s.with), pen(s.with), '#1f6fb2', true)}
@@ -180,19 +194,29 @@
       <div class="seg3">${[['now', 'Now'], ['past', 'Past'], ['fut', 'Future'], ['would', 'Would']].map(([k, l]) => `<button data-t="${k}" aria-pressed="${s.tense === k}">${l}</button>`).join('')}</div>
       <div class="opts">
         <button class="chip" data-tog="neg" aria-pressed="${!!s.neg}">${s.neg ? '✓ ' : ''}Not</button>
-        <button class="chip" data-tog="q" aria-pressed="${!!s.q}" ${cmd || lets ? 'disabled' : ''}>${s.q ? '✓ ' : ''}Question</button>
-        ${s.kind === 'verb' ? `<button class="chip" data-t="cmd" aria-pressed="${cmd}">${cmd ? '✓ ' : ''}Command</button><button class="chip" data-t="lets" aria-pressed="${lets}">${lets ? '✓ ' : ''}Let's</button>` : ''}
+        ${s.kind === 'verb' && !side ? `<button class="chip" data-t="cmd" aria-pressed="${cmd}">${cmd ? '✓ ' : ''}Command</button><button class="chip" data-t="lets" aria-pressed="${lets}">${lets ? '✓ ' : ''}Let's</button>` : ''}
         ${!cmd ? `<button class="chip" data-asp="ona" aria-pressed="${s.asp === 'ona'}">${s.asp === 'ona' ? '✓ ' : ''}right now (ona)</button><button class="chip" data-asp="uce" aria-pressed="${s.asp === 'uce'}">${s.asp === 'uce' ? '✓ ' : ''}already (uce)</button>` : ''}
-        ${!cmd && !lets && s.subj?.pron ? `<button class="chip" data-tog="sayS" aria-pressed="${!!s.sayS}">${s.sayS ? '✓ ' : ''}Say who</button>` : ''}</div>
-      <div class="row" style="gap:8px; margin-top:14px">
-        <button class="grow" id="pile" style="border:1px solid var(--accent); color:var(--accent)">📌 Save to my pile</button>
-        <button class="primary grow" id="write">✍️ Try writing it</button></div>`;
-    const re = () => say();
-    $('#clr').onclick = () => { SAY = { kind: 'verb', v: '', tense: 'now' }; re(); };
+        ${!cmd && !lets && !ask && s.subj?.pron ? `<button class="chip" data-tog="sayS" aria-pressed="${!!s.sayS}">${s.sayS ? '✓ ' : ''}Say who</button>` : ''}</div>
+      ${cmd || lets || side ? '' : `<h2 class="sayh">Ask about</h2><div class="opts"><button class="chip" data-ask="" aria-pressed="${!s.q && !ask}">it's not a question</button><button class="chip" data-ask="q" aria-pressed="${!!s.q && !ask}">yes or no · ğa</button>${Object.entries(TG.ASK).map(([k, e]) => `<button class="chip" data-ask="${k}" aria-pressed="${ask === k}">${e} · ${k}</button>`).join('')}</div>`}
+      <h2 class="sayh">${J ? 'Joined with' : 'Join a second sentence'}</h2><div class="opts">${J ? '<button class="chip" data-join="">✕ just one</button>' : ''}${Object.entries(TG.JOIN).map(([k, x]) => `<button class="chip" data-join="${k}" aria-pressed="${SAYJ?.j === k}">${x.en} · ${k.replace(' nie', ' … nie')}</button>`).join('')}</div>
+      ${J ? `<button id="swap" style="width:100%; margin-top:10px">Swap the order</button>` : ''}
+      <div class="row" style="gap:8px; margin-top:16px">
+        <button class="grow" id="pile" style="border:1px solid var(--accent); color:var(--accent)">Save</button>
+        <button class="grow" id="fam" data-perm="board" style="border:1px solid var(--accent); color:var(--accent)">Send to the family</button></div>
+      <div class="row" style="gap:8px; margin-top:8px"><button class="grow" id="write">Try writing it</button><a class="grow" href="#change"><button class="primary" style="width:100%">Practise</button></a></div>`;
+    document.querySelectorAll('[data-ask]').forEach(b => b.onclick = () => { const k = b.dataset.ask; s.q = k === 'q'; s.ask = k === 'q' ? '' : k; re(); });
+    document.querySelectorAll('[data-join]').forEach(b => b.onclick = () => { const k = b.dataset.join;
+      if (!k) { SAY = SAYJ.b; SAYJ = null; return re(); }
+      if (SAYJ) { SAYJ.j = k; SAYJ.first = null; } else SAYJ = { j: k, first: null, a: { kind: 'desc', v: k === 'orko si' || k === 'me' ? 'hël' : 'pelda', subj: { pron: 'to' }, tense: 'now' }, b: s, on: 'a' };   // what you built is the main sentence; a short one starts the other
+      SAY = SAYJ[SAYJ.on]; re(); window.scrollTo({ top: 0 }); });
+    document.querySelectorAll('[data-part]').forEach(b => b.onclick = () => { SAYJ.on = b.dataset.part; SAY = SAYJ[SAYJ.on]; re(); });
+    if ($('#swap')) $('#swap').onclick = () => { if (J.sub) SAYJ.first = !(SAYJ.first ?? !!J.first); else { [SAYJ.a, SAYJ.b] = [SAYJ.b, SAYJ.a]; SAY = SAYJ[SAYJ.on]; } re(); window.scrollTo({ top: 0 }); };
+    $('#fam').onclick = () => toFamily(R.text, R.en.replace(/^\(\w+\) /, ''));
+    $('#clr').onclick = () => { SAYJ = null; SAY = { kind: 'verb', v: '', tense: 'now' }; re(); };
     document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { s.kind = b.dataset.kind; if (s.kind !== 'verb') { s.obj = null; s.to = null; if (['cmd', 'lets'].includes(s.tense)) s.tense = 'now'; }
       if (s.kind === 'desc' && !TG.isAdjE(TG.findW(s.v))) s.v = 'hëg'; if (s.kind === 'verb' && !TG.isVerbE(TG.findW(s.v))) s.v = 'maği';
       if (s.kind === 'where' && !s.where) s.where = { prep: 'an', n: { w: 'dzom' } }; re(); });
-    document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { s.tense = s.tense === b.dataset.t && ['cmd', 'lets'].includes(b.dataset.t) ? 'now' : b.dataset.t; if (['cmd', 'lets'].includes(s.tense)) { s.q = false; } re(); });
+    document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { s.tense = s.tense === b.dataset.t && ['cmd', 'lets'].includes(b.dataset.t) ? 'now' : b.dataset.t; if (['cmd', 'lets'].includes(s.tense)) { s.q = false; s.ask = ''; } re(); });
     document.querySelectorAll('[data-tog]').forEach(b => b.onclick = () => { s[b.dataset.tog] = !s[b.dataset.tog]; re(); });
     document.querySelectorAll('[data-asp]').forEach(b => b.onclick = () => { s.asp = s.asp === b.dataset.asp ? '' : b.dataset.asp; re(); });
     document.querySelectorAll('[data-clear]').forEach(b => b.onclick = e => { e.stopPropagation(); s[b.dataset.clear] = null; re(); });
@@ -200,9 +224,14 @@
     document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const t = R.toks[+b.dataset.w]; const c = { v: '#ecebff', o: '#fff0dc', s: '#dcf5e9', x: '#e3f3ff', q: '#f2eefc' }[t.role];
       $('#whyBox').innerHTML = `<div class="why r-${t.role}"><b>${esc(t.t)}</b> · ${esc(t.why || 'Part of the noun group.')}</div>`; });
     if ($('#hear')) $('#hear').onclick = () => { const toks = R.toks.map(t => t.t.replace(/^[a-zš]'/, '')); if (window.AUDIO && AUDIO.playSeq) AUDIO.playSeq(toks); else WL.toast('No recordings for built sentences yet'); };
-    $('#pile').onclick = () => { if (!R.text) return; const k = 'wl.say.saved.' + me(); const a = WL.store.get(k, []) || []; a.unshift({ jo: R.text, en: R.en, at: Date.now() }); WL.store.set(k, a.slice(0, 50)); WL.toast('📌 Saved in Grammar → Say it'); WL.activity?.('grammar'); };
+    $('#pile').onclick = () => { if (!R.text) return; const k = 'wl.say.saved.' + me(); const a = WL.store.get(k, []) || []; a.unshift({ jo: R.text, en: R.en, at: Date.now() }); WL.store.set(k, a.slice(0, 50)); WL.toast('Saved'); WL.activity?.('grammar'); };
     $('#write').onclick = () => { WRITE = { en: R.en.replace(/^\(\w+\) /, ''), jo: '' }; location.hash = 'write'; };
   }
+  // why a question word sits where it does, with the answer's spot shown
+  function askWhy(k, s) {
+    const spot = { kulom: ['kulom', 'the one doing it: last'], kela: ['kela', 'the thing: right after the verb'], kamas: ['kamas', 'the place: in the extras'], kohra: ['kohra', 'the time: in the extras'], kalra: ['kalra', 'the reason: in the extras'], kluhem: ['kluhem', s.kind === 'desc' ? 'the describer itself (hem!), so it takes the endings' : 'the way: in the extras'], kani: ['kani', 'this / that: before the noun'] }[k];
+    return `<b>${spot[0]}</b> sits where the answer would go (${spot[1]}). Nothing moves, and there is no <i>ğa</i> with a question word (§7).`; }
+  async function toFamily(jo, en) { if (!jo) return; await SHELL.need('phrases.js', 'board.js'); BOARD.post(me(), jo, { en }); WL.toast('Sent to the family board', 'talk.html'); }
   // a picker sheet: words of one kind, searchable
   function sheet(title, html, after) {
     const d = document.createElement('dialog'); d.className = 'tip'; d.style.width = 'min(96vw, 440px)';
@@ -282,16 +311,18 @@
   }
 
   // ---------- 🔁 Change it ----------
-  let CH = null;
-  function changeIt() {
-    if (!CH || CH.i >= CH.qs.length) { const qs = TG.drills(8); if (!qs.length) { $('#app').innerHTML = `<div class="hdr"><a class="back" href="#">←</a><h1>🔁 Change it</h1></div><p class="muted">No sentences yet: the word list is still loading.</p>`; return; }
+  let CH = null, MODE = '';
+  const MTITLE = { '': '🔁 Change it', ask: '❓ Ask it', join: '⛓️ Join it' };
+  function changeIt(mode = MODE) {
+    if (mode !== MODE) { CH = null; MODE = mode; }
+    if (!CH || CH.i >= CH.qs.length) { const qs = WL.words().length < 100 ? [] : TG.drills(8, Math.random, MODE); if (!qs.length) { $('#app').innerHTML = `<div class="hdr"><a class="back" href="#">‹</a><h1>${MTITLE[MODE]}</h1></div><p class="muted">No sentences yet: the word list is still loading.</p>`; return; }
       CH = { qs, i: 0, r: 0 }; WL.flow?.start('grammar', 'change'); }
     const q = CH.qs[CH.i]; let built = [], done = false;
     const draw = () => {
       $('#app').innerHTML = `
-        <div class="bar2"><span class="grow">🔁 Change it · ${CH.i + 1} of ${CH.qs.length}</span><button id="stop">Stop</button></div>
+        <div class="bar2"><span class="grow">${MTITLE[MODE]} · ${CH.i + 1} of ${CH.qs.length}</span><button id="stop">Stop</button></div>
         <div class="card"><div class="row" style="gap:6px"><span class="canon">CANON</span><span class="muted" style="font-size:13px">${esc(q.it.srcs.slice(0, 1).join(''))}</span></div>
-          <div style="font-size:22px; font-weight:700; margin-top:6px">${esc(q.it.jo)}</div><div class="muted">${esc(q.it.en)}</div></div>
+          ${q.build ? `<div style="font-size:21px; font-weight:700; margin-top:6px">${esc(q.it.en)}</div>` : `<div style="font-size:22px; font-weight:700; margin-top:6px">${esc(q.it.jo)}</div><div class="muted">${esc(q.it.en)}</div>`}</div>
         <h2 style="font-size:19px; margin:4px 0 8px">${esc(q.ch.label)}</h2>
         <div class="slots" id="ans" style="${done ? (CH.last ? 'border-color:var(--good); background:var(--good-soft)' : 'border-color:var(--bad); background:var(--bad-soft)') : ''}">${built.map((t, i) => `<button class="tok" data-b="${i}">${esc(t)}</button>`).join('') || '<span class="muted" style="align-self:center">Tap the tiles in order</span>'}</div>
         <div class="tiles">${q.tiles.map((t, i) => `<button data-t="${i}" ${q.used?.[i] ? 'disabled style="opacity:.3"' : ''}>${esc(t)}</button>`).join('')}</div>
@@ -301,7 +332,7 @@
       if (!done) {
         document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const i = +b.dataset.t; q.used = q.used || {}; q.used[i] = 1; built.push(q.tiles[i]); (q.order = q.order || []).push(i); draw(); });
         document.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const k = +b.dataset.b; built.splice(k, 1); const ti = q.order.splice(k, 1)[0]; delete q.used[ti]; draw(); });
-        if ($('#chk')) $('#chk').onclick = () => { done = true; const ok = WL.fold(built.join(' ')) === WL.fold(q.ch.toks.join(' ')); CH.last = ok; if (ok) CH.r++;
+        if ($('#chk')) $('#chk').onclick = () => { done = true; const ok = WL.fold(built.join(' ')) === WL.fold(q.ch.toks.join(' ')) || swapped(built, q); CH.last = ok; if (ok) CH.r++;
           WL.answer?.(me(), 'g:change-' + q.ch.kind, ok, 'grammar'); WL.flow?.step('grammar', 'change', `question ${CH.i + 1}`); draw();
           $('#fb').innerHTML = `<div class="card fb ${ok ? 'fok' : 'fno'}"><b style="color:${ok ? 'var(--good)' : 'var(--bad)'}">${ok ? '✓ Right' : '✗ Not quite'}</b>
             ${ok ? '' : `<div style="font-size:19px; font-weight:700; margin-top:6px">${esc(q.ch.text)}</div>`}<div style="margin-top:6px">${q.ch.why}</div></div>`; };
@@ -312,20 +343,23 @@
     };
     draw();
   }
+  // a side clause may go first or last (§8): count both orders as right
+  function swapped(built, q) { if (q.ch.kind !== 'join' || !/,/.test(q.it.jo)) return false; const [x, y] = q.it.jo.replace(/[.!?]+$/, '').split(',').map(t => t.trim()), f = t => WL.fold(t.replace(/[.,!?]/g, '')); if (!x || !y || /^(me|donk)\b/i.test(y)) return false; return f(built.join(' ')) === f(y + ' ' + x); }
   function changeDone() {
     WL.flow?.end('grammar', 'change');
     $('#app').innerHTML = `<div class="empty-state" style="padding:20px 10px"><p style="font-size:44px">🔁</p><p style="font-size:20px"><b>${CH.r} of ${CH.qs.length} right</b></p></div>
-      <button class="primary gbtn" id="again" style="width:100%; padding:14px">Another 8</button><div style="text-align:center; margin-top:10px"><a href="#" class="chip">🧠 Grammar home</a></div>`;
+      <button class="primary gbtn" id="again" style="width:100%; padding:14px">Another 8</button><div style="text-align:center; margin-top:10px"><a href="#" class="chip">All grammar drills</a></div>`;
     CH = null; $('#again').onclick = () => changeIt();
   }
 
   // ---------- ✍️ Write and check ----------
   let WRITE = { en: '', jo: '' };
   function writeIt() {
+    const en0 = sessionStorage.getItem('wl.write.en'); if (en0) { sessionStorage.removeItem('wl.write.en'); WRITE = { en: en0, jo: '' }; }   // “Try it in Talo” on the family board
     $('#app').innerHTML = `
-      <div class="hdr"><a class="back" href="#" aria-label="Back to Grammar">←</a><h1>✍️ Write and check</h1></div>
+      <div class="hdr"><a class="back" href="talk.html" aria-label="Back to Talk">‹</a><h1>✍️ Write</h1></div>
       <label class="muted" for="wen" style="font-size:13px; font-weight:600">What you want to say (optional)</label>
-      <input id="wen" value="${esc(WRITE.en)}" placeholder="Mom gave me bread" style="width:100%; font-size:16px; margin:4px 0 10px" data-ac="on">
+      <input id="wen" value="${esc(WRITE.en)}" placeholder="Mom gave me bread" type="text" style="width:100%; font-size:16px; margin:4px 0 10px; min-height:48px; padding:0 14px; border:2px solid var(--line); border-radius:16px; background:var(--panel); color:var(--ink)" data-ac="on">
       <label class="muted" for="wjo" style="font-size:13px; font-weight:600">Your Talo</label>
       <textarea id="wjo" rows="2" style="width:100%; font-size:20px; font-weight:600; margin-top:4px" placeholder="fazomka pųwan vuno pa mwa">${esc(WRITE.jo)}</textarea>
       <button class="primary gbtn" id="wchk" style="width:100%; margin-top:10px; padding:14px">Check</button>
@@ -341,7 +375,8 @@
             <div class="row" style="gap:8px; margin-top:8px">${x.fix ? `<button class="chip" data-fix="${k}" style="border-color:var(--bad)">Fix it</button>` : ''}${x.sec ? `<a class="chip" href="#book/${x.sec.replace('§', '')}">See the rule</a>` : ''}</div></div>`).join('')
           : `<div class="card fb fok" style="margin-top:10px"><b style="color:var(--good)">✓ No slips found</b><div class="muted" style="margin-top:4px">The checker looks at word order, endings, nie, ze, pronouns after prepositions, family words and liaisons. It can't tell if the meaning is what you wanted, so check the word-by-word line too.</div></div>`}
         <div class="kick gr" style="margin-top:14px">Word by word</div><div>${gloss}</div>
-        <button id="wsave" style="width:100%; margin-top:12px">📌 Save to my pile</button>`;
+        <div class="row" style="gap:8px; margin-top:12px"><button id="wsave" class="grow">Save</button><button id="wfam" data-perm="board" class="${iss.length ? '' : 'primary'} grow">${iss.length ? 'Send anyway' : 'Send to the family'}</button></div>`;
+      $('#wfam').onclick = () => toFamily(t, WRITE.en);
       document.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => { $('#wjo').value = TG.applyFix($('#wjo').value.trim(), iss[+b.dataset.fix]); go(); });
       $('#wsave').onclick = () => { const k = 'wl.say.saved.' + me(); const a = WL.store.get(k, []) || []; a.unshift({ jo: t, en: WRITE.en, at: Date.now(), mine: 1 }); WL.store.set(k, a.slice(0, 50)); WL.toast('📌 Saved'); };
       WL.activity?.('grammar');
@@ -378,7 +413,7 @@
     const d = G.plan(me(), id)[0];
     const exHTML = list => list.map(it => `<div class="ex"><div class="jo">${esc(it.jo)}</div><div class="en">${it.en ? esc(it.en) + ' · ' : ''}${esc(srcOf(it))}</div></div>`).join('');
     $('#app').innerHTML = `
-      <div class="hdr"><a class="back" href="#" aria-label="Back to Grammar">←</a><h1>${P.ic} ${esc(P.name)}</h1></div>
+      <div class="hdr"><a class="back" href="#" aria-label="Back to Grammar drills">‹</a><h1>${P.ic} ${esc(P.name)}</h1></div>
       <div class="card rule"><div class="kick gr">The rule · grammar ${P.sec}</div>${P.rule}</div>
       ${tryIt(id)}
       <div class="card"><div class="kick gr">From canon</div><div id="exs">${exHTML(ex.slice(0, 4))}</div>
@@ -539,7 +574,7 @@
     const txt = [`# Grammar ↔ lessons check (${new Date().toLocaleDateString()})`, 'From the Talo app: lesson sentences that use a grammar point before the lesson that teaches it.', '',
       ...rows.flatMap(r => [`## Week ${r.w} · ${r.extra ? 'Extra ' : 'Lesson '}${r.n}: ${r.title}`, ...r.issues.map(i => `- ${G.byId[i.id].name}: ${i.why} (e.g. ${i.ex.slice(0, 2).join(' / ')})`), '']),
       '## Points no lesson teaches yet', ...never.map(P => `- ${P.name} (${P.sec}): ${P.sub}${used[P.id] ? `; already used in ${used[P.id].length} lesson(s)` : ''}`)].join('\n');
-    $('#app').innerHTML = `<div class="hdr"><a class="back" href="#" aria-label="Back to Grammar">←</a><h1>🔍 Lessons check</h1></div>
+    $('#app').innerHTML = `<div class="hdr"><a class="back" href="#" aria-label="Back to Grammar drills">‹</a><h1>🔍 Lessons check</h1></div>
       <p class="muted" style="margin-top:0">Every lesson sentence, run through the grammar points. It flags a point used <b>before</b> the lesson that teaches it. Some of that is fine (a phrase learned whole); the rest is for the Learning chat.</p>
       ${rows.length ? rows.map(r => `<div class="card"><div class="kick gr">Week ${r.w} · ${r.extra ? 'Extra' : 'Lesson'} ${r.n}</div><b>${esc(r.title)}</b>
         ${r.issues.map(i => `<div style="margin-top:8px"><a href="#rule-${i.id}" style="color:inherit">${G.byId[i.id].ic} <b>${esc(G.byId[i.id].name)}</b></a> <span class="muted">· ${esc(i.why)}</span>
@@ -549,7 +584,7 @@
       <button class="primary gbtn" id="ccopy" style="width:100%; padding:13px; font-size:16px">📋 Copy for the Learning chat</button>`;
     $('#ccopy').onclick = () => navigator.clipboard?.writeText(txt).then(() => WL.toast('Copied. Paste it into the Learning chat.'), () => WL.download(`grammar-lessons-check-${WL.day()}.md`, txt, 'text/markdown'));
   }
-  const backHref = () => 'home.html';
+  const backHref = () => 'learn.html';
 
   // ---------- 📚 Rule book: canon/grammar.md (grammar.md next to the app), plus the point cards ----------
   let BOOK = null, bookNotes = false, bookQ = '';
@@ -604,7 +639,7 @@
     const [h, ...rows] = b.rows; return `<table><tr>${h.map(c => `<th>${inline(c)}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</table>`;
   }
   async function book(sec) {
-    $('#app').innerHTML = `<div class="hdr"><a class="back" href="#" aria-label="Back to Grammar">←</a><h1>📚 Rule book</h1></div><p class="muted">Loading…</p>`;
+    $('#app').innerHTML = `<div class="hdr"><a class="back" href="#" aria-label="Back to Grammar drills">‹</a><h1>📚 Rule book</h1></div><p class="muted">Loading…</p>`;
     const ch = await loadBook();
     const pts = G.POINTS;
     const draw = () => {
@@ -643,7 +678,8 @@
     if (h === 'book' || h.startsWith('book/')) return book(h.startsWith('book/') ? h.slice(5) : null);
     if (h === 'check') return lessonCheck();
     if (h === 'say') return say();
-    if (h === 'change') return changeIt();
+    if (h === 'change') return changeIt('');
+    if (h === 'ask' || h === 'join') return changeIt(h);
     if (h === 'write') return writeIt();
     if (h.startsWith('rule-')) return rule(h.slice(5));
     if (h === 'go' && S) return ask();
@@ -651,8 +687,8 @@
     S = null; hub();
   }
   function render() { WL.pageDetail = ''; route(); }
-  window.addEventListener('hashchange', () => { if (location.hash === '#go' || location.hash === '#done') return; if (location.hash !== '#change') CH = null; route(); });
-  async function gate() {   // v2.4.7: its own tab in ☰ More; only kids mode needs the grown-up lock
+  window.addEventListener('hashchange', () => { if (location.hash === '#go' || location.hash === '#done') return; if (!/^#(change|ask|join)$/.test(location.hash)) CH = null; route(); });
+  async function gate() {   // v2.4.7: open to everyone; only kids mode needs the grown-up lock
     if (!WL.kidsLocked?.() || sessionStorage.getItem(UNLOCK) || WL.gateOpen()) return render();
     $('#app').innerHTML = `<div class="empty-state"><p style="font-size:44px">🔒</p><p>Grammar is for grown-ups.</p><p><button class="primary" id="unlock">Unlock</button></p></div>`;
     $('#unlock').onclick = async () => { if (await WL.grownUp('Grammar')) { sessionStorage.setItem(UNLOCK, '1'); render(); } };

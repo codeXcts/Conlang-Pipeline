@@ -342,7 +342,7 @@
   const theme = () => store.get(THEME, 'auto') || 'auto';
   const darkRules = [], scanned = new Set();
   function applyTheme() {
-    const t = theme();
+    const t = document.documentElement.getAttribute('data-look') === 'jasmine' ? 'dark' : theme();   // Jasmine night is always dark
     for (const sh of document.styleSheets) {
       if (scanned.has(sh)) continue;
       let rules; try { rules = sh.cssRules; } catch { continue; }   // not loaded yet: try again on load
@@ -352,7 +352,7 @@
     for (const [r, orig] of darkRules) r.media.mediaText = t === 'light' ? 'not all' : t === 'dark' ? 'all' : orig;
     document.documentElement.style.colorScheme = t === 'auto' ? '' : t;
   }
-  function setTheme(t) { store.set(THEME, t); applyTheme(); }
+  function setTheme(t) { store.set(THEME, t); applyTheme(); document.dispatchEvent(new CustomEvent('wl:look')); }
   applyTheme();
   document.addEventListener('DOMContentLoaded', applyTheme);
   window.addEventListener('load', applyTheme);
@@ -402,22 +402,12 @@
     a.download = name; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
-  // ---------- bottom tab bar + ☰ More ----------
-  // v2.0: Home · Learn · Read & Listen · Family · More. Each tab also lights up for the pages that belong to it.
-  const TABS = [['home.html', '🏠', 'Home', []], ['learn.html', '📘', 'Learn', ['lessons.html', 'sheet.html', 'flashcards.html', 'quiz.html', 'pile.html', 'check.html', 'new.html', 'lesson.html', 'alphabet.html']],
-    ['reader.html', '📖', 'Read & Listen', []], ['progress.html', '👪', 'Family', []]];
-  const MORE_STUDY = [['index.html', '🔎', 'Lookup'], ['phrasebook.html', '💬', 'Phrases'], ['pile.html', '📌', 'My pile'],
-    ['grammar.html', '🧠', 'Grammar'], ['record.html', '🎙', 'Record'], ['grading.html', '📝', 'Grading'], ['games.html', '🎈', 'Kids'], ['talpals.html', '🐾', 'TalPals'], ['conquest.html', '⚔️', 'Conquest']];
-  const WORKSHOP_PAGES = ['workshop.html', 'forms.html', 'builder.html', 'glosser.html', 'insights.html', 'storywords.html', 'reports.html'];
+  // ---------- bottom tab bar (v2.5.0): Learn · Talk · Family, and the 🔎 Lookup button at the right end ----------
+  // Each tab also lights up for the pages that belong to it. Admin pages belong to 👑 Manage (the crown in the top bar, shell.js).
+  const TABS = [['learn.html', 'learn', 'Learn', ['home.html', 'lessons.html', 'sheet.html', 'flashcards.html', 'quiz.html', 'pile.html', 'check.html', 'new.html', 'lesson.html', 'alphabet.html', 'reader.html', 'index.html', 'grammar.html']],
+    ['talk.html', 'talk', 'Talk', ['phrasebook.html']], ['progress.html', 'fam', 'Family', ['conquest.html', 'talpals.html']]];
+  const MANAGE_PAGES = ['manage.html', 'workshop.html', 'forms.html', 'builder.html', 'glosser.html', 'insights.html', 'storywords.html', 'reports.html', 'grading.html', 'record.html', 'testing.html'];
   // the kids app (games.html) has its own three tabs
-  // drawn tab icons (v2.0.8): line icons that take the look's color
-  const TABICON = {
-    'home.html': '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10"/>',
-    'learn.html': '<path d="M4 5.5C4 4.7 4.7 4 5.5 4H18v14H5.5C4.7 18 4 18.7 4 19.5z"/><path d="M4 19.5C4 20.3 4.7 21 5.5 21H18v-3"/><path d="M8 8h6"/>',
-    'reader.html': '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
-    'progress.html': '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M3.5 19c.5-3.2 2.7-5 5.5-5s5 1.8 5.5 5"/><path d="M15 14.3c.6-.2 1.3-.3 2-.3 2.2 0 3.8 1.4 4.2 4"/>',
-    more: '<path d="M4 7h16M4 12h16M4 17h16"/>' };
-  const tabIcon = k => `<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TABICON[k]}</svg>`;
   const KTABS = [['games', '🎮', 'Games'], ['home', '🏠', 'Learn'], ['pals', '🐾', 'Pals']];   // v2.3.6: three tabs (Trophies + Decorate live in Pals, Missions is a card on Learn)
   const here = () => location.pathname.split('/').pop() || 'index.html';
   const dotHTML = n => n ? `<span class="tabdot">${n > 9 ? '9+' : n}</span>` : '';
@@ -426,47 +416,20 @@
     const h = location.hash.replace(/^#/, '').split(/[-/]/)[0];
     return { games: 'games', play: 'games', pals: 'pals', trophies: 'pals', decorate: 'pals' }[h] || 'home';
   }
-  // v2.0.7: Read & Listen, Family and the ☰ More pages remember where you were (this app session); study tabs always start fresh
-  const TABMEM = 'wl.tabmem', NAMES_MORE = { 'index.html': '🔎 Lookup', 'phrasebook.html': '💬 Phrases', 'record.html': '🎙 Record', 'grading.html': '📝 Grading',
-    'workshop.html': '🛠 Workshop', 'settings.html': '⚙️ Settings', 'forms.html': '📐 Forms', 'builder.html': '🔧 Build', 'glosser.html': '🧩 Gloss', 'insights.html': '📊 Insights',
-    'storywords.html': '📜 Story word list', 'reports.html': '🐞 Reports', 'grammar.html': '🧠 Grammar', 'talpals.html': '🐾 TalPals', 'conquest.html': '⚔️ Conquest' };
-  const tabMem = () => { try { return JSON.parse(sessionStorage.getItem(TABMEM)) || {}; } catch { return {}; } };
-  function rememberTab() {
-    const h = here(), g = h === 'reader.html' ? 'reader.html' : h === 'progress.html' ? 'progress.html' : NAMES_MORE[h] ? 'more' : null;
-    if (!g || kidsLocked()) return;
-    const m = tabMem(); m[g] = h + location.hash; try { sessionStorage.setItem(TABMEM, JSON.stringify(m)); } catch {}
-  }
   function nav() {
     const h = here();
     if (kidsLocked() || h === 'games.html') {
       const on = kidsTab();
       return `<nav class="tabbar kids">${KTABS.map(([k, ic, l]) => `<a href="games.html#${k}" data-ktab="${k}" class="${k === on ? 'on' : ''} ${k === 'home' ? 'khome' : ''}"><span class="ic">${ic}</span>${l}</a>`).join('')}</nav>`;
     }
-    const tab = TABS.find(([f, , , also]) => f === h || also.includes(h));
-    const inMore = !tab;
-    const badge = f => { if (f !== 'learn.html') return ''; const b = store.get('wl.sheets.badge', null); return dotHTML((b?.grade || 0) + (b?.graded || 0)); };
-    const mem = tabMem(), href = f => (f === 'reader.html' || f === 'progress.html') && h !== f && mem[f] ? mem[f] : f;
-    return `<nav class="tabbar">${TABS.map(([f, ic, l]) => `<a href="${esc(href(f))}" class="${tab && tab[0] === f ? 'on' : ''}"><span class="ic">${TABICON[f] ? tabIcon(f) : ic}</span>${badge(f)}${l}</a>`).join('')}
-      <button data-more class="${inMore ? 'on' : ''}"><span class="ic">${tabIcon('more')}</span>More</button></nav>`;
+    // where this page belongs: grammar's Say it / Write and check are Talk's, its drills and Rule book are Learn's
+    const talky = h === 'grammar.html' && /^#(say|write)/.test(location.hash);
+    const tab = MANAGE_PAGES.includes(h) ? null : talky ? TABS[1] : TABS.find(([f, , , also]) => f === h || also.includes(h));
+    const b = store.get('wl.sheets.badge', null), dot = { 'learn.html': b?.graded || 0, 'talk.html': +(store.get('wl.board.new', 0) || 0) };
+    const A = window.ART, icon = (n, on) => A ? A.ic(n, 31, on ? 'var(--tab-on)' : 'var(--muted)', on ? 'var(--tab-on2)' : 'var(--line)', 'var(--panel)') : '';
+    return `<nav class="tabbar v25">${TABS.map(([f, ic, l]) => { const on = !!tab && tab[0] === f; return `<a href="${f}" data-tab="${ic}" class="${on ? 'on' : ''}"${on ? ' aria-current="page"' : ''}><span class="ic">${icon(ic, on)}</span>${dotHTML(dot[f])}<span class="tl0">${l}</span></a>`; }).join('')}
+      ${window.SHELL?.lookOK?.() ? `<button class="lookbtn" data-lookup aria-label="Look up a word">${A ? A.ic('lens', 30, 'var(--on5)', '#fff') : '🔎'}</button>` : ''}</nav>`;
   }
-  function moreSheet() {
-    let m = $('#moreSheet');
-    if (!m) { m = document.createElement('div'); m.id = 'moreSheet'; m.className = 'more'; document.body.appendChild(m);
-      m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('open'); }); }
-    const h = here(), rn = reportsNew();
-    const back = tabMem().more, bp = back ? back.split('#')[0] : '';
-    m.innerHTML = `<div class="panel"><div class="row"><b class="grow" style="font-size:17px">☰ More</b><button class="chip" data-close aria-label="Close">✕</button></div>
-      ${back && bp !== h && NAMES_MORE[bp] ? `<a href="${esc(back)}" style="display:flex; align-items:center; gap:10px; min-height:48px; padding:8px 12px; margin-top:10px; border-radius:12px; border:1px solid var(--accent); background:var(--accent-soft); color:inherit; text-decoration:none"><span style="font-size:22px">↩</span><b style="flex:1">Back to ${NAMES_MORE[bp]}</b><span>›</span></a>` : ''}
-      <div class="mg">Study</div><div class="mt">${MORE_STUDY.map(([f, ic, l]) => `<a href="${f}" class="${f === h ? 'on' : ''}"><span class="ic">${ic}</span>${l}</a>`).join('')}</div>
-      <div class="mt" style="grid-template-columns:1fr 1fr; margin-top:18px">
-        <a href="workshop.html" class="${WORKSHOP_PAGES.includes(h) ? 'on' : ''}"><span class="ic" style="position:relative">🛠${rn ? `<span class="mdot">${rn > 9 ? '9+' : rn}</span>` : ''}</span>Workshop 🔒</a>
-        <a href="settings.html" class="${h === 'settings.html' ? 'on' : ''}"><span class="ic">⚙️</span>Settings</a>
-        <a href="#" data-report style="grid-column:span 2; flex-direction:row; justify-content:center; gap:8px"><span class="ic" style="font-size:20px">🐞</span>Report a problem</a></div>
-      ${kidsMode() || gateOpen() ? `<div class="mt" style="grid-template-columns:1fr; margin-top:8px"><a href="#" data-relock style="flex-direction:row; justify-content:center; gap:8px"><span class="ic" style="font-size:20px">🔒</span>${kidsMode() ? 'Back to kids mode' : 'Lock grown-up pages'}</a></div>` : ''}
-      <div class="muted" style="text-align:center; margin-top:10px">Talo · ${esc(VERSION)} · <a href="settings.html#whatsnew">📝 What's new</a></div></div>`;
-    m.classList.add('open');
-  }
-  document.addEventListener('click', e => { if (e.target.closest('[data-more]')) { e.preventDefault(); moreSheet(); } });
   // v2.4.1: no autocorrect / auto-capitals / spell check when typing (iPhones kept "fixing" Talo words). Add data-ac="on" to keep them.
   const noAC = el => { if (el.dataset?.ac === 'on' || el.type === 'password' || el.dataset?.acDone) return; el.setAttribute('autocorrect', 'off'); el.setAttribute('autocapitalize', 'off'); el.setAttribute('spellcheck', 'false'); if (!el.hasAttribute('autocomplete')) el.setAttribute('autocomplete', 'off'); el.dataset.acDone = '1'; };
   const sweepAC = root => { if (root.matches?.('input, textarea')) noAC(root); root.querySelectorAll?.('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), textarea, [contenteditable]').forEach(noAC); };
@@ -474,7 +437,7 @@
   const startAC = () => { sweepAC(document); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && sweepAC(n)))).observe(document.body, { childList: true, subtree: true }); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', startAC) : startAC();
 
-  // v2.4.1: ⚔️ Conquest nudge on every page: when the other player moves (or challenges you), a toast once and a red dot on ☰ More until you open the game
+  // v2.4.1: ⚔️ Conquest nudge on every page: when the other player moves (or challenges you), a toast once and a red dot on the Family tab until you open the game
   function cqNudge() {
     try {
       const meN = WL.me(); if (!meN || /(conquest|games)\.html$/.test(location.pathname)) return;
@@ -497,11 +460,11 @@
   document.addEventListener('wl:synced', cqNudge);
   setTimeout(cqNudge, 1500);
 
-  document.addEventListener('click', e => { if (e.target.closest('[data-report]')) { e.preventDefault(); document.getElementById('moreSheet')?.classList.remove('open'); reportSheet(); } });   // v2.3.7: 🐞 in ☰ More
+  document.addEventListener('click', e => { if (e.target.closest('[data-report]')) { e.preventDefault(); reportSheet(); } });
   // kids-only devices: 🔒 Grown-ups unlocks everything for 15 minutes; 🔒 Back to kids mode / Lock ends it (and the secret answer's unlock)
   document.addEventListener('click', async e => {
     if (e.target.closest('[data-grownup]')) { e.preventDefault();
-      if (await grownUp('Grown-ups')) { if (!gateOpen()) sessionStorage.setItem(KM_UNTIL, Date.now() + GROWN_MIN * 60000); location.href = 'home.html'; } }
+      if (await grownUp('Grown-ups')) { if (!gateOpen()) sessionStorage.setItem(KM_UNTIL, Date.now() + GROWN_MIN * 60000); location.href = 'learn.html'; } }
     else if (e.target.closest('[data-relock]')) { e.preventDefault();
       for (const k of [GATE_OPEN, KM_UNTIL, 'wl.grownup.unlocked']) sessionStorage.removeItem(k); toast('🔒 Locked');
       location.href = kidsMode() ? 'games.html' : location.href; }
@@ -522,7 +485,6 @@
   // update the Lessons badge when sync or a page changes it
   document.addEventListener('wl:badge', () => { if (document.querySelector('nav.tabbar')) { const kb = document.body.classList.contains('kb'); mountNav(); if (kb) document.body.classList.add('kb'); } });
   function mountNav() {
-    rememberTab();
     document.querySelectorAll('nav.tools, nav.tabbar').forEach(n => n.remove());
     document.body.insertAdjacentHTML('beforeend', nav());
     newDot();
@@ -587,7 +549,8 @@
     if (!NOT_PRACTICE.includes(kind)) {
       const g = goal(person), wg = weekGoal(person);
       const dayDone = before < g && before + n >= g, weekDone = wBefore < wg && wBefore + n >= wg;
-      if (dayDone || weekDone) { toast(weekDone ? `🏆 ${person}'s weekly goal done! (${wg})` : `🎯 ${person}'s daily goal done! (${g})`);
+      if ((dayDone && !isKid(person)) && !weekDone) document.dispatchEvent(new CustomEvent('wl:goal', { detail: person }));   // v2.5.0: no pop-up for a grown-up's points; closing the ring is the moment (shell.js)
+      else if (dayDone || weekDone) { toast(weekDone ? `🏆 ${person}'s weekly goal done! (${wg})` : `🎯 ${person}'s daily goal done! (${g})`);
         document.dispatchEvent(new CustomEvent('wl:goal', { detail: person })); celebrate(); }
     }
   }
@@ -635,7 +598,7 @@
     nextHTML(id, n) {
       mix.done(id, n || 0); const nx = mix.next();
       return `<div class="mixnext">${nx ? `<a href="${nx.href}"><button class="primary" style="width:100%; padding:14px; font-size:17px">Next in Review: ${nx.ic} ${esc(nx.label)} ›</button></a>`
-        : `<p style="font-size:18px; margin:6px 0">🎉 <b>Review done!</b></p><a href="home.html"><button class="primary" style="width:100%; padding:14px; font-size:17px">▶ Back to Tonight: 📖 Story time</button></a>`}</div>`;
+        : `<p style="font-size:18px; margin:6px 0">🎉 <b>Review done!</b></p><a href="learn.html"><button class="primary" style="width:100%; padding:14px; font-size:17px">▶ Back to Today</button></a>`}</div>`;
     },
   };
   // a slim bar at the top of a page that is a step of Review
@@ -643,7 +606,7 @@
     if (!mix.active() || document.getElementById('mixbar')) return;
     const i = MIX_STEPS.findIndex(x => location.href.endsWith(x.href.split('/').pop())); if (i < 0) return;
     const b = document.createElement('div'); b.id = 'mixbar'; b.className = 'mixbar';
-    b.innerHTML = `<span class="grow">▶ Review · ${i + 1} of ${MIX_STEPS.length} · ${esc(MIX_STEPS[i].label)}</span><a href="home.html" class="glink">Stop</a>`;
+    b.innerHTML = `<span class="grow">▶ Review · ${i + 1} of ${MIX_STEPS.length} · ${esc(MIX_STEPS[i].label)}</span><a href="learn.html" class="glink">Stop</a>`;
     document.body.prepend(b);
   }
   // 🐢 my pace: each person picks how long Review is and how many new words a night (synced, newest wins)
@@ -659,13 +622,18 @@
     olive: { label: 'Olive grove', note: 'Cozy · olive hills', bg: '#f7f1e5', dots: ['#56652a', '#a94e34', '#ebeed8'], font: 'Lora, Georgia, serif', bar: '#56652a' },
     sea: { label: 'Sea', note: 'Playful · blues', bg: '#eef5fb', dots: ['#1f5fae', '#39a0a8', '#ffc94a'], font: 'Poppins, system-ui', bar: '#1f5fae' },
     blossom: { label: 'Blossom', note: 'Soft · flowers', bg: '#fdf3f5', dots: ['#b8406e', '#f2a7c3', '#5f8a4e'], font: 'Lora, Georgia, serif', bar: '#b8406e' },
-    mono: { label: 'Mono', note: 'Plain · a dash of color', bg: '#f4f4f2', dots: ['#111111', '#ffd400', '#e0262f'], font: 'Poppins, system-ui', bar: '#111111' } };
+    mono: { label: 'Mono', note: 'Plain · a dash of color', bg: '#f4f4f2', dots: ['#111111', '#ffd400', '#e0262f'], font: 'Poppins, system-ui', bar: '#111111' },
+    lavender: { label: 'Lavender', note: 'Purple hills', bg: '#f8f4ff', dots: ['#6a44b8', '#ffd35c', '#a13a72'], font: 'Poppins, system-ui', bar: '#6a44b8' },
+    citrus: { label: 'Citrus', note: 'Lemon and leaf', bg: '#fffdeb', dots: ['#2f7a3a', '#ffd21f', '#b84a08'], font: 'Poppins, system-ui', bar: '#2f7a3a' },
+    apricot: { label: 'Apricot', note: 'Warm sunset', bg: '#fff5ee', dots: ['#b83a4b', '#ffbd59', '#2c7078'], font: 'Poppins, system-ui', bar: '#b83a4b' },
+    jasmine: { label: 'Jasmine night', note: 'Always dark', bg: '#20264d', dots: ['#ffd66b', '#b3406a', '#8cc8ff'], font: 'Poppins, system-ui', bar: '#131735', dark: true } };
   function look(p = me()) { const x = (store.get(LOOK, {}) || {})[p]; return x && LOOKS[x.k] ? x.k : 'bright'; }
   function applyLook() {
     const k = look(); document.documentElement.setAttribute('data-look', k);
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', LOOKS[k].bar);
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', window.SHELL?.sky ? SHELL.sky() : LOOKS[k].bar);
+    applyTheme();
   }
-  function setLook(p, k) { if (!LOOKS[k]) return; const all = store.get(LOOK, {}) || {}; all[p] = { k, t: Date.now() }; store.set(LOOK, all); applyLook(); }
+  function setLook(p, k) { if (!LOOKS[k]) return; const all = store.get(LOOK, {}) || {}; all[p] = { k, t: Date.now() }; store.set(LOOK, all); applyLook(); document.dispatchEvent(new CustomEvent('wl:look')); }
   if (here() !== 'games.html') { applyLook(); document.addEventListener('wl:synced', applyLook); document.addEventListener('wl:me', applyLook); }
 
   // ---------- ✨ animations (v2.0.10): per phone; phones set to Reduce Motion never animate ----------
@@ -722,6 +690,7 @@
     const was = store.get(K, null);
     if (was === v) return;
     store.set(K, v);
+    if (v === 'v2.5.0' && store.get(ME, null) && !isKid(store.get(ME, null))) return;   // this one time the tour on Learn says it better; the list stays in Settings → What's new
     if (!was && !store.get(ME, null)) return;           // a brand-new phone: nothing to compare (phones from before v2.1 have no record but do have a person)
     let tries = 0;
     const show = () => {
@@ -732,7 +701,7 @@
       const d = document.createElement('dialog');
       d.style.cssText = 'width:min(92vw, 440px); max-height:82vh; display:flex; flex-direction:column; padding:18px';
       d.innerHTML = `<h2 style="margin:0 0 4px">📝 What's new · ${esc(v)}</h2><div class="muted" style="font-size:13px; margin-bottom:8px">The app updated on this phone.</div>
-        <div style="flex:1; min-height:0; overflow:auto; outline:none">${days.map(dy => dy.groups.map(([t, items]) => `<p style="margin:10px 0 4px"><b>${esc(t)}</b></p><ul style="margin:0; padding-left:20px">${items.map(i => `<li style="margin:3px 0">${esc(i)}</li>`).join('')}</ul>`).join('')).join('')}</div>
+        <div style="flex:1; min-height:0; overflow:auto; outline:none">${days.map(dy => dy.groups.map(([t, items]) => `<p style="margin:10px 0 4px"><b>${esc(t)}</b></p><ul style="margin:0; padding-left:20px">${items.map(i => `<li style="margin:3px 0">${esc(i).replace(/&lt;(\/?i)&gt;/g, '<$1>')}</li>`).join('')}</ul>`).join('')).join('')}</div>
         <div class="row" style="margin-top:12px"><button class="primary grow" data-ok autofocus>Got it</button></div>`;
       document.body.appendChild(d); d.querySelector('[data-ok]').onclick = () => { d.close(); d.remove(); };
       try { d.showModal(); } catch { d.setAttribute('open', ''); }
@@ -742,25 +711,31 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   }, 0);
 
-  // ← back link (v2.0.12) on pages that don't draw their own: back to the hub you came from (Workshop, Learn, Settings).
-  // Forms, Build and Gloss live only in the Workshop, so they always go back there. Opened from the tab bar or ☰ More: no link.
-  (() => {
-    const pg = here(), HUBS = { 'workshop.html': 'Workshop', 'learn.html': 'Learn', 'settings.html': 'Settings' };
-    const ALWAYS = { 'forms.html': 'workshop.html', 'builder.html': 'workshop.html', 'glosser.html': 'workshop.html' };
-    const SHARED = ['index.html', 'record.html', 'grading.html', 'quiz.html', 'flashcards.html', 'phrasebook.html'];
-    if (!ALWAYS[pg] && !SHARED.includes(pg)) return;
-    const K = 'wl.back.' + pg;
-    let from = '';
+  // ← back link on pages that don't draw their own: back to the hub you came from (Learn, Talk, Family, Manage, Workshop, Settings),
+  // with the sub-tab you were on. v2.5.0: every page has one, since there is no ☰ More tab any more.
+  const HUBS = { 'learn.html': 'Learn', 'talk.html': 'Talk', 'progress.html': 'Family', 'manage.html': 'Manage', 'workshop.html': 'Workshop', 'settings.html': 'Settings' };
+  const HOMEOF = { 'index.html': 'learn.html#library', 'phrasebook.html': 'learn.html#library', 'pile.html': 'learn.html#library', 'new.html': 'learn.html#library', 'reader.html': 'learn.html#library', 'storywords.html': 'workshop.html',
+    'quiz.html': 'learn.html#practise', 'flashcards.html': 'learn.html#practise', 'alphabet.html': 'learn.html#practise', 'check.html': 'learn.html#practise', 'grammar.html': 'learn.html#practise', 'lessons.html': 'learn.html#lessons',
+    'lesson.html': 'learn.html#lessons', 'sheet.html': 'learn.html#lessons', 'talpals.html': 'progress.html', 'conquest.html': 'progress.html', 'record.html': 'manage.html', 'grading.html': 'manage.html', 'reports.html': 'manage.html', 'insights.html': 'manage.html',
+    'workshop.html': 'manage.html', 'forms.html': 'workshop.html', 'builder.html': 'workshop.html', 'glosser.html': 'workshop.html', 'testing.html': 'manage.html', 'settings.html': 'learn.html' };
+  const HUBK = 'wl.hub';   // the last hub (with its sub-tab) this session
+  function saveHub() { const h = here(); if (HUBS[h] && h !== 'settings.html' && h !== 'workshop.html') try { sessionStorage.setItem(HUBK, h + location.hash); } catch {} }
+  function backHref() {
+    const pg = here(), K = 'wl.back.' + pg, last = sessionStorage.getItem(HUBK) || ''; let from = '';
     try { const r = document.referrer && new URL(document.referrer); if (r && r.origin === location.origin) from = r.pathname.split('/').pop() || 'index.html'; } catch {}
-    if (HUBS[from]) sessionStorage.setItem(K, from);
-    else if (from && from !== pg) sessionStorage.removeItem(K);       // came from somewhere else: no hub to go back to
-    const to = ALWAYS[pg] || sessionStorage.getItem(K);
-    if (!HUBS[to]) return;
-    const put = () => { if (document.querySelector('.autoback')) return;
-      const h = document.querySelector('body > header') || document.querySelector('header');
-      const a = document.createElement('a'); a.className = 'back autoback'; a.href = to; a.textContent = '← ' + HUBS[to];
-      if (h) h.prepend(a); else document.body.prepend(a); };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', put); else put();
+    if (HUBS[from]) sessionStorage.setItem(K, last.split('#')[0] === from ? last : from);
+    return sessionStorage.getItem(K) || HOMEOF[pg] || 'learn.html';
+  }
+  (() => {
+    const pg = here(); saveHub(); window.addEventListener('hashchange', saveHub);
+    if (HUBS[pg] && pg !== 'workshop.html' || pg === 'games.html' || pg === 'conquest.html') return;
+    const to = backHref(), name = HUBS[to.split('#')[0]] || 'Learn';
+    const put = () => { if (document.querySelector('.back')) return;
+      const h = document.querySelector('header:not(.topbar)') || document.querySelector('main');
+      const a = document.createElement('a'); a.className = 'back autoback'; a.href = to; a.innerHTML = '<span aria-hidden="true">‹</span> ' + esc(name);
+      if (h?.matches('header')) h.prepend(a); else if (h) h.before(a); };
+    const late = () => setTimeout(put, 60);   // pages that draw their own ← do it right away
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', late); else late();
   })();
 
   // page titles: the drawn look drops the emoji in front of a page's big title (the tab icons carry it now)
@@ -792,6 +767,7 @@
     return Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return day(d); }); }
   const storiesReadIn = (p, keys) => Object.values(readLog(p).stories || {}).filter(t => keys.includes(day(new Date(t)))).length;
   const phrasesSaidIn = (p, keys) => keys.filter(k => ticksFor(k).some(x => x.name === p)).length;
+  function markWeek(p, n) { if (!p || !n) return; const x = readLog(p); (x.weeks ||= {})[n] = Date.now(); x._t = Date.now(); store.set(KNOWN(p), x); }
   function markStoryRead(p, id) { if (!p || !id) return; const x = readLog(p); x.stories ||= {}; x.stories[id] = Date.now(); x._t = Date.now(); store.set(KNOWN(p), x); knownMemo.clear(); }
   const knownMemo = new Map();
   function knownList(p = me()) {
@@ -1202,7 +1178,7 @@
     const a = store.get(ACT, {}); if (a[old]) { a[n] = a[old]; delete a[old]; store.set(ACT, a); }
     { const g = store.get(GOALS, {}); if (g[old]) { g[n] = g[old]; delete g[old]; store.set(GOALS, g); } }
     { const v = store.get(AVS, {}); if (v[old]) { v[n] = v[old]; delete v[old]; store.set(AVS, v); } }
-    for (const K of [PACE, LOOK]) { const v = store.get(K, {}) || {}; if (v[old]) { v[n] = v[old]; delete v[old]; store.set(K, v); } }
+    for (const K of [PACE, LOOK, 'wl.talomode']) { const v = store.get(K, {}) || {}; if (v[old]) { v[n] = v[old]; delete v[old]; store.set(K, v); } }
     if (store.get(ME, null) === old) setMe(n);
     markGone(old); unGone(n);
   }
@@ -1261,21 +1237,32 @@
     '🦊', '🐻', '🐺', '🦁', '🐯', '🐼', '🦉', '🐢', '🐙', '🦈', '🦅', '🐉', '🌻', '🌵', '🍄', '⭐', '🌙', '🔥', '⚡', '🎸', '🚂', '🏎️', '⚽', '☕'];
   function personAvatar(n) {
     const k = (store.get('wl.kids.players', []) || []).find(x => x.name === n);
-    return k?.avatar || store.get(AVS, {})[n]?.e || '🧑';
+    const a = store.get(AVS, {})[n]; return k?.avatar || (a?.d && emojiOf('d:' + a.d)) || a?.e || '🧑';
   }
+  // v2.5.0: a drawn avatar ('d:lemon') if they picked one, else their emoji on a soft circle. personAvatar() stays plain text for places that need it.
+  const emojiOf = v => { const m = /^d:(.+)$/.exec(v || ''); return m ? (window.ART?.AV?.[m[1]]?.[4] || '🧑') : v; };
+  const avatarKey = n => { const v = store.get(AVS, {})[n]?.d; return v && window.ART?.AV?.[v] ? v : ''; };
+  function avatarHTML(n, size = 40) {
+    const k = avatarKey(n); if (k) return ART.av(k, size);
+    return `<span class="avd em" role="img" aria-label="${esc(n)}" style="width:${size}px; height:${size}px; font-size:${Math.round(size * .6)}px">${personAvatar(n)}</span>`;
+  }
+  function setDrawn(n, d) { const a = store.get(AVS, {}); a[n] = { ...(a[n] || {}), d: d || null, t: Date.now() }; store.set(AVS, a); document.dispatchEvent(new CustomEvent('wl:avatar', { detail: n })); }
   function setPersonAvatar(n, e) {
     const kids = store.get('wl.kids.players', []) || [], k = kids.find(x => x.name === n);
     if (k) { k.avatar = e; k.t = Date.now(); store.set('wl.kids.players', kids); }   // same person on both sides: one emoji
-    const a = store.get(AVS, {}); a[n] = { e, t: Date.now() }; store.set(AVS, a);
+    const a = store.get(AVS, {}); a[n] = { e, d: null, t: Date.now() }; store.set(AVS, a);
     document.dispatchEvent(new CustomEvent('wl:avatar', { detail: n }));
   }
   function avatarDialog(n) {
     const d = document.createElement('dialog'), cur = personAvatar(n);
-    d.innerHTML = `<h3 style="margin-top:0">Pick ${esc(n)}'s emoji</h3>
-      <div style="display:grid; grid-template-columns:repeat(6,1fr); gap:6px">${ADULT_EMOJI.map(e => `<button data-e="${e}" style="font-size:26px; padding:6px 0; ${e === cur ? 'border-color:var(--accent); background:var(--accent-soft)' : ''}">${e}</button>`).join('')}</div>
+    const dk = avatarKey(n);
+    d.innerHTML = `<h3 style="margin-top:0">Pick ${esc(n)}'s picture</h3>
+      ${window.ART ? `<div style="display:grid; grid-template-columns:repeat(5,1fr); gap:8px; justify-items:center; margin-bottom:14px">${Object.keys(ART.AV).map(k => `<button data-d="${k}" aria-label="${ART.AV[k][0]}" aria-pressed="${k === dk}" class="avpick">${ART.av(k, 48)}</button>`).join('')}</div><div class="muted" style="margin-bottom:6px">or an emoji</div>` : ''}
+      <div style="display:grid; grid-template-columns:repeat(6,1fr); gap:6px">${ADULT_EMOJI.map(e => `<button data-e="${e}" style="font-size:26px; padding:6px 0; ${e === cur && !dk ? 'border-color:var(--accent); background:var(--accent-soft)' : ''}">${e}</button>`).join('')}</div>
       <div class="row" style="justify-content:flex-end; margin-top:12px"><button data-x>Close</button></div>`;
     document.body.appendChild(d);
     const end = () => { d.close(); d.remove(); };
+    d.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { setDrawn(n, b.dataset.d); end(); toast(`${n}: ${ART.AV[b.dataset.d][0]}`); });
     d.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { setPersonAvatar(n, b.dataset.e); end(); toast(`${b.dataset.e} ${n}`); });
     $('[data-x]', d).onclick = end; d.addEventListener('cancel', end); d.showModal();
   }
@@ -1374,6 +1361,8 @@
       const ch = [...(theirs.checks || [])]; for (const c of mine.checks || []) if (!ch.some(x => x.at === c.at)) ch.push(c); ch.sort((a, b) => a.at - b.at);
       const ev = (mine.everyT || 0) >= (theirs.everyT || 0) ? mine : theirs;
       const out = { stories: st, _t: Math.max(mine._t || 0, theirs._t || 0) };
+      const wk = { ...(theirs.weeks || {}) }; for (const [n, t] of Object.entries(mine.weeks || {})) wk[n] = Math.max(wk[n] || 0, t);   // 🔔 week checks passed (v2.5.0)
+      if (Object.keys(wk).length) out.weeks = wk;
       if (Object.keys(pl).length) out.placed = pl; if (ch.length) out.checks = ch; if (ev.everyT) { out.every = ev.every || 0; out.everyT = ev.everyT; }
       return out; }
     if (k.startsWith('wl.mycards.')) { const out = { ...mine }; for (const [id, x] of Object.entries(theirs)) if (!out[id] || (x.t || 0) > (out[id].t || 0)) out[id] = x; return out; }
@@ -1510,7 +1499,7 @@
       d.showModal();
     });
   }
-  const ADULT = /\/(index\.html)?$|\/(home|lessons|flashcards|quiz|phrasebook|reader|glosser|builder|forms|conquest|grammar)\.html$/;
+  const ADULT = /\/(index\.html)?$|\/(learn|talk|progress|lessons|flashcards|quiz|phrasebook|reader|glosser|builder|forms|conquest|grammar)\.html$/;
   document.addEventListener('DOMContentLoaded', () => {
     if (ADULT.test(location.pathname) && !store.get(ME_OK, null) && !sessionStorage.getItem('wl.who.later'))
       setTimeout(() => { if (!document.querySelector('dialog[open]')) askWho().then(n => { if (n) location.reload(); }); }, 900);
@@ -1601,7 +1590,7 @@
   // Shake the phone (or Settings → 🐞 Report a problem): a short form, tagged with the page, version, device and person.
   // With family sync on, reports go to reports/<device>-<time>.json in the sync repo (queued when offline); otherwise
   // they stay on this phone. Chilly reads them in 🛠 Workshop → 🐞 Reports.
-  const PAGE_NAMES = { 'home.html': 'Home', 'learn.html': 'Learn', 'reader.html': 'Read & Listen', 'progress.html': 'Family', 'index.html': 'Lookup',
+  const PAGE_NAMES = { 'home.html': 'Learn', 'learn.html': 'Learn', 'talk.html': 'Talk', 'manage.html': 'Manage', 'reader.html': 'Stories', 'progress.html': 'Family', 'index.html': 'Lookup',
     'lessons.html': 'Lessons', 'sheet.html': 'Lesson sheet', 'lesson.html': 'Lesson', 'flashcards.html': 'Cards', 'quiz.html': 'Quiz', 'phrasebook.html': 'Phrases', 'pile.html': 'My pile',
     'games.html': 'Kids', 'record.html': 'Record', 'grading.html': 'Grading', 'settings.html': 'Settings', 'workshop.html': 'Workshop', 'forms.html': 'Forms',
     'builder.html': 'Build', 'glosser.html': 'Gloss', 'insights.html': 'Insights', 'storywords.html': 'Story word list', 'reports.html': 'Reports', 'grammar.html': 'Grammar', 'check.html': 'Level check', 'conquest.html': 'Conquest', 'alphabet.html': 'Alphabet', 'talpals.html': 'TalPals', 'testing.html': 'Testing' };
@@ -1793,7 +1782,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.4.7 · 2026-12-15';
+  const VERSION = 'v2.5.0 · 2026-12-17';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1804,15 +1793,15 @@
     wordResult, wordStats, drillResult, drillStats, answer, unanswer, asked, answerLog, monday, strength, wordLevel, LEVELS, LEVEL_LABEL,
     people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,
     wordSheet, analysisHTML, morphHTML, sayHTML, SAYHINT: SAY, GHOST, tappable, tokenRe,
-    pace, setPace, PACES, look, setLook, LOOKS, applyLook, motion, setMotion, celebrate, newWords, recapDays, storiesReadIn, phrasesSaidIn, known, knownList, storyKnown, markStoryRead, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
+    pace, setPace, PACES, look, setLook, LOOKS, applyLook, motion, setMotion, celebrate, newWords, recapDays, storiesReadIn, phrasesSaidIn, known, knownList, storyKnown, markStoryRead, markWeek, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
     tonightPhrase, tonightCandidates, swapTonight, tick, weekDays, ticksFor, saidToday, saidCount, tonightState, setTonight, info,
+    avatarHTML, avatarKey, setDrawn, emojiOf, backHref, MANAGE_PAGES, HUBS, avatarDialog,
     reportSheet, enableShake, disableShake, shakeOn, shakeNeedsPermission, isSecret, shrinkImage, PAGE_NAMES, here, pageDetail: '',
   };
   document.addEventListener('DOMContentLoaded', mountNav);
   document.addEventListener('DOMContentLoaded', () => mixBar());
   window.addEventListener('hashchange', () => { if (!mix.active()) document.getElementById('mixbar')?.remove(); else mixBar(); });
-  window.addEventListener('hashchange', rememberTab);
-  window.addEventListener('hashchange', () => { const n = document.querySelector('nav.tabbar'); if (n && (kidsLocked() || here() === 'games.html')) n.outerHTML = nav(); });
+  window.addEventListener('hashchange', () => { const n = document.querySelector('nav.tabbar'); if (n && (kidsLocked() || /^(games|grammar|alphabet)\.html$/.test(here()))) n.outerHTML = nav(); });
 })();
 
 // ---------- 👑 Profiles & permissions (v2.2.7) ----------
@@ -1824,11 +1813,11 @@
   const PERM = 'wl.perm', DEV = 'wl.admin.device', PREV = 'wl.perm.preview', OPENED = 'wl.perm.opened';
   // [key, group, label, note, learner default (1 on / 0 off), pages it covers (file or file#hash)]
   const FEATS = [
-    ['tonight', 'home', '🌙 Tonight (the 3 steps)', '', 1, []],
-    ['week', 'home', "📘 This week's lesson card", '', 1, []],
+    ['tonight', 'home', "🌙 Tonight's review, story and phrase", '', 1, []],
+    ['moments', 'home', '🌤 Talo moments', 'a phrase for each part of the day', 1, []],
     ['recap', 'home', '📅 Weekly recap card', '', 1, []],
     ['famgoal', 'home', '👪 Family goal card', '', 1, []],
-    ['grammar', 'home', '🧠 Grammar', 'the Grammar tab (Say it, Change it, Write and check, Rule book) and its Home card', 1, ['grammar.html']],
+    ['grammar', 'home', '🧠 Grammar', 'Grammar drills, the Rule book, Say it, and Write and check', 1, ['grammar.html']],
     ['check', 'home', '📏 Level check', '', 1, ['check.html']],
     ['lessons', 'learn', '📘 Lessons', '', 1, ['lesson.html', 'sheet.html', 'lessons.html']],
     ['cards', 'learn', '🃏 Cards', '', 1, ['flashcards.html']],
@@ -1843,13 +1832,14 @@
     ['lookup', 'read', '🔎 Lookup', '', 1, ['index.html']],
     ['phrasebook', 'read', '💬 Phrase list', '', 1, ['phrasebook.html']],
     ['conquest', 'read', '⚔️ Conquest', 'the head-to-head map game', 1, ['conquest.html']],
+    ['board', 'read', '💬 Family board', 'messages on the Talk tab', 1, []],
     ['family', 'tools', '👪 Family page', '', 1, ['progress.html']],
     ['insights', 'tools', '📊 Insights', '', 1, ['insights.html']],
     ['insightsAll', 'tools', "📊 Everyone's Insights", 'off = only their own', 0, []],
     ['grading', 'tools', '📝 Grading', '', 0, ['grading.html']],
     ['reports', 'tools', '🐞 Reports inbox', 'sending a report always works', 0, ['reports.html']],
     ['workshop', 'tools', '🛠 Workshop', 'words, forms, build, gloss, story words', 0, ['workshop.html', 'forms.html', 'builder.html', 'glosser.html', 'storywords.html']],
-    ['kidsgames', 'tools', '🎈 Kids (from More)', '', 1, []],
+    ['kidsgames', 'tools', '🎈 Kids (from Family)', '', 1, []],
     ['act.goal', 'act', 'Change the family goal', '', 0, []],
     ['act.settings', 'act', 'Family & data settings', 'people, kids, lessons, sync, backup, word list', 0, []],
     ['act.delete', 'act', 'Delete people or progress', '', 0, []],
@@ -1859,7 +1849,7 @@
     ['k.missions', 'kids', '🎯 Missions', '', 1, ['games.html#missions']],
     ['k.story', 'kids', '📖 Story time', '', 1, ['games.html#story']],
   ].map(([key, group, label, note, def, pages]) => ({ key, group, label, note, def, pages }));
-  const GROUPS = { home: '🏠 Home', learn: '📘 Learn', read: '📖 Read, listen, look up', tools: '🛠 Tools', act: '✋ Allowed to', kids: '🎈 Kids app' };
+  const GROUPS = { home: '☀️ Today', learn: '📘 Learn', read: '📖 Read, listen, look up', tools: '🛠 Tools', act: '✋ Allowed to', kids: '🎈 Kids app' };
   const F = Object.fromEntries(FEATS.map(f => [f.key, f]));
 
   const perm = () => store.get(PERM, null) || { t: 0, pin: null, people: {}, devices: {} };
@@ -1927,7 +1917,7 @@
     if (!k || can(k)) return;
     const n = who(), msg = `🔒 ${F[k].label.replace(/^\S+\s/, '')} isn't open for ${n || 'this profile'} yet`;
     if (page() === 'games.html') { history.replaceState(null, '', location.pathname + '#home'); setTimeout(() => { WL.toast(msg); window.dispatchEvent(new HashChangeEvent('hashchange')); }, 50); return; }
-    sessionStorage.setItem('wl.perm.msg', msg); location.replace('home.html');
+    sessionStorage.setItem('wl.perm.msg', msg); location.replace(page() === 'learn.html' ? 'settings.html' : 'learn.html');
   }
   // 🎉 tell someone when something opens for them (by lesson week or date)
   function tellOpened() {
@@ -2048,6 +2038,14 @@
   const summary = n => { const l = list(n); return l ? l.map(([k, g]) => `${I[k].ic} ${I[k].label}${g > 1 ? ' ' + g : ''}`).join(' · ') : ''; };
   const set = (n, l) => WL.perm.setList(n, l);
   WL.goals = { ITEMS, I, PRESETS, list, have, today, dayPct, week, summary, set };
+  // 🏁 the family race, in one place since v2.5.0 (the top bar, Family and the ring celebration all need it)
+  WL.raceMode = () => (WL.perm?.opt?.('race') === 'pts' ? 'pts' : 'pct');
+  WL.race = () => {
+    const mode = WL.raceMode();
+    const r = WL.familyNames().map(n => { const w = week(n); return { n, av: WL.personAvatar(n), week: w.pct, pct: w.pct, goalPct: w.pct, days: w.days, list: w.list, pts: WL.weekCount(n), mode }; });
+    if (mode === 'pts') { const top = Math.max(1, ...r.map(x => x.pts)); r.forEach(x => { x.pct = Math.round(x.pts / top * 100); x.week = x.pts; }); return r.sort((a, b) => b.pts - a.pts || b.goalPct - a.goalPct); }
+    return r.sort((a, b) => b.pct - a.pct || b.pts - a.pts);
+  };
 })();
 
 // ---------- 📈 Usage tracking (v2.2.8): active time, sessions, pages, and runs started / finished / left ----------

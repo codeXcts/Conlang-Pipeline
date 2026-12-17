@@ -14,18 +14,22 @@
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="v2.css">
 <link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="shell.css">
 <script src="look.js"></script>
+<script src="art.js"></script>
 </head>
 <body>
 <div class="hdr" style="padding:12px 12px 0"><h1 class="grow">⚔️ Conquest</h1></div>
 <main id="app"></main>
 <script src="core.js"></script>
+<script src="shell.js"></script>
+<script src="talogram.js"></script>
 <script src="sync.js"></script>
 <script src="conquest.js"></script>
 <script>
 // ⚔️ Conquest (v2.3.8): the game is in conquest.js; this page just opens it full screen. ‹ goes back where you came from.
 (() => {
-  const back = () => { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) history.back(); else location.href = 'home.html'; };
+  const back = () => { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) history.back(); else location.href = 'progress.html'; };
   CONQUEST.open(document.body, { onExit: back });
 })();
 </script>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4b3fc7">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Talo">
+<title>Manage</title>
+<link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="v2.css">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="shell.css">
+<script src="look.js"></script>
+<script src="art.js"></script>
+<style>
+  .mgl { background: var(--panel); border-radius: 26px; padding: 6px 16px; }
+  .mgl h2 { padding: 12px 0 8px; } .mgl a { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+  .mgl .i { width: 44px; height: 44px; border-radius: 16px; background: var(--bs); display: flex; align-items: center; justify-content: center; flex: none; }
+  .mgl b { display: block; font: 700 16px/1.25 var(--hfont); } .mgl small { display: block; font-size: 13px; color: var(--muted); }
+  .mgl .n { min-width: 26px; height: 26px; padding: 0 8px; border-radius: 13px; background: #c8321f; color: #fff; font: 800 14px/26px system-ui; text-align: center; }
+</style>
+</head>
+<body>
+<main id="app" class="hub"></main>
+<script src="core.js"></script>
+<script src="shell.js"></script>
+<script src="sync.js"></script>
+<script src="audio.js"></script>
+<script src="lessons.js"></script>
+<script src="stories.js"></script>
+<script src="sheets.js"></script>
+<script src="family.js"></script>
+<script src="pals.js"></script>
+<script>
+/* 👑 Manage (v2.5.0): the admin side of the app, one tap on the crown away from learning */
+(() => {
+  const { $, esc, store } = WL, A = ART;
+  if (!SHELL.isAdmin()) { location.replace('learn.html'); return; }
+  let sheets = [], reps = [];
+  const row = (k, href, ic, t, s, n) => `<a href="${href}" class="k${k}" data-permfree><span class="i">${A.ic(ic, 30, `var(--c${k === 5 ? 1 : k})`, 'var(--c5)')}</span><span class="grow"><b class="sn">${t}</b><small>${esc(s)}</small></span>${n ? `<span class="n">${n}</span>` : ''}<span class="muted" aria-hidden="true">›</span></a>`;
+  const block = (t, rows) => `<div class="mgl"><h2>${t}</h2>${rows.join('')}</div>`;
+  function render() {
+    const w = SHELL.waiting(), st = window.SYNC?.on() ? SYNC.status() : null, ago = t => { if (!t) return 'never'; const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; };
+    const def = WL.defined().length, recW = window.AUDIO ? WL.defined().filter(x => AUDIO.has('w:' + x.id)).length : 0, ppl = WL.familyNames();
+    const asks = (() => { try { return WL.familyNames().filter(n => (JSON.parse(localStorage.getItem('talo.pals.p.' + n) || '{}').treats || []).some(t => t.st === 'ask')); } catch { return []; } })();
+    SHELL.scene(250, { hz: .62 });
+    $('#app').innerHTML = `<div class="row" style="flex-wrap:nowrap; padding:18px 22px 0"><h1 class="grow" style="font:800 34px/1.2 var(--hfont); color:${A.onSky()}"><span class="sn">Manage</span></h1><a class="pillb" href="learn.html">Back to learning</a></div><div class="hubsheet" style="margin-top:26px; gap:16px">
+      ${w.n ? block('Waiting for you', [w.grade ? row(1, 'grading.html', 'sheet', 'Grading', sheets.length ? sheets.slice(0, 2).join(' · ') : 'lessons sent by the family', w.grade) : '', w.reports ? row(2, 'reports.html', 'bug', 'Reports', reps.length ? reps[0] : 'problems and ideas from the phones', w.reports) : '', w.pals ? row(4, 'workshop.html#admin/~pals', 'paw', 'Pal requests', asks.length ? `${asks.join(', ')} asked for a treat` : 'a treat to approve', w.pals) : ''])
+        : `<div class="hrow k4">${A.ic('check', 40, 'var(--c4)')}<span class="g"><b>Nothing is waiting</b><small>Grading, reports and pal requests show up here.</small></span></div>`}
+      ${block('Family', [row(3, 'workshop.html#admin', 'people', 'People and permissions', `${ppl.join(', ')} · roles, checklists, what each person sees`), row(1, 'workshop.html#admin/~pals', 'gift', 'Rewards', 'coins, rolls and notes for the kids'), row(6, 'insights.html', 'chart', 'Insights', 'usage, hardest words, who practises what'), row(2, 'progress.html#report', 'sheet', 'Family report', 'the whole week, ready to copy'), ...(w.grade ? [] : [row(4, 'grading.html', 'pen', 'Grading', 'sheets already checked')]), ...(w.reports ? [] : [row(5, 'reports.html', 'bug', 'Reports', 'earlier reports')])])}
+      ${block('Content', [row(1, 'record.html', 'mic', 'Recording', `${recW.toLocaleString()} of ${def.toLocaleString()} words recorded`), row(2, 'workshop.html', 'tools', 'Workshop tools', 'forms, builder, glosser, story words'), row(4, 'grammar.html#check', 'blocks', 'Lessons check', 'grammar and lessons in the same order'), row(3, 'settings.html#words', 'book', 'Word list, lessons, stories', `${WL.words().length.toLocaleString()} words · ${LESSONS.load().length} weeks`)])}
+      ${block('App', [row(4, 'workshop.html#admin/~pals/cp', 'paw', 'Pals control panel', 'packs, lesson days, prices'), row(3, 'settings.html#sync', 'sync', 'Sync and backups', st ? (st.state === 'error' ? 'not syncing: ' + st.error : `synced ${ago(st.at)} · ${st.devices || 1} device${(st.devices || 1) === 1 ? '' : 's'}`) : 'sync is off on this phone'), row(6, 'testing.html', 'flask', 'Testing', 'try features before release')])}</div>`;
+  }
+  render();
+  for (const ev of ['wl:synced', 'wl:badge', 'wl:look', 'wl:perm', 'wl:words', 'wl:audio']) document.addEventListener(ev, render);
+  (async () => {
+    try { await SYNC.badge(); } catch {}
+    try { const box = await SHEETS.inbox(), mine = SHEETS.slug(WL.me()) + '-'; if (box) { for (const f of box.filter(f => !f.name.startsWith(mine))) { const d = await SYNC.readJSON(f.path); if (d && !d.review) sheets.push(`${d.person} · Week ${d.week} Lesson ${d.lesson > 100 ? 'extra ' + (d.lesson - 100) : d.lesson}`); SHEETS.markSeen(f.path, f.sha, !!d?.review); } SYNC.badge(); render(); } } catch {}
+    try { reps = (await SYNC.reports()).filter(x => !x.r.done).map(x => `${x.r.person}: ${x.r.text || x.r.kind}`.slice(0, 60)); render(); } catch {}
+  })();
+})();
+</script>
+</body>
+</html>

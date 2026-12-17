@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
+<script>if (/\/$/.test(location.pathname) && !location.hash && !location.search) location.replace('learn.html');</script>
 <meta name="theme-color" content="#4b3fc7">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -13,7 +14,9 @@
 <title>Word Lookup</title>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="shell.css">
 <script src="look.js"></script>
+<script src="art.js"></script>
 <style>
   :root {
     --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1f22; --muted: #6b6f76;
@@ -166,6 +169,7 @@
 <div id="toast"></div>
 
 <script src="core.js"></script>
+<script src="shell.js"></script>
 <script src="sync.js"></script>
 <script src="audio.js"></script>
 <script src="lessons.js"></script>

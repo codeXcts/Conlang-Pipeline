@@ -10,112 +10,190 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Talo">
-<title>Learn</title>
+<title>Talo</title>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="v2.css">
 <link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="shell.css">
 <script src="look.js"></script>
+<script src="art.js"></script>
 </head>
 <body>
-<main id="app"></main>
+<main id="app" class="hub"></main>
 <script src="core.js"></script>
+<script src="shell.js"></script>
 <script src="sync.js"></script>
 <script src="audio.js"></script>
 <script src="lessons.js"></script>
 <script src="stories.js"></script>
 <script src="sheets.js"></script>
+<script src="family.js"></script>
+<script src="phrases.js"></script>
+<script src="board.js"></script>
 <script src="check.js"></script>
+<script src="grammar.js"></script>
 <script>
+/* ☀️ Learn (v2.5.0): the app opens here. Four sub-tabs, kept in the address: #today · #lessons · #practise · #library */
 (() => {
-  const { $, esc, store, toast } = WL;
-  // a lesson's sheet, as one line: icon + what's going on
-  function sheetState(w, ls) {
-    const s = SHEETS.get(WL.me(), w.n, ls.n), n = SHEETS.count(ls);
-    if (!n) return { ic: '📘', t: `${ls.words.length} words · ${ls.phrases.length} phrases`, href: 'lessons.html' };
-    const app = LESSONS.isApp(ls), href = app ? `lesson.html#w${w.n}-l${ls.n}` : `sheet.html#w${w.n}-l${ls.n}`;
-    if (app) {   // v2.2 app-first lesson
-      const pts = Math.max(5, Math.round(WL.goal(WL.me()) * 0.5));
-      if (!s.v && (s.sent || s.done || s.review || Object.keys(s.ans || {}).length)) { const h = (s.history || []).slice(-1)[0]; return { ic: '✅', t: `done in the earlier version${h ? ` · graded ${h.ok}/${h.n}` : ''}`, href }; }
-      if (s.review) { const sc = SHEETS.score(s, ls); return { ic: '✅', t: `graded ${sc.ok}/${sc.n}${s.review.note || Object.keys(s.review.notes || {}).length ? ' · 💬 Chilly left a note' : ''}`, href }; }
-      if (s.queued) return { ic: '⏳', t: 'done · waiting for signal to send', href };
-      if (s.sent) return { ic: '📬', t: 'done · sent, waiting for notes', href };
-      if (s.redo?.length) return { ic: '🔁', t: `redo the ${s.redo.length} you missed`, href };
-      if (s.done) return { ic: '☑️', t: 'done · not sent yet', href };
-      if (Object.keys(s.ans || {}).length) return { ic: '✏️', t: 'in progress · tap to keep going', href };
-      const u = SHEETS.unlock(WL.me(), w.n, ls.n); if (!u.open) return { ic: '🔒', t: u.why, href, locked: true };
-      return { ic: '▶️', t: `open · about 20 min · ⭐ +${pts} points`, href };
-    }
-    if (s.review) { const sc = SHEETS.score(s, ls); return { ic: '✅', t: `sheet graded ${sc.ok}/${sc.n}`, href }; }
-    if (s.queued) return { ic: '⏳', t: 'waiting for signal to send', href };
-    if (s.sent) return { ic: '📬', t: 'sent, waiting to be graded', href };
-    if (s.redo?.length) return { ic: '🔁', t: `redo the ${s.redo.length} you missed`, href };
-    if (s.done) return { ic: '☑️', t: 'done: send it to be checked', href };
-    if (Object.values(s.ans || {}).some(v => String(v).trim())) return { ic: '✏️', t: 'sheet started', href };
-    const u = SHEETS.unlock(WL.me(), w.n, ls.n); if (!u.open) return { ic: '🔒', t: u.why, href: 'lessons.html', locked: true };
-    return { ic: '📝', t: `sheet open · ${n} questions`, href };
-  }
-  document.addEventListener('click', e => { const b = e.target.closest('[data-todo]'); if (!b) return;
-    const k = 'wl.todo.' + WL.me(), d = store.get(k, {}) || {}; if (d[b.dataset.todo]) delete d[b.dataset.todo]; else d[b.dataset.todo] = Date.now(); store.set(k, d); render(); });
-  async function pdfExists(f) {
-    if (!f || !/^https?:$/.test(location.protocol)) return false;
-    try { const r = await fetch(f, { method: 'HEAD', cache: 'no-store' }); return r.ok; } catch { return false; }
-  }
-  function render() {
-    const me = WL.me(), w = LESSONS.current(), p = WL.pace(me), pile = WL.pile(me);
-    const nPile = Object.keys(pile.words).length + Object.keys(pile.phrases).length;
-    const b = store.get('wl.sheets.badge', null), toGrade = b?.grade || 0;
-    $('#app').innerHTML = `
-      <div class="hdr"><h1>📘 Learn</h1><a class="srch" href="index.html" aria-label="Lookup">🔎</a></div>
-      ${w ? `<div class="card"><div class="kick">This week · Week ${w.n}</div><b style="font-size:18px">${esc(w.title)}</b>
-        <div style="margin-top:6px">${w.lessons.map(ls => { const st = sheetState(w, ls);
-          return `<a class="lrow" href="${st.href}"><span class="lic">${st.ic}</span><div class="grow"><b>${ls.n ? `Lesson ${ls.n} · ` : ''}${esc(ls.title)}</b><small>${ls.day ? esc(ls.day) + ' · ' : ''}${esc(st.t)}</small></div><span>›</span></a>`; }).join('')}</div>
-        <div class="lchips">${(() => { const xs = w.lessons.filter(x => x.extra), open = xs.filter(x => SHEETS.unlock(WL.me(), w.n, x.n + 100).open).length;
-          return xs.length ? `<a class="lchip" href="lesson.html#w${w.n}-extras">💪 Extra practice · ${open} open</a>` : ''; })()}<a class="lchip" href="lessons.html">📘 Words and phrases</a><span id="pdf"></span><a class="lchip" href="lessons.html" id="earlier">Earlier weeks ›</a></div></div>`
-        : '<div class="card muted">No lessons yet. Put <code>lessons.txt</code> next to the app.</div>'}
-      ${w?.todo?.length ? (() => { const done = store.get('wl.todo.' + me, {}) || {};   // v2.2: the week's checklist (todo: lines), ticks on this phone
-        return `<div class="card"><div class="kick">This week's checklist</div>${w.todo.map((t, i) => { const k = `${w.n}-${i}`, on = !!done[k];
-          return `<button class="tog todo2" data-todo="${k}" style="display:flex; align-items:center; gap:12px; width:100%; min-height:48px; background:none; border:0; border-top:1px solid var(--line); padding:8px 0; text-align:left; color:var(--ink)">
-            <span style="width:28px; height:28px; border-radius:8px; border:2px solid ${on ? 'var(--good)' : 'var(--line)'}; background:${on ? 'var(--good)' : 'var(--panel)'}; color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none">${on ? '✓' : ''}</span>
-            <span class="grow">${t.day ? `<b>${esc(t.day)}</b> · ` : ''}${esc(t.text)}${t.time ? ` <span class="muted">· ${esc(t.time)}</span>` : ''}</span></button>`; }).join('')}</div>`; })() : ''}
-      ${toGrade ? `<a class="todo" href="grading.html" style="margin-bottom:8px"><span class="ic">📝</span><span class="grow"><b>${toGrade} sheet${toGrade === 1 ? '' : 's'} to grade</b><small>Sent by the family</small></span><span>›</span></a>` : ''}
+  const { $, esc, store, toast } = WL, A = ART, S = SHELL;
+  const TABS = [['today', 'Today'], ['lessons', 'Lessons'], ['practise', 'Practise'], ['library', 'Library']];
+  const tabNow = () => { const h = location.hash.slice(1).split('/')[0]; return TABS.some(t => t[0] === h) ? h : 'today'; };
+  const can = k => !WL.can || WL.can(k);
+  let showWeek = null, scrolled = '';
 
-      ${WL.isKid(me) ? '' : (() => { const l = CHECK.last(me), run = CHECK.running(me), due = CHECK.isDue(me), nd = CHECK.nextDue(me);
-        const sub = run ? 'Paused · finish it' : due ? 'Due today' : l ? `${CHECK.fmt(l.at)} · ~${l.est.toLocaleString()} words${nd ? ` · next ${CHECK.fmt(nd)}` : ''}` : 'About 20 min · words, grammar, reading';
-        return `<a class="card row" href="check.html" style="gap:12px; text-decoration:none; color:inherit">${l ? CHECK.badge(l.level, 1) : '<span style="font-size:30px">📏</span>'}<div class="grow"><b>${l ? 'Level check' : 'Find your level'}</b><small class="muted" style="display:block">${sub}</small></div>${due || run ? '<span class="pill">Due</span>' : ''}<span>›</span></a>`; })()}
-
-      ${(() => { const nw = WL.newWords(30); if (!nw.length) return '';
-        const pl = WL.pile(me).words, left = nw.filter(w => !pl[w.id]).length;
-        return `<a class="card row" href="new.html" style="gap:12px; text-decoration:none; color:inherit"><span style="font-size:30px">🆕</span><div class="grow"><b>${nw.length} new word${nw.length > 1 ? 's' : ''}</b><small class="muted" style="display:block">since ${new Date(nw[nw.length - 1].added).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · ${left ? `${left} not in your pile yet` : 'all in your pile'}</small></div><span>›</span></a>`; })()}
-
-      <h2>Practise more</h2>
-      <div class="go">
-        <a href="flashcards.html"><span>🃏</span>Cards</a>
-        <a href="quiz.html#phrases"><span>✍️</span>Phrases</a>
-        <a href="quiz.html#listen"><span>👂</span>Listen</a>
-        <a href="quiz.html"><span>🔤</span>Word quiz</a>
-        <a href="pile.html"><span>📌</span>My pile${nPile ? `<small>${nPile} to fix</small>` : ''}</a>
-        <a href="phrasebook.html"><span>💬</span>Phrase list</a>
-        <a href="alphabet.html"><span>🔠</span>Alphabet</a>
-      </div>
-
-      <div class="card" style="margin-top:10px">
-        <div class="row"><div class="grow"><b>🐢 My pace</b> ${WL.info("Pick what suits you. Everyone moves at their own pace, never the fastest person's.\nReview each night sets how many cards, phrases and words Tonight's Review has. New words a night is how many words you haven't had as cards yet come in each night.")}</div><span class="muted">${esc(me)}</span></div>
-        <div style="margin-top:8px"><div class="muted" style="margin-bottom:4px">Review each night</div>
-          <div class="segw" id="len">${Object.entries(WL.PACES).map(([k, x]) => `<button data-len="${k}" aria-pressed="${p.len === k}">${x.label}<br><small>${x.min}</small></button>`).join('')}</div></div>
-        <div style="margin-top:10px"><div class="muted" style="margin-bottom:4px">New words a night</div>
-          <div class="segw" id="nw">${[3, 5, 10].map(n => `<button data-nw="${n}" aria-pressed="${p.nw === n}">${n}</button>`).join('')}</div></div>
-        <div class="muted" style="font-size:13px; margin-top:8px">📚 <b style="color:var(--ink)">${WL.knownList(me).length} words</b> known ${WL.info('Words you have met: lesson words and phrases up to this week, every word in a story you finished, and cards you rated Easy. Cards and the quiz use these.')}</div>
-      </div>`;
-    $('#len').onclick = e => { const b = e.target.closest('[data-len]'); if (b) { WL.setPace(me, b.dataset.len, null); render(); toast(`🐢 Review: ${WL.PACES[b.dataset.len].label}`); } };
-    $('#nw').onclick = e => { const b = e.target.closest('[data-nw]'); if (b) { WL.setPace(me, null, +b.dataset.nw); render(); toast(`${b.dataset.nw} new words a night`); } };
-    if (w) pdfExists(w.pdf).then(ok => { if (ok && $('#pdf')) $('#pdf').outerHTML = `<a class="lchip" href="${esc(w.pdf)}" target="_blank">📄 Week ${w.n} PDF</a>`; });
+  // ---------- one lesson's state for this person ----------
+  function state(w, ls, extra) {
+    const me = WL.me(), n = ls.n + (extra ? 100 : 0), L = extra ? ls.extra : ls, s = SHEETS.get(me, w.n, n), app = LESSONS.isApp(ls), q = SHEETS.count(L);
+    const href = app ? `lesson.html#w${w.n}-l${n}` : q ? `sheet.html#w${w.n}-l${n}` : 'lessons.html';
+    const old = app && !s.v && (s.sent || s.done || s.review || Object.keys(s.ans || {}).length);
+    if (old) return { st: 'done', t: 'done', href };
+    if (s.review) { const sc = SHEETS.score(s, L); return { st: 'done', t: `graded ${sc.ok}/${sc.n}`, href }; }
+    if (s.redo?.length) return { st: 'open', t: `redo the ${s.redo.length} you missed`, href, go: 1 };
+    if (s.queued) return { st: 'done', t: 'done · sends when online', href };
+    if (s.sent) return { st: 'done', t: extra ? 'done' : 'done · being graded', href };
+    if (s.done) return { st: 'done', t: extra ? 'done' : 'done · not sent yet', href };
+    if (Object.values(s.ans || {}).some(v => String(v).trim())) return { st: 'open', t: 'started · keep going', href, go: 1 };
+    const u = SHEETS.unlock(me, w.n, n); if (!u.open) return { st: 'lock', t: extra ? `opens with Lesson ${ls.n}` : u.why.replace(/^Opens/, 'opens'), href };
+    return { st: 'open', t: extra ? 'optional' : app ? 'about 20 min' : `${q} questions`, href };
   }
-  async function checkSheets() {
-    try { const fresh = await SHEETS.pullReviews(WL.me()); if (fresh.length) { const np = fresh.reduce((s, f) => s + (f.piled || 0), 0); toast(`✅ ${fresh.length === 1 ? 'Your sheet was' : fresh.length + ' sheets were'} graded!${np ? ` 📌 ${np} word${np === 1 ? '' : 's'} you missed come first in Cards.` : ''}`); render(); } } catch {}
-    try { await SYNC.badge(); render(); } catch {}
+  function nextLesson() { const w = LESSONS.current(); if (!w) return null; for (const ls of w.lessons) { if (!ls.n) continue; const x = state(w, ls); if (x.st === 'open') return { w, ls, ...x }; } return null; }
+  const openExtras = w => (w?.lessons || []).filter(ls => ls.extra && state(w, ls, true).st === 'open');
+  const weekPassed = n => !!(WL.readLog(WL.me()).weeks || {})[n];
+
+  // ---------- frame: sky, sub-tabs, sheet ----------
+  function draw(scene, inner) { S.scene(scene.h, scene); const on = tabNow();
+    $('#app').innerHTML = `<div class="subtabs" role="tablist">${TABS.map(([k, l]) => `<button data-tab="${k}" aria-pressed="${k === on}"><span class="sn">${l}</span></button>`).join('')}</div>${inner}`; }
+
+  // ---------- ☀️ Today ----------
+  const due = () => { const me = WL.me(), c = store.get('wl.cards.state.' + me, null)?.cards || {}, now = Date.now(); return Object.values(c).filter(x => x.due <= now).length; };
+  function act(x) {   // where a step goes: lessons open the next lesson itself, the story step the story that suits you best
+    if (x.k === 'lesson' || x.k === 'sheet') { const n = nextLesson(); if (n) return n.href; const w = LESSONS.current(), e = openExtras(w)[0]; return e ? state(w, e, true).href : '#lessons'; }
+    if (x.k === 'story') { const t = FAM.tonightStory(WL.me()); return t ? `reader.html#${encodeURIComponent(FAM.storyId(t.s))}` : 'reader.html'; }
+    return x.href || '#';
   }
-  for (const ev of ['wl:lessons', 'wl:words', 'wl:synced', 'wl:sheets', 'wl:me', 'wl:badge']) document.addEventListener(ev, render);
-  render(); checkSheets();
+  const subOf = x => { const me = WL.me();
+    if (x.k === 'lesson') { const n = nextLesson(); return n ? `${n.ls.title} · ${n.t}` : openExtras(LESSONS.current())[0] ? 'Extra practice counts too' : 'All open lessons are done'; }
+    if (x.k === 'story') { const t = FAM.tonightStory(me); return t ? `${t.s.title} · you know ${t.k.pct}%` : 'Read one to the end'; }
+    if (x.act === 'phrase') { const p = WL.tonightPhrase(); return p ? `${p.jo} · ${p.en}` : 'Use a phrase at home'; }
+    if (x.k === 'review') { const nx = WL.mix.next(); return nx ? `${nx.label} next · ${WL.pace(me).min}` : ''; }
+    return x.target > 1 ? (x.have ? `${x.have} of ${x.target} so far` : `${x.target} to go`) : ''; };
+  function today() {
+    const me = WL.me(), R = S.ring(me), nx = R.items.find(x => !x.done), w = LESSONS.current(), p = WL.pile(me), nP = Object.keys(p.words).length + Object.keys(p.phrases).length, ex = openExtras(w).length;
+    const mid = R.full ? `${A.ic('check', 58, '#3a2600')}<span class="dn">Done for<br>today</span>` : `<b>${R.done}<span>/${R.n}</span></b><small>step${R.n === 1 ? '' : 's'} today</small>`;
+    const step = x => { const on = x.done || x === nx, y = x.c === 5, tag = x.act === 'phrase' ? 'button data-phrase' : `a href="${act(x)}"`;
+      return `<${tag} class="${on ? 'on' : ''} ${x === nx ? 'nx' : ''} k${x.c}" aria-label="${esc(x.long)}${x.done ? ', done' : ''}"><span class="tile ${x === nx ? 'ahp' : ''}">${A.ic(x.ic, 33, on ? (y ? 'var(--on5)' : '#fff') : `var(--c${x.c})`, on && !y ? '#ffd66b' : on ? '#fff' : 'var(--c5)')}${x.done ? `<span class="ticked">${A.ic('check', 15, 'var(--tick)')}</span>` : ''}</span><span class="sn">${esc(x.k === 'lesson' && nextLesson() && !x.done ? 'Lesson ' + nextLesson().ls.n : x.t)}</span>${!x.done && x.target > 1 && x.have ? `<small>${x.have}/${x.target}</small>` : ''}</${tag.split(' ')[0]}>`; };
+    const main = nx ? (() => { const tag = nx.act === 'phrase' ? 'button data-phrase' : `a href="${act(nx)}"`, sub = subOf(nx); return `<${tag} class="bigbtn apu"><span class="r">${A.ic('play', 28)}</span><span class="grow"><b>${esc(nx.k === 'lesson' && nextLesson() ? 'Lesson ' + nextLesson().ls.n : nx.long)} · ${R.done ? 'Next up' : 'Start here'}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></${tag.split(' ')[0]}>`; })()
+      : `<button data-tab="practise" class="bigbtn done"><span class="r">${A.ic('leaf', 28, 'var(--on-accent)', 'var(--on-accent)')}</span><span class="grow"><b>Practise more</b><small>Only if you feel like it. It still counts in the race.</small></span></button>`;
+    const soft = (k, href, b, s, ic, attr = '') => `<${href ? `a href="${href}"` : 'button'} class="soft k${k}" ${attr}><b>${b}</b><small>${esc(s)}</small>${A.ic(ic, 50, `var(--c${k === 5 ? 1 : k})`, 'var(--c5)')}</${href ? 'a' : 'button'}>`;
+    const extra = [soft(1, 'pile.html', 'My pile', nP ? `${nP} to fix` : 'nothing to fix', 'pin', 'data-perm="pile"')];
+    if (ex) extra.push(soft(4, `lesson.html#w${w.n}-extras`, 'Extra practice', `${ex} open this week`, 'leaf'));
+    if (R.list && !R.items.some(x => x.k === 'cards') && can('tonight')) { const m = WL.mix.next(); extra.push(soft(3, m ? m.href : 'flashcards.html', 'Review', m ? 'cards, phrases and words' : 'done for today', 'cards')); }
+    if (!R.items.some(x => x.act === 'phrase') && WL.tonightPhrase() && can('tonight')) extra.push(soft(6, '', "Tonight's phrase", WL.saidToday(me) ? 'said today ✓' : WL.tonightPhrase().jo, 'moon', 'data-phrase'));
+    if (window.GRAMMAR && can('grammar') && !R.items.some(x => x.k === 'grammar') && WL.words().length) { const d = GRAMMAR.dueCount(); if (d) extra.push(soft(2, 'grammar.html', 'Grammar', `${d} due today`, 'blocks')); }
+    if (extra.length % 2) extra.length > 1 ? extra.pop() : extra.push(soft(4, '#practise', 'Practise', 'cards, quiz, listening', 'cards', 'data-tab="practise"'));
+    const chk = can('check') && window.CHECK && (CHECK.isDue(me) || CHECK.running(me)) ? `<a class="hrow k6" href="check.html">${A.ic('bell', 44, 'var(--c6)', 'var(--c5)')}<span class="g"><b>Level check</b><small>${CHECK.running(me) ? 'Paused: finish it' : 'Due today · about 20 min'}</small></span></a>` : '';
+    draw({ h: 470, hz: .66, t: undefined, stars: A.part() === 'evening' && A.look() !== 'bright' || A.look() === 'jasmine' }, `<div class="ringbox">${S.ringSVG(R)}<button class="mid" data-ringinfo aria-label="What's on today's list">${mid}</button></div>
+      <div class="hubsheet" style="margin-top:32px"><div class="steps">${R.items.map(step).join('')}</div>${main}
+        <div style="display:flex; flex-direction:column; gap:10px"><h2>Extra, if you like</h2><div class="softs">${extra.join('')}</div></div>${chk}
+        ${can('moments') && window.BOARD ? BOARD.momentHTML() : ''}</div>`);
+  }
+  function ringInfo() { const R = S.ring(); S.up(`<div class="row" style="flex-wrap:nowrap"><h2 class="grow">Today's list</h2>${S.closeB}</div><p class="muted" style="margin:4px 0 10px">${R.list ? 'Set for you by an admin. Finish it and your ring closes.' : 'Three steps, most nights. Finish them and your ring closes.'}</p>
+    ${R.items.map(x => `<div class="row k${x.c}" style="gap:12px; flex-wrap:nowrap; padding:10px 0; border-top:1px solid var(--line)"><span style="width:42px; height:42px; border-radius:15px; background:var(--bs); display:flex; align-items:center; justify-content:center; flex:none">${A.ic(x.ic, 28, `var(--c${x.c})`, 'var(--c5)')}</span><b class="grow">${esc(x.long)}</b><span class="${x.done ? 'good' : 'muted'}" style="font-weight:700">${x.done ? 'done' : x.target > 1 ? `${x.have}/${x.target}` : 'to do'}</span>${x.k === 'story' && !R.list && !x.done ? '<button class="pillb" data-skip style="background:var(--s5)">Skip</button>' : ''}</div>`).join('')}`)
+    .querySelector('[data-skip]')?.addEventListener('click', () => { WL.setTonight(WL.me(), 'story', 'skip'); $('.upsheet')?.remove(); toast('Story skipped tonight.'); }); }
+
+  // ---------- 🗺 Lessons: the path up the terraces ----------
+  function lessons() {
+    const weeks = LESSONS.load(), cur = LESSONS.currentN(); if (!weeks.length) return draw({ h: 236 }, '<div class="hubsheet" style="margin-top:100px"><p class="muted">No lessons yet. Put <code>lessons.txt</code> next to the app.</p></div>');
+    if (showWeek == null || !weeks.some(w => w.n === showWeek)) showWeek = cur;
+    const w = weeks.find(x => x.n === showWeek), p = A.palette('morning'), nodes = [];
+    const mk = (st, o) => ({ ...st, sub: st.t, ...o });
+    for (const ls of w.lessons) { if (!ls.n) continue; nodes.push(mk(state(w, ls), { t: ls.title, s: `Lesson ${ls.n}`, ic: 'book', r: 34 })); if (ls.extra) nodes.push(mk(state(w, ls, true), { x: 1, t: `Extra ${ls.n}`, s: '', ic: 'leaf', r: 28 })); }
+    const allDone = nodes.filter(n => !n.x).every(n => n.st === 'done'), past = w.n < cur;
+    nodes.push({ t: 'Week check', s: '', ic: 'bell', r: 34, chk: 1, st: weekPassed(w.n) ? 'done' : allDone || past ? 'open' : 'lock', sub: weekPassed(w.n) ? 'done · you reached the town' : allDone || past ? 'type this week’s phrases' : 'reach the town', href: `quiz.html#lesson-${w.n}` });
+    const now = nodes.find(n => n.st === 'open' && n.go) || nodes.find(n => n.st === 'open' && !n.x) || null;
+    const gap = 118, top = 330, H = top + nodes.length * gap + 60, XS = [130, 252, 124, 262, 118, 250, 140], at = i => [i === nodes.length - 1 ? 150 : XS[i % XS.length], H - 96 - i * gap];
+    // terraces
+    let g = ''; const cols = [p.h1, p.h2, A.mix(p.h1, '#e2d27a', .25)];
+    for (let y = 300, i = 0; y < H; y += 165, i++) { const l = i % 2, a = y + (l ? 24 : -8), b = y + (l ? -8 : 24); g += `<path d="M0 ${a} Q195 ${y - 34} 390 ${b} V${H} H0Z" fill="${cols[i % 3]}"/><path d="M0 ${a + 3} Q195 ${y - 31} 390 ${b + 3}" stroke="${p.stone}" stroke-width="9" fill="none"/><path d="M0 ${a + 3} Q195 ${y - 31} 390 ${b + 3}" stroke="${A.mix(p.stone, '#8a6a3a', .35)}" stroke-width="9" stroke-dasharray="2 16" fill="none"/>`; }
+    nodes.forEach((n, i) => { const [x, y] = at(i); g += A.tree(x < 190 ? 34 : 356, y + 62, .9 + (i % 3) * .08, p); if (i % 3 === 1) for (const d of [0, 18, 36]) g += `<ellipse cx="${(x < 190 ? 322 : 40) + d}" cy="${y + 84}" rx="10" ry="7" fill="${p.lav}"/><path d="M${(x < 190 ? 317 : 35) + d} ${y + 81}v-7m5 -1v-8m5 9v-7" stroke="${p.lav}" stroke-width="3" stroke-linecap="round"/>`; });
+    let d = `M195 ${H} Q100 ${H - 40} ${at(0)[0]} ${at(0)[1]} `; for (let i = 1; i < nodes.length; i++) { const [a, b] = at(i - 1), [x, y] = at(i); d += `C${a} ${b - 60} ${x} ${y + 60} ${x} ${y} `; }
+    { const [x, y] = at(nodes.length - 1); d += `C${x} ${y - 62} 230 ${y - 66} 242 ${y - 118}`; }
+    g += `<path d="${d}" stroke="#b98d55" stroke-width="30" fill="none" stroke-linecap="round" opacity=".55"/><path d="${d}" stroke="#f7e6bf" stroke-width="22" fill="none" stroke-linecap="round"/>`;
+    const pct = v => (v / 3.9).toFixed(2) + '%';
+    const node = (n, i) => { const [x, y] = at(i), isNow = n === now, R = isNow ? 40 : n.r, right = x < 190, lock = n.st === 'lock', k = lock ? 0 : isNow ? 1 : n.chk ? 6 : n.x ? 4 : 2;
+      const tag = lock ? 'button data-why="' + esc(n.sub || n.t) + '"' : `a href="${n.href}"`, sub = [n.s, n.sub].filter(Boolean).join(' · ');
+      return `<${tag} class="pnode k${k || 1} ${lock ? 'lk' : ''} ${isNow ? 'now' : ''}" style="left:${pct(x)}; top:${y}px; --r:${R}px" aria-label="${esc(n.t)}, ${esc(sub)}">${isNow ? '<span class="gotag ahp">Start</span>' : ''}<span class="dot">${A.ic(lock ? 'lock' : n.ic, R, lock ? '#6b6353' : '#fff', '#ffd66b')}</span>${n.st === 'done' ? `<span class="ok">${A.ic('check', 17, '#fff')}</span>` : ''}<span class="lab ${right ? 'rt' : 'lf'}"><b>${esc(n.t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></${tag.split(' ')[0]}>`; };
+    const td = store.get('wl.todo.' + WL.me(), {}) || {}, tn = w.todo.length, tk = w.todo.filter((_, i) => td[`${w.n}-${i}`]).length;
+    draw({ h: 380, hz: .60, townx: .62, t: 'morning' }, `<div class="path" style="height:${H - 122}px"><svg class="ph0" aria-hidden="true" viewBox="0 0 390 ${H}" preserveAspectRatio="none" style="height:${H}px">${g}</svg>
+      <div class="wkban"><button data-weeks aria-label="Pick a week"><small>Week ${w.n} of ${weeks.length}${w.n === cur ? '' : w.n < cur ? ' · earlier' : ' · coming up'}</small><b>${esc(w.title)} ▾</b></button>${tn ? `<button data-todo class="sg" aria-label="This week's checklist">${A.ic('sign', 24, '#ffd66b', '#fff')}${tk} of ${tn}</button>` : ''}</div>
+      ${nodes.map(node).join('')}<a class="pillb wpb" href="lessons.html#w${w.n}">Words and phrases</a></div>`);
+    $('#app').querySelectorAll('[data-why]').forEach(b => b.onclick = () => toast('🔒 ' + b.dataset.why));
+    const key = 'l' + w.n; if (scrolled !== key && now) { scrolled = key; const el = $('.pnode.now'); if (el) { const y = el.getBoundingClientRect().top + scrollY; if (y > innerHeight - 190) window.scrollTo(0, y - innerHeight * .5); } }
+  }
+  function weekSheet() { const weeks = LESSONS.load(), cur = LESSONS.currentN(), adm = !WL.can || WL.can('act.settings');
+    const d = S.up(`<div class="row" style="flex-wrap:nowrap"><h2 class="grow">Weeks</h2>${S.closeB}</div>${[...weeks].reverse().map(w => { const ls = w.lessons.filter(x => x.n), dn = ls.filter(x => state(w, x).st === 'done').length; return `<button class="hrow k${w.n === cur ? 5 : 2}" data-w="${w.n}" style="margin-top:8px; ${w.n === cur ? 'color:var(--ink)' : ''}"><span class="g"><b>Week ${w.n} · ${esc(w.title)}</b><small>${w.n === cur ? 'this week · ' : ''}${dn} of ${ls.length} lessons done${weekPassed(w.n) ? ' · week check ✓' : ''}</small></span></button>`; }).join('')}
+      ${adm && showWeek !== cur ? `<button class="pillb" data-cur style="margin-top:14px; width:100%; justify-content:center; background:var(--s5)">Make Week ${showWeek} this week for everyone</button>` : ''}`);
+    d.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { showWeek = +b.dataset.w; d.remove(); scrolled = ''; window.scrollTo(0, 0); render(); });
+    const c = d.querySelector('[data-cur]'); if (c) c.onclick = async () => { if (await WL.grownUp('Set this week')) { LESSONS.setCurrent(showWeek); toast(`Week ${showWeek} is now this week on every synced device`); d.remove(); render(); } }; }
+  function todoSheet() { const w = LESSONS.load().find(x => x.n === showWeek), k = 'wl.todo.' + WL.me();
+    const paint = () => { const on = store.get(k, {}) || {}; return w.todo.map((t, i) => { const id = `${w.n}-${i}`; return `<button data-td="${id}" aria-pressed="${!!on[id]}" style="display:flex; align-items:center; gap:12px; width:100%; min-height:52px; background:none; border:0; border-top:1px solid var(--line); border-radius:0; padding:10px 0; text-align:left; box-shadow:none"><span style="width:30px; height:30px; border-radius:10px; flex:none; display:flex; align-items:center; justify-content:center; ${on[id] ? 'background:var(--good)' : 'border:2.5px solid var(--line)'}">${on[id] ? A.ic('check', 20, 'var(--tick)') : ''}</span><span class="grow" style="font-size:15px">${t.day ? `<b>${esc(t.day)}</b> · ` : ''}${esc(t.text)}${t.time ? ` <span class="muted">· ${esc(t.time)}</span>` : ''}</span></button>`; }).join(''); };
+    const d = S.up(`<div class="row" style="flex-wrap:nowrap"><h2 class="grow">This week's checklist</h2>${S.closeB}</div><div data-l style="margin-top:8px">${paint()}</div>`);
+    d.addEventListener('click', e => { const b = e.target.closest('[data-td]'); if (!b) return; const x = store.get(k, {}) || {}; if (x[b.dataset.td]) delete x[b.dataset.td]; else x[b.dataset.td] = Date.now(); store.set(k, x); d.querySelector('[data-l]').innerHTML = paint(); render(); }); }
+
+  // ---------- 🎴 Practise ----------
+  const bold = (k, href, t, s, ic, o = {}) => `<a class="bold k${k} ${o.w2 ? 'w2' : ''} ${k === 5 ? 'y' : ''}" href="${href}"><b class="sn">${t}</b><small>${esc(s)}</small>${A.ic(ic, o.w2 ? 104 : 72, k === 5 ? '#7a4d00' : '#fff', k === 5 ? '#cf3f2c' : '#ffd66b')}</a>`;
+  function practise() {
+    const me = WL.me(), p = WL.pace(me), n = due(), g = window.GRAMMAR && WL.words().length ? GRAMMAR.dueCount() : 0, l = window.CHECK ? CHECK.last(me) : null;
+    draw({ h: 250, hz: .64, townx: .76, t: undefined }, `<div class="hubsheet" style="margin-top:72px"><div class="bolds">${bold(1, 'flashcards.html', 'Cards', n ? `${Math.min(n, p.cards)} to review` : 'all caught up', 'cards', { w2: 1 })}
+        ${bold(2, 'quiz.html', 'Quiz', 'Words and phrases', 'quiz')}${bold(3, 'quiz.html#listen', 'Listen', 'Hear it, write it', 'ear')}${bold(4, 'grammar.html', 'Grammar drills', g ? `${g} due` : 'change it, build it', 'blocks')}${bold(5, 'alphabet.html', 'Alphabet', '28 letters', 'abc')}</div>
+      <a class="hrow k6" href="check.html">${A.ic('bell', 46, 'var(--c6)', 'var(--c5)')}<span class="g"><b>${l ? 'Level check · ' + esc(String(l.level)) : 'Level check'}</b><small>Words, grammar and reading · 20 min</small></span></a>
+      <a class="hrow k3" href="quiz.html#phrases">${A.ic('gap', 42, 'var(--c3)', 'var(--c3)')}<span class="g"><b>Phrase quiz</b><small>Type it, or fill the gap</small></span></a>
+      <div><div class="row" style="gap:8px"><b class="grow" style="font:700 15px/1.3 var(--hfont)">My pace</b>${Object.entries(WL.PACES).map(([k, x]) => `<button class="pillb" data-len="${k}" aria-pressed="${p.len === k}">${x.label}</button>`).join('')}</div>
+        <div class="row" style="gap:8px; margin-top:10px"><b class="grow" style="font:700 15px/1.3 var(--hfont)">New words a night</b>${[3, 5, 10].map(x => `<button class="pillb" data-nw="${x}" aria-pressed="${p.nw === x}">${x}</button>`).join('')}</div></div></div>`);
+    $('#app').querySelectorAll('[data-len]').forEach(b => b.onclick = () => { WL.setPace(me, b.dataset.len, null); render(); toast(`Review: ${WL.PACES[b.dataset.len].min}`); });
+    $('#app').querySelectorAll('[data-nw]').forEach(b => b.onclick = () => { WL.setPace(me, null, +b.dataset.nw); render(); toast(`${b.dataset.nw} new words a night`); });
+  }
+
+  // ---------- 📚 Library ----------
+  const COVER = ['#17624a', '#8a2f22', '#2a6f9f', '#5f3f94', '#8a5a12', '#2f5f7c'];
+  function coverArt(i) { const p = A.palette('after', 'bright');
+    return [`<circle cx="64" cy="94" r="30" fill="#ffc23d"/><path d="M0 142 V112 Q50 92 112 116 V142Z" fill="#2c5b3e"/>${A.tree(40, 122, .9, p)}${A.tree(84, 126, .7, p)}`,
+      '<path d="M46 78 a14 14 0 1 1 20 12 v34 h-11 v-8 h-8 v-10 h8 v-16 a14 14 0 0 1-9-12Z" fill="#ffd66b"/><circle cx="60" cy="76" r="5" fill="#8a2f22"/>',
+      `${A.town(62, 128, .72, p)}<path d="M0 142 V126 Q56 116 112 128 V142Z" fill="#54803a"/>`,
+      '<path d="M74 106 A30 30 0 1 1 54 60 a24 24 0 0 0 20 46Z" fill="#ffe08a"/><circle cx="84" cy="70" r="3" fill="#fff"/><circle cx="94" cy="88" r="2" fill="#fff"/><circle cx="30" cy="62" r="2" fill="#fff"/>',
+      '<path d="M18 112 h78 c-4 14-12 18-20 18 H38 c-9 0-16-5-20-18Z" fill="#fff4df"/><path d="M52 108 V62 c20 8 32 26 34 46Z" fill="#ff8a5c"/><path d="M46 108 V74 c-12 8-18 20-20 34Z" fill="#ffe3a8"/>',
+      `${A.cyp(34, 132, 1.5, p)}${A.cyp(60, 136, 1.9, p)}${A.cyp(88, 132, 1.4, p)}<path d="M0 142 V130 Q56 122 112 132 V142Z" fill="#33582b"/>`][i % 6]; }
+  const hashN = s => [...String(s)].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7);
+  const artFor = s0 => { const s = { title: WL.fold(s0.title) }; return /key/i.test(s.title) ? 1 : /yosami|town|traveler/i.test(s.title) ? 2 : /olive|cami/i.test(s.title) ? 0 : /bed|night/i.test(s.title) ? 3 : hashN(s.title) % 6; };
+  function cover(x, w) { const i = artFor(x.s), done = (WL.readLog(WL.me()).stories || {})[FAM.storyId(x.s)]; return `<a class="cover" href="reader.html#${encodeURIComponent(FAM.storyId(x.s))}"><span class="cv" style="background:${COVER[i]}"><svg aria-hidden="true" viewBox="0 0 112 142" preserveAspectRatio="xMidYMax slice">${coverArt(i)}</svg><span class="ct">${esc(x.s.title)}</span></span><small>${done ? '✓ read · ' : ''}You know ${x.k.pct}%</small></a>`; }
+  function library() {
+    const me = WL.me(), p = WL.pile(me), nP = Object.keys(p.words).length + Object.keys(p.phrases).length, r = can('stories') ? FAM.ranked(me) : [], read = WL.readLog(me).stories || {}, nw = WL.newWords(30).length;
+    const list = [...r.filter(x => !read[FAM.storyId(x.s)]), ...r.filter(x => read[FAM.storyId(x.s)])];
+    const spine = (k, href, t, ic, w, h, perm) => `<a class="spine k${k}" href="${href}" data-perm="${perm}" style="flex:${w} 1 0; height:${h}px"><span class="sn">${t}</span>${A.ic(ic, 32, k === 5 ? '#7a4d00' : '#fff')}</a>`;
+    draw({ h: 250, hz: .64, townx: .76 }, `<div class="hubsheet" style="margin-top:72px"><div><div class="shelf">${spine(2, 'index.html', 'Words', 'cards', 76, 222, 'lookup')}${spine(1, 'pile.html', nP ? `My pile` : 'My pile', 'pin', 58, 186, 'pile')}${spine(3, 'phrasebook.html', 'Phrases', 'talk', 68, 206, 'phrasebook')}${spine(4, 'grammar.html#book', 'Rule book', 'blocks', 82, 232, 'grammar')}
+          <svg class="plant" aria-hidden="true" width="50" height="90" viewBox="0 0 50 90"><path d="M8 52h34l-5 38H13Z" fill="var(--c1)"/><path d="M6 46h38v10H6Z" fill="var(--c1d)"/><path d="M25 46 V22" stroke="#4f7634" stroke-width="4"/><ellipse cx="14" cy="28" rx="11" ry="6" fill="#6f9442" transform="rotate(30 14 28)"/><ellipse cx="36" cy="22" rx="11" ry="6" fill="#6f9442" transform="rotate(-32 36 22)"/><ellipse cx="25" cy="13" rx="6" ry="12" fill="#8fae55"/></svg></div><div class="shelfb"></div></div>
+      <div class="hrow k5" style="padding:8px 16px"><span class="g" style="font-size:14.5px; font-weight:600">${WL.defined().length.toLocaleString()} words in the language. You know <b style="display:inline; font:inherit; font-weight:800">${WL.known(me).size.toLocaleString()}</b>.</span><a href="new.html" data-perm="newwords" style="display:flex; align-items:center; min-height:44px; font-weight:800; font-size:14px">${nw ? nw + ' new' : 'New words'}</a></div>
+      ${list.length ? `<div><div class="row" style="margin-bottom:12px"><h2 class="grow"><span class="sn">Stories</span></h2><a href="reader.html" style="font-weight:800; font-size:14px; min-height:44px; display:flex; align-items:center">All ${list.length}</a></div><div class="covers">${list.slice(0, 6).map(x => cover(x)).join('')}</div></div>` : ''}</div>`);
+  }
+
+  // ---------- go ----------
+  function render() { if (document.querySelector('#phraseSheet.open')) return; ({ today, lessons, practise, library })[tabNow()](); }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-tab]'); if (t && !t.closest('nav')) { e.preventDefault(); location.hash = t.dataset.tab === 'today' ? '' : t.dataset.tab; return; }
+    const nt = e.target.closest('nav.tabbar a[data-tab=learn]'); if (nt && location.hash) { e.preventDefault(); location.hash = ''; return; }
+    if (e.target.closest('[data-ringinfo]')) return ringInfo();
+    if (e.target.closest('[data-weeks]')) return weekSheet();
+    if (e.target.closest('[data-todo]')) return todoSheet();
+    if (e.target.closest('[data-phrase]')) { e.preventDefault(); FAM.phraseSheet({ onClose: render }); }
+  });
+  window.addEventListener('hashchange', () => { scrolled = ''; window.scrollTo(0, 0); render(); });
+  let rq = 0; const soon = () => { cancelAnimationFrame(rq); rq = requestAnimationFrame(render); };
+  for (const ev of ['wl:lessons', 'wl:words', 'wl:synced', 'wl:me', 'wl:goal', 'wl:sheets', 'wl:tonight', 'wl:audio', 'wl:look', 'wl:perm', 'wl:ringdone']) document.addEventListener(ev, soon);
+  render();
+  (async () => {
+    try { const fresh = await SHEETS.pullReviews(WL.me()); if (fresh.length) { const np = fresh.reduce((s, f) => s + (f.piled || 0), 0); toast(`✅ ${fresh.length === 1 ? 'Your lesson was' : fresh.length + ' lessons were'} graded! See it in Lessons.${np ? ` ${np} missed word${np === 1 ? '' : 's'} come first in Cards.` : ''}`); soon(); } } catch {}
+    try { await SYNC.badge(); } catch {}
+  })();
 })();
 </script>
 </body>

@@ -15,7 +15,9 @@
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="v2.css">
 <link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="shell.css">
 <script src="look.js"></script>
+<script src="art.js"></script>
 <style>
   .lockpg { text-align: center; padding: 40px 18px; }
   .lockpg input { width: 100%; font-size: 20px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--line); box-sizing: border-box; margin-top: 8px; }
@@ -23,9 +25,10 @@
 </style>
 </head>
 <body>
-<div class="hdr" style="padding:12px 12px 0"><a class="back" href="workshop.html" aria-label="Back to the Workshop">←</a><h1 class="grow">🧪 Testing</h1></div>
+<div class="hdr" style="padding:12px 12px 0"><a class="back" href="manage.html" aria-label="Back to Manage">←</a><h1 class="grow">🧪 Testing</h1></div>
 <main id="app"></main>
 <script src="core.js"></script>
+<script src="shell.js"></script>
 <script src="sync.js"></script>
 <script src="conquest.js"></script>
 <script>
@@ -42,7 +45,7 @@
   }
   function empty() {
     $('#app').innerHTML = `<div class="card" style="padding:16px"><div style="display:flex;gap:12px;align-items:center"><div style="font-size:40px">⚔️</div><div><h2 style="margin:0">Conquest · test copy</h2>
-        <p class="muted" style="margin:2px 0 0">Conquest is out: ☰ More → ⚔️ Conquest. This copy has its own save and 🧪 test controls (play both sides, time travel, fill the map, change the numbers) for trying changes before they go out.</p></div></div>
+        <p class="muted" style="margin:2px 0 0">Conquest is out: Family → Conquest. This copy has its own save and 🧪 test controls (play both sides, time travel, fill the map, change the numbers) for trying changes before they go out.</p></div></div>
         <button class="primary" id="cq" style="width:100%;min-height:50px;font-size:18px;margin-top:12px">Open the test copy</button></div>
       <div class="card lockpg" style="padding:16px"><button class="chip" id="chg">🔐 Change the testing password</button></div>`;
     $('#chg').onclick = () => setPw(true);

@@ -43,11 +43,14 @@
       rule: '<b>ze</b> right before the noun makes it more than one: <i>ze pųwan</i> = breads (a bare noun means one). A <b>number</b>, or <i>fes</i>, <i>kųwu</i>, <i>fe</i>, <i>nu</i>, takes the same spot <b>with no ze</b>: <i>tru pųwan</i> = three breads · <i>fes pųwan</i> = lots of bread. One odd plural: <i>fube</i> → <b>abu</b> (children), but <i>tru fube</i> with a number.' },
     { id: 'cmp', ic: '⚖️', name: 'Comparing', sub: 'zan · zam · ği · ğuwis … tse · can / cam', sec: '§2',
       rule: '<b>zan</b> (more) right before the describer, and <b>ği</b> (from) for "than": <i>zan bru baši ği mwa</i> = Dad is bigger than me. Most = <b>zam</b>: <i>zam bru baši</i> = Dad is the biggest. As … as = <b>ğuwis</b> … <b>tse</b>: <i>ğuwis bru to tse baši</i> = you\'re as big as Dad. Better / best are odd: <b>can</b> / <b>cam</b>: <i>cam pųwan</i> = the best bread.' },
+    // v2.5.0: joining two sentences, rules worded from canon/grammar.md §8 and §10
+    { id: 'join', ic: '⛓️', name: 'Two sentences in one', sub: 'si · o · me · donk · an · an ona · orko si', sec: '§8',
+      rule: 'A small word joins two sentences, and each half keeps its own <b>verb-first</b> order. <b>si</b> if · <b>o</b> because · <b>an</b> when · <b>an ona</b> while · <b>ije</b> before · <b>afa</b> after · <b>pa</b> until · <b>orko si</b> although · unless = <b>si … nie</b>. That part goes <b>after</b> the main sentence, or <b>first with a comma</b>: <i>an ven baši, mağiši hi</i> = when Dad comes, we\'ll eat · <i>dur o hël</i> = (I\'m) sleeping because (I\'m) tired. <b>me</b> (but) and <b>donk</b> (so) stand between the two: <i>nie maği pųwan sa, me maği tsa to</i> = I don\'t eat bread, but you do.' },
     { id: 'desc', ic: '🎨', name: 'Describers are verbs', sub: 'žom ūfo · a = where, is a…, age', sec: '§5',
       rule: 'No "is" with describers: the describer <b>is the verb</b> and takes the endings: <i>žom ūfo</i> = the water is hot · <i>žomka ūfo</i> = the water was hot · <i>nie omto pųwan</i> = the bread isn\'t ready. The be-word <b>a</b> (past <b>e</b>) has only three jobs: where (<i>a baši an dzom</i>), "is a…", and age (<i>a tru ane ža</i> = he\'s three).' },
   ];
   // the lesson that teaches each point (Week, Lesson in lessons.txt); a point opens for a learner when that lesson is done
-  const TAUGHT = { who: [1, 2], pron: [1, 2], liai: [1, 3], tense: [2, 1], cmd: [2, 2], asp: [2, 3], help: [3, 1], neg: [4, 1], ques: [4, 2], kw: [4, 3] };
+  const TAUGHT = { who: [1, 2], pron: [1, 2], liai: [1, 3], tense: [2, 1], cmd: [2, 2], asp: [2, 3], help: [3, 1], neg: [4, 1], ques: [4, 2], kw: [4, 3], join: [8, 2] };
   POINTS.forEach(P => { P.taught = TAUGHT[P.id] || null; });
   const byId = Object.fromEntries(POINTS.map(p => [p.id, p]));
 
@@ -102,6 +105,15 @@
     ['dëmšta pa šef da dzūši sa', 'tell the boss (that) I\'m late', '§2', 'da'], ['dëmka dzūli da tsilo hëg pųwan', 'Grandma said the bread was still warm', '§8', 'da', 'dzūli'],
     ['maği pųwan da mōka tsa ža zūti', '(I) eat the bread he made yesterday', '§8', 'da'], ['zūti, mağika pųwan da mōka tsa ža', 'yesterday (I) ate the bread he made', '§8', 'da'],
     ['maği pųwan da mōka tsa baši', '(I) eat the bread (that) Dad made', '§11', 'da'], ['dzom da baši', 'Dad\'s house', '§4', 'da'], ['pųwan da mwa', 'my bread', '§4', 'da'],
+    // §8 two sentences in one, §7 question words (v2.5.0)
+    ['an ven baši, mağiši hi', 'when Dad comes, we\'ll eat', '§8', 'join'], ['nie munšta an ona maği!', 'don\'t talk while (you\'re) eating!', '§8', 'join'],
+    ['hifošta cimu ije maği', 'wash (your) hands before eating', '§8', 'join'], ['mağiši hi afa metsu to', 'we\'ll eat after you finish', '§8', 'join'],
+    ['ēto pa ven baši', '(I\'ll) wait until Dad comes', '§8', 'join'], ['dur o hël', '(I\'m) sleeping because (I\'m) tired', '§8', 'join'],
+    ['si pelda to, mağišta pųwan!', 'if you\'re hungry, eat bread!', '§8', 'join'], ['si nie venši ža, mağiši hi', 'unless he comes, we\'ll eat', '§8', 'join'],
+    ['orko si dzučoka, zla pa merkado ro', 'even though it rained, we went to the market', '§8', 'join'], ['afa metsu to, mağiši hi', 'after you finish, we\'ll eat', '§8', 'join'],
+    ['maği kela to?', 'What do you eat?', '§7', 'kw'], ['maği pųwan to kamas?', 'Where do you eat bread?', '§7', 'kw'], ['mağiši pųwan to kohra?', 'When will you eat bread?', '§7', 'kw'],
+    ['mağika pųwan to kalra?', 'Why did you eat bread?', '§7', 'kw'], ['maği pųwan to kluhem?', 'How do you eat bread?', '§7', 'kw'], ['a baši kamas?', 'Where is Dad?', '§7', 'kw'],
+    ['dol kani pųwan to?', 'Which bread do you like?', '§7', 'kw'], ['mağiši hi kamas?', 'Where shall we eat?', '§11', 'kw'],
     ['gātsu da fazomka tsa pa mwa, e d\'ōzul da vunoto ža', 'the man who gave it to me was your mom\'s grandfather', '§2', 'da'],
   ].map(([jo, en, sec, pt, s]) => ({ jo, en, src: 'grammar ' + sec, pt, s }));
 
@@ -230,6 +242,9 @@
       else { const j = L.findIndex((t, k) => t === 'da' && k > 0 && (PRON.includes(L[k + 1] || '') || (L[k + 1] || '') in STRESS) && !isVerb(L[k + 1])); if (j >= 0 && en) f.own = { i: j + 1, kind: 'da', w: L[j + 1] }; } }
     { const i = L.findIndex((t, j) => t === 'ze' && j < L.length - 1 && !PRON.includes(L[j + 1])); const a = L.indexOf('abu'); const n = L.findIndex((t, j) => NUM.slice(0, 12).includes(t) && j < L.length - 1 && root(L[j + 1]) && /noun/i.test(root(L[j + 1]).pos) && !['ër', 'pon', 'ane', 'ëro'].includes(L[j + 1]));
       if (i >= 0) f.plur = { i, kind: 'ze' }; else if (a >= 0) f.plur = { i: a, kind: 'abu' }; else if (n >= 0 && en) f.plur = { i: n, kind: 'num' }; }
+    { const J = { si: 'if', me: 'but', donk: 'so', o: 'because', an: 'when', ije: 'before', afa: 'after', pa: 'until' };   // a joiner: si/me/donk anywhere, a preposition only straight before a verb
+      const i = L.findIndex((t, j) => J[t] && j < L.length - 1 && (t === 'me' || t === 'donk' ? j > 0 : t === 'si' ? !(j > 0 && ['ner', 'nerka'].includes(L[j - 1])) : /^verb$/i.test(root(L[j + 1])?.pos?.trim() || '') || tenseOf(L[j + 1]) || (['nie', 'ona', 'uce'].includes(L[j + 1]) && L.length - j > 2) || (t === 'o' && isVerb(L[j + 1]))));
+      if (i >= 0 && L.length > 2 && (en || ['si', 'me', 'donk'].includes(L[i]))) { const w = L[i], neg = w === 'si' && L[i + 1] === 'nie' && /unless/i.test(en); f.join = { i, w, m: w === 'an' && L[i + 1] === 'ona' ? 'while' : w === 'si' && L[i - 1] === 'orko' ? 'although' : neg ? 'unless (with nie)' : J[w] }; } }
     { const i = L.findIndex(t => ['zan', 'zam', 'can', 'cam', 'ğuwis'].includes(t)); if (i >= 0) f.cmp = { i, w: L[i] }; }
     { let i = 0; while (i < L.length && PRE.includes(L[i])) i++; const t = L[i];
       if (t === 'a' || t === 'e' || t === 'aši') { const rest = L.slice(i + 1); f.desc = { i, kind: 'a', job: rest.includes('ane') ? 'age' : rest.some(x => ['an', 'nëtsu', 'nājol', 'losan', 'lusin', 'afa', 'ije', 'rëlo', 'ğūįwo', 'žāįju', 'kamas'].includes(x) || /^[dlnmrs]'an$/.test(x)) ? 'where' : 'isa' }; }
@@ -305,6 +320,7 @@
     if (pt === 'neg' && f.neg) { out.push('spot', 'why'); if (it.en) out.push('gap'); }
     if (pt === 'ques' && f.ques) { out.push('spot'); if (f.ques.kind === 'ne') out.push('why'); if (it.en && f.ques.kind === 'ğa') out.push('gap'); }
     if (pt === 'kw' && f.kw) { out.push('spot', 'why'); if (it.en) out.push('gap'); }
+    if (pt === 'join' && f.join) { out.push('spot', 'why'); if (it.en) out.push('gap'); }
     if (pt === 'pron' && f.pron) { out.push('why'); out.push('gap'); }
     if (pt === 'own' && f.own) { if (f.own.kind === 'fam') out.push('spot'); out.push('why'); }
     if (pt === 'plur' && f.plur) { out.push('spot', 'why'); }
@@ -402,6 +418,10 @@
       if (type === 'spot') { q.ask = 'Tap the <b>question word</b>.'; q.ans = f.kw.i; q.why = `<b>${w}</b> = ${KWM[w]}${f.kw.excl ? ' (first in an exclamation)' : f.kw.w === 'kani' ? ', before the noun (this/that spot)' : ', in the answer\'s spot'}.`; }
       if (type === 'why') ask3(`What does <b>${T[f.kw.i]}</b> ask?`, Object.values(KWM), KWM[w], f.kw.i);
       if (type === 'gap') { q.gap = f.kw.i; q.right = w; q.show = ''; q.opts = shuffle(uniq([w, ...shuffle(Object.keys(KWM).filter(x => x !== w)).slice(0, 3)])); q.why = `<b>${w}</b> = ${KWM[w]}.`; } }
+    if (pt === 'join') { const w = f.join.w, MEAN = ['if', 'because', 'but', 'so', 'when', 'while', 'before', 'after', 'until', 'although'];
+      if (type === 'spot') { q.ask = 'Tap the word that <b>joins the two parts</b>.'; q.ans = f.join.i; q.why = `<b>${w}</b> = ${f.join.m} here.`; }
+      if (type === 'why') ask3(`What does <b>${T[f.join.i]}</b> mean here?`, MEAN, f.join.m, f.join.i);
+      if (type === 'gap') { q.gap = f.join.i; q.right = w; q.show = ''; q.opts = shuffle(uniq([w, ...shuffle(['si', 'o', 'me', 'donk', 'an', 'da', 'afa'].filter(x => x !== w)).slice(0, 3)])); q.why = `<b>${w}</b> = ${f.join.m}.`; } }
     if (pt === 'pron' && f.pron.str) { const w = f.pron.w, p = f.pron.p, why = `After <b>${p}</b> (a small word) I / you / he-she take the stressed form: <b>${w}</b> = ${PRM[w]}.`;
       if (type === 'why') { ask3(`Why <b>${w}</b> and not <b>${STRESS[w]}</b>?`, [`it comes after ${p}`, 'it is the subject', 'it is the object', 'it starts the sentence'], `it comes after ${p}`, f.pron.i); q.why = why; }
       if (type === 'gap') { q.gap = f.pron.i; q.right = w; q.show = ''; q.opts = shuffle(uniq([w, STRESS[w], ...shuffle(Object.keys(STRESS).filter(x => x !== w)).slice(0, 1), ...shuffle(['sa', 'to', 'ža'].filter(x => x !== STRESS[w])).slice(0, 1)])); q.why = why; } }

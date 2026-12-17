@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4b3fc7">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Talo">
+<title>Talk</title>
+<link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="v2.css">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="shell.css">
+<script src="look.js"></script>
+<script src="art.js"></script>
+<style>
+  .tools { display: flex; gap: 4px; }
+  .tools a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); font: 700 13px/1.2 var(--hfont); text-align: center; }
+  .tools .i { width: 66px; height: 62px; border-radius: 24px; background: var(--bc); box-shadow: 0 5px 0 var(--bd); display: flex; align-items: center; justify-content: center; }
+  .tools a:active .i { transform: translateY(4px); box-shadow: 0 1px 0 var(--bd); }
+  .comp { position: fixed; z-index: 25; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom)); background: var(--panel); border-radius: 26px 26px 0 0; box-shadow: 0 -3px 12px #00000014; padding: 12px 12px 34px; }
+  body.kb .comp { bottom: 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .comp .in { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .comp .q { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
+  html[data-look] .comp .q button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); font: 700 16px/1 Lora, Georgia, serif; box-shadow: none; }
+  html[data-look] .comp textarea { flex: 1; min-width: 0; min-height: 50px; height: 50px; max-height: 130px; border: 0; border-radius: 25px; background: var(--bg); padding: 13px 18px; font: 500 16px/1.45 var(--hfont); color: var(--ink); resize: none; }
+  html[data-look] .comp .snd { width: 50px; height: 50px; min-height: 50px; min-width: 50px; border: 0; border-radius: 50%; background: var(--c3); padding: 0; display: flex; align-items: center; justify-content: center; box-shadow: none; flex: none; }
+  .comp .fix { background: var(--bad-soft); border-radius: 18px; padding: 12px 14px; font-size: 14px; line-height: 1.5; }
+  .ttl { margin: 18px 22px 0; font: 800 34px/1.2 var(--hfont) !important; }
+</style>
+</head>
+<body>
+<main id="app" class="hub"></main>
+<div class="comp" id="comp" hidden></div>
+<script src="core.js"></script>
+<script src="shell.js"></script>
+<script src="sync.js"></script>
+<script src="audio.js"></script>
+<script src="lessons.js"></script>
+<script src="phrases.js"></script>
+<script src="talogram.js"></script>
+<script src="board.js"></script>
+<script>
+/* 💬 Talk (v2.5.0): Say it · Write · Phrases · Moments, and the family board. #moments = the moments page */
+(() => {
+  const { $, esc, toast } = WL, A = ART, me = () => WL.me();
+  const boardOn = () => !WL.can || WL.can('board');
+  let limit = 30, edit = null, draft = '', issue = null, stick = false;
+  const tool = (k, h, t, ic, perm) => `<a class="k${k}" href="${h}"${perm ? ` data-perm="${perm}"` : ''}><span class="i">${A.ic(ic, 38, k === 5 ? '#7a4d00' : '#fff', k === 5 ? '#fff' : '#ffd66b')}</span><span class="sn">${t}</span></a>`;
+  function render() {
+    if (location.hash === '#moments') return moments();
+    SHELL.scene(250, { hz: .62, t: undefined });
+    $('#app').innerHTML = `<h1 class="ttl" style="color:${A.onSky()}">Talk</h1><div class="hubsheet" style="margin-top:26px; padding-bottom:150px"><div class="tools">${tool(1, 'grammar.html#say', 'Say it', 'blocks', 'grammar')}${tool(2, 'grammar.html#write', 'Write', 'pen', 'grammar')}${tool(3, 'phrasebook.html', 'Phrases', 'talk', 'phrasebook')}${tool(4, '#moments', 'Moments', 'sun', 'moments')}</div>
+      ${boardOn() ? `<div style="display:flex; flex-direction:column; gap:20px"><h2>The family board</h2><div id="bd">${BOARD.html(me(), { limit })}</div></div>` : BOARD.momentHTML()}</div>`;
+    $('#comp').hidden = !boardOn(); if (boardOn()) { BOARD.opened(); comp(); }
+  }
+  // ---------- writing: quick phrases, stickers, and the checker before sending ----------
+  function comp() {
+    const c = $('#comp'), had = document.activeElement?.id === 'msg';
+    c.innerHTML = `<div class="in">${issue ? fixHTML() : ''}${edit ? `<div class="row" style="gap:8px"><b class="grow" style="font-size:14px">Editing your message</b><button class="pillb" data-noedit style="background:var(--s2)">Cancel</button></div>` : stick ? `<div class="q">${Object.keys(BOARD.STICK).map(k => `<button data-st="${k}" aria-label="${BOARD.STICK[k][3]} sticker" style="padding:0 8px">${BOARD.sticker(k, 36)}</button>`).join('')}</div>` : `<div class="q">${BOARD.quick().map(q => `<button data-q="${esc(q.jo)}" data-en="${esc(q.en)}" title="${esc(q.en)}">${esc(q.jo)}</button>`).join('')}</div>`}
+      <div class="row" style="flex-wrap:nowrap; gap:8px; align-items:flex-end"><button class="snd" data-stk aria-label="Stickers" aria-pressed="${stick}" style="background:${stick ? 'var(--c5)' : 'var(--s5)'}">${BOARD.sticker('flower', 28)}</button><textarea id="msg" rows="1" aria-label="Message" placeholder="Write in Talo">${esc(draft)}</textarea><button class="snd" data-send aria-label="Check and send">${A.ic('send', 26, '#fff', '#8cc8ff')}</button></div></div>`;
+    const t = $('#msg'); grow(t); if (had) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+    t.oninput = () => { draft = t.value; grow(t); if (issue) { issue = null; $('.fix', c)?.remove(); } };
+    t.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
+  }
+  const grow = t => { t.style.height = '50px'; t.style.height = Math.min(130, t.scrollHeight) + 'px'; };
+  const strip = s => s.replace(/<[^>]+>/g, '');
+  const fixHTML = () => `<div class="fix"><b style="color:var(--bad); font-size:15px">${issue.msg}</b><div>${issue.why}</div><div class="row" style="gap:8px; margin-top:8px">${issue.fix ? '<button class="pillb" data-fix style="background:var(--bad); color:#fff">Fix it</button>' : ''}<button class="pillb" data-any style="border:2px solid var(--line)">Send anyway</button></div></div>`;
+  function send(force) {
+    const text = draft.trim(); if (!text) return $('#msg').focus();
+    const lang = WL.words().length ? BOARD.lang(text) : 'talo';
+    if (!force && lang === 'talo' && WL.words().length) { const is = TG.check(text); if (is.length) { issue = is[0]; comp(); return; } }
+    if (edit) BOARD.write(me(), { k: 'edit', id: edit.id, text, lang }); else { const q = BOARD.quick().find(x => x.jo.toLowerCase() === text.toLowerCase()); BOARD.post(me(), text, { lang, en: q?.en }); }
+    draft = ''; issue = null; edit = null; render(); down();
+  }
+  const down = () => setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: WL.motion() === 'on' ? 'smooth' : 'auto' }), 60);
+  $('#comp').addEventListener('click', e => {
+    if (e.target.closest('[data-send]')) return send();
+    if (e.target.closest('[data-any]')) return send(true);
+    if (e.target.closest('[data-fix]')) { draft = TG.applyFix(draft.trim(), issue); const is = TG.check(draft); issue = is[0] || null; comp(); if (!issue) toast('Fixed. Send it when you’re ready.'); return; }
+    if (e.target.closest('[data-noedit]')) { edit = null; draft = ''; issue = null; return comp(); }
+    if (e.target.closest('[data-stk]')) { stick = !stick; return comp(); }
+    const s = e.target.closest('[data-st]'); if (s) { BOARD.post(me(), '', { st: s.dataset.st }); stick = false; render(); return down(); }
+    const q = e.target.closest('[data-q]'); if (q) { BOARD.post(me(), q.dataset.q, { en: q.dataset.en }); render(); down(); }
+  });
+  // ---------- 🌤 moments: today's six, and the last week ----------
+  function moments() {
+    $('#comp').hidden = true; SHELL.scene(250, { hz: .62 }); const now = BOARD.slotNow(), days = [...Array(6).keys()].map(i => { const d = new Date(); d.setDate(d.getDate() - i - 1); return d; });
+    const row = m => `<div class="row" style="flex-wrap:nowrap; gap:10px; padding:10px 0; border-top:1px solid var(--line)"><span class="grow"><b style="font:700 19px/1.25 Lora,Georgia,serif">${esc(m.jo)}</b><span class="muted" style="display:block">${esc(m.slot[2])} · ${esc(m.en)}</span></span>${BOARD.playBtn(m.jo)}<button class="rnd f" data-mosend="${esc(m.jo)}" data-en="${esc(m.en)}" aria-label="Send to the family">${A.ic('send', 22, '#fff', '#8cc8ff')}</button></div>`;
+    $('#app').innerHTML = `<h1 class="ttl" style="color:${A.onSky()}">Moments</h1><div class="hubsheet" style="margin-top:26px"><a class="back" href="#" style="margin:-8px 0 -10px">‹ Talk</a>${BOARD.momentHTML()}
+      <div><h2>Today</h2><div style="margin-top:8px">${BOARD.SLOTS.filter(s => s !== now).map(s => BOARD.moment(new Date(), s)).filter(Boolean).map(row).join('')}</div></div>
+      <div><h2>The last few days</h2>${days.map(d => `<details style="border-top:1px solid var(--line)"><summary style="font-weight:700">${d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</summary>${BOARD.SLOTS.map(s => BOARD.moment(d, s)).filter(Boolean).map(row).join('')}</details>`).join('')}</div>
+      <p class="muted">Every line is from the phrasebook. The whole family gets the same one in each part of the day.</p></div>`;
+  }
+  BOARD.bind($('#app'), me, { onOlder: () => { limit += 40; render(); }, onEdit: m => { edit = m; draft = m.text; comp(); $('#msg').focus(); } });
+  const soft = () => { if (location.hash === '#moments') return; const b = $('#bd'); if (b) { b.innerHTML = BOARD.html(me(), { limit }); BOARD.opened(); } };
+  window.addEventListener('hashchange', () => { window.scrollTo(0, 0); render(); });
+  document.addEventListener('wl:board', soft); document.addEventListener('wl:synced', soft); document.addEventListener('wl:audio', () => location.hash === '#moments' && moments());
+  for (const ev of ['wl:me', 'wl:look', 'wl:perm', 'wl:words']) document.addEventListener(ev, render);
+  setInterval(() => { if (document.visibilityState === 'visible' && window.SYNC?.on()) SYNC.syncNow(); }, 25000);
+  render();
+})();
+</script>
+</body>
+</html>

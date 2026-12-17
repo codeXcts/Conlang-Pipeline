@@ -13,7 +13,9 @@
 <title>Record words</title>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="shell.css">
 <script src="look.js"></script>
+<script src="art.js"></script>
 <style>
   .prog { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; margin: 6px 0 4px; }
   .prog i { display: block; height: 100%; background: var(--good); }
@@ -40,6 +42,7 @@
 <header class="top"><div class="row"><h1 class="grow">🎙 Record words</h1></div></header>
 <main id="app"></main>
 <script src="core.js"></script>
+<script src="shell.js"></script>
 <script src="sync.js"></script>
 <script src="audio.js"></script>
 <script src="lessons.js"></script>
@@ -151,7 +154,7 @@
   window.addEventListener('pagehide', () => AUDIO.releaseMic(true));
 
   (async () => {
-    if (!await WL.grownUp('Record words')) { location.href = 'home.html'; return; }
+    if (!await WL.grownUp('Record words')) { location.href = 'learn.html'; return; }
     await AUDIO.ready; render();
   })();
 })();

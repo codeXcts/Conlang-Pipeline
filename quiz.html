@@ -13,7 +13,9 @@
 <title>Word Quiz</title>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="shell.css">
 <script src="look.js"></script>
+<script src="art.js"></script>
 <style>
   .q { text-align: center; padding: 26px 12px; }
   .q .prompt { font-size: 40px; font-weight: 800; line-height: 1.15; word-break: break-word; }
@@ -48,6 +50,7 @@
   .pq .en { font-size: 24px; font-weight: 700; margin: 6px 0 2px; }
   .pq .note { font-size: 13px; color: var(--muted); }
   #typed { width: 100%; font-size: 22px; padding: 14px; border-radius: 14px; border-width: 2px; }
+  .slip { flex: 1 1 100%; text-align: left; padding: 12px 14px; border-radius: 18px; background: #fff3d6; color: #4a3600; border: 2px solid #e8b04a; font-size: 15px; } .slip .muted { color: #6b5320; }
   #typed.ok { border-color: var(--good); background: var(--good-soft); }
   #typed.near { border-color: #e0a400; }
   #typed.bad { border-color: var(--bad); background: var(--bad-soft); }
@@ -72,6 +75,8 @@
 <main id="app"></main>
 
 <script src="core.js"></script>
+<script src="shell.js"></script>
+<script src="talogram.js"></script>
 <script src="sync.js"></script>
 <script src="audio.js"></script>
 <script src="lessons.js"></script>
@@ -240,7 +245,7 @@
 
 
   // =====================================================================
-  // ✍️ Phrase typing: see the English, type the Jotsom.
+  // ✍️ Phrase typing: see the English, type the Talo.
   // =====================================================================
   const PSKEY = 'wl.quiz.phr.stats', PCKEY = 'wl.quiz.phr.cfg';
   const PSK = () => PSKEY + '.' + WL.me();
@@ -339,7 +344,7 @@
       ${tabs('phrases')}
       ${!window.PHRASES || !window.SENTENCES ? `<p class="bad">Missing file on the website: ${[!window.PHRASES && 'phrases.js', !window.SENTENCES && 'sentences.js'].filter(Boolean).join(' and ')}. Upload it next to quiz.html.</p>` : ''}
       <div class="card"><div class="row"><span class="grow">Who's practising?</span>${personSelect()}</div></div>
-      <p class="muted">See the English, type it in Jotsom. Accents and silent letters are forgiven but pointed out.</p>
+      <p class="muted">See the English, type it in Talo. Accents and silent letters are forgiven but pointed out.</p>
       ${pilePhrases.length ? `<button class="primary" id="ppile" style="width:100%; padding:14px; border-radius:14px; margin-bottom:6px">📌 Practice pile: ${pilePhrases.length} you missed</button>` : ''}
       <h2>Which phrases?</h2>
       <div id="pcats">
@@ -383,7 +388,7 @@
         <div class="hud"><span>${i + 1} / ${qs.length}</span><span>⭐ ${score}</span><button id="pquit" class="chip">Stop</button></div>
         <div class="card pq"><div class="cat">${esc(p.cat)}</div><div class="en">${esc(p.meaning)}</div>
 </div>
-        <input id="typed" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type it in Jotsom…">
+        <input id="typed" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type it in Talo…">
         <div class="keys" id="keys">${KEYS.map(k => `<button data-k="${k}">${k}</button>`).join('')}</div>
         <div class="hintbox" id="hint"></div>
         <div class="row" id="btns">
@@ -448,7 +453,15 @@
           results[results.length - 1].good = true; score += 1; $('#mine').remove(); toast('Counted as right');
         };
       };
-      $('#check').onclick = () => { if (!inp.value.trim()) { inp.focus(); return; } finish(judge(inp.value, p), false); };
+      // v2.5.0: a wrong answer with a grammar slip gets one chance first: the rule, and Fix it (counts as a hint)
+      let slipOnce = false;
+      $('#check').onclick = () => { if (!inp.value.trim()) { inp.focus(); return; }
+        const v = judge(inp.value, p), is = v.level === 'bad' && !slipOnce && window.TG && TG.check(inp.value).find(x => x.sec);
+        if (is) { slipOnce = true;
+          $('#hint').innerHTML = `<div class="slip"><b>${is.msg}</b><div>${is.why}</div><div class="row" style="gap:8px; margin-top:8px">${is.fix ? '<button class="primary" id="slipFix">Fix it</button>' : ''}<small>${is.fix ? 'or change' : 'Change'} it yourself, then Check</small></div></div>`;
+          if ($('#slipFix')) $('#slipFix').onclick = () => { hinted = Math.max(1, hinted); inp.value = TG.applyFix(inp.value.trim(), is); $('#hint').innerHTML = ''; inp.focus(); };
+          return; }
+        $('#hint .slip')?.remove(); finish(v, false); };
       $('#giveup').onclick = () => finish(null, true);
       inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !checked) { e.preventDefault(); $('#check').click(); } });
     }
@@ -456,7 +469,7 @@
   }
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && document.activeElement?.id === 'next') { e.preventDefault(); $('#next').click(); } });
 
-  function phraseEnd(qs, results, score) { WL.flow?.end('quiz', 'phrases');
+  function phraseEnd(qs, results, score) { { const wk = pcfg.cats.length === 1 && /Week (\d+)/.exec(pcfg.cats[0]); if (wk && results.length >= 5 && results.filter(r => r.good).length / results.length >= .7) WL.markWeek?.(WL.me(), +wk[1]); } WL.flow?.end('quiz', 'phrases');
     const pct = score / qs.length;
     const missed = results.filter(r => !r.good);
     $('#app').innerHTML = `<div class="end">
@@ -829,7 +842,7 @@
         <div id="gverdict"></div>
         <div class="row" style="justify-content:center; margin-top:10px"><button class="chip" id="gtype">${typing ? '👆 Pick from four' : '⌨️ Type it instead'}</button><button class="chip" id="gstop">Stop</button></div>`;
       WL.asked();
-      $('#gstop').onclick = () => { location.href = 'home.html'; };
+      $('#gstop').onclick = () => { location.href = 'learn.html'; };
       $('#gtype').onclick = () => { typing = !typing; ask(); };
       const done = ok => {
         if (ok && !tries) score++;

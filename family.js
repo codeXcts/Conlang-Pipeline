@@ -91,14 +91,7 @@
   // ---------- 🏁 family race (this week, practice only) ----------
   // v2.3.3: ranked by % of each person's own week (daily checklist, or the points goal if they have no checklist)
   // v2.4.2: admins can switch the race to plain week points (⭐) for everyone: raceMode() 'pts'
-  const raceMode = () => (WL.perm?.opt?.('race') === 'pts' ? 'pts' : 'pct');
-  function race() {
-    const mode = raceMode();
-    const r = names().map(n => { const w = WL.goals ? WL.goals.week(n) : { pct: WL.weekCount(n), days: [], list: false };
-      return { n, av: WL.personAvatar(n), week: w.pct, pct: w.pct, goalPct: w.pct, days: w.days, list: w.list, pts: WL.weekCount(n), mode }; });
-    if (mode === 'pts') { const top = Math.max(1, ...r.map(x => x.pts)); r.forEach(x => { x.pct = Math.round(x.pts / top * 100); x.week = x.pts; }); return r.sort((a, b) => b.pts - a.pts || b.goalPct - a.goalPct); }
-    return r.sort((a, b) => b.pct - a.pct || b.pts - a.pts);
-  }
+  const raceMode = () => WL.raceMode(), race = () => WL.race();   // v2.5.0: in core.js
   function raceHTML(big) {
     const r = race(), medals = ['🥇', '🥈', '🥉'], fs = big ? 20 : 16;
     const strip = x => `<div style="display:flex; gap:3px; margin:6px 0 0 ${big ? 0 : 66}px">${'MTWTFSS'.split('').map((d, i) => { const v = x.days[i];

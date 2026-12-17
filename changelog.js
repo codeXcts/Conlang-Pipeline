@@ -2,6 +2,29 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-17', version: 'v2.5.0',
+    groups: [
+      ['✨ The big one: a new Talo app (v2.5.0)', [
+        'Three tabs: Learn, Talk and Family. The app opens on Learn → Today, with one button that always runs your next thing',
+        'Your ring is now your daily checklist, one part per step. Close it and you get a proper celebration, once a day, never in the middle of a lesson',
+        'Lessons are a path that climbs up to the town, week by week. Cards, quizzes and drills are in Practise; words, phrases, stories and the rule book are in the Library',
+        'The bar at the top: the flag (your level and What’s new), your streak, the family race and Settings. Tap any of them',
+        'Lookup is the yellow button: it opens over the page you’re on and never takes you away',
+        'Monfumo is everywhere now, and the sky follows the day from <i>mūči</i> to <i>ofra</i>. Four new looks in Settings: Lavender, Citrus, Apricot and Jasmine night. New drawn pictures for your avatar',
+        'New Family board in Talk: write to each other in Talo. Tap a word for its meaning, tap a message to react. The app points out slips with a Fix it, and never stops you sending. English is fine too',
+        'Talo moments: one phrase for this part of the day, to say, hear or send',
+        'Say it can now ask who, what, where, when, why, how and which, and join two sentences with if, because, but, so, when, while, although and unless',
+        'New drills: Ask it and Join it, and a new practice point, Two sentences in one. Lessons can end by building one of these',
+        'The checker also helps in Conquest and in the typing quiz. In Conquest a slip never costs points any more',
+        'Talo mode (Settings, off until you turn it on): the app’s own labels in Talo, with the English underneath',
+        'Kids: the new Word train, and the family board with quick phrases and stickers',
+        'Stories: the finished count works now, and you can log reading one again',
+        'A short tour shows you where everything is. Take it again any time from Settings',
+        'For admins: one crown for Manage (grading, reports, people, recording, workshop and the rest), with a count of what’s waiting',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-15', version: 'v2.4.7',
     groups: [
       ['🧠 Grammar gets its own tab (v2.4.7)', [

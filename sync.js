@@ -85,6 +85,7 @@
         avatar: (store.get('wl.avatars', {}) || {})[n] || null,
         pace: (store.get('wl.pace', {}) || {})[n] || null,
         look: (store.get('wl.look', {}) || {})[n] || null,
+        talomode: (store.get('wl.talomode', {}) || {})[n] || null,
         known: store.get('wl.known.' + n, null),
         alog: store.get('wl.alog.' + n, null),
         grammar: store.get('wl.grammar.' + n, null),
@@ -95,9 +96,13 @@
     return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), shared: { lessons: store.get('wl.lessons.current', null), secret: store.get('wl.gate.secret', null), trash: store.get('wl.trash', null), famgoal: store.get('wl.famgoal', null), perm: store.get('wl.perm', null), side: sideData(), stories: { added: (store.get('wl.reader.texts', []) || []).filter(t => !t.builtin), removed: store.get('wl.reader.removed', {}) || {} }, tonight: { pick: store.get('wl.tonight.pick', null), ticks: store.get('wl.tonight.ticks', null) } }, people };
   }
   // side data (v2.3.4): other 'talo.*' records that every phone should share; each has its own t and the newest wins
-  const SIDE_RE = /^talo\.(pals\.(p\..+|cfg|optin)|conquest\.(game|p\..+))$/;   // v2.3.6: one save per player (talo.pals.p.<name>), settings, who opted in · v2.3.8: ⚔️ Conquest · v2.3.9: one Conquest move list per person (talo.conquest.p.<name>)
+  const SIDE_RE = /^talo\.(pals\.(p\..+|cfg|optin)|conquest\.(game|p\..+)|board\.p\..+|ring\.p\..+)$/;   // v2.5.0: + the family board (one list per person) and whose ring was celebrated today
+  // v2.3.6: one save per player (talo.pals.p.<name>), settings, who opted in · v2.3.8: ⚔️ Conquest · v2.3.9: one Conquest move list per person (talo.conquest.p.<name>)
   function sideData() { const out = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (SIDE_RE.test(k)) out[k] = store.get(k, null); } } catch {} return out; }
   function mergeSide(side) { for (const [k, v] of Object.entries(side || {})) { if (!SIDE_RE.test(k) || !v || typeof v !== 'object') continue; const mine = store.get(k, null);
+    if (mine && /^talo\.board\./.test(k)) {   // one person writing from two phones: keep both phones' messages
+      const id = e => e.id + '|' + e.k + '|' + e.at + '|' + (e.r || ''), have = new Set((mine.ev || []).map(id)), add = (v.ev || []).filter(e => !have.has(id(e)));
+      if (add.length) store.set(k, { t: Math.max(mine.t || 0, v.t || 0), ev: [...(mine.ev || []), ...add].sort((a, b) => a.at - b.at) }); continue; }
     if (!mine || (v.t || 0) > (mine.t || 0)) store.set(k, v); } }
   const fingerprint = s => JSON.stringify({ ...s, updated: 0 });
 
@@ -157,6 +162,7 @@
       if (p.avatar) { const v = store.get('wl.avatars', {}) || {}; if (!v[n] || (p.avatar.t || 0) > (v[n].t || 0)) { v[n] = p.avatar; store.set('wl.avatars', v); } }
       if (p.pace) { const g = store.get('wl.pace', {}) || {}; if (!g[n] || (p.pace.t || 0) > (g[n].t || 0)) { g[n] = p.pace; store.set('wl.pace', g); } }
       if (p.look) { const g = store.get('wl.look', {}) || {}; if (!g[n] || (p.look.t || 0) > (g[n].t || 0)) { g[n] = p.look; store.set('wl.look', g); } }
+      if (p.talomode) { const g = store.get('wl.talomode', {}) || {}; if (!g[n] || (p.talomode.t || 0) > (g[n].t || 0)) { g[n] = p.talomode; store.set('wl.talomode', g); } }
       if (p.known) store.set('wl.known.' + n, WL.combineValue('wl.known.x', store.get('wl.known.' + n, null), p.known));
       if (p.grammar) store.set('wl.grammar.' + n, WL.combineValue('wl.grammar.x', store.get('wl.grammar.' + n, null), p.grammar));
       if (p.goal) { const g = store.get('wl.goals', {}) || {}; if (!g[n] || (p.goal.t || 0) > (g[n].t || 0)) { g[n] = p.goal; store.set('wl.goals', g); } }

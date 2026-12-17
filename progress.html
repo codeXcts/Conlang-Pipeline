@@ -14,18 +14,29 @@
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="v2.css">
 <link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="shell.css">
 <script src="look.js"></script>
+<script src="art.js"></script>
 <style>
   .recap { border: 2px solid #e0a400; }
   .recap table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
   .recap td, .recap th { padding: 5px 4px; border-bottom: 1px solid var(--line); text-align: left; }
   .recap th { font-size: 12px; color: var(--muted); font-weight: 600; }
   .pcard { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; cursor: pointer; }
+  .race { position: relative; height: 520px; margin-top: -64px; } .race .sc { position: absolute; left: 0; right: 0; top: -12px; height: 372px; overflow: hidden; width: 100vw; margin-left: calc(50% - 50vw); }
+  .race .hill { position: absolute; left: 0; top: 0; width: 100%; height: 520px; overflow: visible; }
+  .race .rt { position: absolute; left: 22px; top: 76px; } .race .rt h1 { margin: 0; font: 800 30px/1.2 var(--hfont); } .race .rt span { font-size: 15px; font-weight: 600; }
+  html[data-look] .run { position: absolute; width: 96px; margin: -96px 0 0 -48px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; }
+  .run .nm { padding: 3px 11px; border-radius: 14px; background: #fff; color: #1e1b3a; font: 800 13px/1.4 var(--hfont); white-space: nowrap; } .run .av { border: 4px solid #fff; border-radius: 50%; box-shadow: 0 4px 0 #0000002b; display: flex; } .run .av.one { border-color: #ffc23d; }
+  html[data-look] .dp { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 0; border: 0; background: none; box-shadow: none; text-align: left; } .dp b { display: block; font: 700 15px/1.25 var(--hfont); } .dp small { color: var(--muted); font-size: 12.5px; }
+  .dots { display: flex; gap: 4px; } .dots i { width: 15px; height: 15px; border-radius: 50%; background: var(--line); } .dots i.td { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--c5d); }
+  .bold .aic.tp { position: absolute; right: 6px; bottom: -8px; transform: none; } .avd.tp svg { max-width: 100%; }
 </style>
 </head>
 <body>
-<main id="app"></main>
+<main id="app" class="hub"></main>
 <script src="core.js"></script>
+<script src="shell.js"></script>
 <script src="sync.js"></script>
 <script src="audio.js"></script>
 <script src="lessons.js"></script>
@@ -34,6 +45,7 @@
 <script src="pictures.js"></script>
 <script src="family.js"></script>
 <script src="check.js"></script>
+<script src="pals.js"></script>
 <script>
 (() => {
   const { $, esc, store } = WL;
@@ -184,37 +196,73 @@
       <a href="settings.html#sync"><button class="chip">⚙️ Sync &amp; backup</button></a>`;
   }
 
-  // ---------- 👪 the Family tab ----------
+  // ---------- 👪 the Family tab (v2.5.0): the race up to the town, then what the family does together ----------
+  const A = ART, S = SHELL;
+  // a kid's newest pal is their face here; everyone else has their drawn avatar or emoji
+  function face(n, size) {
+    if (isKid(n) && window.TALPALS) { try { const own = TALPALS.palsOf(n), id = own[own.length - 1], art = id ? TALPALS.palArt(n, id, Math.round(size * .9)) : ''; if (art) return `<span class="avd tp" role="img" aria-label="${esc(n)}" style="width:${size}px; height:${size}px; background:var(--s1)">${art}</span>`; } catch {} }
+    return WL.avatarHTML(n, size);
+  }
+  // where someone stands on the path: t from 0 (the shore) to 1 (the town gate)
+  const P0 = [10, 446], P1 = [130, 434], P2 = [205, 374], P3 = [280, 314], P4 = [372, 250];
+  const quad = (a, b, c, t) => [0, 1].map(i => (1 - t) ** 2 * a[i] + 2 * (1 - t) * t * b[i] + t * t * c[i]);
+  const onPath = t => t < .5 ? quad(P0, P1, P2, t * 2) : quad(P2, P3, P4, (t - .5) * 2);
+  function climb(r) {
+    const pts = r[0]?.mode === 'pts', dow = (new Date().getDay() + 6) % 7, lead = pts ? .3 + .62 * (dow + 1) / 7 : 1, n = r.length, last = onPath(.13)[0];
+    let lastX = 999; return r.map((x, i) => { let t = Math.max(.13, Math.min(.93, pts ? lead * x.pct / 100 : x.pct / 100)), q = onPath(t); const rest = n - i - 1;
+      while (q[0] < last + rest * 62 && t < .93) { t += .01; q = onPath(t); }   // leave room on the path for everyone behind
+      while (q[0] > lastX - (rest || n < 4 ? 78 : 62) && t > .13) { t -= .01; q = onPath(t); } lastX = q[0]; return { ...x, i, x: q[0], y: q[1] }; });
+  }
+  function raceScene(r) {
+    const p = A.palette(), c = climb(r), left = 7 - ((new Date().getDay() + 6) % 7) - 1, pts = r[0]?.mode === 'pts';
+    const g = `<path d="M-300 520 V338 H0 Q90 352 200 340 T390 238 H700 V520Z" fill="${p.h1}"/><path d="M-300 520 V470 H0 Q160 452 250 395 T390 300 H700 V520Z" fill="${p.h2}"/><path d="M-60 448 L10 446 Q130 434 205 374 T372 250" stroke="#b98d55" stroke-width="26" fill="none" stroke-linecap="round" opacity=".5"/><path d="M-60 448 L10 446 Q130 434 205 374 T372 250" stroke="#f7e6bf" stroke-width="18" fill="none" stroke-linecap="round"/>${A.tree(30, 392, .8, p)}${A.tree(118, 376, .7, p)}${A.tree(330, 400, 1, p)}${A.tree(285, 430, .9, p)}${A.tree(365, 366, .8, p)}<path d="M372 250 v-58" stroke="${p.wall}" stroke-width="5" stroke-linecap="round"/><path d="M370 194 h-42 l9 11 -9 11 h42Z" fill="var(--c1)"/>`;
+    
+    return `<div class="race" id="race"><div class="sc">${A.scene(390, 360, { hz: .58, townx: .8 })}</div><svg class="hill" aria-hidden="true" viewBox="0 0 390 520" preserveAspectRatio="xMidYMin slice">${g}</svg>
+      <div class="rt" style="color:${A.onSky()}"><h1>Race to the town</h1><span>${pts ? 'Points this week' : 'Share of each own goal'} · ${left ? `${left} day${left === 1 ? '' : 's'} left` : 'last day'}</span></div>
+      ${c.map(x => `<button class="run ${x.i === 0 && x.week ? 'ahp' : ''}" data-p="${esc(x.n)}" style="left:${(x.x / 3.9).toFixed(2)}%; top:${Math.round(x.y)}px; z-index:${9 - x.i}" aria-label="${esc(x.n)}, ${x.week}${pts ? ' points' : ' percent'}, ${S.ord(x.i + 1)}"><span class="nm">${esc(x.n)} ${x.week}${pts ? '' : '%'}</span><span class="av ${x.i === 0 && x.week ? 'one' : ''}">${face(x.n, c.length > 4 ? 42 : 50)}</span></button>`).join('')}</div>`;
+  }
+  const newestMove = () => { const me = WL.me(); let b = null; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k?.startsWith('talo.conquest.p.')) continue; for (const e of JSON.parse(localStorage.getItem(k))?.ev || []) if (['claim', 'take', 'new'].includes(e.k) && (!b || e.at > b.at)) b = { ...e, by: e.by || k.slice(16) }; } } catch {} return b && Date.now() - b.at < 4 * 864e5 ? (b.by === me ? 'You moved last. Wait, or use a spare move.' : b.k === 'new' ? `${b.by} challenged you!` : `${b.by} made a move. Your turn!`) : 'Take the town, one sentence at a time'; };
+  function recapCard() {   // the big dark card, Sundays (this week) and Mondays (last week); ✕ hides it for that week on this phone
+    const dow = new Date().getDay(); if (dow !== 0 && dow !== 1) return ''; const keys = WL.recapDays(); if (store.get('wl.recap.hide', '') === keys[0]) return '';
+    const sumK = (n, kind) => keys.reduce((s, k) => s + Object.entries(WL.activity(n)[k] || {}).reduce((a, [kk, v]) => a + (!kind || kk === kind ? v : 0), 0), 0);
+    const ppl = WL.familyNames().map(n => ({ n, t: sumK(n), g: sumK(n, 'grammar'), d: keys.filter(k => Object.values(WL.activity(n)[k] || {}).some(v => v)).length })).filter(x => x.t).sort((a, b) => b.t - a.t);
+    const tot = ppl.reduce((s, x) => s + x.t, 0), st = WL.familyNames().reduce((s, n) => s + WL.storiesReadIn(n, keys), 0), gr = ppl.reduce((s, x) => s + x.g, 0), days = [...ppl].sort((a, b) => b.d - a.d)[0], fmt = k => new Date(k + 'T12:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    const tile = (k, v, d) => `<div style="background:rgba(255,255,255,.09); border-radius:18px; padding:10px 14px"><div style="font-size:12.5px; color:#c9c4ff">${k}</div><div style="font-size:18px; font-weight:800">${v}</div>${d ? `<div style="font-size:12.5px; color:#c9c4ff">${d}</div>` : ''}</div>`;
+    return `<div data-perm="recap" style="background:#1e1b3a; color:#fff; border-radius:30px; padding:18px"><div class="row" style="flex-wrap:nowrap"><b style="flex:1; font:800 19px/1.3 var(--hfont)">Our week<small style="display:block; font:500 13px/1.3 var(--hfont); color:#c9c4ff">${fmt(keys[0])} to ${fmt(keys[6])}</small></b><button class="rnd" data-hiderecap aria-label="Hide the recap this week" style="background:rgba(255,255,255,.12)">${A.ic('x', 18)}</button></div>
+      <div style="display:flex; align-items:center; gap:12px; margin:12px 0">${ppl[0] ? WL.avatarHTML(ppl[0].n, 56) : A.ic('moon', 50)}<span><span style="display:block; font-size:13px; color:#c9c4ff">${ppl[0] ? 'Most practice' : 'A quiet week'}</span><b style="font-size:22px">${ppl[0] ? `${esc(ppl[0].n)} · ${ppl[0].t}` : 'Next week!'}</b></span></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px">${tile('Most days', days ? `${esc(days.n)} · ${days.d}` : '–', 'of 7 days')}${tile('Family total', tot, 'practised together')}${tile('Grammar', gr, 'answers and sentences')}${tile('Stories read', st, '')}</div></div>`;
+  }
   function render() {
     if (location.hash.startsWith('#p=')) return person(decodeURIComponent(location.hash.slice(3)));
-    WL.pageDetail = '';
-    const ph = WL.tonightPhrase(), ppl = everyone();
+    WL.pageDetail = ''; document.querySelector('.skyhead')?.remove();
+    const me = WL.me(), ph = WL.tonightPhrase(), ppl = everyone(), race = FAM.race(), adm = WL.perm?.roleOf?.(me) === 'admin', grown = !!(store.get('talo.pals.optin', null)?.on || {})[me];
     const allAct = {}; for (const n of ppl) for (const [d, v] of Object.entries(WL.activity(n))) if (total(v)) allAct[d] = 1;
     let fam = 0; const t = new Date(); if (!allAct[WL.day(t)]) t.setDate(t.getDate() - 1);
     while (allAct[WL.day(t)]) { fam++; t.setDate(t.getDate() - 1); }
     const recap = recapHTML(ppl.map(n => ({ name: n, av: WL.personAvatar(n), act: WL.activity(n), st: WL.streak(n) })), fam);
-    $('#app').innerHTML = `
-      <div class="hdr"><h1>👪 Family</h1><a class="srch" href="index.html" aria-label="Lookup">🔎</a></div>
-      <div class="card row" style="gap:12px">${WL.famRingHTML(64)}<div class="grow"><div class="kick">Family goal this week ${WL.info("Everyone's practice this week adds up, kids included: every card, quiz answer, sheet answer and kids' game answer. Recordings and reading don't count here. 🔥 " + fam + ' day' + (fam === 1 ? '' : 's') + ' in a row someone in the family practised.')}</div>
-        <b style="font-size:18px">${WL.famCount()} of ${WL.famGoal()}</b> <span class="muted">together${WL.famCount() >= WL.famGoal() ? ' · 🏆 done!' : ''}</span></div><button class="chip" id="famSet">Change</button></div>
-      <div class="card" id="race"><div class="kick">🏁 Family race · this week</div><p class="muted" style="font-size:13px; margin:2px 0 4px">${FAM.raceMode() === 'pts' ? 'By points this week: every card, quiz answer, lesson and game adds up. Most points wins.' : "By each person's own goal: their daily checklist (7 full days = 100%), or their points goal. Everyone's week points are shown too."}</p>${FAM.raceHTML()}
-        ${WL.perm?.roleOf?.(WL.me()) === 'admin' ? `<div class="row" style="gap:6px; margin-top:10px; align-items:center"><span class="muted" style="font-size:13px">👑 Rank everyone by</span><button class="chip" data-race="pts" aria-pressed="${FAM.raceMode() === 'pts'}">⭐ Points</button><button class="chip" data-race="pct" aria-pressed="${FAM.raceMode() === 'pct'}">🎯 % of own goal</button></div>` : ''}</div>
-      ${ph ? `<div class="card" id="tph" style="cursor:pointer"><div class="kick">Tonight's phrase</div>
-        <div style="margin-top:2px"><b style="font-size:18px">${esc(ph.jo)}</b> ${WL.ipaHTML(ph.jo)} <span class="muted">· ${esc(ph.en)}</span></div>${FAM.weekGridHTML()}</div>` : ''}
-      <h2>Each of us</h2>
-      ${ppl.map(n => { const st = WL.streak(n), k = kidOf(n), kid = isKid(n);
-        const sub = kid ? `🔥 ${st.days} day${st.days === 1 ? '' : 's'} · 🌟 ${stickersOf(k)} stickers · 🏅 ${Object.keys(k?.badges || {}).length} badge${Object.keys(k?.badges || {}).length === 1 ? '' : 's'}`
-          : `🔥 ${st.days} day${st.days === 1 ? '' : 's'} · 📚 ${WL.knownList(n).length} words${latestScore(n) ? ' · 📝 ' + latestScore(n) : ''}`;
-        return `<div class="card pcard" data-p="${esc(n)}">${WL.ringHTML(n, 52)}<div class="grow"><b style="font-size:17px">${WL.personAvatar(n)} ${esc(n)}</b><div class="muted">${sub}</div></div><span>›</span></div>`; }).join('') || '<div class="empty-state">No one yet. Add people in ⚙️ Settings, and kids in 🎈 Kids.</div>'}
-      <div style="margin-top:14px">${recap.replace('<div id="recapTop">', '<div>')}</div>
-      <div class="card row" id="syncLine" style="font-size:14px; margin-top:8px"></div>`;
+    const hexes = [[24, 20, 5], [55, 20, 5], [86, 20, 3], [117, 20, 3], [39, 47, 5], [70, 47, 0], [101, 47, 3], [24, 74, 5], [55, 74, 5], [86, 74, 5], [117, 74, 3]].map(([x, y, c]) => `<path transform="translate(${x} ${y})" d="M0 -17 L15 -8 V8 L0 17 L-15 8 V-8Z" fill="${c === 5 ? '#ffd66b' : c ? '#8cc8ff' : '#fff4df'}" stroke="#0004" stroke-width="2.5"/>`).join('');
+    const pal = (() => { try { const own = TALPALS.palsOf(me), id = own[own.length - 1]; return id ? TALPALS.palArt(me, id, 96) : ''; } catch { return ''; } })();
+    const wd = FAM.weekDates().map(d => WL.day(d)), colr = [6, 4, 1, 3, 2];
+    $('#app').innerHTML = `${raceScene(race)}<div class="hubsheet" style="margin-top:-46px">${recapCard()}
+      <div class="bolds"><a class="bold k1 w2" href="conquest.html" data-perm="conquest"><b>Conquest</b><small>${esc(newestMove())}</small><svg class="aic" aria-hidden="true" width="138" height="96" viewBox="0 0 138 96">${hexes}</svg></a>
+        ${grown ? `<a class="bold k5 y" href="talpals.html"><b>TalPals</b><small>Your pals, rolls and looks</small><span class="aic tp">${pal || A.ic('paw', 72, '#7a4d00', '#cf3f2c')}</span></a>` : ''}
+        <a class="bold k3 ${grown ? '' : 'w2'}" href="games.html" data-perm="kidsgames"><b class="sn">Kids</b><small>Games, lessons and pals</small>${A.ic('star', grown ? 78 : 92, '#ffd66b')}</a></div>
+      <div><h2>Days practised</h2><div style="display:flex; flex-direction:column; gap:4px; margin-top:8px">${ppl.map((n, i) => { const a = WL.activity(n), c = colr[i % 5]; return `<button class="dp" data-p="${esc(n)}">${face(n, 42)}<span class="grow"><b>${esc(n)}</b><small>${WL.streak(n).days} day${WL.streak(n).days === 1 ? '' : 's'} in a row${isKid(n) ? '' : ` · ${WL.knownList(n).length} words`}</small></span><span class="dots">${wd.map(k => `<i style="${total(a[k]) ? `background:var(--c${c})` : ''}" class="${k === WL.day() ? 'td' : ''}"></i>`).join('')}</span></button>`; }).join('') || '<p class="muted">No one yet. Add people in Settings, and kids in Kids.</p>'}</div></div>
+      <div class="hrow k4" data-perm="famgoal">${WL.famRingHTML(58)}<span class="g"><b>${WL.famCount()} of ${WL.famGoal()} together</b><small>Family goal this week${WL.famCount() >= WL.famGoal() ? ' · done!' : ` · ${fam} day${fam === 1 ? '' : 's'} in a row someone practised`}</small></span><button class="pillb" id="famSet">Change</button></div>
+      ${ph ? `<div class="card" id="tph" style="cursor:pointer"><h2>Tonight's phrase</h2>
+        <div style="margin-top:4px"><b style="font:700 20px/1.3 Lora,Georgia,serif">${esc(ph.jo)}</b> ${WL.ipaHTML(ph.jo)} <span class="muted">· ${esc(ph.en)}</span></div>${FAM.weekGridHTML()}</div>` : ''}
+      <details class="card"><summary style="font:800 16px/1.3 var(--hfont)">The race in numbers</summary><p class="muted" style="margin:2px 0 4px">${FAM.raceMode() === 'pts' ? 'By points this week: every card, quiz answer, lesson and game adds up. Most points wins.' : "By each person's own goal: their daily checklist (7 full days = 100%), or their points goal."}</p>${FAM.raceHTML()}
+        ${adm ? `<div class="row" style="gap:6px; margin-top:10px; align-items:center"><span class="muted" style="font-size:13px">Rank everyone by</span><button class="chip" data-race="pts" aria-pressed="${FAM.raceMode() === 'pts'}">Points</button><button class="chip" data-race="pct" aria-pressed="${FAM.raceMode() === 'pct'}">% of own goal</button></div>` : ''}</details>
+      <div>${recap.replace('<div id="recapTop">', '<div>')}</div>
+      <div class="card row" id="syncLine" style="font-size:14px"></div></div>`;
     drawSyncLine();
     if ($('#fullRep')) $('#fullRep').onclick = () => showReport();
     if (location.hash === '#report') setTimeout(showReport, 60);
     if (location.hash === '#recap') setTimeout(() => $('#recap')?.scrollIntoView({ block: 'start' }), 60);
-    $('#app').querySelectorAll('[data-p]').forEach(c => c.onclick = e => { if (e.target.closest('.ring')) return; location.hash = 'p=' + encodeURIComponent(c.dataset.p); });
+    $('#app').querySelectorAll('[data-p]').forEach(c => c.onclick = () => { location.hash = 'p=' + encodeURIComponent(c.dataset.p); });
+    const hr = $('[data-hiderecap]'); if (hr) hr.onclick = () => { store.set('wl.recap.hide', WL.recapDays()[0]); render(); };
     if ($('#tph')) $('#tph').onclick = () => FAM.phraseSheet({ onClose: render });
-    $('#app').querySelectorAll('[data-race]').forEach(b => b.onclick = () => { WL.perm.setOpt('race', b.dataset.race); WL.toast(b.dataset.race === 'pts' ? '🏁 The race now goes by ⭐ points for everyone' : '🏁 The race now goes by % of each person\'s own goal'); render(); });   // v2.4.2
+    $('#app').querySelectorAll('[data-race]').forEach(b => b.onclick = () => { WL.perm.setOpt('race', b.dataset.race); WL.toast(b.dataset.race === 'pts' ? 'The race now goes by points for everyone' : 'The race now goes by % of each person\'s own goal'); render(); });   // v2.4.2
     $('#famSet').onclick = async () => {
       if (WL.can && !WL.can('act.goal')) return WL.toast('🔒 Only an admin can change the family goal here');
       if (!await WL.grownUp('Family goal')) return;
@@ -279,20 +327,21 @@
         ${rs.length > 3 ? `<button class="morebtn" id="allS">${showAllSheets ? 'Fewer' : 'All sheets ›'}</button>` : ''}</div>`;
     }
     $('#app').innerHTML = `
-      <div class="hdr"><a class="back" href="progress.html" aria-label="Back">←</a><h1>${WL.personAvatar(n)} ${esc(n)}</h1></div>
-      <div class="card row" style="gap:14px">${WL.ringHTML(n, 72)}<div class="grow"><b style="font-size:18px">${td} of ${g} today</b><div class="muted">${wk} of ${wg} this week</div></div></div>
+      <div class="hubsheet" style="margin-top:16px; gap:14px"><a class="back" href="#" style="margin:-10px 0 -8px">‹ Family</a><div class="row" style="flex-wrap:nowrap; gap:14px">${face(n, 64)}<h2 class="grow" style="font-size:28px">${esc(n)}</h2>${kid ? '' : `<button class="pillb" data-avatar="${esc(n)}">Picture</button>`}</div>
+      <div class="card row" style="gap:14px">${WL.ringHTML(n, 72)}<div class="grow"><b style="font-size:18px">${td} point${td === 1 ? '' : 's'} today</b><div class="muted">${wk} this week${kid ? '' : ` · goal ${wg}`}</div></div>${kid ? '' : `<button class="pillb" data-ring="${esc(n)}" style="background:var(--s5)">Goals</button>`}</div>
       <div class="card"><div class="kick">This week</div>${bars}</div>
       ${dayHTML(n, pickDay || today)}
       <div class="ptiles">${tiles.map(([a, b]) => `<div><b>${a}</b><span class="muted">${b}</span></div>`).join('')}</div>
       ${words}
-      ${kid ? '' : `<div class="row" style="justify-content:center"><button class="chip" data-avatar="${esc(n)}">Change ${esc(n)}'s emoji</button></div>`}`;
+      </div>`;
+    S.scene(150, { h: 190, hz: .66 });
     document.querySelectorAll('#dayCard [data-step]').forEach(b => b.onclick = () => { const d = new Date((pickDay || today) + 'T12:00:00'); d.setDate(d.getDate() + +b.dataset.step); pickDay = WL.day(d); person(n); });
     document.querySelectorAll('.wkbars [data-day]').forEach(b => { if (b.dataset.day) b.onclick = () => { pickDay = b.dataset.day; person(n); }; });
     if ($('#allW')) $('#allW').onclick = () => { showAllWords = !showAllWords; person(n); };
     if ($('#allS')) $('#allS').onclick = () => { showAllSheets = !showAllSheets; person(n); };
   }
   document.addEventListener('wl:sync', drawSyncLine);
-  for (const ev of ['wl:synced', 'wl:goal', 'wl:avatar', 'wl:tonight']) document.addEventListener(ev, () => { if (!document.querySelector('#phraseSheet.open')) render(); });
+  for (const ev of ['wl:synced', 'wl:goal', 'wl:avatar', 'wl:tonight', 'wl:look', 'wl:perm', 'wl:ringdone']) document.addEventListener(ev, () => { if (!document.querySelector('#phraseSheet.open')) render(); });
   window.addEventListener('hashchange', () => { showAllWords = showAllSheets = false; pickDay = null; render(); window.scrollTo(0, 0); });
   render();
   loadScores();

@@ -918,7 +918,7 @@ return {SC,art,W,H};
     const got = grownSync(); if (got.length) setTimeout(() => toast('🐾 Earned from your learning: ' + got.join(', ')), 400);
     const c = cfg(), led = S.led?.[today()] || { r: 0 };
     return `<details class="pcard" style="border-color:var(--accent);background:var(--soft)"><summary><b>🐾 How you earn</b> <span class="muted">· rolls today ${led.r} of ${c.cap}</span></summary>
-      ${[['📚', 'Finish a lesson', `+${c.gLesson} rolls · +${c.gcLesson} coins`, 'learn.html'], ['🎯', 'Hit your daily goal', `+${c.gGoal} roll · +${c.gcGoal} coins`, 'home.html'], ['⭐', 'A word becomes Known', `+${c.gKnown} roll`, 'flashcards.html'], ['📖', 'Read a story to the end', `+${c.gStory} roll`, 'reader.html'], ['🏆', 'Hit your weekly goal', `+${c.gcWeek} coins`, 'progress.html']]
+      ${[['📚', 'Finish a lesson', `+${c.gLesson} rolls · +${c.gcLesson} coins`, 'learn.html'], ['🎯', 'Hit your daily goal', `+${c.gGoal} roll · +${c.gcGoal} coins`, 'learn.html'], ['⭐', 'A word becomes Known', `+${c.gKnown} roll`, 'flashcards.html'], ['📖', 'Read a story to the end', `+${c.gStory} roll`, 'reader.html'], ['🏆', 'Hit your weekly goal', `+${c.gcWeek} coins`, 'progress.html']]
         .map(([e, a, b, h]) => `<a class="row" href="${h}" style="margin-top:8px;color:inherit;text-decoration:none"><span style="font-size:22px">${e}</span><div class="grow"><b style="font-size:14px">${a}</b><div class="muted">${b}</div></div><span>›</span></a>`).join('')}
       <div class="muted" style="margin-top:8px">Kids' games and Lessons with Dada don't count for grown-ups.</div></details>`;
   }
@@ -1163,7 +1163,7 @@ return {SC,art,W,H};
           ${r ? `<div class="muted" style="margin-left:28px">${L.words.map(w => `${r.marks[w.form] ? '✅' : '🔁'} <span class="lword">${esc(w.form)}</span>`).join(' · ')}</div>` : ''}</div>`; }).join('') || '<div class="muted">Lessons are loading…</div>'}</div>`;
     } else if (aTab === 'ppl') {
       const on = ls.get(OPTK, {}).on || {};
-      body = `<div class="pcard"><div class="kick">👩 Grown-ups</div><div class="muted" style="margin:2px 0 6px">TalPals is off until they turn it on (🐾 TalPals in More asks them). They earn from their own learning, never from kids' games.</div>
+      body = `<div class="pcard"><div class="kick">👩 Grown-ups</div><div class="muted" style="margin:2px 0 6px">TalPals is off until they turn it on (🐾 TalPals on the Family tab asks them). They earn from their own learning, never from kids' games.</div>
           ${WL.people().map(n => `<div class="row" style="margin-top:8px;flex-wrap:nowrap"><span style="font-size:24px">${WL.personAvatar(n)}</span><div class="grow"><b>${esc(n)}</b><div class="muted">${on[n] ? `on since ${on[n]}` : 'off'}</div></div><button class="pchip ${on[n] ? '' : 'on'}" data-opt="${esc(n)}">${on[n] ? 'Turn off' : 'Turn on'}</button></div>`).join('')}</div>
         <div class="pcard"><div class="kick">🐾 Everyone's pals</div>${allPlayers().map(([n, g]) => { const s = peek(n); const rel = [...new Set([...(s.history || []).flatMap(c => c.pals), ...(s.cyc?.pals || [])])];
           return `<div style="margin-top:8px"><b>${esc(n)}</b>${g ? ' <span class="muted">grown-up</span>' : ''}<div class="muted">${s.cyc ? `${Object.keys(s.owned).map(p => PALS[p]?.name).filter(Boolean).join(', ') || 'no pals yet'} · missing: ${rel.filter(p => !s.owned?.[p]).map(p => PALS[p]?.name).join(', ') || 'none'} · ${s.coins} coins · ${s.rolls} rolls` : 'not started'}</div></div>`; }).join('') || '<div class="muted">Nobody yet.</div>'}</div>`;

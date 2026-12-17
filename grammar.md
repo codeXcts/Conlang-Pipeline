@@ -1,6 +1,6 @@
 # Grammar
 Owner: Grammar chat
-Last updated: 2026-12-15
+Last updated: 2026-12-16
 Status: Stable (Chilly, 2026-12-15, after the stress test)
 
 Upstream: lore is Stable; phonology is Stable (2026-11-11). Every item is Locked. New gaps found in use are still ruled and added.
@@ -102,6 +102,7 @@ Current word list: `wordlist-v1.8.txt`. All forms in §9 carried over with the s
 
 - Forms come from Lexicon (content words); Lexicon has tagged these as before-noun describers.
 - [Locked] If a before-word and an after-word both describe one noun: *hem pųwan hëg* = good warm bread.
+- [Locked] **Two after-describers: *i* between them; an ordinal comes last** (Chilly, 2026-12-16), like two manner words (*lem i duwiso*): *pųwan hëg i šiwev* = warm salty bread · *tsuben prelno tuson da Monfumo* = the first famous person from Monfumo (ordinal last, no *i*). Not chosen: no *i*; ordinal first.
 
 - *çufër* (few) is not a describer: it takes the number slot, like *fe* (Chilly, 2026-11-17): *çufër tsuben* = few people.
 
@@ -164,6 +165,7 @@ Current word list: `wordlist-v1.8.txt`. All forms in §9 carried over with the s
 - [Locked] ***fe* (some)** takes the number slot too, and pairs with *fes*: *maği fe pųwan* = (I) eat some bread · *fes pųwan* = lots of bread (Chilly, 2026-11-13).
 - [Locked] ***nu* (none / no)** takes the number slot and already means "not", so no *nie* (like *ūwin*): *mağika nu pųwan* = (I) ate no bread · *maği pųwan nu tsuben* = nobody eats bread (Chilly, 2026-11-13).
 - [Locked] **Every = *kųwu*:** the same word as "all": *kųwu ofra* = every evening · *kųwu tsuben* = everyone (Chilly, 2026-11-13).
+- [Locked] **Not all = *nie* + verb … *kųwu*** (Chilly, 2026-12-16). Since "none" has its own form (*nu*, no *nie*), *nie* with *kųwu* always means "not all": *nie mun Talo kųwu tsuben an Frans* = not everyone in France speaks Talo · *nie mağika kųwu* = (I) didn't eat it all. No one = *mun Talo nu tsuben*. Not chosen: *nie* right before *kųwu*.
 - [Locked] **Everyone, something, nothing… = quantity word + *tsuben* (person) / *unbis* (thing)** (existing rules; confirmed 2026-12-08): *kųwu tsuben* everyone · *kųwu unbis* everything · *fe tsuben* someone · *fe unbis* something · *nu tsuben* no one · *nu unbis* nothing (no *nie*). "Any-" in questions = *fe*: *ğa gus fe unbis to?* = do you have anything?
 - [Locked] **Both, either, neither, another** (Chilly, 2026-12-08, from existing words): both = *nano* (number slot): *nano fube* = both children · either … or = *u* X *u* Y: *u pųwan u m'uliva* = either bread or olives · neither … nor = *nie* + verb … X *u* Y: *nie dol fegu u slil* = (I) like neither meat nor fish · another = *abumç* (other, before the noun): *abumç pųwan* = another bread. Not chosen: new words.
 - [Locked] ***dza* (only) and *fo* (also, too)** go right before the word they're about, like *šo*: *mağika dza pųwan* = (I) ate only bread · *dza baši* = only Dad · *dol pųwan fo baši* = Dad likes bread too (Chilly, 2026-11-13). Not only … but also = *nie dza* …, *me fo* … : *nie dza vurčoço tsa, me fo nenturç tsa* = (we) not only process them but also pack them.
