@@ -2,6 +2,15 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-17', version: 'v2.6.3',
+    groups: [
+      ['🐾 Top bar (v2.6.3)', [
+        'The report bug is red in every look, so it’s easy to spot',
+        'A paw at the end of the top bar opens TalPals (admins have the crown there)',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-17', version: 'v2.6.2',
     groups: [
       ['🐞 Report with a tap (v2.6.2)', [
