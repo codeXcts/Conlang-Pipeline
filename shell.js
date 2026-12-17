@@ -26,7 +26,10 @@
   // admins; and until an Admin PIN is set (nothing is restricted yet) any grown-up, so the tools can still be reached
   const isAdmin = () => { const P = WL.perm; if (!P || P.previewing?.() || WL.kidsLocked()) return false; return !P.active() ? !WL.isKid(WL.me()) : P.roleOf(WL.me()) === 'admin'; };
   const palsWaiting = () => { try { return window.TALPALS ? TALPALS.pending() : +(store.get('wl.pals.pending', 0) || 0); } catch { return 0; } };
-  function waiting() { const b = store.get('wl.sheets.badge', null) || {}; const w = { grade: b.grade || 0, reports: +(store.get('wl.reports.badge', 0) || 0), pals: palsWaiting() }; w.n = w.grade + w.reports + w.pals; return w; }
+  function waiting() { const b = store.get('wl.sheets.badge', null) || {}; const w = { grade: b.grade || 0, reports: +(store.get('wl.reports.badge', 0) || 0), pals: palsWaiting(), write: writeWaiting() }; w.n = w.grade + w.reports + w.pals + w.write; return w; }
+  // 📖 pieces from the Talo-only course nobody has answered yet (course.js has the rest)
+  function writeWaiting() { let n = 0; try { const me = WL.me(), K = Object.keys(localStorage), got = {}; for (const k of K) if (k.startsWith('talo.write.r.')) for (const [q, r] of Object.entries(store.get(k, null)?.items || {})) if (!got[q] || r.t > got[q].t) got[q] = r;
+    for (const k of K) if (k.startsWith('talo.write.p.') && !WL.isGone?.(k.slice(13))) for (const [id, x] of Object.entries(store.get(k, null)?.items || {})) if ((k.slice(13) !== me || x.w === 99) && got[k.slice(13) + '|' + id]?.at !== x.at) n++; } catch {} return n; }
 
   // ---------- 🌗 Talo mode: labels from canon/lexicon/batch-33.md; anything not here stays English ----------
   const TALO = { Home: 'dzom', Learn: 'cëgu', 'Read & Listen': 'sër i eğor', Family: 'jōsin', More: 'zan', Study: 'cebom', Settings: 'dersala', Manage: 'golfu', 'Back to learning': 'zįjanç pa cëguso',

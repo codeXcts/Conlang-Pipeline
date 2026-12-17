@@ -14,17 +14,26 @@
   // plus steps: [{ t: 'idea'|'see'|'q'|'say', … }] in the order of the lines. Practice items become sheet questions:
   // each run of one kind is an exercise (A, B, C…), each item a question with { kind, q, a, opts, hint, what }.
   const KIND_TITLE = { pick: 'Pick the right one', type: 'Write in Talo', read: 'What does it mean?', order: 'Put the words in order',
-    fix: 'Change it', say: 'Read aloud', free: 'Answer in Talo, in your own words' };
+    fix: 'Change it', say: 'Read aloud', free: 'Answer in Talo, in your own words', tf: 'True or false', ask: 'Answer in Talo', write: 'Write a text' };
   function newLs(n, title, day, extra) { return { n, title, day, words: [], phrases: [], ex: [], steps: [], extraOf: extra ? n : 0 }; }
   const exId = i => i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(65 + Math.floor(i / 26) - 1) + String.fromCharCode(65 + i % 26);
   function appLine(L, base, k, body) {
     const S = L.steps, last = S[S.length - 1];
     const split = s => s.split(/\s*\|\s*/).map(x => x.trim()).filter(Boolean);
     const pair = s => { const i = s.indexOf(' = '); return i < 0 ? { jo: s, en: '' } : { jo: s.slice(0, i).trim(), en: s.slice(i + 3).trim() }; };
+    // v2.8.0: a passage (text: + line:), questions about it, a line to listen to, a longer piece of writing, sample answers
+    const lastQ = () => [...S].reverse().find(x => x.t === 'q')?.q;
+    if (k === 'idea' || k === 'write' || k === 'text' || k === 'listen') { L._tx = null; L._au = ''; }
+    if (k === 'text') { L._tx = { t: 'text', title: body, lines: [] }; S.push(L._tx); return; }
+    if (k === 'line') { if (L._tx) L._tx.lines.push(body); return; }
+    if (k === 'listen') { L._au = pair(body).jo; return; }
+    if (k === 'at') { const q = lastQ(); if (q) q.at = parseInt(body, 10) || 0; return; }
+    if (k === 'sample') { const q = lastQ(); if (q && (q.kind === 'free' || q.kind === 'write')) (q.samples ||= []).push(pair(body)); return; }
+    if (k === 'true' || k === 'false') { body = `${body} | ${k === 'true' ? 'Šras' : 'Ulšras'}`; k = 'tf'; }
     if (k === 'idea') { const i = body.indexOf('|'); S.push({ t: 'idea', title: i < 0 ? '' : body.slice(0, i).trim(), text: i < 0 ? body : body.slice(i + 1).trim(), more: '', paras: [] }); return; }
     if (k === 'more') { const id = [...S].reverse().find(x => x.t === 'idea'); if (id) { id.paras.push(body); id.more = id.paras.join(' '); } return; }
     if (k === 'gloss') { if (last?.t === 'see') last.items[last.items.length - 1].gloss = body; return; }
-    if (k === 'see') { const p = pair(body); base.phrases.push(p); if (last?.t === 'see') last.items.push(p); else S.push({ t: 'see', items: [p] }); return; }
+    if (k === 'see') { const p = pair(body); if (p.en || !L._talo) base.phrases.push(p); if (last?.t === 'see') last.items.push(p); else S.push({ t: 'see', items: [p] }); return; }
     // ref: Week 2 · Lesson 3 · the would ending  → a 📖 link on the screen above to that earlier lesson's ideas
     if (k === 'ref') { const n = body.match(/\d+/g) || [], note = body.split(/\s*·\s*/).slice(2).join(' · ') || (body.match(/^\D*\d+\D+\d+\s*[:\-–—]\s*(.+)$/) || [])[1] || '';
       if (last && n.length) (last.refs ||= []).push({ w: +n[0], l: n[1] ? +n[1] : 0, note: note.trim() }); return; }
@@ -33,9 +42,11 @@
     let ex = L.ex[L.ex.length - 1];
     if (!ex || ex.kind !== k || L._lastKind !== k) { ex = { id: exId(L.ex.length), title: KIND_TITLE[k], kind: k, flags: k === 'say' ? { say: true } : k === 'order' ? { order: true } : {}, qs: [] }; L.ex.push(ex); }
     L._lastKind = k;
-    const q = { n: ex.qs.length + 1, kind: k, q: '', a: '' };
-    if (k === 'say') { const p = pair(body); q.q = p.jo; q.en = p.en; base.phrases.push(p); }
+    const q = { n: ex.qs.length + 1, kind: k, q: '', a: '' }; if (L._au && k !== 'say') q.aud = L._au; else if (L._tx && k !== 'say' && k !== 'free') q.tx = L._tx;
+    if (k === 'say') { const p = pair(body); q.q = p.jo; q.en = p.en; if (p.en || !L._talo) base.phrases.push(p); }
     else if (k === 'free') q.q = body;
+    else if (k === 'write') { const f = split(body); q.q = f[0] || ''; q.len = parseInt(f[1], 10) || 0; }
+    else if (k === 'tf') { const i = body.lastIndexOf('|'); q.q = body.slice(0, i).trim(); q.a = body.slice(i + 1).trim(); q.opts = ['Šras', 'Ulšras']; }
     else if (k === 'pick') { const f = split(body); q.q = f[0] || ''; q.a = f[1] || ''; q.opts = f.slice(1); }
     else if (k === 'fix') { const f = split(body), m2 = (f[0] || '').match(/^(.*?)\s*→\s*(.+)$/); q.q = m2 ? m2[1].trim() : f[0] || ''; q.what = m2 ? m2[2].trim() : ''; q.a = f.slice(1).join(' — or: '); }
     else { const f = split(body); q.q = f[0] || ''; q.a = f.slice(1).join(' — or: '); if (k === 'order') q.tiles = (f[1] || '').replace(/[.!?]+$/, '').split(/\s+/).filter(Boolean); }
@@ -57,13 +68,14 @@
         const base = wk.lessons.find(x => x.n === +m[1]);
         tgt = base ? (base.extra ||= newLs(base.n, base.title, base.day, true)) : null; ls = base || ls; continue; }
       if ((m = l.match(/^###\s+Lesson\s+(\d+)\s*[·:\-–—]?\s*(.*?)\s*(?:\((\w+)\))?$/i))) { ls = newLs(+m[1], m[2].trim(), m[3] || ''); tgt = ls; wk.lessons.push(ls); continue; }
+      if ((m = l.match(/^mode:\s*(.+)$/i))) { wk.talo = /talo/i.test(m[1]); continue; }   // 📖 a week taught only in Talo
       if ((m = l.match(/^goal:\s*(.+)$/i))) { wk.goal = m[1]; continue; }
       if ((m = l.match(/^can:\s*(.+)$/i))) { wk.can.push(m[1]); continue; }
       if ((m = l.match(/^pdf:\s*(.+)$/i))) { wk.pdf = m[1].trim(); continue; }
       if ((m = l.match(/^todo:\s*(.+)$/i))) { const [d, t, tm] = m[1].split(/\s+·\s+/); wk.todo.push(t != null ? { day: d.trim(), text: t.trim(), time: (tm || '').trim() } : { day: '', text: d.trim(), time: '' }); continue; }
-      if ((m = l.match(/^(idea|more|gloss|see|say|pick|type|read|order|fix|free|hint|ref):\s*(.*)$/i))) {
+      if ((m = l.match(/^(idea|more|gloss|see|say|pick|type|read|order|fix|free|hint|ref|text|line|true|false|ask|at|listen|write|sample):\s*(.*)$/i))) {
         if (!ls) { ls = newLs(0, '', ''); tgt = ls; wk.lessons.push(ls); }
-        appLine(tgt || ls, ls, m[1].toLowerCase(), m[2].trim()); continue; }
+        (tgt || ls)._talo = !!wk.talo; appLine(tgt || ls, ls, m[1].toLowerCase(), m[2].trim()); continue; }
       // exercises (📝 sheet): "ex: A · Instruction [flags]" then "q: question | answer"
       if ((m = l.match(/^ex:\s*(.+)$/i))) {
         if (!ls) { ls = newLs(0, '', ''); tgt = ls; wk.lessons.push(ls); }
@@ -87,20 +99,22 @@
       if ((m = l.match(/^words:\s*(.+)$/i))) { (ls || (ls = newLs(0, '', ''), tgt = ls, wk.lessons.push(ls), ls)).words.push(...m[1].split(/\s*,\s*/).filter(Boolean)); continue; }
       if ((m = l.match(/^(.+?)\s+=\s+(.+)$/))) { if (!ls) { ls = newLs(0, '', ''); tgt = ls; wk.lessons.push(ls); } ls.phrases.push({ jo: m[1], en: m[2] }); }
     }
-    for (const w of weeks) for (const x of w.lessons) { delete x._lastKind; if (x.extra) delete x.extra._lastKind; }
+    for (const w of weeks) for (const x of w.lessons) for (const y of [x, x.extra]) if (y) for (const k of ['_lastKind', '_tx', '_au', '_talo']) delete y[k];
     return weeks.sort((a, b) => a.n - b.n);
   }
-  let weeks = parse(store.get(SRC, null) || BUILTIN);
+  // 🧪 the try-out week from the Testing page (Week 99): only on this phone, only until the app is closed or it's switched off
+  const demo = L => { let t = ''; try { t = sessionStorage.getItem('talo.demo') || ''; } catch {} return t ? [...L, ...parse(t)] : L; };
+  let weeks = demo(parse(store.get(SRC, null) || BUILTIN));
   async function refresh() {
     if (!/^https?:$/.test(location.protocol)) return weeks;
     try {
       const r = await fetch('lessons.txt', { cache: 'no-store' });
-      if (r.ok) { const t = await r.text(); const p = parse(t); if (p.length) { weeks = p; store.set(SRC, t); document.dispatchEvent(new CustomEvent('wl:lessons')); } }
+      if (r.ok) { const t = await r.text(); const p = parse(t); if (p.length) { weeks = demo(p); store.set(SRC, t); document.dispatchEvent(new CustomEvent('wl:lessons')); } }
     } catch {}
     return weeks;
   }
   const load = () => weeks;
-  function currentN() { const c = store.get(CUR, null); return c && weeks.some(w => w.n === c.week) ? c.week : (weeks.length ? weeks[weeks.length - 1].n : null); }
+  function currentN() { const c = store.get(CUR, null); return c && weeks.some(w => w.n === c.week) ? c.week : ([...weeks].reverse().find(w => w.n < 99)?.n ?? null); }
   const current = () => weeks.find(w => w.n === currentN()) || null;
   function setCurrent(n) { store.set(CUR, { week: n, t: Date.now() }); document.dispatchEvent(new CustomEvent('wl:lessons')); }
   // resolve a week's words to word-list entries (unknown spellings are kept as plain text)
@@ -130,12 +144,29 @@
   const store = WL.store, K = n => 'talo.road.p.' + n;
   const get = p => store.get(K(p), null) || {};
   const put = (p, d) => { d.t = Date.now(); store.set(K(p), d); memo = {}; document.dispatchEvent(new CustomEvent('wl:road')); };
-  const on = (p = WL.me()) => !!p && get(p).mode === 'road' && !WL.isKid?.(p) && LESSONS.load().length > 0;
+  const tryOut = () => LESSONS.load().some(w => w.n === 99);   // 🧪 the try-out week is open on this phone
+  const on = (p = WL.me()) => !!p && (get(p).mode === 'road' || tryOut()) && !WL.isKid?.(p) && LESSONS.load().length > 0;
   let memo = {}, cut = null, cutOf = null;
   const isQ = s => s.t === 'q', plain = t => String(t || '').replace(/\*/g, '');
-  const mins = steps => { let m = 0; for (const s of steps) m += s.t === 'idea' ? .7 : s.t === 'see' ? .18 * s.items.length : s.t === 'say' ? .2 * s.items.length : s.q.kind === 'free' ? 1 : .38; return Math.max(2, Math.round(m + .8)); };   // + the warm-up
+  const mins = steps => { let m = 0; for (const s of steps) m += s.t === 'text' ? .16 * s.lines.length : s.t === 'idea' ? .7 : s.t === 'see' ? .18 * s.items.length : s.t === 'say' ? .2 * s.items.length : s.q.kind === 'write' ? 4 : s.q.kind === 'free' ? 1 : s.q.aud || s.q.kind === 'ask' ? .5 : .38; return Math.max(2, Math.round(m + .8)); };   // + the warm-up
+
+  // a line Dada has recorded (this phone, or any other: sync keeps the list). Same key as AUDIO.phraseKey, so pages without audio.js can ask too
+  const rec = t => { const k = 'p:' + String(t).toLowerCase().replace(/['’'`]/g, '').replace(/[!?.,;:"“”«»()¿¡…—–]/g, ' ').replace(/\s+/g, ' ').trim(), m = (store.get('wl.audio.meta', {}) || {})[k]; return !!(m && !m.del); };
+  // a listening stop nobody has recorded yet: the road goes on without it, and it opens by itself later
+  const waits = s => s.kind === 'l' && s.steps.every(x => !isQ(x) || x.q.aud && !rec(x.q.aud));
 
   // ---------- cutting a lesson ----------
+  // 📖 Weeks taught only in Talo: a stop for each idea, each passage and each piece of writing; listening lines in a row share one
+  function partsTalo(w, ls) {
+    const out = [], segs = []; let cur = null;
+    const kindOf = s => s.t === 'idea' ? 'i' : s.t === 'text' ? 'r' : isQ(s) && s.q.kind === 'write' ? 'w' : isQ(s) && s.q.aud ? 'l' : '';
+    for (const s of ls.steps || []) { const k = kindOf(s);
+      if (!cur || k && !(k === 'l' && cur.k === 'l') || !k && (cur.k === 'w' || cur.k === 'l')) segs.push(cur = { k: k || 't', s: [] }); cur.s.push(s); }
+    for (const g of segs) { const qs = g.s.filter(isQ), n = Math.max(1, Math.ceil(qs.length / 12)), size = Math.ceil(qs.length / n), tx = g.k === 'r' ? g.s[0] : null;
+      for (let i = 0; i < n; i++) { const mine = new Set(qs.slice(i * size, (i + 1) * size)), steps = g.s.filter(s => isQ(s) ? mine.has(s) : s === tx || i === 0), t = g.k === 'i' ? g.s[0].title || ls.title : tx ? tx.title : ls.title;
+        out.push({ w, l: ls.n, i: out.length + 1, key: `${w}-${ls.n}-${out.length + 1}`, kind: g.k, title: plain(t) + (n > 1 ? ` ${i + 1}` : ''), steps, idea: g.k === 'i' ? g.s[0] : null, text: tx, qn: mine.size, min: mins(steps), talo: true }); } }
+    return out;
+  }
   function parts(w, ls) {
     const S = ls.steps || [], at = S.map((s, i) => s.t === 'idea' ? i : -1).filter(i => i >= 0), out = [], rest = [];
     const add = (kind, title, steps, idea) => out.push({ w, l: ls.n, i: out.length + 1, key: `${w}-${ls.n}-${out.length + 1}`, kind, title: plain(title), steps, idea, qn: steps.filter(isQ).length, min: mins(steps) });
@@ -157,11 +188,11 @@
   // [{ w, title, stops: [stop…, gate], extras: [lesson numbers] }] for every week in lessons.txt
   function stretches() {
     const L = LESSONS.load(); if (cutOf === L) return cut; cutOf = L; memo = {};
-    return cut = L.map(wk => { const stops = wk.lessons.filter(x => x.n && x.steps?.length).flatMap(x => parts(wk.n, x));
+    return cut = L.map(wk => { const stops = wk.lessons.filter(x => x.n && x.steps?.length).flatMap(x => wk.talo ? partsTalo(wk.n, x) : parts(wk.n, x));
       const ends = {}; for (const s of stops) ends[s.l] = s.key;
       for (const x of wk.lessons) if (x.extra?.steps?.length && ends[x.n]) stops.find(s => s.key === ends[x.n]).extra = x.n;
-      stops.push({ w: wk.n, key: 'g' + wk.n, kind: 'g', title: 'Town check', steps: [], qn: 0, min: 5 });
-      return { w: wk.n, title: wk.title, can: wk.can, stops }; }).filter(x => x.stops.length > 1);
+      stops.push({ w: wk.n, key: 'g' + wk.n, kind: 'g', title: wk.talo ? 'Zerįvaç' : 'Town check', steps: [], qn: 0, min: 5, talo: !!wk.talo });
+      return { w: wk.n, title: wk.title, can: wk.can, stops, talo: !!wk.talo }; }).filter(x => x.stops.length > 1);
   }
   const stretch = w => stretches().find(x => x.w === +w) || null;
   const stopOf = key => { for (const s of stretches()) { const x = s.stops.find(y => y.key === key); if (x) return x; } return null; };
@@ -172,20 +203,21 @@
   function state(p = WL.me()) {
     const d = get(p), L = stretches(), log = passedAt, k = p + '|' + (d.t || 0) + '|' + JSON.stringify(WL.readLog?.(p).weeks || {}) + '|' + L.length;
     if (memo.k === k && Date.now() - memo.at < 1500) return memo.v;
-    const st = d.st || 0, done = s => s.kind === 'g' ? !!log(p, s.w) : !!d.done?.[s.key] || sheetDone(p, s.w, s.l);
+    const st = d.st || 0, done = s => s.kind === 'g' ? !!log(p, s.w) : !!d.done?.[s.key] || sheetDone(p, s.w, s.l), pass = s => done(s) || waits(s);
     // the stretch you're in: where you chose to start, or further if you have passed a gate or done a stop beyond it since
     let i = Math.max(0, L.findIndex(x => x.w === (d.start || L[0]?.w)));
     L.forEach((x, n) => { if (n < i) return; if (log(p, x.w) > st && st) i = Math.min(L.length, n + 1); else if (x.stops.some(s => s.kind !== 'g' && (d.done?.[s.key] || 0) > st)) i = n; });
-    while (i < L.length && done(L[i].stops[L[i].stops.length - 1]) && L[i].stops.every(done)) i++;
-    const cur = L[i] || null, now = cur ? cur.stops.find(s => !done(s)) || cur.stops[cur.stops.length - 1] : null, atGate = !!now && now.kind === 'g';
+    const t99 = L.findIndex(x => x.w === 99); if (t99 >= 0) i = t99;   // 🧪 the try-out week is open: be there
+    while (i < L.length && done(L[i].stops[L[i].stops.length - 1]) && L[i].stops.every(pass)) i++;
+    const cur = L[i] || null, now = cur ? cur.stops.find(s => !pass(s)) || cur.stops[cur.stops.length - 1] : null, atGate = !!now && now.kind === 'g';
     const v = { p, i, cur, now, done, atGate, end: !cur, last: L[L.length - 1]?.w || 0,
-      count: x => ({ d: x.stops.filter(done).length, n: x.stops.length }),
+      count: x => ({ d: x.stops.filter(done).length, n: x.stops.filter(s => done(s) || !waits(s)).length }),
       // 'done' · 'now' · 'open' (anything behind you) · 'next' (ahead in this stretch) · 'far' (past a gate)
-      of(s) { const n = L.findIndex(x => x.w === s.w); if (done(s)) return 'done'; if (n < i) return 'open'; if (n > i) return 'far'; return s === now ? 'now' : 'next'; },
+      of(s) { const n = L.findIndex(x => x.w === s.w); if (done(s)) return 'done'; if (n <= i && waits(s)) return 'wait'; if (n < i) return 'open'; if (n > i) return 'far'; return s === now ? 'now' : 'next'; },
       extraOpen(s) { const n = L.findIndex(x => x.w === s.w); return done(s) || n < i; } };
     memo = { k, at: Date.now(), v }; return v;
   }
-  const lessonDone = (p, w, l) => { const s = stretch(w)?.stops.filter(x => x.l === l); return !!s?.length && s.every(x => get(p).done?.[x.key]); };
+  const lessonDone = (p, w, l) => { const s = stretch(w)?.stops.filter(x => x.l === l); return !!s?.length && s.some(x => get(p).done?.[x.key]) && s.every(x => get(p).done?.[x.key] || waits(x)); };
   const after = key => { const all = stretches().flatMap(x => x.stops), i = all.findIndex(x => x.key === key); return all[i + 1] || null; };
   // the week whose words a person is at: their own stretch on the road, else the family's "this week"
   const week = (p = WL.me()) => { if (!on(p)) return LESSONS.currentN(); const s = state(p); return s.cur ? s.cur.w : s.last; };
@@ -205,7 +237,7 @@
     for (let i = Math.max(0, stop ? lim - 3 : 0); i <= Math.min(lim, L.length - 1); i++) for (const s of L[i].stops) {
       if (s.kind === 'g' || stop && (s.w === stop.w && (s.l > stop.l || s.l === stop.l && s.i >= stop.i))) continue;
       if (!S.done(s) && i >= S.i) continue;
-      for (const x of s.steps) if (isQ(x) && x.q.kind !== 'free') pool.push({ w: s.w, l: s.l, ex: x.ex, n: x.q.n, kind: x.q.kind, id: `${s.w}-${s.l}-${x.ex}.${x.q.n}` });
+      for (const x of s.steps) if (isQ(x) && x.q.kind !== 'free' && x.q.kind !== 'write' && (!x.q.aud || rec(x.q.aud)) && !(stop?.talo && !s.talo)) pool.push({ w: s.w, l: s.l, ex: x.ex, n: x.q.n, kind: x.q.kind, id: `${s.w}-${s.l}-${x.ex}.${x.q.n}` });
     }
     const sh = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const bad = sh(pool.filter(x => (d.miss?.[x.id] || 0) > 0)), rest = sh(pool.filter(x => !((d.miss?.[x.id] || 0) > 0))), out = [];
@@ -214,5 +246,5 @@
   }
   // half a lesson each: two stops make one "lesson" on the checklist (Chilly, 2026-12-17)
   const stopsOn = (p, d) => { try { return (WL.usage(p).done || []).filter(x => x.k === 'stop' && WL.day(new Date(x.t)) === d).length; } catch { return 0; } };
-  window.ROAD = { on, get, state, stretches, stretch, stopOf, after, week, setMode, finish, miss, met, left, older, lessonDone, stopsOn, plain };
+  window.ROAD = { on, get, state, stretches, stretch, stopOf, after, week, setMode, finish, miss, met, left, older, lessonDone, stopsOn, plain, rec, waits };
 })();

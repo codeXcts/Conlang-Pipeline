@@ -71,6 +71,9 @@
 <script src="lessons.js"></script>
 <script src="sheets.js"></script>
 <script src="grammar.js"></script>
+<script src="stories.js"></script>
+<script src="pictures.js"></script>
+<script src="course.js"></script>
 <script>
 (() => {
   const { $, esc, toast } = WL, A = ART, ST = STUDY;
@@ -84,6 +87,9 @@
   const points = () => Math.max(5, Math.round(WL.goal(me()) * 0.5));
   let W = 0, N = 0, L = null, s = null, screens = [], revealed = new Set(), pulled = false, review = false;
   const isExtra = () => N > 100;
+  // 📖 a week taught only in Talo (v2.8.0): Talo labels, no English on screen, words open the course's own sheet
+  const CO = COURSE, tl = () => !!L?.wk?.talo, tt = (k, en) => tl() ? CO.T[k] : en, trying = () => W === CO.DEMO;
+  const isFree = q => q.kind === 'free' || q.kind === 'write', ready = st => st.t !== 'q' || !st.q.aud || ROAD.rec(st.q.aud);   // a listening question waits for its recording
   // 🛤 a stop on the road (v2.7.0): #road-<w-l-i> · /know = a short check instead · #road-walk = a review walk. Its answers are kept apart from the lesson's sheet.
   let RD = null;   // { stop, know, walk, key }
   const RUN = () => 'wl.road.run.' + me(), COVK = 'wl.road.cover';
@@ -115,6 +121,7 @@
     ST.off();   // the study frame comes back on in the screens that use it
     const h = decodeURIComponent(location.hash.slice(1)); let m; RD = null; review = false;
     if ((m = h.match(/^road-(walk|\d+-\d+-\d+)(\/know)?$/))) return roadStart(m[1], !!m[2]);
+    if ((m = h.match(/^check-(\d+)$/))) return checkStart(+m[1]);
     if ((m = h.match(/^w(\d+)-extras$/))) return extras(+m[1]);
     if ((m = h.match(/^w(\d+)-l(\d+)(?:\/(go|look|results|notes))?$/))) {
       W = +m[1]; N = +m[2]; L = SHEETS.lesson(W, N); s = SHEETS.get(me(), W, N);
@@ -136,18 +143,41 @@
     const stop = key === 'walk' ? WALK : ROAD.stopOf(key); if (!stop) return location.replace(roadHome);
     RD = { stop, know, walk: key === 'walk', key: key + (know ? '/know' : '') }; W = stop.w; N = stop.l; L = key === 'walk' ? { wk: null, ls: { title: stop.title, steps: [], ex: [], words: [] } } : SHEETS.lesson(W, N);
     s = WL.store.get(RUN(), null) || {};
-    if (s.key !== RD.key || s.over) s = { ans: {}, marks: {}, first: {}, hints: true, cover: WL.store.get(COVK, false), key: RD.key, rv: RD.walk ? ROAD.older(me(), null, 10) : know ? [] : ROAD.older(me(), stop, stop.kind === 't' ? 2 : 3) };
+    if (s.key !== RD.key || s.over) s = { ans: {}, marks: {}, first: {}, hints: true, cover: WL.store.get(COVK, false), key: RD.key, rv: RD.walk ? ROAD.older(me(), null, 10) : know || stop.kind === 'w' ? [] : ROAD.older(me(), stop, stop.kind === 't' ? 2 : 3) };
     const warm = (s.rv || []).map(fromRef).filter(Boolean); let steps;
-    if (know) { const q = stop.steps.filter(x => x.t === 'q' && x.q.kind !== 'free'), n = Math.min(5, q.length); steps = Array.from({ length: n }, (_, i) => q[Math.floor(i * q.length / n)]); }
-    else steps = [...warm, ...stop.steps];
+    if (know) { const q = stop.steps.filter(x => x.t === 'q' && !isFree(x.q) && ready(x)), n = Math.min(5, q.length); steps = Array.from({ length: n }, (_, i) => q[Math.floor(i * q.length / n)]); }
+    else steps = [...warm.filter(ready), ...stop.steps.filter(ready)];
     if (!steps.length) return location.replace(roadHome);
-    const last = stop.kind === 't' && !ROAD.stopOf(`${W}-${N}-${stop.i + 1}`), bs = last && !know ? buildStep(L.ls.steps) : null;
+    const last = stop.kind === 't' && !ROAD.stopOf(`${W}-${N}-${stop.i + 1}`), bs = last && !know && !tl() ? buildStep(L.ls.steps) : null;
     screens = [...steps, ...(bs ? [bs] : []), { t: 'wrap' }]; save();
-    if (!RD.walk || warm.length) WL.flow?.start('stop', flowId());
+    if ((!RD.walk || warm.length) && !trying()) WL.flow?.start('stop', flowId());
     draw(Math.min(s.pos || 0, screens.length - 1));
   }
+  // the town check of a Talo-only week: ten of its own questions, 7 right opens the gate
+  function checkStart(w) {
+    const x = ROAD.stretch(w); if (!x?.talo) return location.replace(roadHome);
+    W = w; N = 0; RD = { stop: { w, l: 0, i: 0, key: 'g' + w, kind: 'c', title: x.title, steps: [] }, check: true, key: 'check-' + w }; L = { wk: LESSONS.load().find(y => y.n === w), ls: { title: x.title, steps: [], ex: [], words: [] } };
+    s = WL.store.get(RUN(), null) || {};
+    if (s.key !== RD.key || s.over) {
+      const pool = L.wk.lessons.flatMap(ls => (ls.steps || []).filter(y => y.t === 'q' && !isFree(y.q) && ready(y)).map(y => ({ w, l: ls.n, ex: y.ex, n: y.q.n, kind: y.q.kind, id: `${w}-${ls.n}-${y.ex}.${y.q.n}` })));
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      const pick = []; for (const y of pool) { if (pick.length >= 10) break; if (pick.filter(z => z.kind === y.kind).length < 4) pick.push(y); } for (const y of pool) if (pick.length < 10 && !pick.includes(y)) pick.push(y);
+      s = { ans: {}, marks: {}, first: {}, hints: false, cover: false, key: RD.key, rv: pick };
+    }
+    const qs = (s.rv || []).map(fromRef).filter(Boolean); if (!qs.length) return location.replace(roadHome);
+    screens = [...qs, { t: 'wrap' }]; save(); if (!trying()) WL.flow?.start('quiz', 'Town check'); draw(Math.min(s.pos || 0, screens.length - 1));
+  }
+  function checkDone() {
+    const p = me(), qs = screens.filter(x => x.t === 'q'), ok = qs.filter(x => s.first?.[qidOf(x, x.q)]).length, pass = ok >= Math.ceil(qs.length * .7), missed = qs.filter(x => s.first?.[qidOf(x, x.q)] === false).map(x => x.q);
+    if (!s.over) { s.over = 1; save(); if (!trying()) { if (pass) WL.markWeek(p, W); WL.log(p, 'quiz', qs.length); WL.flow?.end('quiz', 'Town check'); } }
+    ST.on('done', { hero: 'me', exit: roadHome });
+    $('#app').innerHTML = ST.head(`<span class="lo">${pass ? CO.T.right : CO.T.again}</span>`, esc(RD.stop.title)) + ST.stats([[`${ok}/${qs.length}`, CO.T.right.toLowerCase(), 4]]) + rowsOf(missed, CO.T.again)
+      + `<div class="stfoot">${pass ? `<a class="stbig" href="${roadHome}">${CO.T.next}</a>` : `<a class="stgh" href="${roadHome}" style="display:flex; align-items:center; justify-content:center; text-decoration:none">${CO.T.back}</a><button class="primary" id="again">${CO.T.again}</button>`}</div>`;
+    if ($('#again')) $('#again').onclick = () => { s.key = ''; save(); route(); };
+  }
   function roadDone() {
-    const p = me(), stop = RD.stop, qs = screens.filter(x => x.t === 'q' && x.q.kind !== 'free'), ok = qs.filter(x => s.first?.[qidOf(x, x.q)]).length, again = s.over;
+    if (RD.check) return checkDone();
+    const p = me(), stop = RD.stop, qs = screens.filter(x => x.t === 'q' && !isFree(x.q)), ok = qs.filter(x => s.first?.[qidOf(x, x.q)]).length, again = s.over;
     const missed = qs.filter(x => s.first?.[qidOf(x, x.q)] === false).map(x => x.q);
     const said = screens.filter(x => x.t === 'say').flatMap(x => x.items.map(q => s.ans[qidOf(x, q)])).filter(x => x === 'said').length;
     if (RD.know && ok < Math.ceil(qs.length * .75)) {   // worth walking after all
@@ -157,15 +187,23 @@
     }
     let pts = s.pts || 0;
     if (!again) {
+      if (!qs.length && stop.kind === 'l') return location.replace(roadHome);   // nothing recorded yet: nothing done
       const first = RD.walk ? false : ROAD.finish(p, stop.key), same = RD.walk ? 1 : ROAD.stretch(W).stops.filter(x => x.l === N).length;
       pts = first ? Math.max(2, Math.round(points() / same)) : RD.walk ? ok : 2;   // a whole lesson pays the same on both ways of learning
-      if (pts) WL.log(p, 'sheet', pts); WL.flow?.end('stop', flowId()); s.over = 1; s.pts = pts; save();
+      if (trying()) pts = 0; else { if (pts) WL.log(p, 'sheet', pts); WL.flow?.end('stop', flowId()); } s.over = 1; s.pts = pts; save();
     }
     const R = ROAD.state(p), x = RD.walk ? null : ROAD.stretch(W), c = x && R.count(x), nx = R.now, gate = nx?.kind === 'g';
     ST.on('done', { hero: 'me', exit: roadHome });
     const i0 = x ? x.stops.findIndex(y => y === (nx && nx.w === W ? nx : stop)) : 0, from = x ? Math.max(0, Math.min(i0 - 4, x.stops.length - 8)) : 0;
-    const dots = x ? `<div class="stdots" aria-hidden="true">${x.stops.slice(from, from + 8).map(y => { const m = R.of(y); return `<i class="${m}">${A.ic(m === 'done' ? 'check' : m === 'now' ? 'play' : y.kind === 'g' ? 'bell' : y.kind === 't' ? 'talk' : 'sun', 18, m === 'done' || m === 'now' ? '#fff' : 'var(--c2)', 'var(--c5d)')}</i>`; }).join('')}</div>` : '';
-    const nt = !nx ? ['You’ve walked the whole road', 'New stops show up when the next week is ready'] : gate ? ['Next: the town gate', 'Type this stretch’s phrases to open it'] : [`Next: ${esc(nx.kind === 't' ? 'Put it together' : nx.title)}`, nx.kind === 't' ? `Mixed practice from “${esc(nx.title)}”` : esc(ROAD.plain(nx.idea.text))];
+    const dots = x ? `<div class="stdots" aria-hidden="true">${x.stops.slice(from, from + 8).map(y => { const m = R.of(y); return `<i class="${m}">${A.ic(m === 'done' ? 'check' : m === 'now' ? 'play' : ({ g: 'bell', t: 'talk', r: 'book', l: 'ear', w: 'pen' })[y.kind] || 'sun', 18, m === 'done' || m === 'now' ? '#fff' : 'var(--c2)', 'var(--c5d)')}</i>`; }).join('')}</div>` : '';
+    const nt = !nx ? ['You’ve walked the whole road', 'New stops show up when the next week is ready'] : gate ? ['Next: the town gate', 'Type this stretch’s phrases to open it'] : [`Next: ${esc(nx.kind === 't' ? 'Put it together' : nx.title)}`, nx.kind === 't' ? `Mixed practice from “${esc(nx.title)}”` : nx.idea ? esc(ROAD.plain(nx.idea.text)) : ''];
+    if (tl()) {
+      $('#app').innerHTML = ST.head(`<span class="lo">${CO.T.done}</span>`, esc(stop.title)) + ST.stats([qs.length && [`${ok}/${qs.length}`, CO.T.right.toLowerCase(), 4], said && [said, CO.T.say.toLowerCase(), 1], [`+${pts}`, CO.T.pts, 2]])
+        + `<div class="stnext">${dots}<b>${nx ? `${CO.T.next}: ${nx.kind === 'g' ? CO.T.test : `${CO.T[({ i: 'idea', r: 'read', l: 'listen', w: 'write' })[nx.kind]] || CO.T.q} · ${esc(nx.title)}`}` : CO.T.done}</b></div>` + rowsOf(missed, CO.T.again)
+        + `<div class="stfoot"><a class="stgh" href="${roadHome}" style="display:flex; align-items:center; justify-content:center; text-decoration:none">${CO.T.back}</a>${nx ? `<button class="primary" id="on">${CO.T.next}${A.ic('play', 22, 'currentColor')}</button>` : ''}</div>`;
+      if ($('#on')) $('#on').onclick = () => { if (gate) location.href = roadHome; else location.hash = 'road-' + nx.key; };
+      return;
+    }
     const P = window.GRAMMAR && stop.kind === 't' && (!WL.can || WL.can('grammar')) && ROAD.lessonDone(p, W, N) ? GRAMMAR.POINTS.filter(y => y.taught && y.taught[0] === W && y.taught[1] === N) : [];
     $('#app').innerHTML = ST.head(RD.walk ? 'Good walk' : 'One stop further', RD.walk ? 'It counts for your day' : esc(stop.kind === 't' ? 'You put it together: ' + stop.title : stop.title))
       + ST.stats([[`${ok}/${qs.length}`, 'right first time', 4], said && [said, 'said aloud', 1], [`+${pts}`, 'points', 2]])
@@ -174,19 +212,19 @@
       + `<div class="stfoot"><a class="stgh" id="enough" href="${roadHome}" style="display:flex; align-items:center; justify-content:center; text-decoration:none">Enough for now</a>${nx ? `<button class="primary" id="on">${gate ? 'To the gate' : 'Keep going'}${A.ic('play', 22, 'currentColor')}</button>` : `<button class="primary" id="on">Walk again</button>`}</div>`;
     $('#on').onclick = () => { if (!nx) { s.key = ''; save(); location.hash === '#road-walk' ? route() : location.hash = 'road-walk'; } else if (gate) location.href = roadHome; else location.hash = 'road-' + nx.key; };
   }
-  const rowsOf = (L, head) => ST.rows(head, L.slice(0, 8).map(q => { const qt = q.q.replace(/\*/g, '').replace(/ means…$/, ''), an = firstAlt(q.a), qTalo = q.kind === 'read' || q.kind === 'pick' && !isTalo(an); return qTalo ? [esc(qt), esc(an)] : [esc(an), esc(qt)]; }));
+  const rowsOf = (Q, head) => ST.rows(head, Q.slice(0, 8).map(q => { if (tl()) return [esc(q.q.replace(/\*/g, '')), `<span class="lo">${esc(firstAlt(q.a))}</span>`]; const qt = q.q.replace(/\*/g, '').replace(/ means…$/, ''), an = firstAlt(q.a), qTalo = q.kind === 'read' || q.kind === 'pick' && !isTalo(an); return qTalo ? [esc(qt), esc(an)] : [esc(an), esc(qt)]; }));
 
   // ---------- the start screen ----------
   function start() {
     const ls = L.ls, u = SHEETS.unlock(me(), W, N), ex = isExtra();
     const nIdea = ls.steps.filter(x => x.t === 'idea').length, nSee = ls.steps.filter(x => x.t === 'see').reduce((a, x) => a + x.items.length, 0);
-    const nQ = ls.steps.filter(x => x.t === 'q').length, nSay = ls.steps.filter(x => x.t === 'say').reduce((a, x) => a + x.items.length, 0);
+    const nQ = ls.steps.filter(x => x.t === 'q').length, nTx = ls.steps.filter(x => x.t === 'text').length, nSay = ls.steps.filter(x => x.t === 'say').reduce((a, x) => a + x.items.length, 0);
     const started = Object.keys(s.ans || {}).length && !s.done;
     const when = [`Week ${W}`, ex ? 'extra practice' : `lesson ${N}`].join(', ') + (ex ? '. Optional' : '. About 20 minutes');
     ST.on('cover', { hero: 'scene', exit: 'learn.html' });
     const part = (n, t, ic, k) => n ? `<div><i style="background:var(--c${k}); box-shadow:0 4px 0 var(--c${k}d)">${A.ic(ic, 32, k === 5 ? 'var(--on5)' : '#fff', k === 5 ? '#fff' : '#ffd66b', `var(--c${k})`)}</i><b>${n}</b><small>${t}</small></div>` : '';
     const top = `<div class="sthead"><p style="margin:0 0 2px; font-size:15px">${when}</p><h1>${esc(ex ? ls.base.title : ls.title)}</h1></div>
-      <div class="stparts">${part(nIdea, nIdea > 1 ? 'ideas' : 'idea', 'sun', 5)}${part(nSee, 'examples', 'sound', 3)}${part(nQ, 'to practise', 'quiz', 2)}${part(nSay, 'to say', 'talk', 1)}</div>`;
+      <div class="stparts">${part(nIdea, nIdea > 1 ? 'ideas' : 'idea', 'sun', 5)}${part(nTx, nTx > 1 ? 'texts' : 'text', 'book', 3)}${part(nSee, 'examples', 'sound', 3)}${part(nQ, 'to practise', 'quiz', 2)}${part(nSay, 'to say', 'talk', 1)}</div>`;
     const foot = h => `<div class="stfoot">${h}</div>`;
     if (legacy(s)) {
       const h = (s.history || []).slice(-1)[0];
@@ -219,7 +257,7 @@
     const paid = (WL.store.get(PAID, {}) || {})[`${me()}|${W}-${N}`];
     const nw = lessonWords().length;
     $('#app').innerHTML = top + `
-        <button class="tog" data-tog="cover" role="switch" aria-checked="${!!s.cover}"><span><b>Cover the English</b><span class="muted" style="display:block; font-size:13.5px">Tap a line to check yourself</span></span><span class="sw ${s.cover ? 'on' : ''}"></span></button>
+        <button class="tog" ${tl() ? 'hidden style="display:none"' : ''} data-tog="cover" role="switch" aria-checked="${!!s.cover}"><span><b>Cover the English</b><span class="muted" style="display:block; font-size:13.5px">Tap a line to check yourself</span></span><span class="sw ${s.cover ? 'on' : ''}"></span></button>
         <button class="tog" data-tog="hints" role="switch" aria-checked="${!!s.hints}"><span><b>Show hints</b><span class="muted" style="display:block; font-size:13.5px">On the harder questions</span></span><span class="sw ${s.hints ? 'on' : ''}"></span></button>
       ${s.redo?.length ? ST.note('swap', `Redo: the ${s.redo.length} you missed`, 'The rest stay right') : ''}
       <div class="strow">${hasIdeas() ? '<button class="stgh" id="nts">All the ideas</button>' : ''}${nw ? `<button class="stgh" id="wds">${nw} words</button>` : ''}</div>
@@ -233,9 +271,9 @@
 
   // ---------- playing: one part per screen ----------
   function build() {
-    let steps = L.ls.steps;
+    let steps = L.ls.steps.filter(ready);
     if (s.redo?.length) { const R = new Set(s.redo); steps = steps.filter(st => st.t === 'q' ? R.has(qidOf(st, st.q)) : st.t === 'say' ? st.items.some(q => R.has(qidOf(st, q))) : false); }
-    const bs = !s.redo?.length && !isExtra() ? buildStep(steps) : null;   // v2.4.7: put one of the lesson's own sentences together
+    const bs = !s.redo?.length && !isExtra() && !tl() ? buildStep(steps) : null;   // v2.4.7: put one of the lesson's own sentences together
     screens = [...steps, ...(bs ? [bs] : []), { t: 'wrap' }];
   }
   function buildStep(steps) {
@@ -257,11 +295,14 @@
     draw(pos);
   }
   // v2.6.0: the walk up the hill takes the place of the dashes; each kind of step has its own colour (study.js)
-  const LOOKS = { idea: ['idea', 'A new idea', 'sun'], see: ['see', 'See it, and say it aloud', 'sound'], say: ['say', 'Say it aloud', 'talk'], build: ['build', 'Build a sentence', 'blocks'] };
-  const QLOOK = { pick: ['Pick the right one', 'quiz'], type: ['Write it in Talo', 'pen'], read: ['What does it mean?', 'talk'], order: ['Put the words in order', 'blocks'], fix: ['Change it', 'pen'], free: ['In your own words', 'pen'] };
+  const LOOKS = { idea: ['idea', 'A new idea', 'sun'], see: ['see', 'See it, and say it aloud', 'sound'], say: ['say', 'Say it aloud', 'talk'], build: ['build', 'Build a sentence', 'blocks'], text: ['see', 'Read', 'book'] };
+  const QLOOK = { pick: ['Pick the right one', 'quiz'], type: ['Write it in Talo', 'pen'], read: ['What does it mean?', 'talk'], order: ['Put the words in order', 'blocks'], fix: ['Change it', 'pen'], free: ['In your own words', 'pen'], tf: ['True or false', 'quiz'], ask: ['Answer in Talo', 'quiz'], write: ['Write', 'pen'] };
+  const TLOOK = { idea: 'idea', see: 'see', say: 'say', text: 'read', pick: 'q', ask: 'q', type: 'q', read: 'q', tf: 'tf', order: 'order', fix: 'fix', free: 'write', write: 'write' };
   function frame(pos, st, lab) {
-    const n = screens.length - 1, far = Math.min(s.far || 0, n - 1), q = st.t === 'q' ? QLOOK[st.q.kind] || QLOOK.pick : null, [kind, title, icon] = q ? ['quiz', ...q] : LOOKS[st.t];
-    const h = ST.on(kind, { title, icon, prog: (pos + .4) / Math.max(1, n), exit: () => { if (RD) location.href = roadHome; else location.hash = `w${W}-l${N}`; }, label: !review && pos < far ? '<button id="where">Back to where I was</button>' : esc(review ? 'Looking: ' + lab : lab) });
+    const n = screens.length - 1, far = Math.min(s.far || 0, n - 1), q = st.t === 'q' ? QLOOK[st.q.kind] || QLOOK.pick : null, [kind, t0, i0] = q ? [st.q.kind === 'write' ? 'build' : st.q.aud ? 'see' : 'quiz', ...q] : LOOKS[st.t], done = st.q && s.marks?.[qidOf(st, st.q)];
+    const title = tl() ? st.q?.kind === 'write' && done ? CO.T.compare : st.q?.aud ? CO.T.listen : CO.T[TLOOK[st.q ? st.q.kind : st.t]] || CO.T.q : st.q?.aud ? 'Listen' : t0, icon = st.q?.aud ? 'ear' : i0;
+    document.body.classList.toggle('talo', tl());
+    const h = ST.on(kind, { title, icon, prog: (pos + .4) / Math.max(1, n), exit: () => { if (RD) location.href = roadHome; else location.hash = `w${W}-l${N}`; }, label: !review && pos < far ? `<button id="where">${tt('next', 'Back to where I was')}</button>` : esc(review ? 'Looking: ' + lab : lab) });
     return h;
   }
   // ref: lines from the lesson file (Learning places them on purpose)
@@ -273,9 +314,11 @@
   // a line with its action, what and who in colour, when that's certain; every word still opens its meaning
   function tint(p) { const R = ST.roles(p.jo, p.en); if (!R) return tw(p.jo); return R.map(x => `<span class="tw r${x.r}" data-w="${esc(x.w)}">${esc(x.w)}</span>`).join(' ') + (/[.]$/.test(p.jo) ? '.' : ''); }
   const answerCard = (jo, en) => { const R = ST.roles(jo, en); return `<div class="stcard col">${R ? ST.chips(R) : `<div class="jo" style="text-align:center">${esc(jo)}</div>`}</div>`; };
-  const btns = (next, pos, rule) => `<div class="strow">${pos > 0 ? '<button class="stgh" id="back">Back</button>' : ''}${rule ? '<button class="stgh" id="rule">Rule</button>' : ''}<button class="stbig" id="next">${next}</button></div>`;
+  const btns = (next, pos, rule) => `<div class="strow">${pos > 0 ? `<button class="stgh" id="back">${tt('back', 'Back')}</button>` : ''}${rule ? `<button class="stgh" id="rule">${tt('rule', 'Rule')}</button>` : ''}<button class="stbig" id="next">${next}</button></div>`;
   function label(pos) {
     const st = screens[pos];
+    if (tl()) { const Q = screens.filter(x => x.t === 'q' && !isFree(x.q)); return st.t === 'q' ? isFree(st.q) ? CO.T.write : `${CO.T.q} ${Q.indexOf(st) + 1} / ${Q.length}` : st.t === 'text' ? st.title : CO.T[TLOOK[st.t]] || CO.T.done; }
+    if (st.t === 'text') return 'Read it';
     if (RD && st.t === 'idea') return 'The idea';
     if (st.t === 'idea') return `Idea ${screens.slice(0, pos + 1).filter(x => x.t === 'idea').length} of ${screens.filter(x => x.t === 'idea').length}`;
     if (st.t === 'see') return 'See it';
@@ -290,26 +333,28 @@
   function go(pos) { if (!review) { s.pos = pos; s.far = Math.max(s.far || 0, pos); save(); } draw(pos); window.scrollTo(0, 0); }
   function draw(pos) {
     const st = screens[pos]; revealed = new Set(revealed);
-    if (!review && st.t !== 'wrap') WL.flow?.step(flowK(), flowId(), `${label(pos)} (screen ${pos + 1} of ${screens.length - 1})`);
+    if (!review && st.t !== 'wrap' && !trying()) WL.flow?.step(flowK(), flowId(), `${label(pos)} (screen ${pos + 1} of ${screens.length - 1})`);
     if (st.t === 'wrap') return RD ? roadDone() : wrap();
     let html = frame(pos, st, label(pos)), after = null;
     const fresh = justDid; justDid = null;
-    const nav = (next, back = pos > 0) => `<div class="stfoot">${back ? '<button class="stgh" id="back">Back</button>' : ''}<button class="primary" id="next">${next}</button></div>`;
-    const nextName = () => { const n = screens[pos + 1]; return !n || n.t === 'wrap' ? 'Finish' : n.t === 'idea' ? 'Next idea' : n.t === 'see' ? 'See it' : n.t === 'say' ? 'Say it' : n.t === 'build' ? 'Build a sentence' : st.t === 'q' ? 'Keep walking' : 'Practise'; };
-    if (st.t === 'idea') {
+    const nav = (next, back = pos > 0) => `<div class="stfoot">${back ? `<button class="stgh" id="back">${tt('back', 'Back')}</button>` : ''}<button class="primary" id="next">${next}</button></div>`;
+    const nextName = () => { const n = screens[pos + 1]; if (tl()) return !n || n.t === 'wrap' ? CO.T.done : st.t === 'text' && n.t === 'q' ? CO.T.q : CO.T.next; return !n || n.t === 'wrap' ? 'Finish' : n.t === 'text' ? 'Read it' : n.t === 'idea' ? 'Next idea' : n.t === 'see' ? 'See it' : n.t === 'say' ? 'Say it' : n.t === 'build' ? 'Build a sentence' : st.t === 'q' ? 'Keep walking' : 'Practise'; };
+    if (st.t === 'text') {
+      html += `<h1 class="big" style="display:flex; align-items:center; justify-content:space-between; gap:10px"><span>${esc(st.title)}</span>${CO.playB(st)}</h1><div class="stcard col" style="padding:8px 6px">${CO.passage(st)}</div>` + nav(nextName() + A.ic('play', 22, 'currentColor'));
+    } else if (st.t === 'idea') {
       const paras = st.paras || (st.more ? [st.more] : []), open = WL.store.get(MOREK, false), nx = screens[pos + 1], exs = nx?.t === 'see' ? nx.items : [];
       const it = exs.find(p => (ST.roles(p.jo, p.en) || []).length === 3) || exs[0], R = it && ST.roles(it.jo, it.en), pk = it && window.AUDIO ? AUDIO.phraseKey(it.jo) : '';
-      html += `<h1 class="big">${esc(st.title || 'The idea')}</h1><p class="stp">${fmt(st.text)}</p>
+      html += `<h1 class="big">${esc(st.title || tt('idea', 'The idea'))}</h1><p class="stp">${fmt(st.text)}</p>
         ${it ? `<div class="stcard col">${R ? ST.chips(R) : `<div class="jo" style="text-align:center">${tw(it.jo)}</div>`}<div class="row" style="justify-content:center; gap:10px; flex-wrap:nowrap"><span style="font-size:17px; font-weight:600; text-align:center">${esc(it.en)}</span>${pk && AUDIO.has(pk) ? playBtn(pk) : ''}</div></div>` : ''}
-        ${paras.length ? open ? paras.map(p => `<p class="stpara">${fmt(p)}</p>`).join('') + '<button class="stgh" id="more">Show less</button>' : '<button class="stgh" id="more">Tell me more</button>' : ''}` + nav(nextName());
+        ${paras.length ? open ? paras.map(p => `<p class="stpara">${fmt(p)}</p>`).join('') + `<button class="stgh" id="more">${tt('back', 'Show less')}</button>` : `<button class="stgh" id="more">${tt('more', 'Tell me more')}</button>` : ''}` + nav(nextName());
     } else if (st.t === 'see') {
       html += st.items.map((p, i) => { const k = `see${pos}.${i}`, pk = window.AUDIO ? AUDIO.phraseKey(p.jo) : '';
-          return `<div class="stcard"><div class="grow"><div class="jo">${tint(p)}</div>${!s.cover || revealed.has(k) ? `<div class="en">${esc(p.en)}</div>${p.gloss ? `<div class="gl">${esc(p.gloss)}</div>` : ''}` : `<span class="cover" data-rev="${k}" role="button" tabindex="0">Tap to see</span>`}</div>${pk && AUDIO.has(pk) ? playBtn(pk) : ''}</div>`; }).join('') + `
-        <div class="row" style="gap:10px; flex-wrap:nowrap"><p class="sthint grow">Tap any word for its meaning.</p><button class="stgh" id="cov" aria-pressed="${!!s.cover}">${s.cover ? 'Show the English' : 'Cover the English'}</button></div>` + nav(nextName());
+          return `<div class="stcard"><div class="grow"><div class="jo">${tint(p)}</div>${!p.en ? '' : !s.cover || revealed.has(k) ? `<div class="en">${esc(p.en)}</div>${p.gloss ? `<div class="gl">${esc(p.gloss)}</div>` : ''}` : `<span class="cover" data-rev="${k}" role="button" tabindex="0">Tap to see</span>`}</div>${pk && AUDIO.has(pk) ? playBtn(pk) : ''}</div>`; }).join('') + `
+        <div class="row" style="gap:10px; flex-wrap:nowrap; ${tl() ? 'display:none' : ''}"><p class="sthint grow">Tap any word for its meaning.</p><button class="stgh" id="cov" aria-pressed="${!!s.cover}">${s.cover ? 'Show the English' : 'Cover the English'}</button></div>` + nav(nextName());
     } else if (st.t === 'say') {
       html += st.items.map(q => { const id = qidOf(st, q), k = 'say' + id, on = s.ans[id] === 'said';
-          return `<div class="stcard ${on ? 'on' : ''}"><div class="grow"><div class="jo">${tw(q.q)}</div>${!s.cover || revealed.has(k) ? `<div class="en">${esc(q.en || '')}</div>` : `<span class="cover" data-rev="${k}" role="button" tabindex="0">Tap to see</span>`}</div>${RD ? (window.AUDIO && AUDIO.has(AUDIO.phraseKey(q.q)) ? playBtn(AUDIO.phraseKey(q.q)) : '') : window.AUDIO ? AUDIO.html(SHEETS.voiceKey(me(), W, N, id), true) : ''}<button class="stsaid" data-said="${esc(id)}" role="checkbox" aria-checked="${on}" aria-label="I said it">${A.ic('check', 34, on ? 'var(--c4)' : 'var(--c1)')}</button></div>`; }).join('') + `
-        <div class="row" style="gap:10px; flex-wrap:nowrap"><p class="sthint grow">Tap the tick when you’ve said it.${RD ? '' : ' 🎙 records it for Chilly, if you like.'}</p>${ruleFor(st) != null ? '<button class="stgh" id="rule">Rule</button>' : ''}</div>` + nav(nextName());
+          return `<div class="stcard ${on ? 'on' : ''}"><div class="grow"><div class="jo">${tw(q.q)}</div>${!q.en ? '' : !s.cover || revealed.has(k) ? `<div class="en">${esc(q.en || '')}</div>` : `<span class="cover" data-rev="${k}" role="button" tabindex="0">Tap to see</span>`}</div>${RD ? (window.AUDIO && AUDIO.has(AUDIO.phraseKey(q.q)) ? playBtn(AUDIO.phraseKey(q.q)) : '') : window.AUDIO ? AUDIO.html(SHEETS.voiceKey(me(), W, N, id), true) : ''}<button class="stsaid" data-said="${esc(id)}" role="checkbox" aria-checked="${on}" aria-label="I said it">${A.ic('check', 34, on ? 'var(--c4)' : 'var(--c1)')}</button></div>`; }).join('') + `
+        <div class="row" style="gap:10px; flex-wrap:nowrap; ${tl() ? 'display:none' : ''}"><p class="sthint grow">Tap the tick when you’ve said it.${RD ? '' : ' 🎙 records it for Chilly, if you like.'}</p>${ruleFor(st) != null ? '<button class="stgh" id="rule">Rule</button>' : ''}</div>` + nav(nextName());
     } else if (st.t === 'build') {
       const got = s.ans._build || [], done = s.ans._buildOk != null;
       const tiles = st._tiles || (st._tiles = (() => { const t = st.T.map((w, i) => ({ w, i })); for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; })());
@@ -320,7 +365,8 @@
         <div class="tiles">${tiles.map(x => `<button data-bt="${x.i}" ${got.includes(x.i) || done ? 'disabled' : ''}>${esc(x.w)}</button>`).join('')}</div>
         ${done ? '' : `<div class="stfoot">${pos > 0 ? '<button class="stgh" id="back">Back</button>' : ''}<button class="stgh" id="bskip">Skip</button><button class="primary" id="bchk" ${got.length === st.T.length ? '' : 'disabled'}>Check</button></div>`}`;
       if (done) after = () => ST.sheet(s.ans._buildOk ? 'ok' : 'bad', { fresh: fresh === 'build', title: s.ans._buildOk ? 'Right!' : 'Not quite', html: `${s.ans._buildOk ? `<div class="ans">${esc(st.jo)}</div>` : answerCard(st.jo, st.en)}<div class="sub">Action, what, who, then the extras: where and when.</div>${btns(nextName(), pos)}` });
-    } else { html += question(st, pos, nextName()); if (st.q && s.marks?.[qidOf(st, st.q)] && s.ans[qidOf(st, st.q)] != null) after = () => feedback(st, st.q, qidOf(st, st.q), pos, nextName(), fresh === qidOf(st, st.q)); }
+    } else if (st.q.kind === 'write' && s.marks?.[qidOf(st, st.q)]) html += compare(st, pos, nextName());
+    else { html += question(st, pos, nextName()); if (st.q && s.marks?.[qidOf(st, st.q)] && s.ans[qidOf(st, st.q)] != null) after = () => feedback(st, st.q, qidOf(st, st.q), pos, nextName(), fresh === qidOf(st, st.q)); }
     if (st.t !== 'q' && refRow(st)) html = html.replace(/<div class="stfoot">(?![\s\S]*<div class="stfoot">)/, refRow(st) + '<div class="stfoot">');
     $('#app').innerHTML = html; after?.();
     if (st.t === 'build') {
@@ -336,9 +382,14 @@
   // ---------- one practice question ----------
   function question(st, pos, nextName) {
     const q = st.q, id = qidOf(st, q), done = s.marks?.[id] && s.ans[id] != null, a = s.ans[id];
-    const talo = q.kind === 'read' || q.kind === 'fix', stars = t => esc(t).replace(/\*([^*]+)\*/g, '<span class="lo">$1</span>');
-    let h = `<h1 class="ask" ${talo ? 'style="font-size:29px"' : ''}>${talo ? tw(q.q) : stars(q.q)}</h1>${q.kind === 'fix' && q.what ? `<div class="stsoft"><b>Change it to: ${esc(q.what)}</b></div>` : ''}`;
-    if (q.kind === 'pick') {
+    const talo = q.kind === 'read' || q.kind === 'fix' || tl() || !!(q.tx || q.aud) || ['tf', 'ask'].includes(q.kind), stars = t => esc(t).replace(/\*([^*]+)\*/g, '<span class="lo">$1</span>');
+    let h = (q.tx ? CO.strip(q.tx) : '') + (q.aud ? listenHTML(q.aud, done) : '') + `<h1 class="ask ${talo ? 'lo' : ''}" ${talo ? 'style="font-size:29px"' : ''}>${talo ? tw(q.q.replace(/\*/g, '')) : stars(q.q)}</h1>${q.kind === 'fix' && q.what ? `<div class="stsoft"><b>${tl() ? `<span class="lo">→ ${esc(q.what)}</span>` : `Change it to: ${esc(q.what)}`}</b></div>` : ''}`;
+    if (q.kind === 'tf') {
+      h += `<div class="cttf">${q.opts.map((o, i) => { const cls = !done ? '' : o === q.a ? 'ok' : o === a ? 'no' : ''; return `<button class="opt lo ${cls}" data-pick="${esc(o)}" ${done ? 'disabled' : ''}>${A.ic(i ? 'x' : 'check', 34, done && o === q.a ? 'currentColor' : i ? 'var(--c1)' : 'var(--c4)')}<span>${esc(o)}</span></button>`; }).join('')}</div>`;
+    } else if (q.kind === 'write') {
+      const v = s._dr?.[id] ?? a ?? '';
+      h += `<div class="ctwrite"><textarea id="ans" rows="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${tt('write', 'Your text')}">${esc(v)}</textarea>${q.len ? `<div class="ctcount" id="cnt">${countHTML(v, q.len)}</div>` : ''}</div><div class="keys">${KEYS.map(k => `<button data-key="${esc(k)}">${esc(k)}</button>`).join('')}</div>`;
+    } else if (q.kind === 'pick') {
       const opts = shuffled(q.opts || [], id);
       h += opts.map(o => { const cls = !done ? '' : o === q.a ? 'ok' : o === a ? 'no' : ''; return `<button class="opt ${cls} ${isTalo(o) ? 'lo' : ''}" data-pick="${esc(o)}" ${done ? 'disabled' : ''}><span>${esc(o)}</span>${done && o === q.a ? A.ic('check', 30, 'currentColor') : done && o === a ? A.ic('x', 24, 'var(--c1)') : ''}</button>`; }).join('');
     } else if (q.kind === 'order') {
@@ -346,19 +397,31 @@
       h += `<div class="slot tiles" id="slot">${cur.map((t, i) => `<button class="tile" data-un="${i}" ${done ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>
         <div class="tiles">${tiles.map((t, i) => `<button class="tile ${usedIdx(cur, tiles).has(i) ? 'used' : ''}" data-tile="${i}" ${done || usedIdx(cur, tiles).has(i) ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>`;
     } else if (q.kind === 'free') {
-      h += `<textarea class="ans-in" id="ans" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${done ? 'disabled' : ''} placeholder="In Talo" aria-label="Your answer">${esc(a || '')}</textarea>
+      h += `<textarea class="ans-in" id="ans" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${done ? 'disabled' : ''} placeholder="${tl() ? '' : 'In Talo'}" aria-label="Your answer">${esc(a || '')}</textarea>
         ${!done ? `<div class="keys">${KEYS.map(k => `<button data-key="${esc(k)}">${esc(k)}</button>`).join('')}</div>` : ''}`;
     } else {
-      h += `<input class="ans-in" id="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(a || '')}" ${done ? 'disabled' : ''} placeholder="${q.kind === 'read' ? 'In English' : 'In Talo'}" aria-label="Your answer">
+      h += `<input class="ans-in" id="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(a || '')}" ${done ? 'disabled' : ''} placeholder="${q.kind === 'read' ? 'In English' : tl() ? '' : 'In Talo'}" aria-label="Your answer">
         ${q.kind !== 'read' && !done ? `<div class="keys">${KEYS.map(k => `<button data-key="${esc(k)}">${esc(k)}</button>`).join('')}</div>` : ''}`;
     }
     h += `<div id="hintbox"></div>` + refRow(st);
     if (done) return h;   // the answer and Next are on the sheet
-    const hintBtn = (ruleFor(st) != null ? `<button class="stgh" id="rule">Rule</button>` : '') + (s.hints && q.hint ? `<button class="stgh" id="hint">Hint</button>` : ''), backBtn = pos > 0 ? '<button class="stgh" id="back">Back</button>' : '';
+    const hintBtn = (ruleFor(st) != null ? `<button class="stgh" id="rule">${tt('rule', 'Rule')}</button>` : '') + (s.hints && q.hint ? `<button class="stgh" id="hint">${tt('hint', 'Hint')}</button>` : ''), backBtn = pos > 0 ? `<button class="stgh" id="back">${tt('back', 'Back')}</button>` : '';
     h += review ? `<div class="stfoot">${backBtn}${hintBtn}<button class="primary" id="next">${nextName}</button></div>`
-      : q.kind === 'pick' ? (hintBtn || backBtn ? `<div class="stfoot">${backBtn}${hintBtn}</div>` : '')
-      : `<div class="stfoot">${backBtn}${hintBtn}<button class="primary" id="check">${q.kind === 'free' ? 'Save my answer' : 'Check'}</button></div>`;
+      : q.kind === 'pick' || q.kind === 'tf' ? (hintBtn || backBtn ? `<div class="stfoot">${backBtn}${hintBtn}</div>` : '')
+      : `<div class="stfoot">${backBtn}${hintBtn}<button class="primary" id="check">${tl() ? CO.T.check : q.kind === 'free' ? 'Save my answer' : 'Check'}</button></div>`;
     return h;
+  }
+  // 🎧 the player: the line itself only shows once she has answered
+  const BARS = [14, 26, 44, 30, 56, 38, 66, 48, 30, 58, 40, 24, 46, 32, 18];
+  const listenHTML = (aud, done) => `<div class="stcard col ctlisten"><div class="row" style="flex-wrap:nowrap; gap:16px"><button class="ctplay" data-aud="${esc(AUDIO.phraseKey(aud))}" aria-label="${tt('listen', 'Play')}">${A.ic('play', 44, '#fff')}</button><svg viewBox="0 0 220 76" aria-hidden="true">${BARS.map((b, i) => `<rect x="${i * 14.6 + 2}" y="${38 - b / 2}" width="8" height="${b}" rx="4"/>`).join('')}</svg></div>${done ? `<div class="jo" style="font-size:22px">${tw(aud)}</div>` : ''}</div>`;
+  // ✍️ a longer piece: how many sentences so far, then her text beside the sample
+  const countHTML = (v, n) => { const c = CO.sentences(v).length; return Array.from({ length: Math.min(n, 12) }, (_, i) => `<i class="${i < c ? 'on' : ''}"></i>`).join('') + `<span>${c} / ${n} ${tt('sents', 'sentences')}</span>`; };
+  const sampleHTML = q => (q.samples || []).map(p => `<div class="stcard col ctcard" style="text-align:left"><b>${tt('ex', 'One way to say it')}</b><div class="jo" style="font-size:22px">${tw(p.jo)}</div>${p.en && !tl() ? `<div class="en">${esc(p.en)}</div>` : ''}</div>`).join('');
+  function compare(st, pos, next) {
+    const q = st.q, id = qidOf(st, q), a = s.ans[id] || '', R = CO.review(a), was = RD && CO.sent(me(), W, N, id), same = was && was.text === a, w = x => esc((x.msg || '') + (x.why ? '. ' + x.why : ''));
+    const why = R.why.slice(0, 5).map(x => `<button class="ctgh" data-why="${w(x)}"><span class="lo">${esc(x.fix?.to || '')}</span> ${tt('rule', 'Why?')}</button>`).join('') + R.left.slice(0, 3).map(x => `<button class="ctgh" data-why="${w(x)}">${tt('rule', 'Look again')}</button>`).join('');
+    return `<div class="stcard col ctcard"><b>${tt('you', 'You')}</b><div class="ctdiff">${R.html}</div>${why ? `<div class="ctwhy">${why}</div><div class="ctnote" hidden></div>` : ''}</div>${sampleHTML(q)}
+      <div class="stfoot">${review ? '' : `<button class="stgh" id="fixit">${tt('edit', 'Change it')}</button>`}${RD && !same && !review ? `<button class="primary" id="sendw">${tt('send', 'Send it')}${A.ic('send', 22, 'currentColor')}</button>` : `<button class="primary" id="next">${next}</button>`}</div>`;
   }
   const isTalo = t => !/ as in /.test(t) && WL.tokensOf(t).length > 0 && WL.tokensOf(t).every(x => WL.analyze(x).best);
   function usedIdx(cur, tiles) { const used = new Set(), left = [...cur]; tiles.forEach((t, i) => { const k = left.indexOf(t); if (k >= 0) { used.add(i); left.splice(k, 1); } }); return used; }
@@ -368,8 +431,9 @@
     if (a.length > 1 && a.join('|') === arr.join('|')) a.push(a.shift()); return a; }
   function feedback(st, q, id, pos, next, fresh) {
     const right = s.first?.[id], a = s.ans[id], B = btns(next, pos, ruleFor(st) != null), keep = q.kind === 'pick' ? '#app .opt.no' : '';
-    if (q.kind === 'free' && RD) return selfCheck(a, B, fresh);
-    if (q.kind === 'free') return ST.sheet('ok', { fresh, title: 'Saved for Chilly', html: `<div class="sub">There’s no single right answer here. He’ll look at it.</div>${B}` });
+    if (tl() || q.tx || q.aud || q.kind === 'tf' || q.kind === 'ask') return taloSheet(st, q, a, right, pos, next, fresh);
+    if (q.kind === 'free' && RD) return selfCheck(a, B, fresh, q);
+    if (q.kind === 'free') return ST.sheet('ok', { fresh, title: 'Saved for Chilly', html: `<div class="sub">There’s no single right answer here. He’ll look at it.</div>${sampleHTML(q)}${B}` });
     const hint = q.hint ? `<div class="sub">${esc(q.hint)}</div>` : '';
     if (right) return ST.sheet('ok', { fresh, title: 'Right!', keep: '#app .opt.ok', html: `${q.kind === 'pick' ? '' : `<div class="ans">${esc(firstAlt(q.a))}</div>`}${hint}${B}` });
     const ans = firstAlt(q.a), why = explain(a, ans, q.kind), talo = q.kind !== 'read' && isTalo(ans);
@@ -377,13 +441,22 @@
       ${why.html && why.letters ? `<div class="diff">You wrote: ${why.html}</div>` : ''}${talo ? answerCard(ans, q.kind === 'type' || q.kind === 'order' ? q.q : '') : `<div class="stcard"><b style="font-size:19px; text-align:center">${esc(ans)}</b></div>`}
       ${why.note ? `<div class="sub">${esc(why.note)}</div>` : ''}${hint}<div class="sub">This one is in your pile, so it will come back.</div>${B}` });
   }
+  // 📖 the answer in a Talo-only week: right, or the answer with the line of the text that shows it
+  function taloSheet(st, q, a, right, pos, next, fresh) {
+    const B = btns(next, pos, false), line = q.tx && q.at ? q.tx.lines[q.at - 1] : '', ans = firstAlt(q.a);
+    if (q.kind === 'free') { const R = CO.review(a || ''); return ST.sheet('ok', { fresh, title: `<span class="lo">${tt('compare', 'Compare')}</span>`, html: `<div class="stcard col ctcard" style="text-align:left"><b>${tt('you', 'You')}</b><div class="ctdiff">${R.html}</div></div>${sampleHTML(q)}${R.changed ? `<button class="stgh" id="fixit">${tt('edit', 'Change it')}</button>` : ''}${B}` }); }
+    if (right) return ST.sheet('ok', { fresh, title: `<span class="lo">${tt('right', 'Right!')}</span>`, keep: '#app .opt.ok', html: `${q.opts ? '' : `<div class="ans">${esc(ans)}</div>`}${B}` });
+    const why = q.opts ? {} : explain(a, ans, q.kind);
+    ST.sheet('bad', { fresh, title: `<span class="lo">${q.kind === 'tf' ? esc(q.a) : tt('wrong', 'Not quite')}</span>`, keep: q.opts ? '#app .opt.no' : '', html: `${why.html && why.letters ? `<div class="diff">${why.html}</div>` : ''}${q.kind === 'tf' ? '' : `<div class="stcard col"><div class="jo" style="text-align:center">${tw(ans)}</div></div>`}
+      ${line ? `<div class="ctlines ctproof"><div class="ctl"><i>${q.at}</i><span>${tw(line)}</span></div></div>` : ''}<div class="strow">${q.tx ? `<button class="stgh" data-text>${tt('read', 'Read it')}</button>` : ''}<button class="stbig" id="next">${next}</button></div>` });
+  }
   // 🛤 your own writing: the sentence checker looks for slips, and the lesson's own sentences are there to compare with
-  function selfCheck(a, B, fresh) {
+  function selfCheck(a, B, fresh, q) {
     let iss = []; try { iss = window.TG?.check ? TG.check(a || '') : []; } catch {}
     const ex = L.ls.steps.filter(x => x.t === 'see').flatMap(x => x.items).filter(p => p.en && WL.tokensOf(p.jo).length >= 3), pick = [ex[0], ex[Math.floor(ex.length / 2)], ex[ex.length - 1]].filter((x, i, A) => x && A.indexOf(x) === i);
     return ST.sheet(iss.length ? 'bad' : 'ok', { fresh, title: iss.length ? 'Have a look at this' : 'Nothing looks wrong', html: `
-      ${iss.slice(0, 3).map(x => `<div class="stcard col"><b style="font-size:16px">${esc(x.msg || x.why || '')}</b>${x.msg && x.why ? `<div class="sub" style="color:inherit">${esc(x.why)}</div>` : ''}</div>`).join('')}
-      ${pick.length ? `<div class="strows"><b>Compare with the lesson</b>${pick.map(p => `<div><span class="lo">${esc(p.jo)}</span><span>${esc(p.en)}</span></div>`).join('')}</div>` : ''}
+      ${iss.slice(0, 3).map(x => `<div class="stcard col"><div style="font-size:16px; font-weight:600">${CO.safe(x.msg || x.why || '')}</div>${x.msg && x.why ? `<div class="sub" style="color:inherit">${CO.safe(x.why)}</div>` : ''}</div>`).join('')}
+      ${q.samples?.length ? sampleHTML(q) : pick.length ? `<div class="strows"><b>Compare with the lesson</b>${pick.map(p => `<div><span class="lo">${esc(p.jo)}</span><span>${esc(p.en)}</span></div>`).join('')}</div>` : ''}
       ${iss.length ? '<button class="stgh" id="fixit" style="width:100%">Change my answer</button>' : '<div class="sub">The checker finds most slips, not all of them.</div>'}${B}` });
   }
   // which letters were wrong, and why (special letters, silent letters)
@@ -409,19 +482,24 @@
     const q = st.q, id = qidOf(st, q), ex = exOf(st.ex);
     const g = SHEETS.grade(typed, q, ex);
     let right, m;
-    if (q.kind === 'pick') { right = SHEETS.norm(typed) === SHEETS.norm(q.a); m = right ? 'ok' : 'check'; }
-    else if (q.kind === 'free') { right = null; m = g === 'blank' ? 'blank' : 'check'; }
+    if (q.kind === 'pick' || q.kind === 'tf') { right = SHEETS.norm(typed) === SHEETS.norm(q.a); m = right ? 'ok' : 'check'; }
+    else if (isFree(q)) { right = null; m = g === 'blank' ? 'blank' : 'check'; }
     else if (q.kind === 'read') { right = g === 'ok' || g === 'almost'; m = right ? 'ok' : g; }
     else { right = g === 'ok'; m = g; }
     s.ans[id] = typed; (s.marks ||= {})[id] = m; (s.first ||= {})[id] = right;
     if (s._ord) delete s._ord[id];
-    if (RD && right !== null) ROAD.miss(me(), st.rv ? st.rv.id : `${W}-${N}-${id}`, right);
-    if (right === false) SHEETS.pileText(me(), q.kind === 'read' ? q.q : firstAlt(q.a));
+    if (RD && right !== null && !trying()) ROAD.miss(me(), st.rv ? st.rv.id : `${W}-${N}-${id}`, right);
+    if (right === false && q.kind !== 'tf' && !trying()) SHEETS.pileText(me(), q.kind === 'read' ? q.q : firstAlt(q.a));
     if (isExtra() && right !== null) WL.log(me(), 'sheet', 1);
     save();
   }
   function bind(st, pos) {
-    document.querySelectorAll('.tw').forEach(el => el.onclick = e => { e.stopPropagation(); if (el.dataset.w) WL.wordSheet(el.dataset.w); });
+    document.querySelectorAll('.tw').forEach(el => el.onclick = e => { e.stopPropagation(); if (!el.dataset.w) return; if (tl()) CO.word(el.dataset.w, el.closest('.jo, .ask, .ctl span')?.textContent.trim()); else WL.wordSheet(el.dataset.w); });
+    if (st.t === 'text' && tl()) CO.bindPassage($('#app'), st);
+    document.querySelectorAll('[data-text]').forEach(el => el.onclick = () => CO.openText(st.q.tx, s.marks?.[qidOf(st, st.q)] ? st.q.at : 0));
+    document.querySelectorAll('[data-aud]').forEach(el => el.onclick = async () => { el.classList.add('on'); const ok = await AUDIO.playWait(el.dataset.aud); el.classList.remove('on'); if (!ok) toast('The recording is still loading. Try again in a moment.'); });
+    document.querySelectorAll('[data-why]').forEach(el => el.onclick = () => { const n = $('.ctnote'), same = n._of === el && !n.hidden; n._of = el; n.hidden = same; n.innerHTML = CO.safe(el.dataset.why); });
+    if ($('#sendw')) $('#sendw').onclick = () => { const id = qidOf(st, st.q); CO.submit(me(), W, N, id, st.q.q, s.ans[id]); go(pos + 1); };
     document.querySelectorAll('[data-rev]').forEach(el => el.onclick = () => { revealed.add(el.dataset.rev); draw(pos); });
     document.querySelectorAll('[data-play]').forEach(el => el.onclick = () => AUDIO.play(el.dataset.play));
     if ($('#more')) $('#more').onclick = () => { WL.store.set(MOREK, !WL.store.get(MOREK, false)); draw(pos); };
@@ -438,7 +516,8 @@
     const q = st.q, id = qidOf(st, q);
     document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { mark(st, b.dataset.pick); justDid = qidOf(st, q); draw(pos); });
     document.querySelectorAll('[data-key]').forEach(b => b.onclick = () => { const i = $('#ans'); const p0 = i.selectionStart ?? i.value.length, p1 = i.selectionEnd ?? p0;
-      i.value = i.value.slice(0, p0) + b.dataset.key + i.value.slice(p1); i.focus(); i.setSelectionRange(p0 + 1, p0 + 1); });
+      i.value = i.value.slice(0, p0) + b.dataset.key + i.value.slice(p1); i.focus(); i.setSelectionRange(p0 + 1, p0 + 1); i.dispatchEvent(new Event('input')); });
+    if (st.q?.kind === 'write' && $('#ans')) $('#ans').oninput = e => { const id = qidOf(st, st.q); (s._dr ||= {})[id] = e.target.value; save(); if ($('#cnt')) $('#cnt').innerHTML = countHTML(e.target.value, st.q.len); };   // a long text is never lost
     if (q.kind === 'order') {
       const tiles = shuffled(q.tiles || [], id); s._ord ||= {}; const cur = s._ord[id] ||= [];
       document.querySelectorAll('[data-tile]').forEach(b => b.onclick = () => { cur.push(tiles[+b.dataset.tile]); draw(pos); });
@@ -446,14 +525,14 @@
     }
     const check = () => { const v = q.kind === 'order' ? (s._ord?.[id] || []).join(' ') : ($('#ans')?.value || '').trim(); if (!v) { $('#ans')?.focus(); return; } mark(st, v); justDid = id; draw(pos); };
     if ($('#check')) $('#check').onclick = check;
-    if ($('#ans') && q.kind !== 'free') $('#ans').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); check(); } };
+    if ($('#ans') && !isFree(q)) $('#ans').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); check(); } };
   }
 
   // ---------- the end ----------
   function scoreNow() {
     let ok = 0, n = 0, said = 0;
     for (const st of L.ls.steps) {
-      if (st.t === 'q' && st.q.kind !== 'free') { n++; if (s.first?.[qidOf(st, st.q)]) ok++; }
+      if (st.t === 'q' && !isFree(st.q) && (ready(st) || s.ans[qidOf(st, st.q)])) { n++; if (s.first?.[qidOf(st, st.q)]) ok++; }
       if (st.t === 'say') for (const q of st.items) if (s.ans[qidOf(st, q)] === 'said') said++;
     }
     return { ok, n, said };
@@ -491,14 +570,15 @@
 
   // ---------- 📖 the ideas: open on the card, a peek from any question, and all of them on one page ----------
   function ideaHTML(st) {
-    return `<div class="kick">💡 ${esc(st.title || 'The idea')}</div><p class="idea">${fmt(st.text)}</p>${(st.paras || (st.more ? [st.more] : [])).map(p => `<p class="para">${fmt(p)}</p>`).join('')}`;
+    return `<div class="kick">💡 ${esc(st.title || tt('idea', 'The idea'))}</div><p class="idea">${fmt(st.text)}</p>${(st.paras || (st.more ? [st.more] : [])).map(p => `<p class="para">${fmt(p)}</p>`).join('')}`;
   }
-  const seeHTML = items => items.map(p => `<div class="pairq"><div class="grow"><b>${tw(p.jo)}</b><div class="en">${esc(p.en)}</div>${p.gloss ? `<div class="gl">${esc(p.gloss)}</div>` : ''}</div></div>`).join('');
+  const seeHTML = items => items.map(p => `<div class="pairq"><div class="grow"><b>${tw(p.jo)}</b>${p.en ? `<div class="en">${esc(p.en)}</div>` : ''}${p.gloss ? `<div class="gl">${esc(p.gloss)}</div>` : ''}</div></div>`).join('');
   // the base lesson's steps (extra practice uses its lesson's ideas)
   const baseSteps = () => (isExtra() ? L.ls.base : L.ls).steps || [];
   const hasIdeas = () => baseSteps().some(x => x.t === 'idea');
   // the idea a question comes after (with its examples); extra practice: the lesson's idea with the closest wording, else all
   function ruleFor(st) {
+    if (RD?.check || st.q?.tx || st.q?.aud) return null;
     if (st.rv) return 'rv' + st.rv.w + '-' + st.rv.l;   // a question from before: its own lesson's ideas
     const S = baseSteps(), i = S.indexOf(st);
     if (i >= 0) { for (let k = i; k >= 0; k--) if (S[k].t === 'idea') return k; return null; }
@@ -532,7 +612,7 @@
     document.body.append(dim, sh);
     const close = () => { dim.remove(); sh.remove(); };
     dim.onclick = close; sh.querySelector('#pkBack').onclick = close;
-    sh.querySelectorAll('.tw').forEach(el => el.onclick = () => el.dataset.w && WL.wordSheet(el.dataset.w));
+    sh.querySelectorAll('.tw').forEach(el => el.onclick = () => el.dataset.w && (tl() ? CO.word(el.dataset.w) : WL.wordSheet(el.dataset.w)));
     bindRefs(sh);
     return { sh, close };
   }
@@ -540,9 +620,9 @@
   function peek(k) {
     if (k == null) return; if (/^rv/.test(k)) { const [w, l] = k.slice(2).split('-').map(Number); return peekLesson(w, l); }
     const S = baseSteps(), html = k === 'all' ? S.map((x, i) => x.t === 'idea' ? blockHTML(i) : '').join('') : blockHTML(k);
-    const { sh, close } = sheet('From the lesson', html, [...(RD ? [] : [['pkAll', '📖 All the notes']]), ['pkOld', '📚 Earlier'], ['pkBack', 'Back to the question', 1]]);
+    const { sh, close } = sheet(tt('rule', 'From the lesson'), html, tl() ? [...(RD ? [] : [['pkAll', CO.T.more]]), ['pkBack', CO.T.toq, 1]] : [...(RD ? [] : [['pkAll', '📖 All the notes']]), ['pkOld', '📚 Earlier'], ['pkBack', 'Back to the question', 1]]);
     if (!RD) sh.querySelector('#pkAll').onclick = () => { close(); location.hash = `w${W}-l${baseN()}/notes`; };
-    sh.querySelector('#pkOld').onclick = () => earlier();
+    if (!tl()) sh.querySelector('#pkOld').onclick = () => earlier();
   }
   // every lesson before this one that has ideas, newest first
   function earlierList() {

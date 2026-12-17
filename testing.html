@@ -33,21 +33,55 @@
 <script src="conquest.js"></script>
 <script>
 /* 🧪 Testing: new features are tried here before they ship to everyone. A side file (sw.js fetches it fresh), so test builds upload alone.
+ * v2.8.0: 📖 the Talo-only course, as a try-out week (Week 99) that only this phone sees until it's switched off.
  * Testing now: ⚔️ Conquest (test build, 2026-12-09; concept in the project's claude/conquest-plan.md). v2.3.7: this page moved from pals.html to testing.html (pals.html forwards here). v2.3.8: Conquest released; the engine is conquest.js, this page opens its test copy. The password is set by Chilly on his phone (only a scrambled copy is kept, on this phone). */
 (() => {
   const { $ } = WL;
   const PWK = 'talo.pals.pw', OPEN = 'talo.pals.open';
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+  // 📖 the try-out week. The passage and the sample are from My Life in Monfumo; the questions were written by the tools chat, only for this test
+  const WEEK = `## Week 99 · Hlutsi
+mode: talo
+
+### Lesson 1 · Hlutsi (Mon)
+text: Hlutsi
+line: Nājolka nu tsuben an ru.
+line: Gūka pųwan i tsufe sa an sak da mwa.
+line: Tsoska losan hlutsi, i cenka maği šlažeç.
+line: Ohaka tuwimu dzumi.
+line: Tsųworka ža: “Nie jōžešta!”
+line: Urtika nu lilše sa, me cųwënka da ğafu ža.
+false: Nājolka fes tsuben an ru.
+at: 1
+true: Ohaka tuwimu dzumi.
+at: 4
+ask: Ohaka tuwimu kulom? | dzumi | ohaka tuwimu dzumi
+at: 4
+pick: Ohaka kela dzumi? | tuwimu | hlutsi | sak
+at: 4
+listen: Tsųworka ža: “Nie jōžešta!”
+pick: Tsųworka kela dzumi? | Nie jōžešta! | Miroto! | Venšta!
+write: Clušta sidzer unval da twa. | 3
+sample: Kųwu unval, tsilo mūči sa. Lëdel kafe, i šre wadzu.
+`;
+  const trying = () => !!sessionStorage.getItem('talo.demo');
+  function tryOff() { sessionStorage.removeItem('talo.demo'); for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (!/^talo\.road\.p\./.test(k)) continue; const d = ls.get(k, null); if (!d?.done) continue; let ch = 0; for (const q of Object.keys(d.done)) if (q.startsWith('99-')) { delete d.done[q]; ch = 1; } if (ch) ls.set(k, d); } }
   async function hash(s) {
     s = 'talo-test|' + s;
     if (crypto?.subtle) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
     let h = 5381; for (const c of s) h = (h * 33 + c.charCodeAt(0)) >>> 0; return 'x' + h.toString(16);
   }
   function empty() {
-    $('#app').innerHTML = `<div class="card" style="padding:16px"><div style="display:flex;gap:12px;align-items:center"><div style="font-size:40px">⚔️</div><div><h2 style="margin:0">Conquest · test copy</h2>
+    const b = 'style="width:100%;min-height:50px;font-size:18px;margin-top:10px"';
+    $('#app').innerHTML = `<div class="card" style="padding:16px"><div style="display:flex;gap:12px;align-items:center"><div style="font-size:40px">📖</div><div><h2 style="margin:0">Talo-only course · try-out week</h2>
+        <p class="muted" style="margin:2px 0 0">One short lesson to play: read, listen, write, town check. Only this phone shows it, until you turn it off or close the app. It earns no points.</p></div></div>
+        ${trying() ? `<button class="primary" id="tcGo" ${b}>Open the stairs</button><button id="tcRec" ${b}>Record the listening line</button><button id="tcOff" ${b}>Turn it off</button>` : `<button class="primary" id="tcOn" ${b}>Turn it on</button>`}</div>
+      <div class="card" style="padding:16px"><div style="display:flex;gap:12px;align-items:center"><div style="font-size:40px">⚔️</div><div><h2 style="margin:0">Conquest · test copy</h2>
         <p class="muted" style="margin:2px 0 0">Conquest is out: Family → Conquest. This copy has its own save and 🧪 test controls (play both sides, time travel, fill the map, change the numbers) for trying changes before they go out.</p></div></div>
         <button class="primary" id="cq" style="width:100%;min-height:50px;font-size:18px;margin-top:12px">Open the test copy</button></div>
       <div class="card lockpg" style="padding:16px"><button class="chip" id="chg">🔐 Change the testing password</button></div>`;
+    const go = (id, f) => { if ($(id)) $(id).onclick = f; };
+    go('#tcOn', () => { sessionStorage.setItem('talo.demo', WEEK); empty(); }); go('#tcGo', () => { location.href = 'learn.html#lessons'; }); go('#tcRec', () => { location.href = 'manage.html#course'; }); go('#tcOff', () => { tryOff(); empty(); });
     $('#chg').onclick = () => setPw(true);
     $('#cq').onclick = () => CONQUEST.open(document.body, { test: true });
     if (location.hash === '#conquest') CONQUEST.open(document.body, { test: true });

@@ -2,6 +2,19 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-17', version: 'v2.8.0',
+    groups: [
+      ['✍️ Your own writing (v2.8.0)', [
+        'After you write an answer of your own, you can compare it with a sample answer, in lessons that have one',
+        'Fixed: the checker’s explanations showed stray symbols around the Talo words',
+      ]],
+      ['📖 Getting ready for Week 31 (v2.8.0)', [
+        'Weeks 31 to 60 will be taught only in Talo: short texts to read, lines to listen to, and longer pieces to write',
+        'The road goes on up the stairs of the town, one door for each stop. Nothing shows until those weeks are written',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-17', version: 'v2.7.0',
     groups: [
       ['🛤️ Learn at your own pace (v2.7.0)', [

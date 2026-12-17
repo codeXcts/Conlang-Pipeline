@@ -32,6 +32,7 @@
 <script src="board.js"></script>
 <script src="check.js"></script>
 <script src="grammar.js"></script>
+<script src="course.js"></script>
 <script src="roadmap.js"></script>
 <script>
 /* ☀️ Learn (v2.5.0): the app opens here. Four sub-tabs, kept in the address: #today · #lessons · #practise · #library */
@@ -69,7 +70,7 @@
   // 🛤 at your own pace (v2.7.0): the next stop takes the place of the next lesson
   const onRoad = () => ROAD.on(WL.me());
   function nextStop() { const s = ROAD.state(), x = s.now; if (!x) return { href: 'lesson.html#road-walk', t: 'A review walk', sub: 'Ten questions, while the next weeks are written' };
-    return x.kind === 'g' ? { href: `quiz.html#lesson-${x.w}`, t: 'Town check', sub: `The end of “${ROAD.stretch(x.w).title}”` } : { href: `lesson.html#road-${x.key}`, t: x.kind === 't' ? 'Put it together' : x.title, sub: `${x.kind === 't' ? x.title + ' · ' : ''}about ${x.min} min` }; }
+    return x.kind === 'g' ? { href: `quiz.html#lesson-${x.w}`, t: x.title, sub: `The end of “${ROAD.stretch(x.w).title}”` } : { href: `lesson.html#road-${x.key}`, t: x.kind === 't' ? 'Put it together' : x.title, sub: `${x.kind === 't' ? x.title + ' · ' : ''}about ${x.min} min` }; }
   const goRoad = sub => { const h = '#lessons' + (sub ? '/' + sub : ''); if (location.hash === h) render(); else location.hash = h; };
 
   // ---------- ☀️ Today ----------
@@ -105,7 +106,7 @@
     if (extra.length % 2) extra.length > 1 ? extra.pop() : extra.push(soft(4, '#practise', 'Practise', 'cards, quiz, listening', 'cards', 'data-tab="practise"'));
     const chk = can('check') && window.CHECK && (CHECK.isDue(me) || CHECK.running(me)) ? `<a class="hrow k6" href="check.html">${A.ic('bell', 44, 'var(--c6)', 'var(--c5)')}<span class="g"><b>Level check</b><small>${CHECK.running(me) ? 'Paused: finish it' : 'Due today · about 20 min'}</small></span></a>` : '';
     draw({ h: 470, hz: .66, t: undefined, stars: A.part() === 'evening' && A.look() !== 'bright' || A.look() === 'jasmine' }, `<div class="ringbox">${S.ringSVG(R)}<button class="mid" data-ringinfo aria-label="What's on today's list">${mid}</button></div>
-      <div class="hubsheet" style="margin-top:32px"><div class="steps">${R.items.map(step).join('')}</div>${main}
+      <div class="hubsheet" style="margin-top:32px"><div class="steps">${R.items.map(step).join('')}</div>${main}${COURSE.replyRow()}
         <div style="display:flex; flex-direction:column; gap:10px"><h2>Extra, if you like</h2><div class="softs">${extra.join('')}</div></div>${chk}
         ${can('moments') && window.BOARD ? BOARD.momentHTML() : ''}</div>`);
   }

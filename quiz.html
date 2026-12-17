@@ -854,7 +854,7 @@
     ask();
   }
   const byHash = () => { if (location.hash === '#mix-phrases') return mixPhrases(); if (location.hash === '#mix-words') return mixWords();
-    const lm = location.hash.match(/^#lesson-(\d+)/); gateW = 0; if (lm && window.ROAD?.on()) return gateRun(+lm[1]); if (lm) { pcfg.cats = ['📘 Week ' + lm[1]]; store.set(PCKEY, pcfg); return phraseSetup(); }
+    const lm = location.hash.match(/^#lesson-(\d+)/); gateW = 0; if (lm && window.LESSONS?.load().find(w => w.n === +lm[1])?.talo) return location.replace('lesson.html#check-' + lm[1]); if (lm && window.ROAD?.on()) return gateRun(+lm[1]); if (lm) { pcfg.cats = ['📘 Week ' + lm[1]]; store.set(PCKEY, pcfg); return phraseSetup(); }
     if (location.hash === '#pile') { phraseSetup(); if ($('#ppile')) $('#ppile').click(); return; }
     return location.hash === '#phrases' ? phraseSetup() : location.hash === '#listen' ? listenSetup() : location.hash === '#drills' ? drillSetup() : setup(); };
   byHash();

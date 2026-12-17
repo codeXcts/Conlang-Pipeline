@@ -1174,7 +1174,7 @@
   }, true);
 
   // move or drop everything stored under a person's name
-  const PERSON_KEYS = ['wl.cards.state.', 'wl.pile.', 'wl.quiz.phr.stats.', 'wl.wstats.', 'wl.drill.stats.', 'wl.mycards.', 'wl.known.', 'wl.alog.', 'wl.grammar.', 'talo.road.p.'];
+  const PERSON_KEYS = ['wl.cards.state.', 'wl.pile.', 'wl.quiz.phr.stats.', 'wl.wstats.', 'wl.drill.stats.', 'wl.mycards.', 'wl.known.', 'wl.alog.', 'wl.grammar.', 'talo.road.p.', 'talo.write.p.'];
   function renamePersonData(old, n) {
     for (const k of PERSON_KEYS) { const v = store.get(k + old, null); if (v != null) { store.set(k + n, v); store.set(k + old, null); } }
     const a = store.get(ACT, {}); if (a[old]) { a[n] = a[old]; delete a[old]; store.set(ACT, a); }
@@ -1780,7 +1780,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.7.0 · 2026-12-17';
+  const VERSION = 'v2.8.0 · 2026-12-17';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,

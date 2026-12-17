@@ -40,7 +40,7 @@
     const l = $('#stdone'), me = $('#stme'); if (!l || !me) return; t = Math.max(.1, Math.min(1, t));
     l.setAttribute('stroke-dasharray', `${t} 2`);
     let pt; try { pt = l.getPointAtLength(l.getTotalLength() * t); } catch { return; }
-    me.style.left = pt.x / 3.9 + '%'; me.style.top = (pt.y - 15) / 2.12 + '%';
+    me.style.left = pt.x / 3.9 + '%'; me.style.top = D.body.classList.contains('talo') ? (pt.y - 49) / 1.32 + '%' : (pt.y - 15) / 2.12 + '%';
   }
   function walkTo(t) {
     cancelAnimationFrame(raf); t = Math.max(0, Math.min(1, t || 0)); const from = cur; cur = t;
@@ -49,7 +49,7 @@
   }
   const X = () => A.ic('x', 22, 'currentColor');
   function on(kind, o = {}) {
-    const B = D.body, hero = o.hero || '', mode = hero ? 'hero-' + hero : 'walk', key = `${mode}|${A.part()}|${A.look()}|${A.dark()}`;
+    const B = D.body, hero = o.hero || '', mode = hero ? 'hero-' + hero : 'walk', key = `${mode}|${B.classList.contains('talo')}|${A.part()}|${A.look()}|${A.dark()}`;
     closeSheet();
     for (const c of [...B.classList]) if (/^k-/.test(c)) B.classList.remove(c);
     B.classList.add('study', 'k-' + kind); B.classList.toggle('sthero', !!hero);
@@ -69,7 +69,7 @@
     if (!hero) { const me = $('#stme'); me.setAttribute('role', 'img'); me.setAttribute('aria-label', `${Math.round((o.prog || 0) * 100)}% of the way up`); }
     return o.title ? `<div class="stkind"><span>${A.ic(o.icon || 'quiz', 28, 'currentColor', kind === 'idea' ? '#fff' : '#ffd66b', 'var(--pb)')}</span><b>${o.title}</b></div>` : '';
   }
-  function off() { closeSheet(); cancelAnimationFrame(raf); cur = 0; $('#stwalk')?.remove(); const B = D.body; for (const c of [...B.classList]) if (/^(k-|study$|sthero$)/.test(c)) B.classList.remove(c); }
+  function off() { closeSheet(); cancelAnimationFrame(raf); cur = 0; $('#stwalk')?.remove(); const B = D.body; for (const c of [...B.classList]) if (/^(k-|study$|sthero$|talo$)/.test(c)) B.classList.remove(c); }
 
   // ---------- the answer sheet ----------
   function closeSheet() { $('#stfb')?.remove(); const a = app(); if (a) a.style.paddingBottom = ''; }

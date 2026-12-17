@@ -131,8 +131,8 @@
       fr.onload = async () => { await put(key, fr.result); if (!opts.quiet) { WL.toast('Saved 🎙'); play(key); } opts.onSaved?.(key); };
       fr.readAsDataURL(blob);
     };
-    rec = { key, mr, started: Date.now() };
-    rec.timer = setInterval(() => { const s = Math.floor((Date.now() - rec.started) / 1000); if (s >= MAX_SEC) stop(); else paint(key); }, 250);
+    rec = { key, mr, started: Date.now(), max: opts.max || MAX_SEC };
+    rec.timer = setInterval(() => { const s = Math.floor((Date.now() - rec.started) / 1000); if (s >= rec.max) stop(); else paint(key); }, 250);
     mr.start();
     paint(key);
   }
@@ -156,7 +156,7 @@
     const isRec = rec && rec.key === key;
     const secs = isRec ? Math.floor((Date.now() - rec.started) / 1000) : 0;
     const html = (on && !isRec ? `<button data-vplay title="Play">🔊</button>` : '') +
-      (recMode ? `<button data-vrec class="${isRec ? 'recording' : ''}" title="${on ? 'Record again' : 'Record'}">${isRec ? `⏹ ${MAX_SEC - secs}s` : '🎙'}</button>` : '') +
+      (recMode ? `<button data-vrec class="${isRec ? 'recording' : ''}" title="${on ? 'Record again' : 'Record'}">${isRec ? `⏹ ${rec.max - secs}s` : '🎙'}</button>` : '') +
       (recMode && on && !isRec ? `<button data-vdel title="Delete recording">✕</button>` : '');
     if (el.innerHTML !== html) el.innerHTML = html;
   }

@@ -5,14 +5,17 @@
  */
 (function () {
   'use strict';
-  const { $, esc, toast } = WL, A = window.ART, S = window.SHELL, R = window.ROAD, GAP = 94, TOP = 176, BOT = 138;
+  const { $, esc, toast, store } = WL, A = window.ART, S = window.SHELL, R = window.ROAD, GAP = 94, TOP = 176, BOT = 138;
   const n1 = x => Math.round(x * 10) / 10, mix = A.mix;
   const COL = [3, 4, 6, 1, 3, 2, 3, 4, 6, 1];
-  const colOf = w => COL[(w - 1) % 10], placeOf = w => (w - 1) % 10, seasonOf = w => Math.floor((w - 1) / 10) % 3;
-  const SEASON = [['flower time', 'žinšëmmi'], ['olive time', 'žinuliva'], ['lemon time', 'žinčavi']];
-  const xAt = (i, n, w) => i >= n - 1 ? 195 : 195 + (w % 2 ? 1 : -1) * [0, 62, 88, 62, 0, -62, -88, -62][i % 8];
-  const height = s => BOT + (s.stops.length - 1) * GAP + TOP;
-  const yAt = (i, H) => H - BOT - i * GAP;
+  const colOf = w => w > 45 && w < 61 ? 2 : w > 30 ? 3 : COL[(w - 1) % 10], placeOf = w => (w - 1) % 10, seasonOf = w => Math.floor((w - 1) / 10) % 3;
+  const SEASON = [['flower time', 'žinšëmmi'], ['olive time', 'žinuliva'], ['lemon time', 'žinčavi'], ['reading and writing, Weeks 31 to 45', 'cenil'], ['reading and writing, Weeks 46 to 60', 'dįjumar']];
+  const partOf = w => w > 45 ? 4 : w > 30 ? 3 : Math.floor((w - 1) / 10);
+  // 📖 Weeks taught only in Talo climb the stairs of the town instead: a door on alternating sides for each stop, a table with an empty chair on each landing
+  const isSt = w => !!R.stretch(w)?.talo, SGAP = 124, STOP = 236, gapOf = s => s.talo ? SGAP : GAP;
+  const xAt = (i, n, w) => i >= n - 1 ? 195 : isSt(w) ? (i % 2 ? 292 : 98) : 195 + (w % 2 ? 1 : -1) * [0, 62, 88, 62, 0, -62, -88, -62][i % 8];
+  const height = s => BOT + (s.stops.length - 1) * gapOf(s) + (s.talo ? STOP : TOP);
+  const yAt = (i, H, s) => H - BOT - i * gapOf(s);
 
   // ---------- small drawings ----------
   const g = (x, y, s, inner) => `<g transform="translate(${n1(x)} ${n1(y)}) scale(${s})">${inner}</g>`;
@@ -57,9 +60,41 @@
     ][k];
   }
 
+  // ---------- the stairs (Weeks 31–60) ----------
+  const eve = w => w > 45 && w < 61, sPal = w => eve(w) ? A.palette('evening') : pal(), stone = w => { const d = A.dark() || A.look() === 'jasmine'; return eve(w) ? ['#a08d86', '#93817c', '#85746f', '#6f605d'] : d ? ['#7d7468', '#70685e', '#8a8074', '#5d564e'] : ['#ead9b6', '#e2cea6', '#f1e0bd', '#bfa06b']; };
+  const stX = (y, H) => 195 + 22 * Math.sin((H - y) / 96);
+  function table(x, y, s, p, night) {   // the long table of the pause, with the chair that is always empty
+    const wood = night ? '#5b4150' : '#a87345', dk = night ? '#3a2a3f' : '#8a5c33', ch = a => `<path d="M${a - 10} -28 h20 v50 M${a - 10} -28 v50 M${a - 10} -2 h20" stroke="${dk}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    return g(x, y, s, `${[-78, -44, 44, 78].map(ch).join('')}<path d="M-13 -40 h26 v62 M-13 -40 v62 M-13 -6 h26 M-13 -26 h26" stroke="#ffc23d" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="-104" y="2" width="208" height="14" rx="5" fill="${wood}"/><path d="M-92 16 v26 M92 16 v26" stroke="${dk}" stroke-width="7" stroke-linecap="round"/>${[-76, -42, 42, 76].map(a => `<ellipse cx="${a}" cy="1" rx="11" ry="4" fill="#fff"/>`).join('')}<path d="M-8 0 q8 -14 16 0Z" fill="#d89a4e"/>`);
+  }
+  function doorHouse(i, s, st, H, p) {
+    const x0 = s.stops[i], right = i % 2, y = yAt(i, H, s) + 36, w = 146, h = 98, x = right ? 252 : -8, night = eve(s.w), m = st.of(x0), lit = night || m === 'done', dx = right ? x + 18 : x + w - 62, wx = right ? x + 84 : x + 20;
+    const C = ['#1a6fa8', '#cf3f2c', '#4b3fc7', '#5a752b', '#8a4fb5'], dc = C[(i + s.w) % 5], W3 = night ? ['#c99a8f', '#b98590', '#c7a08a'] : ['#fff1d8', '#f9d7b0', '#ffe6e0'], wall = A.dark() && !night ? mix(W3[(i + s.w) % 3], '#101334', .35) : W3[(i + s.w) % 3];
+    return `<rect x="${x}" y="${y - h}" width="${w}" height="${h + 4}" fill="${wall}"/><path d="M${x - 8} ${y - h} l12 -26 h${w - 8} l12 26Z" fill="${i % 2 ? p.roof2 : p.roof}"/>${Array.from({ length: 9 }, (_, q) => `<path d="M${x + 10 + q * 15} ${y - h - 22} v20" stroke="#00000022" stroke-width="3"/>`).join('')}
+      <rect x="${wx}" y="${y - 78}" width="34" height="42" rx="17" fill="${lit ? '#ffd45e' : '#4a4a7a'}"/><rect x="${wx - 9}" y="${y - 78}" width="9" height="44" rx="3" fill="${dc}"/><rect x="${wx + 34}" y="${y - 78}" width="9" height="44" rx="3" fill="${dc}"/><rect x="${wx - 6}" y="${y - 34}" width="46" height="9" rx="4" fill="#a8533a"/>${[0, 1, 2, 3].map(q => `<circle cx="${wx + 2 + q * 10}" cy="${y - 37}" r="5" fill="${['#ff8a73', '#ffd66b', '#fff', '#d9a8ff'][q]}"/>`).join('')}
+      <path d="M${dx - 5} ${y + 2} V${y - 52} a27 27 0 0 1 54 0 V${y + 2}Z" fill="#b3a084"/><path d="M${dx} ${y + 2} V${y - 50} a22 22 0 0 1 44 0 V${y + 2}Z" fill="${m === 'now' ? '#ffc23d' : dc}"/><path d="M${dx + 22} ${y + 2} V${y - 70}" stroke="#00000026" stroke-width="3"/><path d="M${right ? x - 34 : x + w} ${y} h34 v9 h-34Z" fill="${stone(s.w)[3]}" opacity=".55"/>`;
+  }
+  function stairs(s, st) {
+    const p = sPal(s.w), H = height(s), n = s.stops.length, gy = yAt(n - 1, H, s), C = stone(s.w), night = eve(s.w);
+    let o = `<rect width="390" height="${H}" fill="${C[0]}"/>`;
+    for (let y = 70, i = 0; y < H; y += 124, i++) o += `<path d="M0 ${y} Q195 ${y - 26} 390 ${y} V${y + 62} Q195 ${y + 36} 0 ${y + 62}Z" fill="${C[1]}" opacity=".5"/>`;
+    const at = s.stops.findIndex(x => x === st.now), top = at >= 0 ? yAt(at, H, s) : s.stops.every(x => st.of(x) === 'done') ? -20 : H + 20;   // the steps already climbed
+    for (let y = Math.ceil(H / 17) * 17, k = 0; y > -18; y -= 17, k++) { const x = stX(y, H), w = 84, walked = y > top; o += `<rect x="${n1(x - w / 2)}" y="${y}" width="${w}" height="18" fill="${walked ? (k % 2 ? '#ffd98a' : '#ffcf6b') : k % 2 ? C[2] : C[1]}"/><rect x="${n1(x - w / 2)}" y="${y + 12}" width="${w}" height="5" fill="${walked ? '#d99a1c' : C[3]}" opacity=".8"/>`; }
+    for (let i = n - 2; i >= 0; i--) { const left = i % 2, y = yAt(i, H, s) + 34, b = k => left ? k : 390 - k;   // something green, or a lamp, across from each door
+      if (s.stops[i] === st.now) continue; const j = (i + s.w) % 3;
+      o += j === 0 ? A.cyp(b(26), y, 1.5, p) + A.tree(b(70), y + 4, 1.35, p) : j === 1 ? D.lamp(b(36), y) + D.flowers(left ? 58 : 290, y - 8, ['#ff8a73', '#ffd66b', '#d9a8ff'], p) : A.tree(b(48), y, 1.6, p) + D.flowers(left ? 64 : 284, y - 6, ['#fff', '#ffd66b'], p); }
+    for (let i = n - 2; i >= 0; i--) o += doorHouse(i, s, st, H, p);
+    // the landing
+    const big = s.w === 45 || s.w === 60, ty = gy - 112;
+    o += `<path d="M20 ${gy + 34} Q195 ${gy + 62} 370 ${gy + 34} V${ty - 40} Q195 ${ty - 76} 20 ${ty - 40}Z" fill="${C[2]}"/><path d="M20 ${gy + 34} Q195 ${gy + 62} 370 ${gy + 34} v9 Q195 ${gy + 71} 20 ${gy + 43}Z" fill="${C[3]}"/>` + A.cyp(48, ty + 30, 1.5, p) + A.cyp(344, ty + 30, 1.6, p) + D.lamp(66, gy + 22) + D.lamp(324, gy + 22) + table(195, ty + 12, big ? 1.12 : .92, p, night);
+    if (big) o += D.bunting(ty - 34, ['#e8513f', '#ffc23d', '#1a6fa8', '#5a752b', '#b38be0']);
+    return `<svg aria-hidden="true" viewBox="0 0 390 ${H}" preserveAspectRatio="none" class="rland">${o}</svg>`;
+  }
+
   // ---------- one stretch ----------
   function land(s, p, st) {
-    const H = height(s), n = s.stops.length, P = place(s.w, p), gy = yAt(n - 1, H), uid = 'r' + s.w;
+    if (s.talo) return stairs(s, st);
+    const H = height(s), n = s.stops.length, P = place(s.w, p), gy = yAt(n - 1, H, s), uid = 'r' + s.w;
     let o = `<rect width="390" height="${H}" fill="${P.land[1]}"/>`;
     const water = P.edge === 'quay' || P.edge === 'shore';
     for (let y = -30, i = 0; y < H; y += 150, i++) {
@@ -76,10 +111,10 @@
       for (let y = 40; y < H; y += 74) o += `<path d="M${352 + (y % 3) * 5} ${y} h22" stroke="${p.sea2}" stroke-width="3" stroke-linecap="round"/>`;
       for (let y = 210, c = 0; y < H; y += 300, c++) o += D.boat(366, y, .95, p, ['#e8513f', '#ffc23d', '#8cc8ff'][c % 3]);
     }
-    const X = i => xAt(i, n, s.w), pts = [[195, H + 30], ...s.stops.map((_, i) => [X(i), yAt(i, H)]), [195, -20]];
+    const X = i => xAt(i, n, s.w), pts = [[195, H + 30], ...s.stops.map((_, i) => [X(i), yAt(i, H, s)]), [195, -20]];
     const line = q => q.reduce((d, [x, y], i) => i ? d + `C${q[i - 1][0]} ${n1((q[i - 1][1] + y) / 2)} ${x} ${n1((q[i - 1][1] + y) / 2)} ${x} ${y} ` : `M${x} ${y} `, '');
     if (P.river) {   // the river crosses twice; the road goes over on bridges
-      for (const at of [2.5, 8.5]) { if (at > n - 2) continue; const y = yAt(at, H), bx = (X(Math.floor(at)) + X(Math.ceil(at))) / 2;
+      for (const at of [2.5, 8.5]) { if (at > n - 2) continue; const y = yAt(at, H, s), bx = (X(Math.floor(at)) + X(Math.ceil(at))) / 2;
         o += `<path d="M-10 ${y + 24} Q110 ${y - 26} 200 ${y} T400 ${y - 20}" stroke="${p.sea}" stroke-width="40" fill="none"/><path d="M-10 ${y + 24} Q110 ${y - 26} 200 ${y} T400 ${y - 20}" stroke="${p.sea2}" stroke-width="5" stroke-dasharray="26 40" stroke-linecap="round" fill="none"/>`;
         o += `<rect x="${n1(bx - 36)}" y="${n1(y - 34)}" width="72" height="66" rx="10" fill="${mix(p.stone, '#8a6a4a', .35)}"/>`; }
     }
@@ -91,7 +126,7 @@
     if (wk) o += `<path d="${line(pts.slice(0, wk + 1))}" stroke="var(--c5)" stroke-width="12" fill="none" stroke-linecap="round"/>`;
     // scenery on the free side, never on the water
     s.stops.forEach((x, i) => { if (i >= n - 1) return; const px = X(i), left = px > 195 || (px === 195 && i % 8 === 0) || water, free = left ? px : 390 - px;
-      if (x.extra || free < 170 && !(px === 195) || x === st.now) return; o += P.deco(left, px, yAt(i, H) + 26, (i + s.w) % 4); });
+      if (x.extra || free < 170 && !(px === 195) || x === st.now) return; o += P.deco(left, px, yAt(i, H, s) + 26, (i + s.w) % 4); });
     if (P.top) o += D.bunting(gy + 78, ['#e8513f', '#ffc23d', '#1a6fa8', '#5a752b', '#b38be0']);
     // the gate: a town arch over the road
     const gx = 195, w2 = p.wall;
@@ -101,19 +136,20 @@
     return `<svg aria-hidden="true" viewBox="0 0 390 ${H}" preserveAspectRatio="none" class="rland">${o}</svg>`;
   }
   // the next place starts with a soft edge, not a straight line
-  function lip(nx, p) { const P = place(nx.w, p), H = height(nx), i = Math.floor((H + 30 - .01) / 150), road = P.road || (A.dark() ? mix('#f7e6bf', '#1a1d40', .34) : '#f7e6bf');
+  function lip(nx, p) { if (nx.talo) { const C = stone(nx.w); return `<svg aria-hidden="true" class="rlip" viewBox="0 0 390 46" preserveAspectRatio="none"><path d="M0 0 H390 V22 Q195 46 0 22Z" fill="${C[0]}"/>${[-4, 13].map((y, k) => `<rect x="153" y="${y}" width="84" height="18" fill="${k ? '#ffd98a' : '#ffcf6b'}"/><rect x="153" y="${y + 12}" width="84" height="5" fill="#d99a1c" opacity=".8"/>`).join('')}</svg>`; }
+    const P = place(nx.w, p), H = height(nx), i = Math.floor((H + 30 - .01) / 150), road = P.road || (A.dark() ? mix('#f7e6bf', '#1a1d40', .34) : '#f7e6bf');
     return `<svg aria-hidden="true" class="rlip" viewBox="0 0 390 46" preserveAspectRatio="none"><path d="M0 0 H390 V20 Q300 48 195 34 Q90 18 0 40Z" fill="${P.land[i % 3]}"/><path d="M195 -10 V35" stroke="#0000002b" stroke-width="40"/><path d="M195 -10 V35" stroke="${road}" stroke-width="32"/></svg>`; }
-  const ICON = { i: 'sun', t: 'talk', g: 'bell' };
+  const ICON = { i: 'sun', t: 'talk', g: 'bell', r: 'book', l: 'ear', w: 'pen' };
   function stones(s, st) {
     const H = height(s), n = s.stops.length, pct = v => n1(v / 3.9) + '%', c = colOf(s.w);
     return s.stops.map((x, i) => {
-      const X = xAt(i, n, s.w), Y = yAt(i, H), m = st.of(x), nowIs = m === 'now', tx = esc(x.title), say = { done: 'done', now: 'start here', open: 'open', next: 'coming up', far: 'past the gate' }[m];
-      const ic = m === 'done' ? A.ic('check', 38, '#fff') : nowIs ? A.ic(x.kind === 'g' ? 'bell' : 'play', 42, '#fff', '#ffd66b') : A.ic(ICON[x.kind], 34, x.kind === 'i' ? 'var(--c5d)' : `var(--stk, var(--c${c}))`, 'var(--c5d)');
-      let o = `<button class="rstone ${m} ${x.kind}" data-stop="${x.key}" style="left:${pct(X)}; top:${Y}px; --bc:var(--c${c}); --bd:var(--c${c}d)" aria-label="${tx}, ${say}"><span class="face ${nowIs ? 'apu' : ''}">${ic}</span></button>`;
+      const X = xAt(i, n, s.w), Y = yAt(i, H, s), m = st.of(x), nowIs = m === 'now', tx = esc(x.title), say = { done: 'done', now: 'start here', open: 'open', next: 'coming up', far: 'past the gate', wait: 'waiting for a recording' }[m];
+      const ic = m === 'done' ? A.ic('check', 38, '#fff') : nowIs ? A.ic(x.kind === 'g' ? 'bell' : x.talo ? ICON[x.kind] : 'play', 42, '#fff', '#ffd66b') : A.ic(ICON[x.kind], 34, x.kind === 'i' ? 'var(--c5d)' : `var(--stk, var(--c${c}))`, 'var(--c5d)');
+      let o = `<button class="rstone ${m === 'wait' ? 'next wait' : m} ${x.kind} ${x.talo ? 'door' : ''}" data-stop="${x.key}" style="left:${pct(X)}; top:${Y}px; --bc:var(--c${c}); --bd:var(--c${c}d)" aria-label="${tx}, ${say}"><span class="face ${nowIs ? 'apu' : ''}">${ic}</span></button>`;
       if (x.extra) { const left = X > 195, ex = X + (left ? -96 : 96), op = st.extraOpen(x), dn = !!SHEETS.get(st.p, x.w, x.extra + 100).done;
         o += `<span class="rdots" aria-hidden="true" style="left:${pct(Math.min(X, ex) + 24)}; top:${Y}px"></span><button class="rstone side ${op ? 'done' : 'next'}" data-extra="${x.w}-${x.extra}" style="left:${pct(ex)}; top:${Y}px; --bc:var(--c4); --bd:var(--c4d)" aria-label="Extra practice, ${dn ? 'done' : op ? 'if you like' : 'coming up'}"><span class="face">${A.ic(dn ? 'check' : 'leaf', 28, op ? '#fff' : 'var(--c4)', '#ffd66b')}</span></button>`; }
       if (nowIs) { const right = X < 190;
-        o += `<button class="rlab ahp" data-stop="${x.key}" style="top:${Y}px; ${right ? `left:calc(${pct(X)} + 62px); right:10px` : `right:calc(${n1(100 - X / 3.9)}% + 62px); left:10px`}; ${right ? '' : 'justify-content:flex-end'}" tabindex="-1" aria-hidden="true"><span><b>${tx}</b><small>${x.kind === 'g' ? 'you made it to the gate' : `about ${x.min} min`}</small></span></button>
+        o += `<button class="rlab ahp" data-stop="${x.key}" style="top:${Y}px; ${right ? `left:calc(${pct(X)} + 62px); right:10px` : `right:calc(${n1(100 - X / 3.9)}% + 62px); left:10px`}; ${right ? '' : 'justify-content:flex-end'}" tabindex="-1" aria-hidden="true"><span><b>${tx}</b><small>${x.talo ? { i: T().idea, r: T().read, l: T().listen, w: T().write, g: T().start }[x.kind] || T().q : x.kind === 'g' ? 'you made it to the gate' : `about ${x.min} min`}</small></span></button>
           <span class="rme" role="img" aria-label="You are here" style="left:calc(${pct(X)} + ${right ? -86 : 38}px); top:${Y - 50}px">${WL.avatarHTML(st.p, 40)}</span>`; }
       return o; }).join('');
   }
@@ -124,7 +160,7 @@
   function fill(el, st) { if (el.dataset.on === '1') return; const s = R.stretch(+el.dataset.w); el.dataset.on = '1'; el.querySelector('.rin').innerHTML = land(s, pal(), st) + `<div class="rst">${stones(s, st)}</div>`; }
   function header(s, st) {
     const c = st.count(s), far = st.of(s.stops[0]) === 'far';
-    return `<b>${esc(s.title)}</b><span class="rbar"><i><u style="width:${Math.round(c.d / c.n * 100)}%"></u></i><em>${far ? `${c.n} stops` : `${c.d} of ${c.n}`}</em></span>`;
+    return `<b>${esc(s.title)}</b><span class="rbar"><i><u style="width:${Math.round(c.d / c.n * 100)}%"></u></i><em>${s.talo ? `${far ? 0 : c.d} / ${c.n}` : far ? `${c.n} stops` : `${c.d} of ${c.n}`}</em></span>`;
   }
   function road(draw, go) {
     const me = WL.me(), st = R.state(me), L = R.stretches(), at = st.cur ? st.i : L.length - 1, reach = st.atGate ? at + 1 : at;
@@ -135,7 +171,7 @@
     const sec = L.map((s, n) => { const far = n > reach, bloom = met && n === at + 1;
       return `<section class="rsec ${far || bloom ? 'grey' : ''}" data-w="${s.w}" style="height:${height(s)}px" aria-label="${esc(s.title)}${far ? ', past the gate' : ''}"><div class="rin"></div>${L[n + 1] ? `<div class="rlipw ${n + 1 > reach || met && n === at ? 'grey' : ''}">${lip(L[n + 1], pal())}</div>` : ''}
         <div class="rsign k${colOf(s.w)}" style="top:${height(s) - 58}px"><span>${esc(s.title)}</span></div></section>`; }).reverse().join('');
-    const P0 = pal(), wet = reach < L.length - 1 || st.cur && !st.atGate, gnd = place(L[L.length - 1].w, P0).land[0], top0 = wet ? '#c9c8ce' : mix(P0.sky2, '#ffffff', A.dark() ? 0 : .25);
+    const P0 = pal(), wet = reach < L.length - 1 || st.cur && !st.atGate, gnd = L[L.length - 1].talo ? stone(L[L.length - 1].w)[0] : place(L[L.length - 1].w, P0).land[0], top0 = wet ? '#c9c8ce' : mix(P0.sky2, '#ffffff', A.dark() ? 0 : .25);
     const more = `<section class="rmore ${wet ? 'grey' : ''}" style="background:linear-gradient(${top0}, ${wet ? '#dddcdf' : gnd}); color:${!wet && A.dark() ? '#fff' : '#1e1b3a'}"><button data-more><span class="face">${A.ic('sign', 40, 'var(--c1)', '#fff')}</span><b>More road coming</b><small>${st.end ? 'New stops show up here when the next week is ready. Tap for things to do now.' : 'The next weeks are still being written'}</small></button></section>`;
     draw({ h: 236, hz: .54, townx: .78, t: 'morning' }, `<div class="rban k${colOf((st.cur || L[at]).w)}"><div class="g" data-head></div><button data-all aria-label="See the whole road">${A.ic('sign', 30, '#ffd66b', '#fff')}</button></div>
       <div class="road">${more}${sec}</div><button class="rback" data-back hidden>${A.ic('pin', 24, 'var(--on5)', '#fff')}<span>Back to you</span></button>`);
@@ -163,6 +199,7 @@
     const st = R.state(), x = R.stopOf(key); if (!x) return; const m = st.of(x), c = colOf(x.w), done = m === 'done';
     if (m === 'far') return toast('Reach the town gate first. Or use Jump on the whole road.');
     const face = (ic, k = c) => `<span class="rface" style="background:var(--c${k}); box-shadow:0 6px 0 var(--c${k}d)">${A.ic(ic, 36, '#fff', '#ffd66b')}</span>`;
+    if (x.talo) return taloStop(x, st, m);
     const top = (t, s, ic, k) => `<div class="row" style="flex-wrap:nowrap; gap:14px">${face(ic, k)}<div class="grow"><h2 style="font-size:24px">${t}</h2><div class="muted" style="font-weight:600">${s}</div></div>${S.closeB}</div>`;
     let h;
     if (x.kind === 'g') { const last = x.w === st.last;
@@ -179,6 +216,17 @@
     }
     S.up(h);
   }
+  // 📖 a stop in a Talo-only week: in Talo, like the rest of it
+  const T = () => window.COURSE?.T || {};
+  function taloStop(x, st, m) {
+    const t = T(), c = colOf(x.w), K = { i: t.idea, r: t.read, l: t.listen, w: t.write, t: t.q, g: t.test }[x.kind], k = m === 'now' ? 1 : c, prev = m === 'next' ? st.now : null, w0 = x.kind === 'w' ? x.steps.find(s => s.q)?.q : null;
+    const top = `<div class="row" style="flex-wrap:nowrap; gap:14px"><span class="rface" style="background:var(--c${k}); box-shadow:0 6px 0 var(--c${k}d)">${A.ic(ICON[x.kind], 36, '#fff', '#ffd66b')}</span><div class="grow"><h2 style="font-size:24px">${esc(x.title)}</h2><div class="muted" style="font-weight:600">${K}</div></div>${S.closeB}</div>`;
+    const line = x.kind === 'r' ? x.text.lines[0] : x.kind === 'i' ? x.idea.text : w0 ? w0.q : '', mine = w0 && (store.get('talo.write.p.' + st.p, null)?.items || {})[`${x.w}-${x.l}-${x.steps.find(s => s.q).ex}.${w0.n}`], rp = mine && window.COURSE?.replies(st.p).find(r => r.text === mine.text);
+    const card = line ? `<div class="ridea">${x.kind === 'i' ? rich(line) : lo(line)}</div>` : '', ans = rp ? `<div class="rnote">${A.ic('talk', 30, 'var(--c4)', 'var(--c5d)')}<span><b>${esc(rp.r.by)}</b><br>${esc(rp.r.note || t.right)}</span></div>` : '';
+    if (m === 'wait') return S.up(top + `<div class="rnote">${A.ic('mic', 30, 'var(--c1)', 'var(--c5d)')}<span>${t.wait} · Dada</span></div>`);
+    const href = x.kind === 'g' ? `lesson.html#check-${x.w}` : `lesson.html#road-${x.key}`;
+    S.up(top + card + ans + (prev && x.kind !== 'g' ? `<div class="rnote"><span>${t.wait} · ${esc(prev.title)}</span></div>` : `<a class="bigbtn" href="${href}" style="margin-top:16px; justify-content:center"><b>${m === 'done' ? t.again : t.start}</b></a>`));
+  }
   function extra(id) { const [w, l] = id.split('-').map(Number), s = R.stretch(w), x = s.stops.find(y => y.extra === l), st = R.state();
     if (!st.extraOpen(x)) return toast('Opens when you get to the stop beside it');
     location.href = `lesson.html#w${w}-l${l + 100}`; }
@@ -190,13 +238,13 @@
   }
   // ---------- the whole road ----------
   function whole(draw, go) {
-    const st = R.state(), L = R.stretches(), C = [0, 1, 2], maxC = Math.floor((L[L.length - 1].w - 1) / 10);
+    const st = R.state(), L = R.stretches(), C = [0, 1, 2, 3, 4], maxC = partOf(Math.min(60, L[L.length - 1].w));
     document.body.classList.remove('roadpage'); sig = ''; first = true;
     const row = (s, n) => { const c = st.count(s), k = colOf(s.w), m = n === st.i ? 'cur' : n < st.i ? 'was' : 'far', full = c.d === c.n;
       if (m === 'cur') return `<button class="rrow cur k${k}" data-go="${s.w}"><span style="flex:none">${WL.avatarHTML(st.p, 46)}</span><span class="g">${header(s, st)}</span></button>`;
       return `<div class="rrow ${m} k${k}"><button data-go="${s.w}" aria-label="${esc(s.title)}"><span class="num">${full ? A.ic('check', 24, '#fff') : s.w}</span><span class="g"><b>${esc(s.title)}</b><small>${full ? `all ${c.n} stops` : m === 'was' ? `${c.d} of ${c.n} stops` : `${c.n} stops`}</small></span>${m === 'was' && st.done(s.stops[c.n - 1]) ? A.ic('bell', 26, `var(--c${k})`, 'var(--c5d)') : ''}</button>${m === 'far' ? `<a class="pillb" href="quiz.html#lesson-${L[n - 1].w}" aria-label="Jump to ${esc(s.title)}">Jump</a>` : ''}</div>`; };
-    const part = c => { const rows = L.map((s, n) => [s, n]).filter(([s]) => Math.floor((s.w - 1) / 10) === c).reverse(), [en, jo] = SEASON[c], soon = !rows.length;
-      return `<div class="rpart"><h2>Grammar ${c + 1}</h2><span class="muted"><span class="rlo in">${jo}</span> · ${en}${soon ? ' · still being written' : ''}</span></div>${rows.map(([s, n]) => row(s, n)).join('')}`; };
+    const part = c => { const rows = L.map((s, n) => [s, n]).filter(([s]) => partOf(s.w) === c).reverse(), [en, jo] = SEASON[c], soon = !rows.length;
+      return `<div class="rpart"><h2>${c > 2 ? 'The stairs' : `Grammar ${c + 1}`}</h2><span class="muted"><span class="rlo in">${jo}</span> · ${en}${soon ? ' · still being written' : ''}</span></div>${rows.map(([s, n]) => row(s, n)).join('')}`; };
     draw({ h: 236, hz: .54, townx: .76, t: 'morning' }, `<div class="hubsheet rall" style="margin-top:64px"><div class="row" style="flex-wrap:nowrap"><h2 class="grow" style="font-size:26px">The whole road</h2><button class="rnd" data-shut aria-label="Back to the road">${A.ic('x', 20, 'var(--ink)')}</button></div>
       <p class="muted" style="margin:0">Jump: take the town check just before a stretch. Pass it and you start there.</p>${[...C].reverse().filter(c => c <= Math.max(maxC + 1, 2)).map(part).join('')}<a class="rlink" href="settings.html#learn">Change how you learn</a></div>`);
     const app = $('#app'); app.onclick = e => { if (e.target.closest('[data-shut]')) return go(''); const b = e.target.closest('[data-go]'); if (b) { view = +b.dataset.go === st.cur?.w ? null : +b.dataset.go; go(''); } };
