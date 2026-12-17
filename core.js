@@ -690,7 +690,7 @@
     const was = store.get(K, null);
     if (was === v) return;
     store.set(K, v);
-    if (v === 'v2.5.0' && store.get(ME, null) && !isKid(store.get(ME, null))) return;   // this one time the tour on Learn says it better; the list stays in Settings → What's new
+    if (store.get(ME, null) && !isKid(store.get(ME, null)) && !(store.get('wl.tour', null) || {})[store.get(ME, null)]) return;   // someone who hasn't had the tour gets that on Learn, not this list too; the list stays in Settings → What's new
     if (!was && !store.get(ME, null)) return;           // a brand-new phone: nothing to compare (phones from before v2.1 have no record but do have a person)
     let tries = 0;
     const show = () => {
@@ -1782,7 +1782,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.5.0 · 2026-12-17';
+  const VERSION = 'v2.5.1 · 2026-12-17';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,

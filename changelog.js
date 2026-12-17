@@ -2,6 +2,14 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-17', version: 'v2.5.1',
+    groups: [
+      ['🐾 A small fix (v2.5.1)', [
+        'Kids’ pals sit in their circle again on the family race, instead of stretching down the page',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-17', version: 'v2.5.0',
     groups: [
       ['✨ The big one: a new Talo app (v2.5.0)', [
