@@ -119,9 +119,12 @@
     // pack 2 (look A; B looks are skins in the shop)
     moci: { art: 'mochiA', name: 'Moči', word: 'bogu', meaning: 'brother', shop: ['cap', 'phones', 'banana'], special: [['explorer', 'first3'], ['plane', 'lesson']], skins: [['golden', 'Golden', 'mochiB']] },
     elie: { art: 'eliaA', name: 'Elię', word: 'žaso', meaning: 'sister', shop: ['beret', 'paint', 'beads'], special: [['bubbles', 'first3'], ['butterfly', 'lesson']], skins: [['hearts', 'Hearts', 'eliaB']] },
+    // pack 3 (2026-12-16): snow owl + snow leopard, look A; B looks are skins in the shop
+    sabnak: { art: 'owlA', name: 'Sabnāk', word: 'wišul', meaning: 'snow', shop: ['muffs', 'cocoa', 'cowl'], special: [['tiara', 'first3'], ['snowman', 'lesson']], skins: [['frost', 'Frost', 'owlB']] },
+    flynn: { art: 'leoA', name: 'Flynn', word: 'vlanda', meaning: 'mountain', shop: ['goggles', 'beanie', 'snowball'], special: [['medal', 'first3'], ['sled', 'lesson']], skins: [['cream', 'Cream', 'leoB']] },
   };
   // one pack per two-week cycle; each pal's own picture is the pack picture at the same place (pals[i] ↔ pics[i])
-  const PACKS = [{ id: 1, name: 'Pack 1', pals: ['cappy', 'feyra'], pics: [1, 2] }, { id: 2, name: 'Pack 2', pals: ['moci', 'elie'], pics: [3, 4] }];
+  const PACKS = [{ id: 1, name: 'Pack 1', pals: ['cappy', 'feyra'], pics: [1, 2] }, { id: 2, name: 'Pack 2', pals: ['moci', 'elie'], pics: [3, 4] }, { id: 3, name: 'Pack 3', pals: ['sabnak', 'flynn'], pics: [5, 6] }];
   const PIC_OF = {}; for (const pk of PACKS) pk.pals.forEach((p, i) => PIC_OF[p] = pk.pics[i]);
   const BASICS = { bow: ['🎀', 'Bow', 'head'], scarf: ['🧣', 'Scarf', 'neck'] };
   // ⚙️ control panel settings (shared by all players; defaults = the plan's starting numbers)
@@ -306,6 +309,83 @@ Object.assign(ACC,{
 });
 Object.assign(SLOT,{cap:'Head',phones:'Neck',banana:'Hold',explorer:'Head',plane:'Hold',beret:'Head',paint:'Hold',beads:'Neck',butterfly:'Head',bubbles:'Hold'});
 Object.assign(NAMES,{cap:'Baseball cap',phones:'Headphones',banana:'Banana',explorer:'Explorer hat',plane:'Paper plane',beret:'Painter beret',paint:'Paint set',beads:'Bead necklace',butterfly:'Butterfly buddy',bubbles:'Bubble wand'});
+// ---------- pack 3 art (2026-12-16) ----------
+(() => {
+
+const beak = (ex, c, y = 70) => `<path d="M55 ${y} Q60 ${y - 2} 65 ${y} L60 ${y + 8}Z" fill="${c}"/><path d="M55 ${y} Q60 ${y - 2} 65 ${y} L60 ${y + 8}Z" fill="none" stroke="#0003" stroke-width=".8" stroke-dasharray="1.4 1.2"/>` + (ex === 'wow' ? `<ellipse cx="60" cy="${y + 11}" rx="2" ry="2.4" fill="#1d1410"/>` : '');
+const tuft = (x, rot, c) => `<g transform="rotate(${rot} ${x} 20)"><path d="M${x - 7} 22 Q${x - 3} 4 ${x + 2} 0 Q${x + 2} 12 ${x + 7} 22Z" fill="${c}"/></g>`;
+const speck = (c, n, seed, flake) => { let s = '', sd = seed; const R = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
+  for (let i = 0; i < n; i++) { const x = 14 + R() * 92, y = 18 + R() * 90; if (y > 46 && y < 86 && x > 30 && x < 90) continue;
+    s += flake ? `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" stroke="${c}" stroke-width="1.2" stroke-linecap="round"><path d="M-3 0h6M0 -3v6M-2 -2l4 4M2 -2l-4 4"/></g>` : `<path d="M${x.toFixed(1)} ${y.toFixed(1)} q3 2.4 6 0" stroke="${c}" stroke-width="2" fill="none" stroke-linecap="round"/>`; }
+  return s; };
+const disc = (ring, fill) => [42, 78].map(x => `<circle cx="${x}" cy="60" r="13" fill="${fill}"/><circle cx="${x}" cy="60" r="8" fill="${ring}"/>`).join('');
+const owlWing = (c, d) => `<path d="M12 60 Q-4 78 6 100 Q14 92 20 96 Z" fill="${c}"/><path d="M108 60 Q124 78 114 100 Q106 92 100 96 Z" fill="${c}"/><path d="M8 78 l6 2 M6 88 l7 1 M112 78 l-6 2 M114 88 l-7 1" stroke="${d}" stroke-width="1.4" stroke-linecap="round"/>`;
+Object.assign(P, {
+  owlA: { n: 'Sabnāk', w: 'wišul', m: 'snow', body: '#f1f3f8', light: '#ffffff', edge: '#cfd6e2', ey: 60, ex: 42, cheeks: 0,
+    back: owlWing('#e6eaf2', '#8f99ad') + tuft(32, -18, '#e6eaf2') + tuft(88, 18, '#e6eaf2'),
+    print: speck('#5d6679', 26, 5, false),
+    front: disc('#f4c84a', '#ffffff'),
+    belly: `<g filter="url(#fuzz)"><path d="M22 126 Q20 90 60 88 Q100 90 98 126Z" fill="#ffffff"/></g>` + speck('#9aa3b6', 6, 9, false),
+    face: ex => beak(ex, '#4b4f5c', 69) },
+  owlB: { n: 'Sabnāk', w: 'wišul', m: 'snow', body: '#d8e3f5', light: '#eef3fc', edge: '#a9badb', ey: 60, ex: 42, cheeks: 1,
+    back: owlWing('#c7d5ee', '#7d8fb8') + tuft(32, -18, '#c7d5ee') + tuft(88, 18, '#c7d5ee'),
+    print: speck('#ffffff', 16, 3, true),
+    front: disc('#b9e1f6', '#ffffff'),
+    belly: `<g filter="url(#fuzz)"><path d="M22 126 Q20 90 60 88 Q100 90 98 126Z" fill="#f5f8fe"/></g><g transform="translate(60 108)" stroke="#8fb3e0" stroke-width="1.6" stroke-linecap="round"><path d="M-6 0h12M0 -6v12M-4 -4l8 8M4 -4l-8 8"/></g>`,
+    face: ex => beak(ex, '#f0a64a', 69) },
+});
+function fur(c, shade) { return `<g filter="url(#fuzz)"><path d="M22 126 Q20 90 60 88 Q100 90 98 126Z" fill="${c}"/></g><g opacity=".45" stroke="${shade}" stroke-width=".9" stroke-linecap="round">${Array.from({ length: 26 }, (_, i) => { const x = 32 + (i * 7.3) % 56, y = 96 + (i * 11.7) % 22; return `<path d="M${x} ${y} l${(i % 3) - 1} 3.5"/>`; }).join('')}</g>`; }
+})();
+(() => {
+
+const mouth = (ex, y = 77) => ({ happy: `<path d="M55 ${y} Q57.5 ${y + 4} 60 ${y} Q62.5 ${y + 4} 65 ${y}" stroke="#1d1410" stroke-width="1.8" fill="none" stroke-linecap="round"/>`, sleepy: `<path d="M57 ${y + 1} L63 ${y + 1}" stroke="#1d1410" stroke-width="1.8" stroke-linecap="round"/>`, wow: `<ellipse cx="60" cy="${y + 2}" rx="2.6" ry="3.2" fill="#1d1410"/>` }[ex]);
+const ear = (x, y, c, inner) => `<circle cx="${x}" cy="${y}" r="9" fill="${c}"/><circle cx="${x}" cy="${y + 1}" r="5" fill="${inner}"/>`;
+// snow-leopard rosettes: a ring of 4-5 soft blobs with gaps (open rosette), small solid spots on the head
+const ros = (c, seed, inner) => { let s = '', sd = seed; const R = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
+  const big = [[22,40,6.5],[98,40,6.5],[14,66,6],[106,66,6],[24,92,6.5],[96,92,6.5],[60,104,5],[40,112,5],[80,112,5],[12,88,4.5],[108,88,4.5]];
+  for (const [x, y, r] of big) { const n = 4 + Math.floor(R() * 2), a0 = R() * 6.28;
+    if (inner) s += `<circle cx="${x}" cy="${y}" r="${(r * .8).toFixed(1)}" fill="${inner}"/>`;
+    for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.283 + (R() - .5) * .4, bx = x + Math.cos(a) * r, by = y + Math.sin(a) * r, rx = 2 + R() * 1.4, ry = 1.4 + R() * .8;
+      s += `<ellipse cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" transform="rotate(${(a * 57.3 + 90).toFixed(0)} ${bx.toFixed(1)} ${by.toFixed(1)})" fill="${c}"/>`; } }
+  for (const [x, y, r] of [[44,22,1.8],[54,16,1.6],[66,16,1.6],[76,22,1.8],[60,24,1.4],[36,30,1.5],[84,30,1.5],[50,28,1.2],[70,28,1.2]]) s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  return s; };
+// long, thick, rounded tail: from the back of the body, sweeping round the side and up, with dark rings and a dark tip
+const tail = (c, ring) => `<path d="M88 112 C112 122 134 112 136 88 C138 66 128 48 116 44 C108 42 104 50 110 56 C118 64 122 76 120 90 C118 104 104 108 92 102Z" fill="${c}"/>
+  <g stroke="${ring}" stroke-width="3" fill="none" stroke-linecap="round"><path d="M127 100 q-6 -1 -8 -5"/><path d="M132 82 q-6 1 -10 -2"/><path d="M128 64 q-5 3 -10 1"/></g>
+  <circle cx="113" cy="49" r="7.2" fill="${ring}"/>`;
+Object.assign(P, {
+  leoA: { n: 'Flynn', w: 'vlanda', m: 'mountain', body: '#d9dade', light: '#eeeef1', edge: '#b0b2ba', ey: 60, ex: 38,
+    back: tail('#cfd0d6', '#4a4b55') + ear(26, 17, '#d9dade', '#f3d3cf') + ear(94, 17, '#d9dade', '#f3d3cf'),
+    print: ros('#4a4b55', 4, '#c4c5cc'),
+    belly: `<g filter="url(#fuzz)"><path d="M22 126 Q20 90 60 88 Q100 90 98 126Z" fill="#f8f8fa"/></g>`,
+    face: ex => `<ellipse cx="60" cy="75" rx="15" ry="10" fill="#f8f8fa"/><path d="M56 68 Q60 66 64 68 Q62 72 60 72 Q58 72 56 68Z" fill="#d98b8b"/>` + mouth(ex, 75) },
+  leoB: { n: 'Flynn', w: 'vlanda', m: 'mountain', body: '#efe6d6', light: '#faf4ea', edge: '#cfc1a8', ey: 60, ex: 38,
+    back: tail('#e6dcc8', '#9a8c7a') + ear(26, 17, '#efe6d6', '#f6cfd4') + ear(94, 17, '#efe6d6', '#f6cfd4'),
+    print: ros('#a99a86', 8, '#e3d6bf'),
+    belly: `<g filter="url(#fuzz)"><path d="M22 126 Q20 90 60 88 Q100 90 98 126Z" fill="#fffaf1"/></g>`,
+    face: ex => `<ellipse cx="60" cy="75" rx="15" ry="10" fill="#fffaf1"/><path d="M56 68 Q60 66 64 68 Q62 72 60 72 Q58 72 56 68Z" fill="#e59aa6"/>` + mouth(ex, 75) },
+});
+})();
+(() => {
+const A = ACC, PAW3 = (x, y, c) => `<ellipse cx="${x}" cy="${y}" rx="6.5" ry="5.5" fill="${c}"/><path d="M${x-3} ${y-1} v3 M${x} ${y-1.5} v3.4 M${x+3} ${y-1} v3" stroke="#0003" stroke-width="1" stroke-linecap="round"/>`;
+const flake = (x, y, r, c, w = 1.6) => `<g transform="translate(${x} ${y})" stroke="${c}" stroke-width="${w}" stroke-linecap="round">${[0, 60, 120].map(a => `<g transform="rotate(${a})"><path d="M0 ${-r} V${r}"/><path d="M-${r * .3} ${-r * .7} L0 ${-r * .45} L${r * .3} ${-r * .7} M-${r * .3} ${r * .7} L0 ${r * .45} L${r * .3} ${r * .7}"/></g>`).join('')}</g>`;
+Object.assign(A, {
+  // Sabnāk: shop earmuffs / cocoa / knit cowl · specials snowflake tiara (first3), snowman buddy (lesson)
+  muffs: p => `<path d="M14 52 Q14 6 60 6 Q106 6 106 52" stroke="#c94f6d" stroke-width="5" fill="none" stroke-linecap="round"/>${[14, 106].map(x => `<g filter="url(#fuzz)"><circle cx="${x}" cy="54" r="13" fill="#f6c3d0"/></g><circle cx="${x}" cy="54" r="7" fill="#fbe0e7" opacity=".7"/>`).join('')}`,
+  cocoa: p => `<g transform="translate(96 86)"><path d="M-10 -8 h20 l-2 20 q0 4 -4 4 h-8 q-4 0 -4 -4z" fill="#e85d75"/><path d="M10 -4 q8 0 7 7 q-1 6 -8 5" stroke="#e85d75" stroke-width="3" fill="none"/><ellipse cx="0" cy="-8" rx="10" ry="2.6" fill="#7a4a2a"/><circle cx="-4" cy="-10" r="2.6" fill="#fff"/><circle cx="1" cy="-11" r="2.4" fill="#fff"/><circle cx="4" cy="-9" r="2.2" fill="#fff"/><path d="M-3 -16 q-3 -4 0 -8 M3 -16 q-3 -4 0 -8" stroke="#bbb" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/><path d="M-6 4 h12" stroke="#fff6" stroke-width="2"/></g>${PAW(86, 104, p.edge)}`,
+  cowl: p => `<g clip-path="url(#BODYCLIP)"><path d="M0 86 Q60 100 120 86 L120 104 Q60 118 0 104Z" fill="#7fb6d6"/>${Array.from({ length: 12 }, (_, i) => `<path d="M${6 + i * 10} ${90 + Math.sin(i / 11 * Math.PI) * 6} q3 5 0 10 M${10 + i * 10} ${90 + Math.sin(i / 11 * Math.PI) * 6} q-3 5 0 10" stroke="#5e97ba" stroke-width="1.6" fill="none"/>`).join('')}</g>`,
+  tiara: p => `<g transform="translate(60 12)"><path d="M-22 6 Q0 -2 22 6" stroke="#bfe3f7" stroke-width="3" fill="none"/>${flake(0, -6, 9, '#7fc8e8', 2.2)}${flake(-15, 0, 5, '#a9dcf2')}${flake(15, 0, 5, '#a9dcf2')}<circle cx="0" cy="-6" r="2" fill="#fff"/></g>`,
+  snowman: p => `<g transform="translate(104 84) scale(1.3)"><circle cx="0" cy="10" r="11" fill="#fff" stroke="#d6dde8"/><circle cx="0" cy="-6" r="8" fill="#fff" stroke="#d6dde8"/><circle cx="-2.6" cy="-8" r="1.2" fill="#333"/><circle cx="2.6" cy="-8" r="1.2" fill="#333"/><path d="M0 -6 l6 1.5 -6 1z" fill="#f08a3c"/><path d="M-8 -1 q8 5 16 0" stroke="#e85d75" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-6 -13 h12 v-7 h-12z M-9 -13 h18" stroke="#333" stroke-width="1.4" fill="#444"/><circle cx="0" cy="8" r="1.3" fill="#333"/><circle cx="0" cy="13" r="1.3" fill="#333"/></g>${PAW(92, 106, p.edge)}`,
+  // Flynn: shop ski goggles / pompom beanie / snowball · specials mountain medal (first3), sled (lesson)
+  goggles: p => `<path d="M14 58 Q60 50 106 58" stroke="#3a3f55" stroke-width="4" fill="none"/><rect x="26" y="49" width="68" height="22" rx="11" fill="#3a3f55"/><rect x="29" y="52" width="62" height="16" rx="8" fill="url(#scr)"/><path d="M36 56 q6 -2 10 0" stroke="#fff" stroke-width="2" opacity=".8" stroke-linecap="round"/><path d="M58 52 v16" stroke="#3a3f55" stroke-width="2.4"/>`,
+  beanie: p => `<g transform="translate(60 12)"><path d="M-28 10 Q-28 -20 0 -20 Q28 -20 28 10Z" fill="#f2a43a"/><path d="M-30 6 h60 v8 q-30 4 -60 0z" fill="#d9822a"/>${[-20, -10, 0, 10, 20].map(x => `<path d="M${x} -14 v18" stroke="#d9822a" stroke-width="1.6"/>`).join('')}<g filter="url(#fuzz)"><circle cx="0" cy="-22" r="8" fill="#fff4e0"/></g></g>`,
+  snowball: p => `<g transform="translate(100 86) scale(1.35)"><g filter="url(#fuzz)"><circle r="11" fill="#fff"/></g><circle cx="-3" cy="-3" r="4" fill="#fff" opacity=".9"/><path d="M-6 4 q5 4 11 0" stroke="#d6e3f0" stroke-width="2" fill="none"/></g>${PAW(90, 102, p.edge)}`,
+  medal: p => `<path d="M44 86 L56 104 M76 86 L64 104" stroke="#3f7fc4" stroke-width="5" stroke-linecap="round"/><g transform="translate(60 108)"><circle r="9" fill="#f2c14e" stroke="#c99a2a" stroke-width="1.4"/><path d="M-6 3 L-2 -4 L1 0 L3 -3 L7 3Z" fill="#fff"/><path d="M-2 -4 l1.4 2 M3 -3 l1 1.6" stroke="#e7eef7" stroke-width="1"/></g>`,
+  sled: p => `<g transform="translate(96 102) rotate(-8) scale(1.45)"><rect x="-16" y="-8" width="32" height="8" rx="3" fill="#c9483a"/><path d="M-18 4 h30 q8 0 8 -8" stroke="#6b4a2a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M-10 0 v4 M8 0 v4" stroke="#6b4a2a" stroke-width="2"/><path d="M-12 -8 q-4 -10 6 -14" stroke="#e9c46a" stroke-width="1.6" fill="none"/></g>${PAW(84, 100, p.edge)}`,
+});
+})();
+Object.assign(SLOT,{muffs:'Head',cocoa:'Hold',cowl:'Neck',tiara:'Head',snowman:'Hold',goggles:'Face',beanie:'Head',snowball:'Hold',medal:'Neck',sled:'Hold'});
+Object.assign(NAMES,{muffs:'Earmuffs',cocoa:'Hot cocoa',cowl:'Knit cowl',tiara:'Snowflake tiara',snowman:'Snowman buddy',goggles:'Ski goggles',beanie:'Pompom beanie',snowball:'Snowball',medal:'Mountain medal',sled:'Little sled'});
 return {plush,P,ACC,SLOT,NAMES};
 })();
 const PIX=(()=>{
@@ -446,7 +526,57 @@ function scene4(){sd=31;const L={};
   s+=`<circle cx="${x}" cy="${y}" r="${10*k}" fill="#6a4020"/><circle cx="${x}" cy="${y}" r="${6.4*k}" fill="#4a2a14"/>`;for(let i=0;i<8;i++)s+=`<circle cx="${(x+(R()-.5)*12*k).toFixed(1)}" cy="${(y+(R()-.5)*12*k).toFixed(1)}" r="${.9*k}" fill="#8a5a2a"/>`});
  L.flowers=s;
  return {L,order:[['sky','Blue sky','#3f8fd8'],['sun','Sun','#ffe066'],['hills','Green hills','#86ad54'],['farm','Farm & barn','#b84a34'],['field','Lavender rows','#9a7ac8'],['flowers','Sunflowers','#f5c518']]}}
-const SC={1:{t:'Night over the olive terraces',f:scene1},2:{t:'Lemon harbor at sunset',f:scene2},3:{t:'Morning in the village square',f:scene3},4:{t:'Sunflower farm at noon',f:scene4}};
+// ---------- Scene 5: Snowy night in monfumo (pack 3, 2026-12-16) ----------
+function snowCap(y0,amp,ph,shift){let d=`M-10 ${y0}`;for(let x=-10;x<=W+10;x+=10){const y=y0+Math.sin((x+ph)/95)*amp-(x/W)*shift;d+=` L${x} ${(y-2-R()*2).toFixed(1)}`}for(let x=W+10;x>=-10;x-=10){const y=y0+Math.sin((x+ph)/95)*amp-(x/W)*shift;d+=` L${x} ${(y+3).toFixed(1)}`}return `<path d="${d}Z" fill="#f4f8ff"/>`}
+function snowTree(x,y,s){return oliveTree(x,y,s)+`<g fill="#f4f8ff" opacity=".95">${[[-10,-30,9,3],[8,-34,8,2.6],[0,-42,7,2.4],[-16,-22,6,2],[14,-24,6,2]].map(([dx,dy,rx,ry])=>`<ellipse cx="${(x+dx*s).toFixed(1)}" cy="${(y+dy*s).toFixed(1)}" rx="${(rx*s).toFixed(1)}" ry="${(ry*s).toFixed(1)}"/>`).join('')}</g>`}
+function scene5(){sd=41;const L={};
+ let s=`<defs><linearGradient id="a5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1a3a"/><stop offset=".55" stop-color="#25407a"/><stop offset="1" stop-color="#6a86b8"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#a5)"/>`;
+ for(let i=0;i<120;i++){const x=R()*W,y=R()*H*.5,r=R()*1.1+.3;s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${(.3+R()*.6).toFixed(2)}"/>`}
+ [[110,110,90],[380,90,120]].forEach(([x,y,w])=>s+=`<g fill="#9fb4dc" opacity=".3"><ellipse cx="${x}" cy="${y}" rx="${w}" ry="10"/><ellipse cx="${x+w*.3}" cy="${y-8}" rx="${w*.45}" ry="9"/></g>`);
+ L.sky=s;
+ s=`<circle cx="130" cy="70" r="80" fill="#e8f0ff" opacity=".16" filter="url(#mist)"/><circle cx="130" cy="70" r="34" fill="#f4f8ff"/><circle cx="142" cy="62" r="30" fill="#25407a" opacity=".0"/>`;
+ [[120,60,6],[142,80,4.5],[136,56,3]].forEach(([x,y,r])=>s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#d6e0f2" opacity=".8"/>`);
+ for(let i=0;i<150;i++){const x=R()*W,y=R()*H,r=R()*1.8+.6;s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${(.5+R()*.5).toFixed(2)}"/>`}
+ L.snow=s;
+ s=`<path d="M0 190 Q80 140 170 160 Q240 116 320 146 Q400 120 470 146 Q540 118 600 130 V${H} H0Z" fill="#c9d6ee"/><path d="M0 206 Q100 170 200 188 Q280 166 360 182 Q440 160 520 176 Q570 166 600 172 V${H} H0Z" fill="#aebfe0"/>`;
+ s+=`<ellipse cx="300" cy="196" rx="300" ry="16" fill="#e6eeff" opacity=".35" filter="url(#mist)"/>`;
+ L.hills=s;
+ s='';[[230,14,0,10,'#5c6f8f'],[264,12,40,12,'#667a9a'],[300,10,90,14,'#7186a6'],[338,9,150,10,'#7c91b0']].forEach(([y,a,ph,sh,c])=>{s+=`<path d="M0 ${y} ${Array.from({length:31},(_,i)=>{const x=i*20;return `L${x} ${(y+Math.sin((x+ph)/95)*a-(x/W)*sh).toFixed(1)}`}).join(' ')} V${H} H0Z" fill="#e9effa"/>`;
+  s+=stones(y,a,ph,sh,['#8b93a6','#7b8396','#9aa2b4','#6f7789'])+snowCap(y,a,ph,sh)});
+ s+=`<path d="M300 372 Q330 330 300 300 Q280 280 330 262 Q370 248 360 232" stroke="#ffffff" stroke-width="10" fill="none" opacity=".7" stroke-linecap="round"/>`;
+ L.terraces=s;
+ s='';[[226,0,.7],[258,40,.8],[294,90,.95],[332,150,1.1]].forEach(([y,ph,sc],k)=>{for(let i=0;i<8;i++){const x=30+i*76+(k%2)*36+R()*14;if(k==0&&x>350&&x<540)continue;const yy=y+Math.sin((x+ph)/95)*(14-k*1.5)-(x/W)*10+6;s+=snowTree(x,yy,sc)}});
+ L.trees=s;
+ s=cypress(356,218,52,'#22303a','#2f4050')+cypress(532,206,50,'#22303a','#2f4050');
+ [[378,188,24,22,{lit:1,pot:0,roof:'#e9effa'}],[402,176,30,30,{lit:1,door:1,roof:'#f4f8ff'}],[436,186,24,22,{lit:1,roof:'#e9effa'}],[462,172,28,28,{lit:1,roof:'#f4f8ff'}],[494,184,26,22,{lit:1,door:1,roof:'#e9effa'}]].forEach(([x,y,w,h,o])=>s+=house(x,y,w,h,o));
+ s+=`<rect x="422" y="140" width="14" height="40" fill="#f4ecdd"/><path d="M419 141 L429 124 L439 141Z" fill="#f4f8ff"/><path d="M425 150 q4 -6 8 0 v7 h-8z" fill="#ffd66b"/>`;
+ [[414,168],[472,164]].forEach(([x,y])=>s+=`<path d="M${x} ${y} q-6 -10 2 -18 q8 -8 0 -18" stroke="#dfe6f4" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>`);
+ L.village=s;
+ return {L,order:[['sky','Night sky','#25407a'],['snow','Moon and snow','#f4f8ff'],['hills','Snowy hills','#aebfe0'],['terraces','Terraces','#7186a6'],['trees','Olive trees','#6f8038'],['village','Warm windows','#ffd66b']]}}
+// ---------- Scene 6: Mountain pass at sunrise (pack 3, 2026-12-16) ----------
+function pine(x,y,h,c='#2f5a4a',snow=1){const w=h*.36;let s=`<rect x="${x-1.5}" y="${y-h*.12}" width="3" height="${h*.12}" fill="#5a4030"/>`;for(let k=0;k<3;k++){const yy=y-h*.1-k*h*.28,ww=w*(1-k*.25);s+=`<path d="M${x-ww} ${yy} L${x} ${yy-h*.42} L${x+ww} ${yy}Z" fill="${c}"/>`;if(snow)s+=`<path d="M${x-ww*.55} ${yy-h*.18} L${x} ${yy-h*.42} L${x+ww*.55} ${yy-h*.18} Q${x} ${yy-h*.12} ${x-ww*.55} ${yy-h*.18}Z" fill="#f4f8ff"/>`}return s}
+function scene6(){sd=53;const L={};
+ let s=`<defs><linearGradient id="a6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a7fc8"/><stop offset=".45" stop-color="#f3a6b8"/><stop offset=".8" stop-color="#ffd59a"/><stop offset="1" stop-color="#fff0cf"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#a6)"/>`;
+ [[120,70,90],[470,54,110],[300,110,70]].forEach(([x,y,w])=>s+=`<g fill="#fff3ec" opacity=".55"><ellipse cx="${x}" cy="${y}" rx="${w}" ry="9"/><ellipse cx="${x-w*.25}" cy="${y-7}" rx="${w*.4}" ry="8"/></g>`);
+ L.sky=s;
+ s=`<circle cx="262" cy="140" r="110" fill="#ffe6a8" opacity=".35" filter="url(#mist)"/><circle cx="262" cy="140" r="46" fill="#ffd36b" opacity=".5" filter="url(#glow)"/><circle cx="262" cy="140" r="34" fill="#ffd36b"/><circle cx="262" cy="140" r="26" fill="#ffe7a3"/>`;
+ for(let i=0;i<12;i++){const a=i/12*6.283;s+=`<path d="M${(262+Math.cos(a)*44).toFixed(1)} ${(140+Math.sin(a)*44).toFixed(1)} L${(262+Math.cos(a)*62).toFixed(1)} ${(140+Math.sin(a)*62).toFixed(1)}" stroke="#ffd36b" stroke-width="3" stroke-linecap="round" opacity=".6"/>`}
+ L.sun=s;
+ s=`<path d="M-10 230 L70 130 L120 170 L190 92 L260 176 L330 120 L400 186 L470 100 L540 160 L610 120 V${H} H-10Z" fill="#8d8fc0"/>`;
+ [[70,130],[190,92],[330,120],[470,100]].forEach(([x,y])=>s+=`<path d="M${x-20} ${y+26} L${x} ${y} L${x+22} ${y+28} Q${x+12} ${y+22} ${x+4} ${y+30} Q${x-6} ${y+20} ${x-20} ${y+26}Z" fill="#f4f0ff"/>`);
+ L.peaks=s;
+ s=`<path d="M-10 280 Q80 220 180 236 Q260 196 340 232 Q440 206 520 236 Q570 224 610 232 V${H} H-10Z" fill="#eef3ff"/><path d="M-10 300 Q120 268 240 282 Q360 262 480 286 Q560 276 610 282 V${H} H-10Z" fill="#dfe8fb"/>`;
+ for(let i=0;i<40;i++){const x=R()*W,y=250+R()*110;s+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} q8 -3 16 0" stroke="#c9d6f0" stroke-width="1.4" fill="none"/>`}
+ L.snowfield=s;
+ s='';[[40,268,46],[78,276,38],[110,262,52],[520,270,48],[556,262,56],[590,276,40],[150,300,62],[470,306,58],[30,330,70],[570,330,74]].forEach(([x,y,h])=>s+=pine(x,y,h,pick(['#2f5a4a','#2a5044','#36654f'])));
+ L.pines=s;
+ s=`<path d="M300 372 Q290 340 320 320 Q350 300 330 280 Q312 262 340 246" stroke="#c9b089" stroke-width="12" fill="none" stroke-linecap="round" opacity=".8"/><path d="M300 372 Q290 340 320 320 Q350 300 330 280 Q312 262 340 246" stroke="#f4f8ff" stroke-width="4" fill="none" stroke-dasharray="2 8" stroke-linecap="round"/>`;
+ s+=`<g transform="translate(392 238)"><rect x="0" y="0" width="44" height="28" fill="#8a5a3c"/>${[6,12,18,24].map(y=>`<path d="M0 ${y} h44" stroke="#6b432a" stroke-width="1.2"/>`).join('')}<path d="M-6 2 L22 -18 L50 2Z" fill="#f4f8ff"/><path d="M-6 2 L22 -18 L50 2 L46 5 L22 -13 L-2 5Z" fill="#6b432a"/><rect x="8" y="9" width="10" height="9" fill="#ffd66b"/><rect x="27" y="11" width="9" height="17" fill="#5a3a26"/><rect x="32" y="-16" width="6" height="12" fill="#6b5a4a"/></g>`;
+ s+=`<path d="M427 220 q-8 -12 2 -20 q10 -8 0 -20 q-8 -10 4 -18" stroke="#ffffff" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round"/>`;
+ [[352,240],[262,262]].forEach(([x,y])=>s+=`<path d="M${x} ${y} v-26" stroke="#6b432a" stroke-width="2"/><path d="M${x} ${y-26} l16 5 -16 5z" fill="${x>300?'#e85d75':'#3f7fc4'}"/>`);
+ L.cabin=s;
+ return {L,order:[['sky','Dawn sky','#f3a6b8'],['sun','Sunrise','#ffd36b'],['peaks','Far peaks','#8d8fc0'],['snowfield','Snowfield','#dfe8fb'],['pines','Pine trees','#2f5a4a'],['cabin','Cabin and path','#8a5a3c']]}}
+const SC={1:{t:'Night over the olive terraces',f:scene1},2:{t:'Lemon harbor at sunset',f:scene2},3:{t:'Morning in the village square',f:scene3},4:{t:'Sunflower farm at noon',f:scene4},5:{t:'Snowy night in monfumo',f:scene5},6:{t:'Mountain pass at sunrise',f:scene6}};
 function art(n,done,w=334){const {L,order}=SC[n].f();let g='';order.forEach(([k],i)=>{g+=done.includes(i)?`<g>${L[k]}</g>`:`<g filter="url(#gray)">${L[k]}</g>`});
  return `<svg width="${w}" height="${(w*H/W).toFixed(1)}" viewBox="0 0 ${W} ${H}" style="display:block;border-radius:14px;max-width:100%;height:auto">${g}<rect width="${W}" height="${H}" fill="#fff" filter="url(#grain)"/></svg>`}
 return {SC,art,W,H};
