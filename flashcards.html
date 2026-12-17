@@ -14,30 +14,16 @@
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="themes.css">
 <link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="study.css">
 <script src="look.js"></script>
 <script src="art.js"></script>
 <style>
-  .flash { min-height: 230px; display: flex; flex-direction: column; justify-content: center; align-items: center;
-    text-align: center; cursor: pointer; user-select: none; padding: 24px 16px; }
-  .flash .big { font-size: 34px; font-weight: 700; line-height: 1.2; }
-  .flash .mid { font-size: 22px; margin-top: 10px; }
-  .flash .hint { margin-top: 16px; }
-  .rate { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .rate button { padding: 12px 4px; font-weight: 600; }
-  .rate small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
-  .r-again { border-color: var(--bad) !important; color: var(--bad) !important; }
-  .r-easy { border-color: var(--good) !important; color: var(--good) !important; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; margin: 10px 0; }
-  .stats div { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 4px; }
-  .stats b { display: block; font-size: 22px; }
-  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 8px 0; }
-  .bar > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .2s; }
 </style>
 </head>
 <body>
 <header class="top">
   <div class="row">
-    <h1 class="grow">Flashcards</h1>
+    <h1 class="grow">Who’s studying?</h1>
     <select id="who" aria-label="Who is studying"></select>
     <button id="addWho" title="Add a person">＋</button>
     <button id="manWho" title="Rename or delete people">⚙️</button>
@@ -47,19 +33,22 @@
 
 <script src="core.js"></script>
 <script src="shell.js"></script>
+<script src="study.js"></script>
 <script src="sync.js"></script>
 <script src="audio.js"></script>
 <script src="lessons.js"></script>
 <script src="stories.js"></script>
 <script>
 (() => {
-  const { $, esc, store, toast } = WL;
+  const { $, esc, store, toast } = WL, A = ART, ST = STUDY;
+  // the person picker lives in the page header; on the Cards start screen it's shown inside Deck settings
+  const whoRow = $('header.top .row'), park = () => $('header.top').append(whoRow);
   const PKEY = 'wl.cards.people', SKEY = p => 'wl.cards.state.' + p, CKEY = 'wl.cards.cfg';
   const DAY = 864e5;
   let people = store.get(PKEY, ['Me']);
   let cfg = store.get(CKEY, { who: people[0], dir: 'w2m', pos: '', newPerDay: 15, starOnly: false });
   cfg.who = WL.me();   // shared "who's practising" across Cards and Quiz
-  let state, queue = [], cur = null, shown = false, sessionDone = 0;
+  let state, queue = [], cur = null, shown = false, sessionDone = 0, tally = { knew: new Set(), again: new Map() };
 
   // state per card key "<id>|<dir>": { due, ivl (days), ef, reps, lapses, seen }
   function load() { state = store.get(SKEY(cfg.who), { cards: {}, newDay: '', newCount: 0 }); }
@@ -149,27 +138,24 @@
   };
 
   // ---------- views ----------
+  let openSet = false;
   function home() {
+    park(); cur = null;
+    ST.on('cover', { hero: 'scene', exit: 'learn.html' });
     if (!WL.words().length) { $('#app').innerHTML = WL.noWordsHTML(); return; }
     load();
     const n = counts();
     const posList = [...new Set(WL.defined().map(w => w.pos.toLowerCase()).filter(p => p && !/^(ending|prefix)$/.test(p)))].sort();
     $('#app').innerHTML = `
-      <div class="stats"><div><b>${n.due}</b><span class="muted">due</span></div>
-        <div><b>${Math.min(n.newLeft, n.total - Object.keys(state.cards).length)}</b><span class="muted">new today</span></div>
-        <div><b>${n.learned}</b><span class="muted">learned</span></div></div>
-      <div class="bar"><i style="width:${n.total ? (n.learned / n.total * 100) : 0}%"></i></div>
-      <p class="muted" style="text-align:center">${n.learned} of ${n.total} cards learned (21+ day interval)</p>
-      ${(() => { const n = Object.keys(WL.pile(cfg.who).words).length, st = WL.streak(cfg.who);
-        return `<div class="row" style="justify-content:center; gap:12px; margin:10px 0">${WL.ringHTML(cfg.who)}<span>${st.days ? `🔥 ${st.days} day${st.days > 1 ? 's' : ''}${st.today ? '' : ' · practise today to keep it'}${st.freezes ? ` · 🧊 ${st.freezes}` : ''}` : ''}${n ? `${st.days ? '<br>' : ''}📌 ${n} from your practice pile first` : ''}</span></div>`; })()}
+      ${ST.head('Cards', `${n.learned} of ${n.total} words learned for good`)}
+      ${ST.stats([[n.due, 'to review', 1], [Math.max(0, Math.min(n.newLeft, n.total - Object.keys(state.cards).length)), 'new today', 3], Object.keys(WL.pile(cfg.who).words).length ? [Object.keys(WL.pile(cfg.who).words).length, 'from your pile', 6] : [WL.streak(cfg.who).days, WL.streak(cfg.who).days === 1 ? 'day in a row' : 'days in a row', 4]])}
       ${lessonWeek != null ? `<div class="card row" style="background:var(--accent-soft)"><span class="grow">📘 Week ${lessonWeek} words only (${pool().length})</span><button class="chip" id="allDeck">Words I know</button></div>`
         : deck === 'all' ? `<div class="card row" style="background:var(--accent-soft)"><span class="grow">🛠 The whole word list (${pool().length})</span><button class="chip" id="allDeck">Words I know</button></div>`
         : deck === 'pile' ? `<div class="card row" style="background:var(--accent-soft)"><span class="grow">📌 ${esc(cfg.who)}'s practice pile (${pool().length})</span><button class="chip" id="allDeck">Words I know</button></div>`
-        : `<div class="card row"><span class="grow">📚 Words ${esc(cfg.who)} has met (${pool().length}) ${WL.info('Cards uses the words you have met: lesson words up to this week, words in stories you finished, and cards you rated Easy. The whole list is in 🛠 Workshop → All words.')}</span></div>`}
-      <button class="primary" id="start" style="width:100%; padding:14px; font-size:17px">Study now</button>
-      <div style="text-align:center; margin-top:10px"><button class="chip" id="myCards">🃏 My cards (${WL.myCards(cfg.who).length})</button></div>
-      <h2>Deck</h2>
-      <div class="card">
+        : `<div class="card row"><span class="grow">Words ${esc(cfg.who)} has met (${pool().length}) ${WL.info('Cards uses the words you have met: lesson words up to this week, words in stories you finished, and cards you rated Easy. The whole list is in 🛠 Workshop → All words.')}</span></div>`}
+      <button class="stgh" id="myCards">Cards you made (${WL.myCards(cfg.who).length})</button>
+      <details class="card" ${openSet ? 'open' : ''} id="dset"><summary style="font-weight:700; font-size:16px; min-height:32px; cursor:pointer">Deck settings</summary><div id="whoSlot" style="margin:10px 0"></div>
+      <div>
         <div style="margin-bottom:8px"><div class="muted" style="margin-bottom:4px">Show me</div>
           <div class="seg" id="dir" style="display:flex">
             <button data-v="w2m">Word → meaning</button><button data-v="m2w">Meaning → word</button><button data-v="both">Both</button></div></div>
@@ -181,12 +167,14 @@
       </div>
       <h2>Progress</h2>
       <div class="row"><button id="exp">Back up progress</button><button id="imp">Restore</button><button id="reset">Reset ${esc(cfg.who)}</button></div>
-      <p class="muted">Progress is saved separately for each person on this device. Back it up to move it to another phone.</p>`;
+      <p class="muted">Progress is saved separately for each person on this device. Back it up to move it to another phone.</p></details>
+      <div class="stfoot"><button class="primary" id="start">Start the cards${A.ic('play', 24, 'currentColor')}</button></div>`;
+    $('#whoSlot').append(whoRow); $('#dset').ontoggle = e => { openSet = e.target.open; };
     $('#dir').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.v === cfg.dir); b.onclick = () => { cfg.dir = b.dataset.v; save(); home(); }; });
     $('#pos').onchange = e => { cfg.pos = e.target.value; save(); home(); };
     $('#npd').onchange = e => { cfg.newPerDay = Math.max(0, +e.target.value || 0); save(); home(); };
     $('#starOnly').onchange = e => { cfg.starOnly = e.target.checked; save(); home(); };
-    $('#start').onclick = () => { buildQueue(); sessionDone = 0; next(); };
+    $('#start').onclick = () => { buildQueue(); begin(); next(); };
     $('#myCards').onclick = myCardsDialog;
     if ($('#allDeck')) $('#allDeck').onclick = () => { history.replaceState(null, '', location.pathname); readHash(); home(); };
     $('#exp').onclick = () => WL.download(`flashcards-${cfg.who}.json`, JSON.stringify({ who: cfg.who, state }), 'application/json');
@@ -199,15 +187,18 @@
 
   // ↩ undo the last rating (one step): restores the card, the queue, the practice pile and today's count
   let undo = null;
+  const begin = () => { sessionDone = 0; undo = null; tally = { knew: new Set(), again: new Map() }; };
   function rate(g) {
     undo = { item: cur, prev: state.cards[cur.k] ? JSON.parse(JSON.stringify(state.cards[cur.k])) : null, newCount: state.newCount,
-      queue: queue.slice(), inPile: !!WL.pile(cfg.who).words[cur.w.id], done: sessionDone };
-    schedule(cur, g); sessionDone++; next();
+      queue: queue.slice(), inPile: !!WL.pile(cfg.who).words[cur.w.id], done: sessionDone, tally: { knew: new Set(tally.knew), again: new Map(tally.again) } };
+    schedule(cur, g); sessionDone++;
+    if (g) { if (!tally.again.has(cur.w.id)) tally.knew.add(cur.w.id); } else { tally.knew.delete(cur.w.id); tally.again.set(cur.w.id, cur.w); }
+    next();
   }
   function doUndo() {
     if (!undo) return; const u = undo; undo = null;
     if (u.prev) state.cards[u.item.k] = u.prev; else delete state.cards[u.item.k];
-    state.newCount = u.newCount; save(); queue = u.queue; sessionDone = u.done;
+    state.newCount = u.newCount; save(); queue = u.queue; sessionDone = u.done; tally = u.tally;
     WL.log(cfg.who, 'cards', -1); WL.unanswer(cfg.who);
     if (u.inPile) WL.pileAdd(cfg.who, 'words', u.item.w.id);
     cur = u.item; shown = true; card(); toast('↩ Undone. Rate it again');
@@ -217,48 +208,60 @@
     if (cur) WL.flow?.step('cards', cfg.who, `card ${sessionDone + 1} (${queue.length + 1} left)`);
     else if (sessionDone) WL.flow?.end('cards', cfg.who);
     if (!cur) {
-      $('#app').innerHTML = `<div class="empty-state"><p style="font-size:44px">✅</p>
-        <p><b>All done${sessionDone ? ` — ${sessionDone} cards` : ''}!</b></p>
-        <p>Come back tomorrow for the next ones.</p><p>${undo ? '<button id="undo" class="chip">↩ Undo last</button> ' : ''}<button id="back" class="${WL.mix.active() ? '' : 'primary'}">Back</button></p></div>
-        ${WL.mix.active() ? WL.mix.nextHTML('cards', sessionDone) : ''}`;
+      park(); ST.on('done', { hero: 'me', exit: 'learn.html' });
+      const miss = [...tally.again.values()], words = tally.knew.size + miss.length;
+      $('#app').innerHTML = (sessionDone ? ST.head('Deck done', `You went through ${words} word${words === 1 ? '' : 's'}`) + ST.stats([[tally.knew.size, 'knew it', 4], [miss.length, 'coming back', 1], [`+${sessionDone}`, sessionDone === 1 ? 'point' : 'points', 2]]) + ST.rows('These come back soon', miss.slice(0, 8).map(w => [esc(w.word), esc(WL.shortMeaning(w.meaning))]))
+          : ST.head('All caught up', 'Come back tomorrow for the next ones'))
+        + (undo ? '<button id="undo" class="stgh">Undo the last one</button>' : '') + (WL.mix.active() ? WL.mix.nextHTML('cards', sessionDone) : '')
+        + `<div class="stfoot">${WL.mix.active() ? '<button id="back" class="stgh">Cards</button>' : '<button id="back" class="stgh">Cards</button><a class="stbig" href="learn.html">Back to Learn</a>'}</div>`;
       $('#back').onclick = home; if ($('#undo')) $('#undo').onclick = doUndo; return;
     }
     card();
   }
-  function card() {
-    if (!shown) WL.asked();
-    const { w, d } = cur;
-    const voice = window.AUDIO ? AUDIO.html('w:' + w.id) : '';
-    const front = d === 'w2m'
-      ? `<div class="big">${esc(w.word)}</div>${w.ipa ? `<div class="ipa">/${esc(w.ipa)}/</div>` : ''}<div style="margin-top:6px">${voice}</div>`
-      : `<div class="big" style="font-size:26px">${esc(w.meaning)}</div>${w.pos ? `<div class="pos" style="margin-top:8px">${esc(w.pos)}</div>` : ''}`;
-    const note = w.mine && w.note ? `<div class="muted" style="margin-top:6px; font-size:14px">${esc(w.note)}</div>` : '';
-    const back = (d === 'w2m'
-      ? `<div class="mid">${esc(w.meaning)}</div>${w.pos ? `<div class="pos" style="margin-top:8px">${esc(w.pos)}</div>` : ''}`
-      : `<div class="mid"><b>${esc(w.word)}</b> ${voice}</div>${w.ipa ? `<div class="ipa">/${esc(w.ipa)}/</div>` : ''}`) + note;
+  // the card's colour is the kind of word
+  const KIND = p => { p = (p || '').toLowerCase(); return /^verb/.test(p) ? [1, 'action word'] : /family/.test(p) ? [6, 'family'] : /^(noun|proper)/.test(p) ? [3, 'thing'] : /adjective|adverb/.test(p) ? [4, 'describing word'] : /number/.test(p) ? [5, 'number'] : [2, p ? 'small word' : 'your card']; };
+  let seenKey = '';
+  function card(flip) {
+    if (!shown) WL.asked(); park();
+    const { w, d } = cur, [c, kind] = KIND(w.pos), y = c === 5, total = sessionDone + queue.length + 1;
+    const voice = window.AUDIO && AUDIO.has('w:' + w.id) ? AUDIO.html('w:' + w.id) : '', ipa = w.ipa ? `<div class="ipa">/${esc(w.ipa)}/</div>` : '';
+    const size = t => t.length > 11 ? 's' : t.length > 7 ? 'm' : '', mean = t => `<div class="mn ${t.length > 34 ? 's' : ''}">${esc(t)}</div>`;
+    const word = small => `<div class="w ${small ? size(w.word) || 'm' : size(w.word)}">${esc(w.word)}</div>${ipa}`;
+    const ex = shown ? ST.example(w) : null;
+    const body = !shown ? (d === 'w2m' ? word() : mean(w.meaning))
+      : `${d === 'w2m' ? word(1) : mean(w.meaning)}<div class="bar5"></div>${d === 'w2m' ? mean(w.meaning) : word(1)}${ex ? `<div class="exs"><span class="lo">${esc(ex.jo)}</span><br>${esc(ex.en)}</div>` : ''}${w.mine && w.note ? `<div class="exs">${esc(w.note)}</div>` : ''}`;
+    const sound = voice && (d === 'w2m' || shown);
+    ST.on('card', { prog: sessionDone / total, exit: home, label: `${queue.length} left` });
     $('#app').innerHTML = `
-      <div class="row muted" style="justify-content:space-between; margin-bottom:6px">
-        <span>${cur.pile ? '📌 practice pile' : cur.isNew ? '🆕 new' : 'review'}</span><span>${queue.length} left</span>
-        ${undo ? '<button id="undo" class="chip" title="Undo the last rating">↩ Undo</button>' : ''}<button id="stop" class="chip">Stop</button></div>
-      <div class="card flash" id="flash">${front}
-        ${shown ? `<hr style="width:60%; border:0; border-top:1px solid var(--line); margin:16px 0">${back}` : `<div class="hint muted">tap to show</div>`}</div>
-      ${shown ? `<div class="rate">
-        <button class="r-again" data-g="0">Again<small>${ivlLabel(cur, 0)}</small></button>
-        <button data-g="1">Hard<small>${ivlLabel(cur, 1)}</small></button>
-        <button data-g="2">Good<small>${ivlLabel(cur, 2)}</small></button>
-        <button class="r-easy" data-g="3">Easy<small>${ivlLabel(cur, 3)}</small></button></div>`
-      : `<button class="primary" id="show" style="width:100%; padding:14px">Show answer</button>`}`;
-    $('#stop').onclick = home;
-    const reveal = () => { if (!shown) { shown = true; card(); } };
-    $('#flash').onclick = reveal;
+      <div class="stdeck">${queue.length > 1 ? '<i></i>' : ''}${queue.length ? '<i></i>' : ''}<div class="stflash ${y ? 'y' : ''} ${flip === true ? 'flip' : cur.k !== seenKey ? 'new' : ''}" id="flash" style="--cc:var(--c${c}); --ccd:var(--c${c}d)" role="button" tabindex="0" aria-label="${shown ? 'Card' : 'Turn the card over'}">
+        <svg class="hl" aria-hidden="true" viewBox="0 0 358 170" preserveAspectRatio="none"><path d="M0 170 V96 Q90 40 190 76 T358 52 V170Z" fill="#ffffff24"/><path d="M0 170 V132 Q110 92 210 122 T358 104 V170Z" fill="#ffffff2e"/></svg>
+        <span class="tag l">${shown && w.pos ? esc(w.pos.toLowerCase()) : kind}</span>${cur.pile || cur.isNew ? `<span class="tag r">${cur.pile ? 'from your pile' : 'new'}</span>` : ''}
+        ${body}${shown ? '' : '<span class="tap">Tap to turn it over</span>'}${sound ? `<span class="au">${voice}</span>` : ''}<span class="sw"></span></div></div>
+      <div class="stfoot" style="margin-top:0">${shown ? `<div class="strate">${[['Again', 1], ['Hard', 2], ['Good', 3], ['Easy', 4]].map(([t, k], g) => `<button data-g="${g}" style="--c:var(--c${k}); --d:var(--c${k}d)">${t}<small>${ivlLabel(cur, g)}</small></button>`).join('')}</div>
+          <div class="stswipe">Or swipe: left for again, right for good${undo ? ' · <button id="undo" style="border:0; background:none; box-shadow:none; padding:6px; min-height:0; color:var(--accent); font:inherit; text-decoration:underline">Undo</button>' : ''}</div>`
+        : `${undo ? '<button class="stgh" id="undo">Undo</button>' : ''}<button class="primary" id="show">Show me</button>`}</div>`;
+    seenKey = cur.k; WL.refreshVoices?.();
+    const f = $('#flash'), reveal = () => { if (!shown) { shown = true; card(true); } };
+    f.onclick = e => { if (!e.target.closest('button')) reveal(); };
     if (!shown) $('#show').onclick = reveal;
-    else $('#app').querySelectorAll('[data-g]').forEach(b => b.onclick = () => rate(+b.dataset.g));
-    if ($('#undo')) $('#undo').onclick = doUndo;
+    else { $('#app').querySelectorAll('[data-g]').forEach(b => b.onclick = () => rate(+b.dataset.g)); swipe(f); }
+    if ($('#undo')) $('#undo').onclick = e => { e.stopPropagation(); doUndo(); };
+  }
+  // swipe: left = again, right = good. The card follows the finger and says what will happen.
+  function swipe(f) {
+    let x0 = null, y0 = 0, dx = 0, id = null; const sw = f.querySelector('.sw'), lim = Math.min(110, f.offsetWidth * .28);
+    const back = () => { f.style.transition = 'transform .2s'; f.style.transform = ''; sw.style.opacity = 0; x0 = null; dx = 0; };
+    f.onpointerdown = e => { if (e.target.closest('button') || x0 != null) return; x0 = e.clientX; y0 = e.clientY; dx = 0; id = e.pointerId; f.style.transition = ''; };
+    f.onpointermove = e => { if (x0 == null || e.pointerId !== id) return; dx = e.clientX - x0; if (Math.abs(dx) < 8) return; if (!f.hasPointerCapture?.(id)) { if (Math.abs(e.clientY - y0) > Math.abs(dx)) { x0 = null; return; } f.setPointerCapture?.(id); }
+      f.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`; sw.textContent = dx > 0 ? 'Good' : 'Again'; sw.style.background = dx > 0 ? 'var(--c3)' : 'var(--c1d)'; sw.style.opacity = Math.min(.95, Math.max(0, (Math.abs(dx) - 20) / lim)); };
+    f.onpointerup = () => { if (x0 == null) return; if (Math.abs(dx) < lim) return back(); const g = dx > 0 ? 2 : 0, item = cur; x0 = null;
+      if (!ST.moving()) return rate(g); f.style.transition = 'transform .18s ease-in'; f.style.transform = `translateX(${dx > 0 ? 130 : -130}%) rotate(${dx > 0 ? 16 : -16}deg)`; setTimeout(() => { if (cur === item && shown) rate(g); }, 170); };
+    f.onpointercancel = back;
   }
 
   document.addEventListener('keydown', e => {
-    if (!cur || e.target.tagName === 'INPUT') return;
-    if (e.key === ' ' && !shown) { e.preventDefault(); shown = true; card(); }
+    if (!cur || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || document.querySelector('dialog[open]')) return;
+    if ((e.key === ' ' || e.key === 'Enter') && !shown) { e.preventDefault(); shown = true; card(true); }
     else if (shown && '1234'.includes(e.key)) rate(+e.key - 1);
     else if (e.key === 'u' || (e.key === 'z' && (e.ctrlKey || e.metaKey))) doUndo();
   });
@@ -322,7 +325,7 @@
   let mixStarted = false;
   function mixStart() {
     if (!WL.mix.active() || mixStarted || !WL.words().length) return;
-    mixStarted = true; buildQueue(); queue = queue.slice(0, WL.pace(cfg.who).cards); sessionDone = 0; next();
+    mixStarted = true; buildQueue(); queue = queue.slice(0, WL.pace(cfg.who).cards); begin(); next();
   }
   document.addEventListener('wl:words', () => { if (WL.mix.active() && !mixStarted) { home(); mixStart(); } });
   renderWho(); home(); mixStart();

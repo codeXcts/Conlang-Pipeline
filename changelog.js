@@ -2,6 +2,19 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-17', version: 'v2.6.0',
+    groups: [
+      ['🌄 Studying looks like Talo now (v2.6.0)', [
+        'Every lesson is a walk up the hill: your picture climbs the path to the town as you go',
+        'Each kind of step has its own colour: yellow for a new idea, blue to see and hear it, purple to practise, red to say it aloud, green to build a sentence',
+        'Simple sentences show their action, what and who in colour. Ideas start short, with Tell me more for the rest',
+        'Right answers get a big check and petals. A wrong answer stays calm and shows you the sentence',
+        'Cards are big and bold, and the colour is the kind of word. Tap to turn one over, then swipe left for Again or right for Good. Many show a sentence from your lessons',
+        'The quizzes, Listen and the grammar drills have the same look, and everything you finish has a proper ending',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-17', version: 'v2.5.1',
     groups: [
       ['🐾 A small fix (v2.5.1)', [

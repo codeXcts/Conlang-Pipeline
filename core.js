@@ -1657,7 +1657,7 @@
 
   // ---------- ⚑ This looks wrong (v2.4.7): a one-tap report on any word, quiz question, sentence or story line ----------
   // A small ⚑ is added to these spots; the report carries the page, the item and the version by itself.
-  const FLAG_SPOTS = ['.q .prompt', '.rd .line .jo', '#wlSheet .morph', '.qbig', '.ex .jo', '.pairq b', '.sent', '[data-flagme]'];
+  const FLAG_SPOTS = ['.q .prompt', '.rd .line .jo', '#wlSheet .morph', '.qbig', '.ex .jo', '.pairq b', 'body:not(.study) .sent', '.study .stkind', '#stfb.bad .tt', '[data-flagme]'];   // study screens: one ⚑ beside the heading, one on a wrong answer
   const FLAG_WHY = ['Spelling looks off', 'Wrong meaning', 'Marked me wrong', 'Sounds wrong', 'Broken screen', 'Other'];
   function flagSheet(item) {
     let sh = document.getElementById('flagSheet');
@@ -1701,7 +1701,7 @@
     });
   }
   document.addEventListener('click', e => { const b = e.target.closest('.flagb'); if (!b) return; e.preventDefault(); e.stopPropagation();
-    const el = b.parentElement, item = (el.dataset.flagme || el.textContent.replace('⚑', '')).replace(/\s+/g, ' ').trim(); flagSheet(item); }, true);
+    const el = b.parentElement, item = (el.dataset.flagme || (el.matches('.stkind, .tt') ? [...document.querySelectorAll('#app h1, #app .jo, #app .stsoft .lo, #app .sent, #stfb .ans, #stfb .stcard')].slice(0, 4).map(x => x.innerText).join(' · ') : el.textContent).replaceAll('⚑', '')).replace(/\s+/g, ' ').trim(); flagSheet(item); }, true);
   new MutationObserver(ms => { if (ms.some(m => m.addedNodes.length)) addFlags(); }).observe(document.documentElement, { childList: true, subtree: true });
 
   // ---------- auto-load a word list file sitting next to the pages ----------
@@ -1782,7 +1782,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.5.1 · 2026-12-17';
+  const VERSION = 'v2.6.0 · 2026-12-17';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,

@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="v2.css">
 <link rel="stylesheet" href="themes.css">
 <link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="study.css">
 <script src="look.js"></script>
 <script src="art.js"></script>
 <style>
@@ -90,6 +91,7 @@
 <main id="app"></main>
 <script src="core.js"></script>
 <script src="shell.js"></script>
+<script src="study.js"></script>
 <script src="sync.js"></script>
 <script src="audio.js"></script>
 <script src="lessons.js"></script>
@@ -98,7 +100,8 @@
 <script src="talogram.js"></script>
 <script>
 (() => {
-  const { $, esc } = WL, G = GRAMMAR;
+  const { $, esc } = WL, G = GRAMMAR, ST = STUDY, A = ART;
+  const doneTop = (t, sub, stats) => { ST.on('done', { hero: 'me', exit: '#' }); return ST.head(t, sub) + ST.stats(stats); };
   const UNLOCK = 'wl.grownup.unlocked';
   const me = () => WL.me();
   const col = s => s < .4 ? 'var(--bad)' : s < .7 ? '#e0a400' : 'var(--good)';
@@ -312,32 +315,28 @@
 
   // ---------- 🔁 Change it ----------
   let CH = null, MODE = '';
-  const MTITLE = { '': '🔁 Change it', ask: '❓ Ask it', join: '⛓️ Join it' };
+  const MTITLE = { '': 'Change it', ask: 'Ask it', join: 'Join it' };
+  const stopDrill = () => { CH = null; location.hash = ''; };
   function changeIt(mode = MODE) {
     if (mode !== MODE) { CH = null; MODE = mode; }
     if (!CH || CH.i >= CH.qs.length) { const qs = WL.words().length < 100 ? [] : TG.drills(8, Math.random, MODE); if (!qs.length) { $('#app').innerHTML = `<div class="hdr"><a class="back" href="#">‹</a><h1>${MTITLE[MODE]}</h1></div><p class="muted">No sentences yet: the word list is still loading.</p>`; return; }
       CH = { qs, i: 0, r: 0 }; WL.flow?.start('grammar', 'change'); }
     const q = CH.qs[CH.i]; let built = [], done = false;
     const draw = () => {
-      $('#app').innerHTML = `
-        <div class="bar2"><span class="grow">${MTITLE[MODE]} · ${CH.i + 1} of ${CH.qs.length}</span><button id="stop">Stop</button></div>
-        <div class="card"><div class="row" style="gap:6px"><span class="canon">CANON</span><span class="muted" style="font-size:13px">${esc(q.it.srcs.slice(0, 1).join(''))}</span></div>
-          ${q.build ? `<div style="font-size:21px; font-weight:700; margin-top:6px">${esc(q.it.en)}</div>` : `<div style="font-size:22px; font-weight:700; margin-top:6px">${esc(q.it.jo)}</div><div class="muted">${esc(q.it.en)}</div>`}</div>
-        <h2 style="font-size:19px; margin:4px 0 8px">${esc(q.ch.label)}</h2>
-        <div class="slots" id="ans" style="${done ? (CH.last ? 'border-color:var(--good); background:var(--good-soft)' : 'border-color:var(--bad); background:var(--bad-soft)') : ''}">${built.map((t, i) => `<button class="tok" data-b="${i}">${esc(t)}</button>`).join('') || '<span class="muted" style="align-self:center">Tap the tiles in order</span>'}</div>
-        <div class="tiles">${q.tiles.map((t, i) => `<button data-t="${i}" ${q.used?.[i] ? 'disabled style="opacity:.3"' : ''}>${esc(t)}</button>`).join('')}</div>
-        <div id="fb"></div>
-        ${done ? `<button class="primary gbtn" id="next" style="width:100%; margin-top:12px; padding:14px">${CH.i + 1 < CH.qs.length ? 'Next' : 'Finish'}</button>` : `<button class="primary gbtn" id="chk" style="width:100%; margin-top:12px; padding:14px" ${built.length ? '' : 'disabled'}>Check</button>`}`;
-      $('#stop').onclick = () => { CH = null; location.hash = ''; };
+      const ok = CH.last, last = CH.i + 1 >= CH.qs.length;
+      $('#app').innerHTML = ST.on('build', { title: MTITLE[MODE], icon: 'swap', label: `${CH.i + 1} of ${CH.qs.length}`, prog: (CH.i + .4) / CH.qs.length, exit: stopDrill }) + `
+        ${q.build ? `<h1 class="ask" style="font-size:27px">${esc(q.it.en)}</h1>` : `<div class="stsoft"><span class="lo">${esc(q.it.jo)}</span><small>${esc(q.it.en)}</small></div><h1 class="ask">${esc(q.ch.label)}</h1>`}
+        <div class="slots" id="ans">${built.map((t, i) => `<button class="tok" data-b="${i}" ${done ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>
+        <div class="tiles">${q.tiles.map((t, i) => `<button data-t="${i}" ${q.used?.[i] || done ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>
+        ${done ? '' : `<p class="sthint" style="text-align:center">A real sentence, from ${esc(q.it.srcs.slice(0, 1).join(''))}</p><div class="stfoot"><button class="primary" id="chk" ${built.length ? '' : 'disabled'}>Check</button></div>`}`;
+      if (done) ST.sheet(ok ? 'ok' : 'bad', { title: ok ? 'Right!' : 'Not quite', html: `<div class="${ok ? 'ans' : 'stcard'}"><span class="lo" style="font-size:22px; text-align:center">${esc(q.ch.text)}</span></div><div class="sub">${q.ch.why}</div><button class="stbig" id="next" style="flex:none">${last ? 'Finish' : 'Keep walking'}</button>` });
       if (!done) {
         document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const i = +b.dataset.t; q.used = q.used || {}; q.used[i] = 1; built.push(q.tiles[i]); (q.order = q.order || []).push(i); draw(); });
         document.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const k = +b.dataset.b; built.splice(k, 1); const ti = q.order.splice(k, 1)[0]; delete q.used[ti]; draw(); });
         if ($('#chk')) $('#chk').onclick = () => { done = true; const ok = WL.fold(built.join(' ')) === WL.fold(q.ch.toks.join(' ')) || swapped(built, q); CH.last = ok; if (ok) CH.r++;
           WL.answer?.(me(), 'g:change-' + q.ch.kind, ok, 'grammar'); WL.flow?.step('grammar', 'change', `question ${CH.i + 1}`); draw();
-          $('#fb').innerHTML = `<div class="card fb ${ok ? 'fok' : 'fno'}"><b style="color:${ok ? 'var(--good)' : 'var(--bad)'}">${ok ? '✓ Right' : '✗ Not quite'}</b>
-            ${ok ? '' : `<div style="font-size:19px; font-weight:700; margin-top:6px">${esc(q.ch.text)}</div>`}<div style="margin-top:6px">${q.ch.why}</div></div>`; };
+        };
       } else {
-        $('#fb').innerHTML = $('#fb').innerHTML || '';
         $('#next').onclick = () => { CH.i++; if (CH.i >= CH.qs.length) return changeDone(); changeIt(); };
       }
     };
@@ -347,8 +346,8 @@
   function swapped(built, q) { if (q.ch.kind !== 'join' || !/,/.test(q.it.jo)) return false; const [x, y] = q.it.jo.replace(/[.!?]+$/, '').split(',').map(t => t.trim()), f = t => WL.fold(t.replace(/[.,!?]/g, '')); if (!x || !y || /^(me|donk)\b/i.test(y)) return false; return f(built.join(' ')) === f(y + ' ' + x); }
   function changeDone() {
     WL.flow?.end('grammar', 'change');
-    $('#app').innerHTML = `<div class="empty-state" style="padding:20px 10px"><p style="font-size:44px">🔁</p><p style="font-size:20px"><b>${CH.r} of ${CH.qs.length} right</b></p></div>
-      <button class="primary gbtn" id="again" style="width:100%; padding:14px">Another 8</button><div style="text-align:center; margin-top:10px"><a href="#" class="chip">All grammar drills</a></div>`;
+    $('#app').innerHTML = doneTop(CH.r === CH.qs.length ? 'All right!' : CH.r >= CH.qs.length * .6 ? 'Good work' : 'Keep at it', MTITLE[MODE], [[`${CH.r}/${CH.qs.length}`, 'right', 4], [`+${CH.qs.length}`, 'points', 2]])
+      + `<div class="stfoot"><a href="#" class="stgh" style="display:flex; align-items:center; text-decoration:none">All drills</a><button class="primary" id="again">Another 8</button></div>`;
     CH = null; $('#again').onclick = () => changeIt();
   }
 
@@ -445,44 +444,36 @@
     if (S.i >= S.qs.length) return done();
     const q = S.qs[S.i], P = G.byId[q.pt]; let answered = false;
     WL.flow?.step('grammar', S.only || 'mix', `question ${S.i + 1} of ${S.qs.length} (${P?.name || q.pt})`);
-    const top = `<div class="bar2"><span class="grow">🧠 Grammar · ${S.i + 1} of ${S.qs.length} · ${esc(P.name)}</span><button id="stop">Stop</button></div>
-      <div class="muted" style="text-align:center">${P.ic} ${esc(P.name)} · <b>${TNAME[q.type]}</b></div>`;
-    const tools = `<div class="row" style="justify-content:center; margin-top:10px"><button class="chip" id="rulebtn">💡 Show the rule</button><button class="chip" id="skip">Skip</button></div>`;
+    const TT = { spot: 'Spot it', why: 'Why?', gap: 'Fill the gap', order: 'Put it in order', write: 'Write it in Talo', oops: 'Find the mistake' }, TI = { spot: 'lens', why: 'quiz', gap: 'gap', order: 'blocks', write: 'pen', oops: 'lens' };
+    const stop = () => { S.results.length ? done() : (S = null, location.hash = '', route()); };
+    const top = ST.on('build', { title: `${TT[q.type]} · ${esc(P.name)}`, icon: TI[q.type], label: `${S.i + 1} of ${S.qs.length}`, prog: (S.i + .4) / S.qs.length, exit: stop });
+    const tools = `<div class="stfoot"><button class="stgh" id="rulebtn">Rule</button><button class="stgh" id="skip">Skip</button>${q.type === 'write' ? '<button class="primary" id="check">Check</button>' : ''}</div>`;
     const sentHTML = (mark) => q.T.map((t, i) => i === mark ? `<span class="mk">${esc(t)}</span>` : esc(t)).join(' ');
     let body = '';
-    if (q.type === 'spot') body = `<div class="card" style="padding:20px 12px; margin-top:8px; text-align:center"><div class="muted" style="font-size:16px; margin-bottom:10px">${q.ask}</div>
-        <div class="sent">${q.T.map((t, i) => `<button class="tok" data-i="${i}">${esc(t)}</button>`).join('')}</div>${q.it.en ? `<div class="muted" style="margin-top:10px">${esc(q.it.en)}</div>` : ''}</div>`;
-    if (q.type === 'oops') body = `<div class="card" style="padding:20px 12px; margin-top:8px; text-align:center"><div class="muted" style="font-size:16px; margin-bottom:10px">${q.ask}</div>
-        <div class="sent">${q.T.map((t, i) => `<button class="tok" data-i="${i}">${esc(t)}</button>`).join('')}</div>${q.it.en ? `<div class="muted" style="margin-top:10px">${esc(q.it.en)}</div>` : ''}
-        <button class="chip" id="nomis" style="margin-top:12px; font-size:16px; padding:8px 18px">✓ No mistake</button></div>`;
-    if (q.type === 'why') body = `<div class="card" style="padding:20px 12px; margin-top:8px; text-align:center"><div class="sent">${sentHTML(q.mark)}</div>
-        ${q.it.en ? `<div class="muted" style="margin-top:6px">${esc(q.it.en)}</div>` : ''}<div class="muted" style="font-size:16px; margin-top:8px">${q.ask}</div></div>
-        <div class="choices">${q.opts.map((o, k) => `<button data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
-    if (q.type === 'gap') body = `<div class="card" style="padding:22px 12px; margin-top:8px; text-align:center">${q.it.en ? `<div class="muted" style="font-size:16px">${esc(q.it.en)}</div>` : `<div class="muted" style="font-size:16px">Liaison or not?</div>`}
-        <div class="sent" style="margin-top:10px">${q.T.map((t, i) => i === q.gap ? `<span class="nw"><span class="gb" id="gap">&nbsp;</span>${q.show ? esc(q.show) : ''}</span>` : esc(t)).join(' ')}</div></div>
-        <div class="choices">${q.opts.map((o, k) => `<button data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
-    if (q.type === 'order') body = `<div class="card" style="padding:18px 12px; margin-top:8px; text-align:center"><div style="font-size:18px; font-weight:600">${esc(q.it.en)}</div>
-        <div class="slots" id="slots"></div><div class="tiles" id="tiles">${q.tiles.map((t, k) => `<button data-k="${k}">${esc(t)}</button>`).join('')}</div></div>`;
-    if (q.type === 'write') body = `<div class="card" style="padding:18px 12px; margin-top:8px; text-align:center"><div style="font-size:22px; font-weight:700">${esc(q.it.en)}</div></div>
-        <input class="wr" id="wr" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type it in the Family Language">
-        <div class="row" style="margin-top:8px"><span class="grow"></span><button class="primary gbtn" id="check" style="padding:12px 22px">Check</button></div>`;
-    $('#app').innerHTML = top + body + '<div id="fb"></div>' + tools;
+    const en = q.it.en ? `<div class="en">${esc(q.it.en)}</div>` : '', asks = `<h1 class="ask">${q.ask || ''}</h1>`, toks = `<div class="sent">${q.T.map((t, i) => `<button class="tok" data-i="${i}">${esc(t)}</button>`).join('')}</div>${q.it.en ? `<p class="sthint" style="text-align:center">${esc(q.it.en)}</p>` : ''}`;
+    if (q.type === 'spot') body = asks + toks;
+    if (q.type === 'oops') body = asks + toks + `<button class="stgh" id="nomis">No mistake</button>`;
+    if (q.type === 'why') body = `<div class="stcard col" style="text-align:center"><div class="sent">${sentHTML(q.mark)}</div>${en}</div>${asks}<div class="choices">${q.opts.map((o, k) => `<button data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
+    if (q.type === 'gap') body = `<div class="stcard col" style="text-align:center"><div class="sent">${q.T.map((t, i) => i === q.gap ? `<span class="nw"><span class="gb" id="gap">&nbsp;</span>${q.show ? esc(q.show) : ''}</span>` : esc(t)).join(' ')}</div>${en || '<div class="en">Liaison or not?</div>'}</div>
+        <div class="choices ${q.opts.length === 4 || q.opts.length === 2 ? 'two' : ''} lo">${q.opts.map((o, k) => `<button data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
+    if (q.type === 'order') body = `<h1 class="ask" style="font-size:27px">${esc(q.it.en)}</h1><div class="slots" id="slots"></div><div class="tiles" id="tiles">${q.tiles.map((t, k) => `<button data-k="${k}">${esc(t)}</button>`).join('')}</div>`;
+    if (q.type === 'write') body = `<h1 class="ask" style="font-size:27px">${esc(q.it.en)}</h1><input class="wr" id="wr" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="In Talo" aria-label="Your answer">`;
+    $('#app').innerHTML = top + body + tools;
     WL.asked();
-    $('#stop').onclick = () => { S.results.length ? done() : (location.hash = ''); };
     $('#rulebtn').onclick = () => ruleDialog(q.pt);
     $('#skip').onclick = () => { if (!answered) { S.i++; ask(); } };
     const finish = (ok, picked, extraNote) => {
       if (answered) return; answered = true;
       G.record(me(), q, ok, picked); S.results.push({ q, ok, picked });
-      $('#app').querySelectorAll('.choices button, .tok, .tiles button, #check').forEach(b => b.disabled = true);
-      if ($('#skip')) $('#skip').remove();
+      $('#app').querySelectorAll('.choices button, .tok, .tiles button, #nomis').forEach(b => b.disabled = true);
+      $('#app .stfoot')?.remove();
       const gl = q.T.map(t => G.gloss(t)).join(' · ');
-      $('#fb').innerHTML = `<div class="card fb ${ok ? 'fok' : 'fno'}"><b class="${ok ? 'good' : 'bad'}">${ok ? '✅ Right!' : '✗ Not quite'}</b>${extraNote ? ` <span class="muted">${extraNote}</span>` : ''}
-        <div style="font-size:19px; margin-top:4px"><b>${esc(q.it.jo)}</b> ${WL.ipaHTML(q.it.jo)} ${window.AUDIO ? AUDIO.html(AUDIO.phraseKey(q.it.jo)) : ''}</div>
-        <div class="mark">${esc(gl)}</div>${q.it.en ? `<div style="margin-top:4px">${esc(q.it.en)}</div>` : ''}
-        ${q.why ? `<div style="margin-top:6px; font-size:15px">${q.why}</div>` : ''}<div class="muted" style="font-size:13px; margin-top:4px">${esc(srcOf(q.it))}</div></div>
-        <div class="row" style="justify-content:flex-end"><button class="primary gbtn" id="next" style="padding:12px 26px">Next →</button></div>`;
-      $('#next').onclick = () => { S.i++; ask(); }; $('#next').focus();
+      ST.sheet(ok ? 'ok' : 'bad', { title: ok ? 'Right!' : 'Not quite', keep: '#app .wrong, #app .tok.no', html: `${extraNote ? `<div class="sub">${extraNote}</div>` : ''}
+        <div class="${ok ? 'ans' : 'stcard'}" ${ok ? '' : 'style="flex-wrap:wrap"'}><span class="lo" style="font-size:22px">${esc(q.it.jo)}</span> ${window.AUDIO ? AUDIO.html(AUDIO.phraseKey(q.it.jo)) : ''}</div>
+        ${q.it.en ? `<div class="sub">${esc(q.it.en)}</div>` : ''}${q.why ? `<div class="sub">${q.why}</div>` : ''}<div style="font-size:13px; opacity:.85">${esc(gl)}</div>
+        <div class="strow"><button class="stgh" id="rule2">Rule</button><button class="stbig" id="next">Keep walking</button></div>` });
+      $('#rule2').onclick = () => ruleDialog(q.pt);
+      $('#next').onclick = () => { S.i++; ask(); };
     };
     if (q.type === 'spot') $('#app').querySelectorAll('.tok').forEach(b => b.onclick = () => {
       const i = +b.dataset.i, ok = i === q.ans; b.classList.add(ok ? 'ok' : 'no'); if (!ok) $(`.tok[data-i="${q.ans}"]`).classList.add('ok');
@@ -519,9 +510,9 @@
         const ok = norm(v) === norm(q.it.jo), near = !ok && WL.fold(norm(v)) === WL.fold(norm(q.it.jo));
         $('#wr').disabled = true;
         finish(ok, v.trim(), ok ? '' : near ? 'Almost: check the letters.' : `You wrote: ${esc(v.trim())}`);
-        if (!ok) { const c = document.createElement('button'); c.className = 'chip'; c.textContent = '✓ Count it, I was right';
+        if (!ok) { const c = document.createElement('button'); c.className = 'stgh'; c.textContent = 'I was right';
           c.onclick = () => { const r = S.results[S.results.length - 1]; r.ok = true; G.fix(me(), q, v.trim()); c.remove(); WL.toast('Counted as right'); };
-          $('#fb').querySelector('.row').prepend(c); } };
+          $('#stfb .strow').prepend(c); } };
       $('#check').onclick = go; $('#wr').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; $('#wr').focus();
     }
   }
@@ -532,14 +523,11 @@
     const res = S.results, r = res.filter(x => x.ok).length, per = G.finish(me(), res), sk = WL.streak(me());
     const missed = res.filter(x => !x.ok);
     const ans = x => x.q.type === 'write' || x.q.type === 'order' ? `you wrote: ${x.picked}` : `you picked: ${x.picked}`;
-    $('#app').innerHTML = `
-      <div class="empty-state" style="padding:20px 10px 10px"><p style="font-size:44px">🧠</p><p style="font-size:20px"><b>${r} of ${res.length} right</b></p><p>+${res.length} to your ring · 🔥 ${sk.days} day${sk.days === 1 ? '' : 's'}</p></div>
-      ${per.length ? `<div class="card"><div class="kick gr">Today</div>${per.map(x => `<div class="gp"><span class="ic">${x.P.ic}</span><div class="grow"><b>${esc(x.P.name)}</b>
-        <small>${x.r}/${x.n} · ${x.ivl <= 1 ? 'again tomorrow' : `next in ${x.ivl} days`}</small>${strBar(x.s)}</div></div>`).join('')}</div>` : ''}
-      ${missed.length ? `<div class="card"><div class="kick gr">Missed</div>${missed.map(x => `<div class="ex"><div class="jo">${esc(x.q.it.jo)}</div>
-        <div class="en">${esc(ans(x))}${x.q.right && x.q.type !== 'order' ? ` · right: ${esc(x.q.right)}` : ''}</div></div>`).join('')}</div>` : ''}
-      <a class="primary gbtn" href="${backHref()}" style="display:block; text-align:center; padding:14px; border-radius:12px; text-decoration:none">🏠 Back home</a>
-      <div style="text-align:center; margin-top:10px"><a href="#" class="chip">🧠 Grammar home</a></div>`;
+    $('#app').innerHTML = doneTop(r === res.length ? 'All right!' : r >= res.length * .6 ? 'Good work' : 'Keep at it', 'Grammar practice', [[`${r}/${res.length}`, 'right', 4], [sk.days, sk.days === 1 ? 'day in a row' : 'days in a row', 1], [`+${res.length}`, 'points', 2]])
+      + (per.length ? `<div class="card"><b style="font:800 16px/1.3 var(--hfont)">Your points today</b>${per.map(x => `<div class="gp"><span class="ic">${x.P.ic}</span><div class="grow"><b>${esc(x.P.name)}</b>
+        <small>${x.r}/${x.n} · ${x.ivl <= 1 ? 'again tomorrow' : `next in ${x.ivl} days`}</small>${strBar(x.s)}</div></div>`).join('')}</div>` : '')
+      + ST.rows('Look again', missed.map(x => [esc(x.q.it.jo), esc(ans(x)) + (x.q.right && x.q.type !== 'order' ? ` · right: ${esc(x.q.right)}` : '')]))
+      + `<div class="stfoot"><a href="#" class="stgh" style="display:flex; align-items:center; text-decoration:none">All drills</a><a class="stbig" href="learn.html">Back to Learn</a></div>`;
     S = null; history.replaceState(null, '', '#done');
     WL.pageDetail = '';
   }
@@ -674,7 +662,7 @@
   }
 
   function route() {
-    const h = location.hash.slice(1);
+    const h = location.hash.slice(1); if (h !== 'done' && h !== 'go') ST.off();
     if (h === 'book' || h.startsWith('book/')) return book(h.startsWith('book/') ? h.slice(5) : null);
     if (h === 'check') return lessonCheck();
     if (h === 'say') return say();

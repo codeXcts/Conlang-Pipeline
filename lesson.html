@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="v2.css">
 <link rel="stylesheet" href="themes.css">
 <link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="study.css">
 <script src="look.js"></script>
 <script src="art.js"></script>
 <style>
@@ -63,6 +64,7 @@
 <main id="app"></main>
 <script src="core.js"></script>
 <script src="shell.js"></script>
+<script src="study.js"></script>
 <script src="talogram.js"></script>
 <script src="sync.js"></script>
 <script src="audio.js"></script>
@@ -71,7 +73,7 @@
 <script src="grammar.js"></script>
 <script>
 (() => {
-  const { $, esc, toast } = WL;
+  const { $, esc, toast } = WL, A = ART, ST = STUDY;
   // 📘 App-first lessons (v2.2): one part per screen, practice marked at once, everything sent to a grown-up for notes.
   // Stored in the lesson's sheet (wl.sheets.<person>["w-l"]) so sending, grading, redo and scores work as before.
   // Extra practice = lesson number + 100 (its own sheet). Points: a finished lesson = half the daily goal; extra = 1 per item.
@@ -106,6 +108,7 @@
   }
 
   function route() {
+    ST.off();   // the study frame comes back on in the screens that use it
     const h = decodeURIComponent(location.hash.slice(1)); let m;
     if ((m = h.match(/^w(\d+)-extras$/))) return extras(+m[1]);
     if ((m = h.match(/^w(\d+)-l(\d+)(?:\/(go|look|results|notes))?$/))) {
@@ -127,30 +130,30 @@
     const nIdea = ls.steps.filter(x => x.t === 'idea').length, nSee = ls.steps.filter(x => x.t === 'see').reduce((a, x) => a + x.items.length, 0);
     const nQ = ls.steps.filter(x => x.t === 'q').length, nSay = ls.steps.filter(x => x.t === 'say').reduce((a, x) => a + x.items.length, 0);
     const started = Object.keys(s.ans || {}).length && !s.done;
-    const top = `<div class="lnav"><a class="x" href="learn.html" aria-label="Back to Learn">←</a><div class="grow"></div></div>
-      <div class="kick">Week ${W} · ${ex ? 'Extra practice' : `Lesson ${N}`}${ls.day && !ex ? ' · ' + esc(ls.day) : ''}${ex ? ' · optional' : ' · about 20 min'}</div>
-      <h1 style="margin:4px 0 6px; font-size:26px; line-height:1.2">${esc(ex ? ls.base.title : ls.title)}</h1>
-      <p class="muted" style="margin:0 0 12px">${[nIdea && `${nIdea} idea${nIdea > 1 ? 's' : ''}`, nSee && `${nSee} examples`, nQ && `${nQ} practice`, nSay && `${nSay} to say aloud`].filter(Boolean).join(' · ')}</p>`;
+    const when = [`Week ${W}`, ex ? 'extra practice' : `lesson ${N}`].join(', ') + (ex ? '. Optional' : '. About 20 minutes');
+    ST.on('cover', { hero: 'scene', exit: 'learn.html' });
+    const part = (n, t, ic, k) => n ? `<div><i style="background:var(--c${k}); box-shadow:0 4px 0 var(--c${k}d)">${A.ic(ic, 32, k === 5 ? 'var(--on5)' : '#fff', k === 5 ? '#fff' : '#ffd66b', `var(--c${k})`)}</i><b>${n}</b><small>${t}</small></div>` : '';
+    const top = `<div class="sthead"><p style="margin:0 0 2px; font-size:15px">${when}</p><h1>${esc(ex ? ls.base.title : ls.title)}</h1></div>
+      <div class="stparts">${part(nIdea, nIdea > 1 ? 'ideas' : 'idea', 'sun', 5)}${part(nSee, 'examples', 'sound', 3)}${part(nQ, 'to practise', 'quiz', 2)}${part(nSay, 'to say', 'talk', 1)}</div>`;
+    const foot = h => `<div class="stfoot">${h}</div>`;
     if (legacy(s)) {
       const h = (s.history || []).slice(-1)[0];
-      $('#app').innerHTML = top + `<div class="card row" style="gap:12px"><span style="font-size:30px">✅</span><div class="grow"><b>You did this lesson in its earlier version</b>
+      $('#app').innerHTML = top + `<div class="card"><div><b>You did this lesson in its earlier version</b>
           <div class="muted">${h ? `Graded ${h.ok}/${h.n}. ` : s.sent ? 'Sent. ' : ''}This lesson has been rewritten for the app. Doing it again is optional; your earlier grade stays in your scores.</div></div></div>
-        <div class="navrow"><button class="primary" id="fresh">▶ Do it in the new style</button></div><div class="navrow"><button id="home">Back to Learn</button></div>`;
+        ${foot('<button class="stgh" id="home">Back to Learn</button><button class="primary" id="fresh">Do it in the new style</button>')}`;
       $('#fresh').onclick = () => { archive(); start(); };
       $('#home').onclick = () => { location.href = 'learn.html'; };
       return;
     }
-    if (!u.open) { $('#app').innerHTML = top + `<div class="card row" style="gap:12px"><span style="font-size:30px">🔒</span><div class="grow"><b>Not open yet</b><div class="muted">${esc(u.why || '')}</div></div></div>`; return; }
+    if (!u.open) { $('#app').innerHTML = top + ST.note('lock', 'Not open yet', esc(u.why || '')) + foot('<a class="stbig" href="learn.html">Back to Learn</a>'); return; }
     if (s.done && !s.redo?.length) {
       const sc = scoreNow();
       const st = s.review ? `✅ Graded by ${esc(s.review.by || 'a grown-up')}: ${SHEETS.score(s, ls).ok}/${SHEETS.score(s, ls).n}` : s.queued ? '⏳ Waiting for signal to send' : s.sent ? '📬 Sent, waiting for notes' : ex ? 'Not sent (optional)' : 'Not sent yet';
-      $('#app').innerHTML = top + `<div class="card" style="text-align:center"><div class="kick">Done</div><div class="score">${sc.ok} / ${sc.n}</div><div class="muted">right the first time${sc.said ? ` · ${sc.said} said aloud` : ''}</div>
-          <div style="margin-top:8px">${st}</div>${s.review?.note ? `<div class="res"><div class="rn">💬 ${esc(s.review.note)}</div></div>` : ''}</div>
-        <div class="navrow"><button id="look">👀 Go through the slides</button></div>
-        <div class="navrow"><button id="see">📋 Your answers${s.review ? ' and notes' : ''}</button>${hasIdeas() ? '<button id="nts">📖 Lesson notes</button>' : ''}</div>
-        ${s.review && Object.values(s.review.marks || {}).includes('no') ? `<div class="navrow"><button class="primary" id="redo">🔁 Redo the ones you missed</button></div>` : ''}
-        ${!s.sent && !s.queued ? `<div class="navrow"><button class="${ex ? '' : 'primary'}" id="send">📬 Send to Chilly</button></div>` : ''}
-        ${ex ? `<div class="navrow"><button id="again">↺ Do it again</button></div>` : ls.extra ? `<div class="navrow"><button id="xtra">💪 Extra practice</button></div>` : ''}`;
+      const redo = s.review && Object.values(s.review.marks || {}).includes('no'), send = !s.sent && !s.queued;
+      $('#app').innerHTML = top + ST.stats([[`${sc.ok}/${sc.n}`, 'right first time', 4], sc.said && [sc.said, 'said aloud', 1]]) + `<div class="card"><div>${st}</div>${s.review?.note ? `<div class="res"><div class="rn">💬 ${esc(s.review.note)}</div></div>` : ''}</div>
+        <div class="strow"><button class="stgh" id="look">Walk through it again</button><button class="stgh" id="see">Your answers${s.review ? ' and notes' : ''}</button>${hasIdeas() ? '<button class="stgh" id="nts">All the ideas</button>' : ''}
+        ${ex ? `<button class="stgh" id="again">Do it again</button>` : ls.extra ? `<button class="stgh" id="xtra">Extra practice</button>` : ''}</div>
+        ${foot(redo ? `${send ? '<button class="stgh" id="send">Send to Chilly</button>' : ''}<button class="primary" id="redo">Redo the ones you missed</button>` : send ? '<button class="primary" id="send">Send to Chilly</button>' : '<a class="stbig" href="learn.html">Back to Learn</a>')}`;
       $('#see').onclick = () => { location.hash = `w${W}-l${N}/results`; };
       $('#look').onclick = () => { location.hash = `w${W}-l${N}/look`; };
       if ($('#nts')) $('#nts').onclick = () => { location.hash = `w${W}-l${N}/notes`; };
@@ -162,17 +165,14 @@
     }
     if (s.cover == null) s.cover = true; if (s.hints == null) s.hints = true;
     const paid = (WL.store.get(PAID, {}) || {})[`${me()}|${W}-${N}`];
+    const nw = lessonWords().length;
     $('#app').innerHTML = top + `
-      <div class="card">
-        <button class="tog" data-tog="cover"><span><b>🙈 Cover the English</b><span class="muted" style="display:block; font-size:13px">Tap a line to check yourself</span></span><span class="sw ${s.cover ? 'on' : ''}"></span></button>
-        <button class="tog" data-tog="hints"><span><b>💡 Show hints</b><span class="muted" style="display:block; font-size:13px">A "Hint" button on harder questions</span></span><span class="sw ${s.hints ? 'on' : ''}"></span></button></div>
-      <div class="card row" style="gap:12px"><span style="font-size:30px">⭐</span><div class="grow"><div class="kick">Worth</div>
-        ${ex ? '<b>+1 point</b> for each question <div class="muted" style="font-size:13px">Send it to Chilly at the end if you like</div>'
-          : `<b>+${points()} points</b> when you finish${paid ? ' (already earned)' : ''}<div class="muted" style="font-size:13px">Half your daily goal · Chilly sees every answer</div>`}</div></div>
-      ${s.redo?.length ? `<div class="card">🔁 Redo: the ${s.redo.length} you missed. The rest stay right.</div>` : ''}
-      <button class="primary" id="go" style="width:100%; margin-top:6px">▶ ${started || s.redo?.length ? 'Keep going' : 'Start'}${ex ? '' : ' the lesson'}</button>
-      ${hasIdeas() ? `<div class="navrow"><button id="nts">📖 Lesson notes: all the ideas on one page</button></div>` : ''}
-      ${lessonWords().length ? `<div class="navrow"><button id="wds">📝 Words in this lesson (${lessonWords().length})</button></div>` : ''}`;
+        <button class="tog" data-tog="cover" role="switch" aria-checked="${!!s.cover}"><span><b>Cover the English</b><span class="muted" style="display:block; font-size:13.5px">Tap a line to check yourself</span></span><span class="sw ${s.cover ? 'on' : ''}"></span></button>
+        <button class="tog" data-tog="hints" role="switch" aria-checked="${!!s.hints}"><span><b>Show hints</b><span class="muted" style="display:block; font-size:13.5px">On the harder questions</span></span><span class="sw ${s.hints ? 'on' : ''}"></span></button>
+      ${s.redo?.length ? ST.note('swap', `Redo: the ${s.redo.length} you missed`, 'The rest stay right') : ''}
+      <div class="strow">${hasIdeas() ? '<button class="stgh" id="nts">All the ideas</button>' : ''}${nw ? `<button class="stgh" id="wds">${nw} words</button>` : ''}</div>
+      <p class="muted" style="text-align:center; font-size:14.5px">${ex ? '+1 point for each question' : `+${points()} points when you finish${paid ? ' (already earned)' : ''}. Chilly sees every answer`}</p>
+      ${foot(`<button class="primary" id="go">${started || s.redo?.length ? 'Keep walking' : 'Start walking'}${A.ic('play', 24, 'currentColor')}</button>`)}`;
     if ($('#nts')) $('#nts').onclick = () => { location.hash = `w${W}-l${N}/notes`; };
     if ($('#wds')) $('#wds').onclick = () => wordsSheet();
     document.querySelectorAll('[data-tog]').forEach(b => b.onclick = () => { const k = b.dataset.tog; s[k] = !s[k]; save(); start(); });
@@ -204,15 +204,24 @@
     else WL.flow?.start(isExtra() ? 'extra' : 'lesson', flowId());
     draw(pos);
   }
-  function bar(pos, label) {
-    const n = screens.length - 1, segs = Math.min(n, 14), on = Math.round(pos / Math.max(1, n) * segs), far = Math.min(s.far || 0, n - 1);
-    const seg = i => review ? `<i class="${i < on ? 'on' : ''}" data-seg="${Math.min(n - 1, Math.round(i / segs * n))}" style="cursor:pointer"></i>` : `<i class="${i < on ? 'on' : ''}"></i>`;
-    const right = !review && pos < far ? `<button class="chip" id="where" style="white-space:nowrap">Where I was ⏭</button>` : `<span class="muted" style="font-size:13px; white-space:nowrap">${esc(review ? '👀 ' + label : label)}</span>`;
-    return `<div class="lnav"><a class="x" href="#w${W}-l${N}" aria-label="Pause">✕</a><div class="grow"><div class="segs"${review ? ' style="padding:8px 0"' : ''}>${Array.from({ length: segs }, (_, i) => seg(i)).join('')}</div></div>${right}</div>`;
+  // v2.6.0: the walk up the hill takes the place of the dashes; each kind of step has its own colour (study.js)
+  const LOOKS = { idea: ['idea', 'A new idea', 'sun'], see: ['see', 'See it, and say it aloud', 'sound'], say: ['say', 'Say it aloud', 'talk'], build: ['build', 'Build a sentence', 'blocks'] };
+  const QLOOK = { pick: ['Pick the right one', 'quiz'], type: ['Write it in Talo', 'pen'], read: ['What does it mean?', 'talk'], order: ['Put the words in order', 'blocks'], fix: ['Change it', 'pen'], free: ['In your own words', 'pen'] };
+  function frame(pos, st, lab) {
+    const n = screens.length - 1, far = Math.min(s.far || 0, n - 1), q = st.t === 'q' ? QLOOK[st.q.kind] || QLOOK.pick : null, [kind, title, icon] = q ? ['quiz', ...q] : LOOKS[st.t];
+    const h = ST.on(kind, { title, icon, prog: (pos + .4) / Math.max(1, n), exit: () => { location.hash = `w${W}-l${N}`; }, label: !review && pos < far ? '<button id="where">Back to where I was</button>' : esc(review ? 'Looking: ' + lab : lab) });
+    return h;
   }
   // ref: lines from the lesson file (Learning places them on purpose)
   const refChips = st => (st.refs || []).filter(r => SHEETS.lesson(r.w, r.l || 1)).map(r => `<a href="#" class="chip ref" data-ref="${r.w}-${r.l}" style="text-decoration:none">📖 Week ${r.w}${r.l ? ` · Lesson ${r.l}` : ''}${r.note ? `: ${esc(r.note)}` : ''}</a>`).join('');
   const refRow = st => refChips(st) ? `<div class="row" style="flex-wrap:wrap; gap:6px; margin:8px 0">${refChips(st)}</div>` : '';
+  const MOREK = 'wl.idea.more';   // “Tell me more” stays open once someone has opened it
+  let justDid = null;             // the question just answered: only that one animates
+  const playBtn = k => `<button data-play="${esc(k)}" aria-label="Hear it" style="width:48px; height:48px; min-height:48px; padding:0; border:0; border-radius:50%; background:var(--s3); box-shadow:none; display:flex; align-items:center; justify-content:center">${A.ic('sound', 26, 'var(--c3)', 'var(--c5d)')}</button>`;
+  // a line with its action, what and who in colour, when that's certain; every word still opens its meaning
+  function tint(p) { const R = ST.roles(p.jo, p.en); if (!R) return tw(p.jo); return R.map(x => `<span class="tw r${x.r}" data-w="${esc(x.w)}">${esc(x.w)}</span>`).join(' ') + (/[.]$/.test(p.jo) ? '.' : ''); }
+  const answerCard = (jo, en) => { const R = ST.roles(jo, en); return `<div class="stcard col">${R ? ST.chips(R) : `<div class="jo" style="text-align:center">${esc(jo)}</div>`}</div>`; };
+  const btns = (next, pos, rule) => `<div class="strow">${pos > 0 ? '<button class="stgh" id="back">Back</button>' : ''}${rule ? '<button class="stgh" id="rule">Rule</button>' : ''}<button class="stbig" id="next">${next}</button></div>`;
   function label(pos) {
     const st = screens[pos];
     if (st.t === 'idea') return `Idea ${screens.slice(0, pos + 1).filter(x => x.t === 'idea').length} of ${screens.filter(x => x.t === 'idea').length}`;
@@ -228,39 +237,42 @@
     const st = screens[pos]; revealed = new Set(revealed);
     if (!review && st.t !== 'wrap') WL.flow?.step(isExtra() ? 'extra' : 'lesson', flowId(), `${label(pos)} (screen ${pos + 1} of ${screens.length - 1})`);
     if (st.t === 'wrap') return wrap();
-    let html = bar(pos, label(pos));
-    const nav = (next, back = pos > 0) => `<div class="navrow">${back ? '<button id="back">← Back</button>' : ''}<button class="primary" id="next">${next}</button></div>`;
-    const nextName = () => { const n = screens[pos + 1]; return !n || n.t === 'wrap' ? 'Finish →' : n.t === 'idea' ? 'Next idea →' : n.t === 'see' ? 'See it →' : n.t === 'say' ? 'Say it →' : n.t === 'build' ? 'Build a sentence →' : 'Practice →'; };
+    let html = frame(pos, st, label(pos)), after = null;
+    const fresh = justDid; justDid = null;
+    const nav = (next, back = pos > 0) => `<div class="stfoot">${back ? '<button class="stgh" id="back">Back</button>' : ''}<button class="primary" id="next">${next}</button></div>`;
+    const nextName = () => { const n = screens[pos + 1]; return !n || n.t === 'wrap' ? 'Finish' : n.t === 'idea' ? 'Next idea' : n.t === 'see' ? 'See it' : n.t === 'say' ? 'Say it' : n.t === 'build' ? 'Build a sentence' : st.t === 'q' ? 'Keep walking' : 'Practise'; };
     if (st.t === 'idea') {
-      html += `<div class="card" style="margin-top:12px">${ideaHTML(st)}</div>
-        <div class="muted" style="font-size:13px; text-align:center">Tap a purple word for its meaning and 🔤 how to say it</div>` + nav(nextName());
+      const paras = st.paras || (st.more ? [st.more] : []), open = WL.store.get(MOREK, false), nx = screens[pos + 1], exs = nx?.t === 'see' ? nx.items : [];
+      const it = exs.find(p => (ST.roles(p.jo, p.en) || []).length === 3) || exs[0], R = it && ST.roles(it.jo, it.en), pk = it && window.AUDIO ? AUDIO.phraseKey(it.jo) : '';
+      html += `<h1 class="big">${esc(st.title || 'The idea')}</h1><p class="stp">${fmt(st.text)}</p>
+        ${it ? `<div class="stcard col">${R ? ST.chips(R) : `<div class="jo" style="text-align:center">${tw(it.jo)}</div>`}<div class="row" style="justify-content:center; gap:10px; flex-wrap:nowrap"><span style="font-size:17px; font-weight:600; text-align:center">${esc(it.en)}</span>${pk && AUDIO.has(pk) ? playBtn(pk) : ''}</div></div>` : ''}
+        ${paras.length ? open ? paras.map(p => `<p class="stpara">${fmt(p)}</p>`).join('') + '<button class="stgh" id="more">Show less</button>' : '<button class="stgh" id="more">Tell me more</button>' : ''}` + nav(nextName());
     } else if (st.t === 'see') {
-      html += `<div class="card" style="margin-top:12px"><div class="row"><span class="grow muted" style="font-size:14px">Read each line aloud.${s.cover ? ' Tap to check the English.' : ''}</span><button class="chip" id="cov" aria-pressed="${!!s.cover}">🙈 Cover</button></div>
-        ${st.items.map((p, i) => { const k = `see${pos}.${i}`, pk = window.AUDIO ? AUDIO.phraseKey(p.jo) : '';
-          return `<div class="pairq"><div class="grow"><b>${tw(p.jo)}</b><div>${!s.cover || revealed.has(k) ? `<span class="en">${esc(p.en)}</span>${p.gloss ? `<div class="gl">${esc(p.gloss)}</div>` : ''}` : `<span class="cover" data-rev="${k}">tap to see</span>`}</div></div>${pk && AUDIO.has(pk) ? `<button class="chip" data-play="${esc(pk)}" aria-label="Play">▶</button>` : ''}</div>`; }).join('')}</div>` + nav(nextName());
+      html += st.items.map((p, i) => { const k = `see${pos}.${i}`, pk = window.AUDIO ? AUDIO.phraseKey(p.jo) : '';
+          return `<div class="stcard"><div class="grow"><div class="jo">${tint(p)}</div>${!s.cover || revealed.has(k) ? `<div class="en">${esc(p.en)}</div>${p.gloss ? `<div class="gl">${esc(p.gloss)}</div>` : ''}` : `<span class="cover" data-rev="${k}" role="button" tabindex="0">Tap to see</span>`}</div>${pk && AUDIO.has(pk) ? playBtn(pk) : ''}</div>`; }).join('') + `
+        <div class="row" style="gap:10px; flex-wrap:nowrap"><p class="sthint grow">Tap any word for its meaning.</p><button class="stgh" id="cov" aria-pressed="${!!s.cover}">${s.cover ? 'Show the English' : 'Cover the English'}</button></div>` + nav(nextName());
     } else if (st.t === 'say') {
-      html += `<div class="row"><div class="qk grow">Read each line aloud</div>${ruleFor(st) != null ? '<button class="chip" id="rule">📖 Rule</button>' : ''}</div><div class="muted" style="font-size:14px; margin:4px 0 10px">Tick it when you've said it. 🎙 records it for Chilly (optional).</div>
-        <div class="card">${st.items.map(q => { const id = qidOf(st, q), k = 'say' + id, on = s.ans[id] === 'said';
-          return `<div class="chkrow"><span class="box ${on ? 'on' : ''}" data-said="${esc(id)}" role="checkbox" aria-checked="${on}">${on ? '✓' : ''}</span><div class="grow"><b style="font-size:19px">${tw(q.q)}</b><div>${!s.cover || revealed.has(k) ? `<span class="en">${esc(q.en || '')}</span>` : `<span class="cover" data-rev="${k}">tap to see</span>`}</div></div>${window.AUDIO ? AUDIO.html(SHEETS.voiceKey(me(), W, N, id), true) : ''}</div>`; }).join('')}</div>` + nav(nextName());
+      html += st.items.map(q => { const id = qidOf(st, q), k = 'say' + id, on = s.ans[id] === 'said';
+          return `<div class="stcard ${on ? 'on' : ''}"><div class="grow"><div class="jo">${tw(q.q)}</div>${!s.cover || revealed.has(k) ? `<div class="en">${esc(q.en || '')}</div>` : `<span class="cover" data-rev="${k}" role="button" tabindex="0">Tap to see</span>`}</div>${window.AUDIO ? AUDIO.html(SHEETS.voiceKey(me(), W, N, id), true) : ''}<button class="stsaid" data-said="${esc(id)}" role="checkbox" aria-checked="${on}" aria-label="I said it">${A.ic('check', 34, on ? 'var(--c4)' : 'var(--c1)')}</button></div>`; }).join('') + `
+        <div class="row" style="gap:10px; flex-wrap:nowrap"><p class="sthint grow">Tap the tick when you’ve said it. 🎙 records it for Chilly, if you like.</p>${ruleFor(st) != null ? '<button class="stgh" id="rule">Rule</button>' : ''}</div>` + nav(nextName());
     } else if (st.t === 'build') {
       const got = s.ans._build || [], done = s.ans._buildOk != null;
       const tiles = st._tiles || (st._tiles = (() => { const t = st.T.map((w, i) => ({ w, i })); for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; })());
-      html += `<div class="qk" style="margin-top:10px">🧠 New step · Build a sentence</div><div class="qbig" style="font-size:22px">Say it in Talo: <span style="color:var(--accent)">${esc(st.en)}</span></div>
-        <div class="muted" style="font-size:14px; margin:6px 0">Put the words in Talo order: verb first, then what, then who, then the extras.</div>
-        <div class="card" style="min-height:58px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; ${done ? (s.ans._buildOk ? 'border-color:var(--good); background:var(--good-soft)' : 'border-color:var(--bad); background:var(--bad-soft)') : 'border-style:dashed'}">
-          ${got.map((i, k) => `<button class="chip" data-bk="${k}" style="font-size:18px; font-weight:700" ${done ? 'disabled' : ''}>${esc(st.T[i])}</button>`).join('') || '<span class="muted">Tap the words below</span>'}</div>
-        <div class="row" style="flex-wrap:wrap; gap:8px; justify-content:center">${tiles.map(x => `<button data-bt="${x.i}" style="font-size:19px; font-weight:700; min-height:48px; padding:0 14px; border-radius:12px" ${got.includes(x.i) || done ? 'disabled' : ''}>${esc(x.w)}</button>`).join('')}</div>
-        ${done ? `<div class="fb ${s.ans._buildOk ? 'ok' : 'chk'}" style="margin-top:12px"><b>${s.ans._buildOk ? '✅ Right!' : 'The lesson says:'}</b> <span style="color:var(--ink)">${esc(st.jo)}</span>
-          <div class="muted" style="font-size:14px; margin-top:4px">Talo order is verb – object – subject, then the extras (where, when). Try more in 🧠 Grammar → 🛠 Say it.</div></div>` + nav(nextName())
-          : `<div class="navrow">${pos > 0 ? '<button id="back">← Back</button>' : ''}<button id="bskip">Skip</button><button class="primary" id="bchk" ${got.length === st.T.length ? '' : 'disabled'}>Check</button></div>`}`;
-    } else html += question(st, pos, nextName());
-    if (st.t !== 'q' && refRow(st)) html = html.replace(/<div class="navrow">(?![\s\S]*<div class="navrow">)/, refRow(st) + '<div class="navrow">');
-    $('#app').innerHTML = html;
+      const R = ST.roles(st.jo, st.en), CAP = { v: 'action', o: 'what', s: 'who' };
+      html += `<h1 class="ask" style="font-size:28px">${esc(st.en)}</h1>
+        ${R ? `<div class="stbuild">${R.map((x, k) => `<span>${got[k] != null ? `<button data-bk="${k}" style="background:var(--r${x.r})" ${done ? 'disabled' : ''}>${esc(st.T[got[k]])}</button>` : '<i></i>'}${CAP[x.r]}</span>`).join('')}</div>`
+          : `<div class="slots">${got.map((i, k) => `<button data-bk="${k}" ${done ? 'disabled' : ''}>${esc(st.T[i])}</button>`).join('')}</div><p class="sthint">Verb first, then what, then who, then the extras.</p>`}
+        <div class="tiles">${tiles.map(x => `<button data-bt="${x.i}" ${got.includes(x.i) || done ? 'disabled' : ''}>${esc(x.w)}</button>`).join('')}</div>
+        ${done ? '' : `<div class="stfoot">${pos > 0 ? '<button class="stgh" id="back">Back</button>' : ''}<button class="stgh" id="bskip">Skip</button><button class="primary" id="bchk" ${got.length === st.T.length ? '' : 'disabled'}>Check</button></div>`}`;
+      if (done) after = () => ST.sheet(s.ans._buildOk ? 'ok' : 'bad', { fresh: fresh === 'build', title: s.ans._buildOk ? 'Right!' : 'Not quite', html: `${s.ans._buildOk ? `<div class="ans">${esc(st.jo)}</div>` : answerCard(st.jo, st.en)}<div class="sub">Action, what, who, then the extras: where and when.</div>${btns(nextName(), pos)}` });
+    } else { html += question(st, pos, nextName()); if (st.q && s.marks?.[qidOf(st, st.q)] && s.ans[qidOf(st, st.q)] != null) after = () => feedback(st, st.q, qidOf(st, st.q), pos, nextName(), fresh === qidOf(st, st.q)); }
+    if (st.t !== 'q' && refRow(st)) html = html.replace(/<div class="stfoot">(?![\s\S]*<div class="stfoot">)/, refRow(st) + '<div class="stfoot">');
+    $('#app').innerHTML = html; after?.();
     if (st.t === 'build') {
       const got = s.ans._build = s.ans._build || [];
       document.querySelectorAll('[data-bt]').forEach(b => b.onclick = () => { got.push(+b.dataset.bt); save(); draw(pos); });
       document.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => { got.splice(+b.dataset.bk, 1); save(); draw(pos); });
-      if ($('#bchk')) $('#bchk').onclick = () => { const ok = WL.fold(got.map(i => st.T[i]).join(' ')) === WL.fold(st.T.join(' ')); s.ans._buildOk = ok; save(); WL.answer?.(me(), 'g:lesson-build', ok, 'grammar'); draw(pos); };
+      if ($('#bchk')) $('#bchk').onclick = () => { const ok = WL.fold(got.map(i => st.T[i]).join(' ')) === WL.fold(st.T.join(' ')); s.ans._buildOk = ok; save(); WL.answer?.(me(), 'g:lesson-build', ok, 'grammar'); justDid = 'build'; draw(pos); };
       if ($('#bskip')) $('#bskip').onclick = () => go(pos + 1);
     }
     bind(st, pos);
@@ -269,47 +281,45 @@
   // ---------- one practice question ----------
   function question(st, pos, nextName) {
     const q = st.q, id = qidOf(st, q), done = s.marks?.[id] && s.ans[id] != null, a = s.ans[id];
-    const KQ = { pick: 'Pick the right one', type: 'Write in Talo', read: 'What does it mean?', order: 'Put the words in order', fix: `Change it${q.what ? ': ' + q.what : ''}`, free: 'Answer in Talo, in your own words' };
-    let h = `<div class="qk">${esc(KQ[q.kind] || '')}</div><div class="qbig">${q.kind === 'read' || q.kind === 'fix' ? tw(q.q) : esc(q.q)}</div>`;
+    const talo = q.kind === 'read' || q.kind === 'fix', stars = t => esc(t).replace(/\*([^*]+)\*/g, '<span class="lo">$1</span>');
+    let h = `<h1 class="ask" ${talo ? 'style="font-size:29px"' : ''}>${talo ? tw(q.q) : stars(q.q)}</h1>${q.kind === 'fix' && q.what ? `<div class="stsoft"><b>Change it to: ${esc(q.what)}</b></div>` : ''}`;
     if (q.kind === 'pick') {
       const opts = shuffled(q.opts || [], id);
-      h += opts.map(o => { const cls = !done ? '' : o === q.a ? 'ok' : o === a ? 'no' : ''; return `<button class="opt ${cls}" data-pick="${esc(o)}" ${done ? 'disabled' : ''}>${esc(o)}${done && o === q.a ? ' ✓' : ''}</button>`; }).join('');
+      h += opts.map(o => { const cls = !done ? '' : o === q.a ? 'ok' : o === a ? 'no' : ''; return `<button class="opt ${cls} ${isTalo(o) ? 'lo' : ''}" data-pick="${esc(o)}" ${done ? 'disabled' : ''}><span>${esc(o)}</span>${done && o === q.a ? A.ic('check', 30, 'currentColor') : done && o === a ? A.ic('x', 24, 'var(--c1)') : ''}</button>`; }).join('');
     } else if (q.kind === 'order') {
       const tiles = shuffled(q.tiles || [], id), cur = done ? String(a).split(' ') : (s._ord?.[id] || []);
       h += `<div class="slot tiles" id="slot">${cur.map((t, i) => `<button class="tile" data-un="${i}" ${done ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>
         <div class="tiles">${tiles.map((t, i) => `<button class="tile ${usedIdx(cur, tiles).has(i) ? 'used' : ''}" data-tile="${i}" ${done || usedIdx(cur, tiles).has(i) ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>`;
     } else if (q.kind === 'free') {
-      h += `<textarea class="ans-in" id="ans" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${done ? 'disabled' : ''} placeholder="In Talo">${esc(a || '')}</textarea>
+      h += `<textarea class="ans-in" id="ans" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${done ? 'disabled' : ''} placeholder="In Talo" aria-label="Your answer">${esc(a || '')}</textarea>
         ${!done ? `<div class="keys">${KEYS.map(k => `<button data-key="${esc(k)}">${esc(k)}</button>`).join('')}</div>` : ''}`;
     } else {
-      h += `<input class="ans-in" id="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(a || '')}" ${done ? 'disabled' : ''} placeholder="${q.kind === 'read' ? 'In English' : 'In Talo'}" style="${done && !s.first?.[id] && s.first?.[id] !== undefined ? 'border-color:var(--bad)' : ''}">
+      h += `<input class="ans-in" id="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(a || '')}" ${done ? 'disabled' : ''} placeholder="${q.kind === 'read' ? 'In English' : 'In Talo'}" aria-label="Your answer">
         ${q.kind !== 'read' && !done ? `<div class="keys">${KEYS.map(k => `<button data-key="${esc(k)}">${esc(k)}</button>`).join('')}</div>` : ''}`;
     }
-    if (done) h += feedback(q, id);
-    const hintBtn = (ruleFor(st) != null ? `<button class="chip" id="rule">📖 Rule</button>` : '') + (s.hints && q.hint && !done ? `<button class="chip" id="hint">💡 Hint</button>` : '');
     h += `<div id="hintbox"></div>` + refRow(st);
-    const backBtn = pos > 0 ? '<button id="back">← Back</button>' : '';
-    h += done || review ? `<div class="navrow">${backBtn}${hintBtn}<button class="primary" id="next">${nextName}</button></div>`
-      : q.kind === 'pick' ? (hintBtn || backBtn ? `<div class="navrow">${backBtn}${hintBtn}</div>` : '')
-      : `<div class="navrow">${backBtn}${hintBtn}<button class="primary" id="check">${q.kind === 'free' ? 'Save my answer' : 'Check'}</button></div>`;
+    if (done) return h;   // the answer and Next are on the sheet
+    const hintBtn = (ruleFor(st) != null ? `<button class="stgh" id="rule">Rule</button>` : '') + (s.hints && q.hint ? `<button class="stgh" id="hint">Hint</button>` : ''), backBtn = pos > 0 ? '<button class="stgh" id="back">Back</button>' : '';
+    h += review ? `<div class="stfoot">${backBtn}${hintBtn}<button class="primary" id="next">${nextName}</button></div>`
+      : q.kind === 'pick' ? (hintBtn || backBtn ? `<div class="stfoot">${backBtn}${hintBtn}</div>` : '')
+      : `<div class="stfoot">${backBtn}${hintBtn}<button class="primary" id="check">${q.kind === 'free' ? 'Save my answer' : 'Check'}</button></div>`;
     return h;
   }
+  const isTalo = t => !/ as in /.test(t) && WL.tokensOf(t).length > 0 && WL.tokensOf(t).every(x => WL.analyze(x).best);
   function usedIdx(cur, tiles) { const used = new Set(), left = [...cur]; tiles.forEach((t, i) => { const k = left.indexOf(t); if (k >= 0) { used.add(i); left.splice(k, 1); } }); return used; }
   // the same shuffle every time for one question (stable when she comes back)
   function shuffled(arr, seed) { let h = 0; for (const c of seed + W + N) h = (h * 31 + c.charCodeAt(0)) >>> 0; const a = [...arr];
     for (let i = a.length - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
     if (a.length > 1 && a.join('|') === arr.join('|')) a.push(a.shift()); return a; }
-  function feedback(q, id) {
-    const right = s.first?.[id], a = s.ans[id];
-    if (q.kind === 'free') return `<div class="fb chk"><b>📬 Saved for Chilly</b><div class="muted" style="font-size:14px; margin-top:4px">There's no single right answer here. Chilly will look at it.</div></div>`;
-    if (right) return `<div class="fb ok"><b>✅ Right!</b>${q.kind === 'pick' ? '' : ` <span style="color:var(--ink)">${esc(firstAlt(q.a))}</span>`}${q.hint ? `<div class="muted" style="font-size:14px; margin-top:4px">${esc(q.hint)}</div>` : ''}</div>`;
-    const ans = firstAlt(q.a), why = explain(a, ans, q.kind);
-    return `<div class="fb no"><b style="color:var(--bad)">❌ ${why.letters ? 'Almost: check the letters' : 'Not quite'}</b>
-      ${why.html ? `<div class="diff" style="margin-top:6px; font-size:18px">You wrote: ${why.html}</div>` : ''}
-      <div style="font-size:18px; margin-top:2px">Answer: <b>${esc(ans)}</b></div>
-      ${why.note ? `<div class="muted" style="font-size:14px; margin-top:6px">${esc(why.note)}</div>` : ''}
-      ${q.hint ? `<div class="muted" style="font-size:14px; margin-top:4px">💡 ${esc(q.hint)}</div>` : ''}
-      <div class="muted" style="font-size:13px; margin-top:6px">Added to your pile.</div></div>`;
+  function feedback(st, q, id, pos, next, fresh) {
+    const right = s.first?.[id], a = s.ans[id], B = btns(next, pos, ruleFor(st) != null), keep = q.kind === 'pick' ? '#app .opt.no' : '';
+    if (q.kind === 'free') return ST.sheet('ok', { fresh, title: 'Saved for Chilly', html: `<div class="sub">There’s no single right answer here. He’ll look at it.</div>${B}` });
+    const hint = q.hint ? `<div class="sub">${esc(q.hint)}</div>` : '';
+    if (right) return ST.sheet('ok', { fresh, title: 'Right!', keep: '#app .opt.ok', html: `${q.kind === 'pick' ? '' : `<div class="ans">${esc(firstAlt(q.a))}</div>`}${hint}${B}` });
+    const ans = firstAlt(q.a), why = explain(a, ans, q.kind), talo = q.kind !== 'read' && isTalo(ans);
+    return ST.sheet('bad', { fresh, title: why.letters ? 'Almost: check the letters' : 'Not quite', keep, html: `
+      ${why.html && why.letters ? `<div class="diff">You wrote: ${why.html}</div>` : ''}${talo ? answerCard(ans, q.kind === 'type' || q.kind === 'order' ? q.q : '') : `<div class="stcard"><b style="font-size:19px; text-align:center">${esc(ans)}</b></div>`}
+      ${why.note ? `<div class="sub">${esc(why.note)}</div>` : ''}${hint}<div class="sub">This one is in your pile, so it will come back.</div>${B}` });
   }
   // which letters were wrong, and why (special letters, silent letters)
   function explain(typed, ans, kind) {
@@ -348,18 +358,18 @@
     document.querySelectorAll('.tw').forEach(el => el.onclick = e => { e.stopPropagation(); if (el.dataset.w) WL.wordSheet(el.dataset.w); });
     document.querySelectorAll('[data-rev]').forEach(el => el.onclick = () => { revealed.add(el.dataset.rev); draw(pos); });
     document.querySelectorAll('[data-play]').forEach(el => el.onclick = () => AUDIO.play(el.dataset.play));
+    if ($('#more')) $('#more').onclick = () => { WL.store.set(MOREK, !WL.store.get(MOREK, false)); draw(pos); };
     if ($('#cov')) $('#cov').onclick = () => { s.cover = !s.cover; save(); draw(pos); };
     if ($('#back')) $('#back').onclick = () => go(pos - 1);
     if ($('#where')) $('#where').onclick = () => go(Math.min(s.far || 0, screens.length - 1));
-    document.querySelectorAll('[data-seg]').forEach(el => el.onclick = () => go(+el.dataset.seg));
     bindRefs(document);
     if ($('#next')) $('#next').onclick = () => go(pos + 1);
     document.querySelectorAll('[data-said]').forEach(b => b.onclick = () => { const id = b.dataset.said; if (s.ans[id] === 'said') { delete s.ans[id]; delete s.marks[id]; } else { s.ans[id] = 'said'; (s.marks ||= {})[id] = 'check'; } save(); draw(pos); });
-    if ($('#hint')) $('#hint').onclick = () => { $('#hintbox').innerHTML = `<div class="fb chk">💡 ${esc(st.q.hint)}</div>`; $('#hint').remove(); };
+    if ($('#hint')) $('#hint').onclick = () => { $('#hintbox').innerHTML = `<div class="fb">${esc(st.q.hint)}</div>`; $('#hint').remove(); };
     if ($('#rule')) $('#rule').onclick = () => peek(ruleFor(st));
     if (st.t !== 'q') return;
     const q = st.q, id = qidOf(st, q);
-    document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { mark(st, b.dataset.pick); draw(pos); });
+    document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { mark(st, b.dataset.pick); justDid = qidOf(st, q); draw(pos); });
     document.querySelectorAll('[data-key]').forEach(b => b.onclick = () => { const i = $('#ans'); const p0 = i.selectionStart ?? i.value.length, p1 = i.selectionEnd ?? p0;
       i.value = i.value.slice(0, p0) + b.dataset.key + i.value.slice(p1); i.focus(); i.setSelectionRange(p0 + 1, p0 + 1); });
     if (q.kind === 'order') {
@@ -367,7 +377,7 @@
       document.querySelectorAll('[data-tile]').forEach(b => b.onclick = () => { cur.push(tiles[+b.dataset.tile]); draw(pos); });
       document.querySelectorAll('[data-un]').forEach(b => b.onclick = () => { cur.splice(+b.dataset.un, 1); draw(pos); });
     }
-    const check = () => { const v = q.kind === 'order' ? (s._ord?.[id] || []).join(' ') : ($('#ans')?.value || '').trim(); if (!v) { $('#ans')?.focus(); return; } mark(st, v); draw(pos); };
+    const check = () => { const v = q.kind === 'order' ? (s._ord?.[id] || []).join(' ') : ($('#ans')?.value || '').trim(); if (!v) { $('#ans')?.focus(); return; } mark(st, v); justDid = id; draw(pos); };
     if ($('#check')) $('#check').onclick = check;
     if ($('#ans') && q.kind !== 'free') $('#ans').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); check(); } };
   }
@@ -392,24 +402,19 @@
     if (first) {
       s.done = Date.now(); delete s.redo; delete s._ord; s.pos = 0; save(); WL.flow?.end(ex ? 'extra' : 'lesson', flowId());
       if (!ex) { const paid = WL.store.get(PAID, {}) || {}; if (!paid[paidK]) { paid[paidK] = Date.now(); WL.store.set(PAID, paid); WL.log(me(), 'sheet', points()); s._earned = points(); } }
-      WL.celebrate?.();
       if (!ex && syncOn()) { sendNow(); return; }      // every lesson goes to Chilly; extra practice only if she taps Send
     }
-    const sc = scoreNow(), left = Math.max(0, WL.goal(me()) - WL.todayCount(me()));
+    const sc = scoreNow();
     const missed = []; for (const st of L.ls.steps) if (st.t === 'q' && s.first?.[qidOf(st, st.q)] === false) missed.push(st.q);
-    $('#app').innerHTML = `<div class="lnav"><a class="x" href="learn.html" aria-label="Back to Learn">✕</a><div class="grow"></div></div>
-      <div style="text-align:center; margin-top:6px"><div style="font-size:48px">🎉</div><div class="kick">${ex ? 'Extra practice' : `Lesson ${N}`} done</div>
-        <div class="score">${sc.ok} / ${sc.n}</div><div class="muted">right the first time${sc.said ? ` · ${sc.said} said aloud` : ''}</div>
-        <div class="pill" style="display:inline-block; margin-top:10px; font-size:16px; padding:6px 14px">⭐ ${ex ? `+${sc.n} points` : `+${points()} points`}${left ? ` · ${left} more for today's ring` : ' · ring full!'}</div></div>
-      ${missed.length ? `<div class="card" style="margin-top:16px"><div class="kick">${missed.length} to look at again · now in your pile</div>
-        ${missed.slice(0, 8).map(q => `<div class="pairq"><div class="grow"><b>${esc(q.kind === 'read' ? q.q : firstAlt(q.a))}</b><div class="en">${esc(q.kind === 'read' ? firstAlt(q.a) : q.q)}</div></div></div>`).join('')}</div>` : ''}
-      <div class="card row" style="gap:10px"><span style="font-size:26px">📬</span><div class="grow"><b>${s.queued ? 'Waiting for signal' : s.sent ? 'Sent to Chilly' : ex ? 'Send it to Chilly?' : 'Not sent yet'}</b>
-        <div class="muted" style="font-size:13px">${s.sent || s.queued ? "You'll see his notes here and on Learn" : ex ? 'Optional: he can look at your answers too' : ''}</div></div>
-        ${!s.sent && !s.queued ? '<button class="chip" id="send">📬 Send</button>' : ''}</div>
-      <div class="navrow">${!ex && L.ls.extra ? '<button id="xtra">💪 Extra practice</button>' : ex ? '<button id="again">↺ Again</button>' : ''}<button class="primary" id="home">Back to Learn</button></div>
-      ${hasIdeas() ? '<div class="navrow"><button id="nts">📖 Lesson notes</button></div>' : ''}
-      ${(() => { const P = window.GRAMMAR && !ex ? GRAMMAR.POINTS.filter(x => x.taught && x.taught[0] === W && x.taught[1] === N) : [];   // 🧠 the grammar points this lesson opens
-        return P.length && (!WL.can || WL.can('grammar')) ? `<div class="card" style="margin-top:10px"><div class="kick">🧠 Now open in Grammar</div><div class="row" style="gap:6px; flex-wrap:wrap; margin-top:6px">${P.map(x => `<a class="chip" href="grammar.html#rule-${x.id}">${x.ic} ${esc(x.name)}</a>`).join('')}</div></div>` : ''; })()}`;
+    ST.on('done', { hero: 'me', exit: 'learn.html' });
+    const P = window.GRAMMAR && !ex && (!WL.can || WL.can('grammar')) ? GRAMMAR.POINTS.filter(x => x.taught && x.taught[0] === W && x.taught[1] === N) : [];   // the grammar points this lesson opens
+    $('#app').innerHTML = ST.head('You made it up the hill', esc(isExtra() ? 'Extra practice: ' + L.ls.base.title : L.ls.title))
+      + ST.stats([[`${sc.ok}/${sc.n}`, 'right first time', 4], sc.said && [sc.said, 'said aloud', 1], [`+${ex ? sc.n : points()}`, 'points', 2]])
+      + ST.rows(`${missed.length} for your pile`, missed.slice(0, 8).map(q => { const qt = q.q.replace(/\*/g, '').replace(/ means…$/, ''), an = firstAlt(q.a), qTalo = q.kind === 'read' || q.kind === 'pick' && !isTalo(an); return qTalo ? [esc(qt), esc(an)] : [esc(an), esc(qt)]; }))
+      + ST.note('send', s.queued ? 'Waiting for signal' : s.sent ? 'Sent to Chilly' : ex ? 'Send it to Chilly?' : 'Not sent yet', s.sent || s.queued ? 'His notes will show up on Learn' : ex ? 'If you like: he can look at your answers too' : 'He looks at every lesson', !s.sent && !s.queued ? '<button class="stgh" id="send">Send</button>' : '')
+      + (P.length ? `<div class="strows"><b>Now open in Grammar</b><div style="justify-content:flex-start; flex-wrap:wrap">${P.map(x => `<a class="chip" href="grammar.html#rule-${x.id}">${esc(x.name)}</a>`).join('')}</div></div>` : '')
+      + `<div class="strow">${!ex && L.ls.extra ? '<button class="stgh" id="xtra">Extra practice</button>' : ex ? '<button class="stgh" id="again">Again</button>' : ''}${hasIdeas() ? '<button class="stgh" id="nts">All the ideas</button>' : ''}</div>
+      <div class="stfoot"><button class="primary" id="home">Back to Learn</button></div>`;
     if ($('#nts')) $('#nts').onclick = () => { location.hash = `w${W}-l${N}/notes`; };
     if ($('#send')) $('#send').onclick = () => sendNow();
     if ($('#xtra')) $('#xtra').onclick = () => { location.hash = `w${W}-l${N + 100}`; };
@@ -525,6 +530,7 @@
   }
 
   window.addEventListener('hashchange', () => { revealed = new Set(); route(); });
+  document.addEventListener('wl:words', () => { if (/\/(go|look)$/.test(location.hash) && /k-(idea|see)/.test(document.body.className)) route(); });   // the colours need the word list
   document.addEventListener('wl:lessons', () => { if (!/\/go$/.test(location.hash)) route(); });
   route();
 })();
