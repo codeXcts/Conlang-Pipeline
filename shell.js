@@ -99,6 +99,7 @@
       <button data-top="flag" aria-label="Your level, your words and what's new"><span class="fl">${A.flag(36)}</span></button>
       <button data-top="streak" aria-label="${st.days} day streak" class="${st.today ? '' : 'off0'}">${A.ic('flame', 25, st.today ? 'var(--fire)' : 'var(--muted)', st.today ? '#ffd23f' : 'var(--line)')}<span class="flame" data-days="${st.days}">${st.days}</span></button>
       <a href="progress.html#race" aria-label="${pos === '–' ? 'The family race' : pos + ' in the family race'}">${A.ic('race', 24, 'var(--flagc)', '#fff')}${pos}</a>
+      <button type="button" data-report aria-label="Report a problem">${A.ic('bug', 24, 'var(--gear)', 'var(--gear)', 'var(--panel)')}</button>
       <a href="settings.html" aria-label="Settings" class="${pg === 'settings.html' ? 'mgon' : ''}">${A.ic('gear', 24, 'var(--gear)', 'var(--panel)')}</a>
       ${admin ? `<a href="${mg ? 'learn.html' : 'manage.html'}" data-crown aria-label="${mg ? 'Back to learning' : 'Manage'}" class="${mg ? 'mgon' : ''}">${A.ic('crown', 26, 'var(--crown)', '#fff3c4')}${w.n && !mg ? `<span class="tbadge">${w.n > 9 ? '9+' : w.n}</span>` : ''}</a>` : ''}</header>`;
   }
@@ -263,7 +264,7 @@
     ['.ringbox', 'Your ring', 'One part for each step on your daily checklist. Close the ring and you’re done for today.'],
     ['.bigbtn', 'Start here', 'This button always opens your next step. Not sure what to do? Press it.'],
     ['.subtabs', 'Everything for learning', '<b>Lessons</b> is your path up to the town. <b>Practise</b> has cards, quizzes and drills. <b>Library</b> has the words, your pile, phrases and stories.'],
-    ['.topbar', 'You, at a glance', 'Tap the <b>flag</b> for your level, the <b>flame</b> for your streak, the <b>race flag</b> for the family race, and the <b>gear</b> for Settings and looks.'],
+    ['.topbar', 'You, at a glance', 'Tap the <b>flag</b> for your level, the <b>flame</b> for your streak, the <b>race flag</b> for the family race, the <b>bug</b> to report a problem or an idea, and the <b>gear</b> for Settings and looks.'],
     ['nav.tabbar', 'Three tabs', 'There is no Home or More any more. <b>Talk</b> has the family board and the tools for making sentences. <b>Family</b> has the race, Conquest and the kids.'],
     ['.lookbtn', 'Lookup', 'Find any word from any page. It opens on top, so you don’t lose your place.'],
     ['.topbar [href^="manage.html"]', 'Manage', 'Grading, reports, people, recording and the Workshop live behind the crown. A number means something is waiting for you.']];

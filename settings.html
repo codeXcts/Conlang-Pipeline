@@ -451,9 +451,9 @@
   function drawReport() {
     if (!$('#reportCard')) return;
     $('#reportCard').innerHTML = `<b>🐞 Something wrong, or an idea?</b>
-        <div class="muted" style="font-size:13px; margin:2px 0 6px">Shake the phone on any page to report it${WL.shakeNeedsPermission() ? ' (on iPhone, turn it on first)' : ''}, or tap here. It goes to the Workshop → Reports.</div>
+        <div class="muted" style="font-size:13px; margin:2px 0 6px">Tap the bug at the top of any page${WL.shakeNeedsPermission() ? '' : ', shake the phone,'} or tap here. It goes to Manage → Reports.</div>
         <div class="row"><button class="primary" id="repNow">🐞 Report a problem</button>
-          ${WL.shakeOn() ? '<button id="shakeOff">Turn off shake to report</button>' : '<button id="shakeOn">📳 Turn on shake to report</button>'}</div>`;
+          ${WL.shakeNeedsPermission() ? '' : WL.shakeOn() ? '<button id="shakeOff">Turn off shake to report</button>' : '<button id="shakeOn">📳 Turn on shake to report</button>'}</div>`;
     $('#repNow').onclick = () => WL.reportSheet();
     if ($('#shakeOn')) $('#shakeOn').onclick = async () => { if (await WL.enableShake()) { toast('📳 Shake the phone to report a problem'); drawReport(); } };
     if ($('#shakeOff')) $('#shakeOff').onclick = () => { WL.disableShake(); toast('Shake to report is off on this phone'); drawReport(); };

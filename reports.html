@@ -58,7 +58,7 @@
     if (!items) { $('#app').innerHTML = `<div class="hdr"><a class="back" href="workshop.html">←</a><h1>🐞 Reports</h1></div><p class="muted">Loading…</p>`; return; }
     const nw = items.filter(x => !x.r.done), dn = items.filter(x => x.r.done), list = tab === 'new' ? nw : dn;
     $('#app').innerHTML = `
-      <div class="hdr"><a class="back" href="workshop.html" aria-label="Back">←</a><h1>🐞 Reports</h1>${WL.info('Anyone can shake their phone (or use ⚙️ Settings → 🐞 Report a problem) to send a problem or an idea. With family sync on, every phone\'s reports show here; without it, only this phone\'s. Copy one and paste it in the Tools chat, then mark it done.')}</div>
+      <div class="hdr"><a class="back" href="workshop.html" aria-label="Back">←</a><h1>🐞 Reports</h1>${WL.info('Anyone can tap the 🐞 at the top of a page (or use ⚙️ Settings → 🐞 Report a problem) to send a problem or an idea. With family sync on, every phone\'s reports show here; without it, only this phone\'s. Copy one and paste it in the Tools chat, then mark it done.')}</div>
       ${err ? `<p class="bad">⚠️ ${esc(err)}</p>` : ''}${window.SYNC && SYNC.on() ? '' : '<p class="muted">Family sync is off, so only this phone\'s reports are here.</p>'}
       <div class="row" style="gap:6px; margin-bottom:10px"><button class="chip" data-tab="new" aria-pressed="${tab === 'new'}">New · ${nw.length}</button><button class="chip" data-tab="done" aria-pressed="${tab === 'done'}">Done · ${dn.length}</button>
         <span class="grow"></span>${list.length > 1 ? `<button class="chip" id="copyAll">📋 Copy all ${list.length}</button>` : ''}<button class="chip" id="refresh" aria-label="Refresh">↻</button></div>

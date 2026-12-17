@@ -333,7 +333,9 @@
   // ---------- text size (per device) ----------
   const TS = 'wl.textsize';
   const textSize = () => store.get(TS, 1) || 1;
-  function applyTextSize() { const z = textSize(); document.documentElement.style.zoom = z === 1 ? '' : z; }
+  function applyTextSize() { const z = textSize(), d = document.documentElement; d.style.zoom = z === 1 ? '' : z;
+    d.style.setProperty('--bz', Math.min(1, Math.min(innerWidth, screen.width) / z / 345).toFixed(3)); }   // --bz keeps the six things in the top bar on one line with big text or a narrow phone
+  addEventListener('resize', applyTextSize);
   function setTextSize(z) { store.set(TS, z); applyTextSize(); }
   applyTextSize();
 
@@ -1587,7 +1589,7 @@
   }
 
   // ---------- 🐞 shake to report ----------
-  // Shake the phone (or Settings → 🐞 Report a problem): a short form, tagged with the page, version, device and person.
+  // The 🐞 in the top bar, Settings → 🐞 Report a problem, or a shake (not on iPhone): a short form, tagged with the page, version, device and person.
   // With family sync on, reports go to reports/<device>-<time>.json in the sync repo (queued when offline); otherwise
   // they stay on this phone. Chilly reads them in 🛠 Workshop → 🐞 Reports.
   const PAGE_NAMES = { 'home.html': 'Learn', 'learn.html': 'Learn', 'talk.html': 'Talk', 'manage.html': 'Manage', 'reader.html': 'Stories', 'progress.html': 'Family', 'index.html': 'Lookup',
@@ -1596,11 +1598,9 @@
     'builder.html': 'Build', 'glosser.html': 'Gloss', 'insights.html': 'Insights', 'storywords.html': 'Story word list', 'reports.html': 'Reports', 'grammar.html': 'Grammar', 'check.html': 'Level check', 'conquest.html': 'Conquest', 'alphabet.html': 'Alphabet', 'talpals.html': 'TalPals', 'testing.html': 'Testing' };
   const SHAKE = 'wl.shake';
   const shakeNeedsPermission = () => typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
-  const shakeOn = () => { const v = store.get(SHAKE, null); return v === 'on' || (v == null && typeof DeviceMotionEvent !== 'undefined' && !shakeNeedsPermission()); };
-  async function enableShake() {
-    if (shakeNeedsPermission()) { try { if (await DeviceMotionEvent.requestPermission() !== 'granted') { toast('Motion access was not allowed'); return false; } } catch { toast('Could not turn it on here'); return false; } }
-    store.set(SHAKE, 'on'); listenShake(); return true;
-  }
+  // iPhones forget motion access whenever the app closes and would ask at every opening, so there it's the 🐞 button only (v2.6.2)
+  const shakeOn = () => typeof DeviceMotionEvent !== 'undefined' && !shakeNeedsPermission() && store.get(SHAKE, null) !== 'off';
+  async function enableShake() { if (shakeNeedsPermission()) return false; store.set(SHAKE, 'on'); listenShake(); return true; }
   function disableShake() { store.set(SHAKE, 'off'); }
   let shakeBound = false, peaks = [], lastShake = 0;
   function onMotion(e) {
@@ -1612,8 +1612,6 @@
   }
   function listenShake() { if (shakeBound || typeof window.DeviceMotionEvent === 'undefined') return; shakeBound = true; window.addEventListener('devicemotion', onMotion); }
   if (shakeOn()) listenShake();
-  // iPhone: once allowed, the permission is asked again silently on the first tap of each visit
-  if (shakeNeedsPermission() && store.get(SHAKE, null) === 'on') document.addEventListener('pointerup', function once() { document.removeEventListener('pointerup', once); DeviceMotionEvent.requestPermission().catch(() => {}); listenShake(); });
   function shrinkImage(file, max = 900) {
     return new Promise((res, rej) => { const img = new Image(), url = URL.createObjectURL(file);
       img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
@@ -1782,7 +1780,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.6.1 · 2026-12-17';
+  const VERSION = 'v2.6.2 · 2026-12-17';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,

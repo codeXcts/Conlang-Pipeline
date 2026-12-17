@@ -2,6 +2,15 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-17', version: 'v2.6.2',
+    groups: [
+      ['🐞 Report with a tap (v2.6.2)', [
+        'There’s a small bug at the top of the page: tap it to report a problem or an idea',
+        'iPhones no longer ask for motion access every time the app opens. Shake to report is gone there; the button does the same job',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-17', version: 'v2.6.1',
     groups: [
       ['🔠 The rest of studying (v2.6.1)', [
