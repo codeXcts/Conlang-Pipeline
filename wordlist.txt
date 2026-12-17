@@ -843,6 +843,7 @@ w3545 | çazar /azaʁ/ | Adjective | cozy
 w3553 | enųwu /enwu/ | Adverb | anyway
 w3564 | tsūdiço /tsūdi/ | Verb | dissolve
 w3598 | jōže /jōʒe/ | Verb | eat alone (the pause meal; the "crime")
+w3610 | tatsu /tatsu/ | Noun | level (in a game or lesson)
 w3615 | slom /slom/ | Noun | alley
 w3618 | hobi /çobi/ | Noun | hoof
 w3646 | çëmšuç /əmʃu/ | Adjective | sturdy
@@ -1661,6 +1662,7 @@ w3661 | çënčos /əntʃos/ | Adjective | vast
 w3673 | tsasomç /tsasom/ | Verb | dismiss
 w3674 | hëskoç /çəsko/ | Adjective | perfect
 w3678 | nihamç /niçam/ | Verb | shrink
+w3696 | rūvas /ʁūvas/ | Verb | practice
 w3726 | serdzëço /seʁdzə/ | Adverb | around (about, roughly)
 w3727 | vleji /vleji/ | Noun | vineyard
 w3730 | žorgë /ʒoʁɡə/ | Adverb | meanwhile
@@ -2319,6 +2321,7 @@ w2858 | amšųwos /amʃwos/ | Verb | admire
 w2863 | gūkąjos /ɡūkjos/ | Noun | dune
 w2882 | širpųwi /ʃiʁpwi/ | Verb | insult
 w2890 | grākąje /ɡʁākje/ | Verb | unlock
+w2915 | drešul /dʁeʃul/ | Verb | fool, trick (someone)
 w2943 | frolro /fʁolʁo/ | Verb | glance
 w2954 | flemfoço /flemfo/ | Noun | mug
 w2968 | jamįšri /jamʃʁi/ | Adverb | on purpose
@@ -2589,6 +2592,7 @@ w5804 | gronsa /ɡʁonsa/ | Verb | stuff (vegetables or pastry)
 w5812 | welrum /welʁum/ | Noun | honeycomb
 w5818 | vulgum /vulɡum/ | Noun | downpour
 w5851 | blaganį /blaɡan/ | Noun | wardrobe
+w5853 | selnun /selnun/ | Noun | hint
 w5863 | posede /posede/ | Verb | own, possess
 w5884 | čečala /tʃetʃala/ | Noun | excitement
 w5886 | dedzala /dedzala/ | Noun | friendship
@@ -2776,6 +2780,9 @@ w8524 | oratsio /oʁatsio/ | Noun | prayer
 w8528 | ankora /ankoʁa/ | Noun | anchor
 w8532 | dranil /dʁanil/ | Noun | mason (stonemason)
 w8533 | pjasil /pjasil/ | Noun | cobbler, shoemaker
+w8535 | frazbe /fʁazbe/ | Noun | phrase
+w8536 | aseral /aseʁal/ | Noun | insight, observation
+w8538 | mirola /miʁola/ | Noun | look, appearance
 w0005 | monfumo /monfumo/ | proper noun | the town's name (the ridge)
 w0341 | tijente /tijente/ | interjection | hello, hi
 w0418 | duwesro /duwesʁo/ | Noun | forest
@@ -3157,6 +3164,8 @@ w8519 | kjëdzela /kjədzela/ | Noun | grandparenthood
 w8522 | cirnila /θiʁnila/ | Noun | naming (a child after someone)
 w8523 | dendola /dendola/ | Noun | soberness
 w8530 | furpųwan /fuʁpwan/ | Noun | bread oven
+w8534 | dersala /deʁsala/ | Noun | settings (how something is set up)
+w8537 | sënsola /sənsola/ | Noun | reward (the thing given)
 w2123 | dulorğëmį /duloʁdʒəm/ | Noun | toad
 w2161 | vohižųwus /voçiʒwus/ | Noun | radish
 w2342 | žųwasulžiç /ʒwasulʒi/ | Noun | raisin
