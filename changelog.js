@@ -2,6 +2,15 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-17', version: 'v2.6.1',
+    groups: [
+      ['🔠 The rest of studying (v2.6.1)', [
+        'Letter practice, the letter-name recording run and the Level check have the new look, with the walk up the hill',
+        'All the ideas of a lesson on one page, your answers with Dada’s notes, and the extra practice list match it too',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-17', version: 'v2.6.0',
     groups: [
       ['🌄 Studying looks like Talo now (v2.6.0)', [

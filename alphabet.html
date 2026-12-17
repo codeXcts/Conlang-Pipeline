@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="v2.css">
 <link rel="stylesheet" href="themes.css">
 <link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="study.css">
 <script src="look.js"></script>
 <script src="art.js"></script>
 <style>
@@ -45,6 +46,7 @@
   .choices button { min-height: 68px; font-size: 22px; border-radius: 14px; } .choices .lt { font-family: Lora, Georgia, serif; font-size: 34px; font-weight: 600; }
   .choices .right { background: var(--good-soft); border-color: var(--good); color: var(--good); } .choices .wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
   .pbar { flex: 1; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; } .pbar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+  .ab, .hero { border: 0 !important; border-radius: 22px !important; } .hero { background: var(--c3) !important; color: #fff; } .hero .big, .hero .muted { color: #fff !important; } .hero .big.q { border-color: #ffffff99; }
   .kick { font-size: 12px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); margin: 6px 0; }
   .q2 { font-family: Lora, Georgia, serif; font-size: 23px; font-weight: 600; line-height: 1.3; margin: 0 0 6px; }
   .fb { margin-top: 12px; } .fb.fok { border-color: var(--good); background: var(--good-soft); } .fb.fno { border-color: var(--bad); }
@@ -55,12 +57,13 @@
 <main id="app"></main>
 <script src="core.js"></script>
 <script src="shell.js"></script>
+<script src="study.js"></script>
 <script src="sync.js"></script>
 <script src="audio.js"></script>
 <script src="alphabet.js"></script>
 <script>
 (() => {
-  const { $, esc, toast } = WL;
+  const { $, esc, toast } = WL, ST = STUDY, A = ART;
   const me = () => WL.me();
   const back = () => 'learn.html';
   const LONGOF = { a: 'ā', e: 'ē', i: 'ī', o: 'ō', u: 'ū' };
@@ -79,7 +82,7 @@
       : filt === 'silent' ? ABC.SILENT.map(x => ({ l: x.l, g: ABC.upper(x.l) + x.l, name: x.name, ipa: 'silent · was ' + x.ghost, ex: x.ex, to: x.l }))
       : ABC.LETTERS.map(x => ({ l: x.l, g: ABC.upper(x.l) + x.l, name: x.name, ipa: '/' + x.ipa + '/', ex: x.ex, to: x.l }));
     $('#app').innerHTML = `
-      <div class="hdr"><a class="back" href="${back()}" aria-label="Back">←</a><h1 style="font-family:var(--hfont, inherit)">🔠 The alphabet</h1>${WL.info('The 28 Talo letters in order, with their names (Lexicon batch 28), their sound (phonology §4) and a word from the word list.\nSilent letters are written but not said; each is the ghost of an old sound and is said again before an ending.\nA long vowel is the letter with the length mark, the firose: ā = “ā” or “a firose”.\nts and dz are two letters each: spell them tē, sē and dē, zē.', 'About the alphabet')}</div>
+      <div class="hdr"><a class="back" href="${back()}" aria-label="Back">‹</a><h1 style="font-family:var(--hfont, inherit)">The alphabet</h1>${WL.info('The 28 Talo letters in order, with their names (Lexicon batch 28), their sound (phonology §4) and a word from the word list.\nSilent letters are written but not said; each is the ghost of an old sound and is said again before an ending.\nA long vowel is the letter with the length mark, the firose: ā = “ā” or “a firose”.\nts and dz are two letters each: spell them tē, sē and dē, zē.', 'About the alphabet')}</div>
       <p class="muted" style="margin:0">One letter, one sound. Spell aloud by name: <i>talo</i> = <b>tē, ā, lē, ō</b>.</p>
       <div class="filt">${[['letters', `Letters · ${ABC.LETTERS.length}`], ['long', 'Long ā ē ī'], ['silent', 'Silent · 6']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${filt === k}">${t}</button>`).join('')}</div>
       <div class="abh"><span>Letter</span><span>Name</span><span>Sound · example</span><span></span></div>
@@ -87,7 +90,7 @@
         <span style="display:flex; flex-direction:column; min-width:0"><span class="ip">${esc(r.ipa)}</span><span class="ex"><b>${esc(r.ex)}</b> <span class="muted">${esc(glossOf(r.ex))}</span></span></span>
         <button data-hear="${esc(r.name.split(' ')[0])}" aria-label="Hear the name">🔊</button></a>`).join('')}
       ${filt === 'long' ? `<p class="muted">The line on top is the <b>${ABC.MARK}</b>. A long vowel is held longer: kept under the stress, optional elsewhere. Long vowels only come where an old s was lost before a consonant.</p>` : ''}
-      <div class="row" style="gap:10px; margin-top:14px; flex-wrap:nowrap"><a class="primary" href="#practice" style="flex:1; text-align:center; padding:13px; border-radius:12px; text-decoration:none; font-weight:700; background:var(--accent); color:var(--on-accent, #fff)">Practice letters</a>
+      <div class="row" style="gap:10px; margin-top:14px; flex-wrap:nowrap"><a class="primary" href="#practice" style="flex:1; text-align:center; padding:13px; border-radius:12px; text-decoration:none; font-weight:700; background:var(--accent); color:var(--on-accent, #fff)">Practise letters</a>
         <a href="#l/${encodeURIComponent('ç')}" style="text-align:center; padding:12px 16px; border-radius:12px; text-decoration:none; border:1px solid var(--line); background:var(--panel); color:inherit; font-weight:600">Silent letters</a></div>
       ${window.AUDIO ? `<a href="#record" style="display:flex; align-items:center; gap:10px; margin-top:10px; padding:12px 14px; border-radius:12px; text-decoration:none; border:1px solid var(--line); background:var(--panel); color:inherit"><span style="font-size:24px">🎙</span><span class="grow"><b>Record all the names</b><small class="muted" style="display:block">${runItems().filter(x => AUDIO.has(ABC.nameKey(x.name))).length} of ${runItems().length} done · one after another</small></span><span>›</span></a>` : ''}`;
     $('#app').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filt = b.dataset.f; chart(); });
@@ -131,7 +134,7 @@
           ${sil ? rule(`Silent: ${sil.l} (${sil.name})`, sil.ex, ipaOf(sil.ex), ABC.gloss(ABC.word(sil.ex))) : ''}</div>` : ''}`;
     }
     $('#app').innerHTML = `
-      <div class="hdr"><a class="back" href="#" aria-label="Back to the alphabet">←</a><h1 class="muted" style="font-size:13px; font-weight:700; letter-spacing:.8px; text-transform:uppercase">${q ? 'Silent letters' : `Letter ${i + 1} of ${ABC.LETTERS.length}`}</h1></div>
+      <div class="hdr"><a class="back" href="#" aria-label="Back to the alphabet">‹</a><h1 class="muted" style="font-size:13px; font-weight:700; letter-spacing:.8px; text-transform:uppercase">${q ? 'Silent letters' : `Letter ${i + 1} of ${ABC.LETTERS.length}`}</h1></div>
       ${q ? `<div class="chips6">${ABC.SILENT.map(y => `<a href="#l/${encodeURIComponent(y.l)}" class="${y.l === l ? 'on' : ''}">${esc(y.l)}<small>was ${esc(y.ghost)}</small></a>`).join('')}</div>` : ''}
       <div class="card hero"><div class="big${q ? ' q' : ''}">${esc(ABC.upper(l))}${esc(l)}</div>
         <div style="display:flex; flex-direction:column; gap:4px; min-width:0">
@@ -141,7 +144,7 @@
       ${body}
       <div class="row" style="gap:10px; margin-top:12px; flex-wrap:nowrap">
         <a href="#l/${encodeURIComponent(prev)}" style="flex:1; text-align:center; padding:12px; border-radius:12px; text-decoration:none; border:1px solid var(--line); background:var(--panel); color:inherit"><span class="lw">‹ ${esc(ABC.upper(prev))}${esc(prev)}</span></a>
-        <a href="#practice" style="flex:1; text-align:center; padding:12px; border-radius:12px; text-decoration:none; font-weight:700; background:var(--accent); color:var(--on-accent, #fff)">Practice</a>
+        <a href="#practice" style="flex:1; text-align:center; padding:12px; border-radius:12px; text-decoration:none; font-weight:700; background:var(--accent); color:var(--on-accent, #fff)">Practise</a>
         <a href="#l/${encodeURIComponent(next)}" style="flex:1; text-align:center; padding:12px; border-radius:12px; text-decoration:none; border:1px solid var(--line); background:var(--panel); color:inherit"><span class="lw">${esc(ABC.upper(next))}${esc(next)} ›</span></a></div>
       ${WL.words().length && !ABC.nameWord(name) ? '<p class="muted" style="font-size:13px">The letter names aren’t in the word list on this phone yet (batch 28). A name you record here still plays.</p>' : ''}`;
     paint();
@@ -168,23 +171,23 @@
   function ask() {
     const S = P; if (S.i >= S.qs.length) return done();
     const q = S.qs[S.i];
-    const top = `<div class="row" style="gap:12px; flex-wrap:nowrap; margin-bottom:10px"><a href="#" aria-label="End practice" style="width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:12px; background:var(--panel); text-decoration:none; color:inherit">✕</a>
-      <div class="pbar"><i style="width:${S.i * 10}%"></i></div><b class="muted">${S.i + 1} / ${S.qs.length}</b></div>`;
+    const T = { name: ['What’s its name?', 'abc'], letter: ['Which letter is it?', 'abc'], sound: ['Which letter says it?', 'ear'], silent: ['Find the silent letter', 'lens'] }[q.kind];
+    const top = ST.on(q.kind === 'sound' || q.kind === 'silent' ? 'see' : 'quiz', { title: T[0], icon: T[1], label: `${S.i + 1} of ${S.qs.length}`, prog: (S.i + .4) / S.qs.length, exit: '#' });
     let html = '';
     if (q.kind === 'silent') {
       const L = Array.from(q.w.word);
-      html = `<div class="kick">Find the silent letter</div><p class="q2">Which letter in <i>${esc(ABC.gloss(q.w))}</i> isn’t said?</p>
+      html = `<h1 class="ask">Which letter in the word for “${esc(ABC.gloss(q.w))}” isn’t said?</h1>
         <div class="tiles">${L.map((c, j) => `<button data-j="${j}">${esc(c)}</button>`).join('')}</div>`;
     } else {
       const x = q.x, others = shuffle(ABC.LETTERS.filter(y => y.l !== x.l && (q.kind !== 'sound' || y.hint !== x.hint))).slice(0, 3), opts = shuffle([x, ...others]);
-      const ask2 = { name: [`What is the name of <span class="lw" style="font-size:30px">${esc(ABC.upper(x.l))}${esc(x.l)}</span>?`, y => y.name, false],
-        letter: [`Which letter is called <i>${esc(x.name)}</i>?`, y => y.l, true],
-        sound: [`Which letter says <i>${esc(x.hint)}</i>?`, y => y.l, true] }[q.kind];
+      const ask2 = { name: [`What is the name of <span class="lo" style="font-size:1.5em">${esc(ABC.upper(x.l))}${esc(x.l)}</span>?`, y => y.name, false],
+        letter: [`Which letter is called <span class="lo">${esc(x.name)}</span>?`, y => y.l, true],
+        sound: [`Which letter says: ${esc(x.hint)}?`, y => y.l, true] }[q.kind];
       q.right = ask2[1](x);
-      html = `<div class="kick">${{ name: 'Letter names', letter: 'Letter names', sound: 'Letter sounds' }[q.kind]}</div><p class="q2">${ask2[0]}</p>
-        <div class="choices">${opts.map(y => `<button class="${ask2[2] ? 'lt' : 'lw'}" data-a="${esc(ask2[1](y))}">${esc(ask2[1](y))}</button>`).join('')}</div>`;
+      html = `<h1 class="ask" style="text-align:center; padding:14px 0">${ask2[0]}</h1>
+        <div class="choices two lo">${opts.map(y => `<button style="${ask2[2] ? 'font-size:36px' : ''}" data-a="${esc(ask2[1](y))}">${esc(ask2[1](y))}</button>`).join('')}</div>`;
     }
-    $('#app').innerHTML = top + html + '<div id="fb"></div>';
+    $('#app').innerHTML = top + html;
     if (q.kind === 'silent') {
       const L = Array.from(q.w.word);
       const isSilent = j => SILENT_RE.test(L[j]) || (L[j] === 'o' && L[j - 1] === 'ç');
@@ -194,7 +197,8 @@
         if (!ok) b.classList.add('no');
         const sl = L.filter((c, k) => isSilent(k)).join(' ');
         const firstS = ABC.SILENT.find(y => L.includes(y.l));
-        feedback(ok, `${ok ? `Right: ${esc(sl)} is silent` : `Not quite: ${esc(sl)} is the silent one`}`,
+        feedback(ok, ok ? 'Right!' : 'Not quite',
+          `The silent one is <b>${esc(sl)}</b>. ` +
           `<span class="lw" style="font-size:18px">${esc(q.w.word)}</span> is said /${esc(q.w.ipa)}/.${firstS ? ` ${esc(firstS.l)} (${esc(firstS.name)}) is the ghost of an old ${esc(firstS.ghost)}, and comes back before an ending.` : ''} ${voice('w:' + q.w.id, false)}`, b.textContent);
       });
     } else {
@@ -203,7 +207,7 @@
         $('#app').querySelectorAll('[data-a]').forEach(t => { if (t.dataset.a === q.right) t.classList.add('right'); });
         if (!ok) b.classList.add('wrong');
         const x = q.x;
-        feedback(ok, ok ? 'Right' : `It’s ${esc(q.right)}`, `<span class="lw" style="font-size:18px">${esc(ABC.upper(x.l))}${esc(x.l)}</span> is <i>${esc(x.name)}</i>, said /${esc(x.ipa)}/: ${esc(x.hint)}. Like <b>${esc(x.ex)}</b>, ${esc(glossOf(x.ex))}.`, b.dataset.a);
+        feedback(ok, ok ? 'Right!' : `It’s ${esc(q.right)}`, `<span class="lw" style="font-size:18px">${esc(ABC.upper(x.l))}${esc(x.l)}</span> is <i>${esc(x.name)}</i>, said /${esc(x.ipa)}/: ${esc(x.hint)}. Like <b>${esc(x.ex)}</b>, ${esc(glossOf(x.ex))}.`, b.dataset.a);
         hearNameQuiet(x.name);
       });
     }
@@ -213,8 +217,7 @@
     const S = P, q = S.qs[S.i]; if (ok) S.ok++;
     WL.log(me(), 'abc');
     WL.answer?.(me(), { k: 'abc:' + q.kind, m: 'alphabet', d: q.kind, h: 'pick', ok, a: picked, x: q.right || q.w?.word });
-    $('#fb').innerHTML = `<div class="card fb ${ok ? 'fok' : 'fno'}"><b>${ok ? '✓' : '✗'} ${head}</b><div style="margin-top:6px; line-height:1.5">${text}</div></div>
-      <button class="primary" id="nx" style="width:100%; margin-top:12px; padding:14px; border-radius:12px; font-weight:700">${S.i + 1 >= S.qs.length ? 'See how you did' : 'Next'}</button>`;
+    ST.sheet(ok ? 'ok' : 'bad', { title: head, keep: '#app .wrong, #app .tiles .no', html: `<div class="sub" style="font-size:17px">${text}</div><button class="stbig" id="nx" data-next style="flex:none">${S.i + 1 >= S.qs.length ? 'See how you did' : 'Keep walking'}</button>` });
     paint();
     $('#nx').onclick = () => { S.i++; ask(); };
   }
@@ -222,11 +225,9 @@
     const S = P; WL.flow?.end('alphabet', 'practice');
     const key = 'wl.abc.best', best = WL.store.get(key, {}) || {}, was = best[me()] || 0;
     if (S.ok > was) { best[me()] = S.ok; WL.store.set(key, best); }
-    $('#app').innerHTML = `<div class="card" style="text-align:center; padding:24px 14px">
-      <div class="lw" style="font-size:54px; color:var(--accent)">${S.ok} / ${S.qs.length}</div>
-      <p style="font-size:17px">${S.ok === S.qs.length ? 'Every one right!' : S.ok >= 7 ? 'Nicely done.' : 'Keep at it: the letters come quickly.'}${S.ok > was && was ? ' A new best!' : ''}</p>
-      <button class="primary" id="again" style="width:100%; padding:14px; border-radius:12px; font-weight:700">Practice again</button>
-      <p><a href="#">🔠 Back to the alphabet</a></p></div>`;
+    ST.on('done', { hero: 'me', exit: '#' });
+    $('#app').innerHTML = ST.head(S.ok === S.qs.length ? 'Every one right!' : S.ok >= 7 ? 'Nicely done' : 'Keep at it', S.ok > was && was ? 'A new best!' : S.ok >= 7 ? 'Letter practice' : 'The letters come quickly') + ST.stats([[`${S.ok}/${S.qs.length}`, 'right', 4], [Math.max(was, S.ok), 'your best', 6], [`+${S.qs.length}`, 'points', 2]])
+      + `<div class="stfoot"><a class="stgh" href="#" style="display:flex; align-items:center; text-decoration:none">The alphabet</a><button class="primary" id="again">Practise again</button></div>`;
     $('#again').onclick = practice;
   }
 
@@ -237,26 +238,18 @@
     WL.pageDetail = 'Recording run';
     const it = runItems();
     if (!RUN) { const first = it.findIndex(x => !AUDIO.has(ABC.nameKey(x.name))); RUN = { i: first < 0 ? 0 : first, last: null }; }
-    if (RUN.i >= it.length) { $('#app').innerHTML = `<div class="hdr"><a class="back" href="#" aria-label="Back">←</a><h1>🎙 Recording run</h1></div>
-        <div class="empty-state"><p style="font-size:44px">🎉</p><p><b>All ${it.length} names recorded.</b></p><p><a href="#">🔠 Back to the alphabet</a></p></div>`; RUN = null; return; }
+    if (RUN.i >= it.length) { ST.on('done', { hero: 'me', exit: '#' }); $('#app').innerHTML = ST.head('All recorded', `All ${it.length} letter names have a voice`) + '<div class="stfoot"><a class="stbig" href="#">Back to the alphabet</a></div>'; RUN = null; return; }
     const x = it[RUN.i], key = ABC.nameKey(x.name), recd = it.filter(y => AUDIO.has(ABC.nameKey(y.name))).length, on = AUDIO.recording?.() ;
-    $('#app').innerHTML = `
-      <div class="hdr"><a class="back" href="#" aria-label="Stop">✕</a><h1 style="font-size:20px">🎙 Letter names</h1><span class="muted" style="font-weight:700">${RUN.i + 1} / ${it.length}</span></div>
-      <div class="meter ok"><i style="width:${Math.round(recd / it.length * 100)}%"></i></div>
-      <div class="card" style="text-align:center; padding:24px 12px; margin-top:12px"><div class="muted">The name of the letter</div>
-        <div style="font-size:72px; font-weight:800; line-height:1.1">${esc(x.g)}</div><div style="font-size:34px; font-weight:700; color:var(--accent)">${esc(x.name)}</div>
-        <div class="muted ipa" style="font-size:16px">${esc(x.ipa)}</div>${AUDIO.has(key) ? '<div class="pill good" style="display:inline-block; margin-top:8px">✓ recorded · tap to redo</div>' : ''}</div>
-      <div style="display:flex; flex-direction:column; align-items:center; gap:8px; margin:6px 0 12px">
-        <button id="rbtn" aria-label="Record" style="width:104px; height:104px; border-radius:50%; border:6px solid var(--bad-soft); background:var(--bad); display:flex; align-items:center; justify-content:center; padding:0"><span id="rdot" style="width:34px; height:34px; border-radius:50%; background:#fff"></span></button>
-        <div id="rmsg" style="font-weight:700; color:var(--bad)">Tap, say “${esc(x.name)}”, tap again</div>
-        <div class="muted" style="font-size:13px">It plays back, then moves on by itself.</div></div>
-      <div class="row" style="gap:8px"><button class="grow" id="rredo" ${RUN.last == null ? 'disabled' : ''}>↺ Redo last</button><button class="grow" id="rskip">Skip ›</button></div>
-      <div class="kick" style="margin-top:14px">Up next</div>
-      <div class="row" style="gap:8px">${it.slice(RUN.i + 1, RUN.i + 5).map(y => `<span style="flex:1; text-align:center; border:1px solid var(--line); border-radius:12px; padding:8px 0; font-size:18px; font-weight:700; background:var(--panel)">${esc(y.name)}</span>`).join('')}</div>`;
+    $('#app').innerHTML = ST.on('say', { title: 'Record the letter names', icon: 'talk', label: `${RUN.i + 1} of ${it.length}`, prog: recd / it.length, exit: '#' }) + `
+      <div class="stcard col" style="text-align:center; gap:2px"><div class="lo" style="font-size:68px; line-height:1.1">${esc(x.g)}</div><div class="lo" style="font-size:32px">${esc(x.name)}</div><div class="en">${esc(x.ipa)}</div>${AUDIO.has(key) ? '<div style="font-weight:700; margin-top:6px">Recorded already. Tap to redo it</div>' : ''}</div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:10px"><button id="rbtn" aria-label="Record" style="width:108px; height:108px; min-height:0; border:0; border-radius:50%; background:#fff; box-shadow:0 7px 0 #00000038, 0 0 0 12px #ffffff26; display:flex; align-items:center; justify-content:center; padding:0"><span id="rdot" style="width:44px; height:44px; border-radius:50%; background:var(--c1)"></span></button>
+        <div id="rmsg" aria-live="polite" style="font:700 17px/1.3 var(--hfont); margin-top:8px">Tap, say “${esc(x.name)}”, tap again</div><p class="sthint">It plays back, then moves on by itself.</p></div>
+      <p class="sthint" style="text-align:center">Up next: <span class="lo">${it.slice(RUN.i + 1, RUN.i + 5).map(y => esc(y.name)).join(' · ')}</span></p>
+      <div class="stfoot"><button class="stgh" style="flex:1" id="rredo" ${RUN.last == null ? 'disabled' : ''}>Redo the last one</button><button class="stgh" style="flex:1" id="rskip">Skip</button></div>`;
     let going = false;
     $('#rbtn').onclick = () => {
       if (!going) { going = true; $('#rdot').style.borderRadius = '6px'; $('#rmsg').textContent = 'Recording… tap to stop';
-        AUDIO.toggleRecord(key, { quiet: true, onSaved: async k => { $('#rmsg').textContent = 'Saved ✓'; await AUDIO.playWait?.(k); RUN.last = RUN.i; RUN.i++; setTimeout(recordRun, 350); },
+        AUDIO.toggleRecord(key, { quiet: true, onSaved: async k => { $('#rmsg').textContent = 'Saved'; await AUDIO.playWait?.(k); RUN.last = RUN.i; RUN.i++; setTimeout(recordRun, 350); },
           onShort: () => { going = false; recordRun(); } }); }
       else { AUDIO.toggleRecord(key); }
     };
@@ -265,7 +258,7 @@
   }
 
   function route() {
-    const h = decodeURIComponent(location.hash.slice(1));
+    const h = decodeURIComponent(location.hash.slice(1)); ST.off();
     if (h === 'practice') practice();
     else if (h === 'record' && window.AUDIO) recordRun();
     else if (h.startsWith('l/')) letter(h.slice(2));
@@ -273,7 +266,7 @@
     scrollTo(0, 0);
   }
   window.addEventListener('hashchange', () => { if (location.hash !== '#record') { RUN = null; window.AUDIO?.stop?.(); } route(); });
-  document.addEventListener('wl:words', () => { if (!location.hash.startsWith('#practice') && location.hash !== '#record') route(); });
+  document.addEventListener('wl:words', () => { if ((!location.hash.startsWith('#practice') || !P) && location.hash !== '#record') route(); });
   if (window.AUDIO) AUDIO.ready.then(paint);
   route();
 })();

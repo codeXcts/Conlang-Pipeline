@@ -113,7 +113,7 @@
     if ((m = h.match(/^w(\d+)-extras$/))) return extras(+m[1]);
     if ((m = h.match(/^w(\d+)-l(\d+)(?:\/(go|look|results|notes))?$/))) {
       W = +m[1]; N = +m[2]; L = SHEETS.lesson(W, N); s = SHEETS.get(me(), W, N);
-      if (!L) { $('#app').innerHTML = `<div class="hdr"><a class="back" href="learn.html">←</a><h1>Lesson</h1></div><p class="muted">This lesson isn't in the lesson file yet.</p>`; return; }
+      if (!L) { $('#app').innerHTML = (ST.on('cover', { hero: 'scene', exit: 'learn.html' }), ST.head('Lesson', 'This lesson isn’t in the lesson file yet')); return; }
       if (!pulled && s.sent && !s.review) { pulled = true; SHEETS.pullReviews(me()).then(f => { if (f.length) { s = SHEETS.get(me(), W, N); route(); } }).catch(() => {}); }
       review = m[3] === 'look';
       if (m[3] === 'go' || review) return play();
@@ -148,7 +148,7 @@
     if (!u.open) { $('#app').innerHTML = top + ST.note('lock', 'Not open yet', esc(u.why || '')) + foot('<a class="stbig" href="learn.html">Back to Learn</a>'); return; }
     if (s.done && !s.redo?.length) {
       const sc = scoreNow();
-      const st = s.review ? `✅ Graded by ${esc(s.review.by || 'a grown-up')}: ${SHEETS.score(s, ls).ok}/${SHEETS.score(s, ls).n}` : s.queued ? '⏳ Waiting for signal to send' : s.sent ? '📬 Sent, waiting for notes' : ex ? 'Not sent (optional)' : 'Not sent yet';
+      const st = s.review ? `Graded by ${esc(s.review.by || 'a grown-up')}: ${SHEETS.score(s, ls).ok}/${SHEETS.score(s, ls).n}` : s.queued ? 'Waiting for signal to send' : s.sent ? 'Sent, waiting for notes' : ex ? 'Not sent (optional)' : 'Not sent yet';
       const redo = s.review && Object.values(s.review.marks || {}).includes('no'), send = !s.sent && !s.queued;
       $('#app').innerHTML = top + ST.stats([[`${sc.ok}/${sc.n}`, 'right first time', 4], sc.said && [sc.said, 'said aloud', 1]]) + `<div class="card"><div>${st}</div>${s.review?.note ? `<div class="res"><div class="rn">💬 ${esc(s.review.note)}</div></div>` : ''}</div>
         <div class="strow"><button class="stgh" id="look">Walk through it again</button><button class="stgh" id="see">Your answers${s.review ? ' and notes' : ''}</button>${hasIdeas() ? '<button class="stgh" id="nts">All the ideas</button>' : ''}
@@ -498,11 +498,14 @@
   function bindRefs(root) { root.querySelectorAll('[data-ref]').forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation(); const [w, l] = a.dataset.ref.split('-').map(Number); peekLesson(w, l); }); }
   function notes() {
     const S = baseSteps(), back = /\/go$/.test(document.referrer) ? 'go' : '';
-    $('#app').innerHTML = `<div class="lnav"><a class="x" href="#w${W}-l${N}" aria-label="Back">←</a><div class="grow"><b>📖 Lesson ${N > 100 ? N - 100 : N} notes</b></div></div>
-      <h1 style="margin:4px 0 12px; font-size:24px">${esc(isExtra() ? L.ls.base.title : L.ls.title)}</h1>
-      ${S.map((x, i) => x.t === 'idea' ? blockHTML(i) : '').join('') || '<p class="muted">No notes for this lesson.</p>'}
-      ${earlierList().length ? '<div class="navrow"><button id="old">📚 Earlier lessons</button></div>' : ''}
-      <div class="muted" style="font-size:13px; text-align:center">Tap a purple word for its meaning and 🔤 how to say it</div>`;
+    ST.on('cover', { hero: 'scene', exit: `#w${W}-l${N}` });
+    const block = i => { const x = S[i], ex = []; for (let j = i + 1; j < S.length && S[j].t === 'see'; j++) ex.push(...S[j].items);
+      return `<section class="stidea"><h2>${esc(x.title || 'The idea')}</h2><p class="stp">${fmt(x.text)}</p>${(x.paras || (x.more ? [x.more] : [])).map(p => `<p class="stpara">${fmt(p)}</p>`).join('')}
+        ${ex.map(p => `<div class="stcard"><div class="grow"><div class="jo">${tint(p)}</div><div class="en">${esc(p.en)}</div>${p.gloss ? `<div class="gl">${esc(p.gloss)}</div>` : ''}</div></div>`).join('')}</section>`; };
+    $('#app').innerHTML = `<div class="sthead"><p style="margin:0 0 2px; font-size:15px">Week ${W}, lesson ${baseN()}: all the ideas</p><h1>${esc(isExtra() ? L.ls.base.title : L.ls.title)}</h1></div>
+      ${S.map((x, i) => x.t === 'idea' ? block(i) : '').join('') || '<p class="muted">No notes for this lesson.</p>'}
+      <p class="muted" style="font-size:14.5px; text-align:center">Tap a Talo word for its meaning and how to say it.</p>
+      <div class="stfoot">${earlierList().length ? '<button class="stgh" id="old">Earlier lessons</button>' : ''}<a class="stbig" href="#w${W}-l${N}">Back to the lesson</a></div>`;
     document.querySelectorAll('.tw').forEach(el => el.onclick = () => el.dataset.w && WL.wordSheet(el.dataset.w));
     bindRefs(document); if ($('#old')) $('#old').onclick = () => earlier();
   }
@@ -511,22 +514,25 @@
   function results() {
     if (s.review) SHEETS.gradeSeen(me(), W, N);
     const notes = s.review?.notes || {};
-    $('#app').innerHTML = `<div class="lnav"><a class="x" href="#w${W}-l${N}" aria-label="Back">←</a><div class="grow"><b>${esc(isExtra() ? 'Extra practice' : `Lesson ${N}`)} · your answers</b></div></div>
-      ${s.review?.note ? `<div class="card">💬 <b>${esc(s.review.by || 'Chilly')}:</b> ${esc(s.review.note)}</div>` : ''}
-      ${L.ls.ex.map(ex => `<div class="card"><div class="kick">${esc(ex.id)} · ${esc(ex.title)}</div>${ex.qs.map(q => { const id = `${ex.id}.${q.n}`, fm = SHEETS.finalMark(s, id) || s.marks?.[id];
-        return `<div class="res"><div class="row"><span class="grow"><b>${esc(q.q)}</b>${q.what ? ` <span class="muted">→ ${esc(q.what)}</span>` : ''}</span><span>${MARK[fm] || ''}</span></div>
-          <div class="muted" style="font-size:15px">You: ${esc(s.ans[id] === 'said' ? '✓ said it' : s.ans[id] || '(blank)')}${q.a && fm !== 'ok' ? ` · Answer: <b style="color:var(--ink)">${esc(firstAlt(q.a))}</b>` : ''}</div>
-          ${notes[id] ? `<div class="rn">💬 ${esc(notes[id])}</div>` : ''}</div>`; }).join('')}</div>`).join('')}`;
+    ST.on('cover', { hero: 'scene', exit: `#w${W}-l${N}` });
+    const IC = { ok: ['check', 4, 'Right'], almost: ['check', 5, 'Almost'], check: ['talk', 3, 'To look at'], blank: ['x', 6, 'Blank'], no: ['x', 1, 'Not right'] };
+    const badge = m => { const x = IC[m]; return x ? `<i role="img" aria-label="${x[2]}" style="width:34px; height:34px; flex:none; border-radius:50%; background:var(--c${x[1]}); display:flex; align-items:center; justify-content:center">${A.ic(x[0], 22, x[1] === 5 ? 'var(--on5)' : '#fff', '#fff', `var(--c${x[1]})`)}</i>` : ''; }, pl = t => esc(String(t).replace(/\*/g, ''));
+    const sc = scoreNow();
+    $('#app').innerHTML = ST.head('Your answers', esc(isExtra() ? 'Extra practice: ' + L.ls.base.title : L.ls.title)) + ST.stats([[`${sc.ok}/${sc.n}`, 'right first time', 4], sc.said && [sc.said, 'said aloud', 1]])
+      + (s.review?.note ? ST.note('talk', esc(s.review.by || 'Chilly'), esc(s.review.note)) : '')
+      + L.ls.ex.map(ex => `<div class="strows" style="gap:0"><b style="padding-bottom:6px">${esc(ex.title)}</b>${ex.qs.map(q => { const id = `${ex.id}.${q.n}`, fm = SHEETS.finalMark(s, id) || s.marks?.[id], a = s.ans[id];
+        return `<div class="stans">${badge(fm)}<div class="grow"><div style="font-weight:600">${pl(q.q)}${q.what ? ` <span class="muted">to: ${esc(q.what)}</span>` : ''}</div><div class="muted">${a === 'said' ? 'Said it' : a ? `You: ${esc(a)}` : 'No answer'}</div>${q.a && fm !== 'ok' ? `<div>Answer: <b>${esc(firstAlt(q.a))}</b></div>` : ''}${notes[id] ? `<div class="nt">${esc(s.review.by || 'Chilly')}: ${esc(notes[id])}</div>` : ''}</div></div>`; }).join('')}</div>`).join('')
+      + `<div class="stfoot"><a class="stbig" href="#w${W}-l${N}">Back to the lesson</a></div>`;
   }
 
   // ---------- this week's extra practice ----------
   function extras(w) {
     const wk = LESSONS.load().find(x => x.n === w);
     const rows = (wk?.lessons || []).filter(x => x.extra).map(x => { const n = x.n + 100, u = SHEETS.unlock(me(), w, n), st = SHEETS.get(me(), w, n);
-      return `<a class="lrow" href="#w${w}-l${n}"><span class="lic">${!u.open ? '🔒' : st.done ? '✅' : '💪'}</span><div class="grow"><b>Lesson ${x.n} · ${esc(x.title)}</b><small class="muted">${!u.open ? esc(u.why) : st.done ? `done · ${Object.values(st.first || {}).filter(Boolean).length}/${x.extra.steps.filter(y => y.t === 'q').length}` : `${x.extra.steps.filter(y => y.t === 'q').length} questions · optional`}</small></div><span>›</span></a>`; });
-    $('#app').innerHTML = `<div class="hdr"><a class="back" href="learn.html" aria-label="Back to Learn">←</a><h1>💪 Extra practice</h1></div>
-      <p class="muted">Week ${w}. More questions for each open lesson: 1 point each.</p>
-      <div class="card">${rows.join('') || '<p class="muted">No extra practice this week.</p>'}</div>`;
+      const q = x.extra.steps.filter(y => y.t === 'q').length;
+      return `<a class="stcard" href="#w${w}-l${n}" style="text-decoration:none; padding:14px 16px"><i style="width:46px; height:46px; flex:none; border-radius:17px; background:var(--c${st.done ? 4 : u.open ? 2 : 6}); display:flex; align-items:center; justify-content:center">${A.ic(st.done ? 'check' : u.open ? 'leaf' : 'lock', 28, '#fff', '#ffd66b')}</i><div class="grow"><b style="font:700 17px/1.3 var(--hfont)">${esc(x.title)}</b><div class="en" style="font-size:15px">Lesson ${x.n} · ${!u.open ? esc(u.why) : st.done ? `${Object.values(st.first || {}).filter(Boolean).length} of ${q} right` : `${q} questions`}</div></div></a>`; });
+    ST.on('cover', { hero: 'scene', exit: 'learn.html#lessons' });
+    $('#app').innerHTML = `${ST.head('Extra practice', `Week ${w}. Optional, 1 point for each question`)}${rows.join('') || '<p class="muted">No extra practice this week.</p>'}`;
   }
 
   window.addEventListener('hashchange', () => { revealed = new Set(); route(); });
