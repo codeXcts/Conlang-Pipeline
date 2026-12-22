@@ -99,6 +99,42 @@
 .tp a.pcard:active, .tp button.pchip:active { transform: translateY(2px); }
 .tp details summary { cursor: pointer; }
 .tp.psh, .tp.pdm { min-height: 0; border-radius: 24px 24px 0 0; } .tp.pdm { border-radius: 0; background: rgba(30,20,10,.4); }
+/* v2.9.0 the board */
+.tp .nb { position: relative; border-radius: 26px; overflow: hidden; padding: 10px 6px 14px; display: flex; flex-direction: column-reverse; align-items: center; gap: 10px; }
+.tp .nbg, .tp .nbg > svg, .tp .ngt, .tp .ngt > svg { position: absolute; inset: 0; width: 100%; height: 100%; } .tp .nbg { z-index: 0; } .tp .nb.kd .nbg { position: fixed; }
+.tp .ngt { opacity: 0; transition: opacity 1.2s; } .tp .nb.night .ngt { opacity: 1; } .tp .nb.still * { transition: none !important; }
+.tp .nbox, .tp .nleft, .tp .nst { flex: none; position: relative; z-index: 1; } .tp .nin { display: flow-root; width: 640px; height: 650px; transform-origin: 0 0; position: relative; } .tp .nin > * { margin: 24px 0 0 29px; }
+.tp .nin span { display: block; } .tp .nin svg { display: block; overflow: visible; } .tp .nslab { position: absolute; left: -29px; top: -24px; }
+.tp .nt { position: absolute; width: 138px; height: 138px; transition: transform .14s; } .tp .nt.dn { transform: translateY(7px); }
+.tp .nf { position: absolute; inset: 0; border-radius: 34px; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #fff; }
+.tp .nf b { font-weight: 800; font-size: 21px; line-height: 1; }
+.tp .n-pal { background: #d84a35; box-shadow: inset 0 5px 0 #fff5, 0 12px 0 #a12c1c; } .tp .n-coin { background: #ffd05e; box-shadow: inset 0 5px 0 #fff8, 0 12px 0 #d08d10; color: #4a3000; } .tp .n-sur { background: #6a5be0; box-shadow: inset 0 5px 0 #fff5, 0 12px 0 #3d329f; } .tp .n-again { background: #4f7d28; box-shadow: inset 0 5px 0 #fff5, 0 12px 0 #3b5e1c; }
+.tp .ngl { opacity: 0; transform: scale(.4); transition: opacity .7s, transform .8s cubic-bezier(.3,1.5,.5,1); box-shadow: inset 0 5px 0 #fff5, 0 12px 0 #a12c1c, 0 0 0 6px #ffe9a8, 0 0 34px 12px #ffc23d; } .tp .nb.night .ngl { opacity: 1; transform: none; animation: nglow 1.1s .8s ease-in-out infinite alternate; }
+.tp .nl { position: absolute; width: 32px; transform-origin: 16px 0; animation: nsway 2.8s var(--dl) ease-in-out infinite alternate; } .tp .nl .on { opacity: 0; transition: opacity .5s; } .tp .nl.lit .on { opacity: 1; }
+.tp .nd { position: absolute; left: 232px; top: 258px; } .tp .nd.go { animation: ntum .7s ease-out; }
+.tp .ntk { position: absolute; width: 112px; height: 120px; transition: left .27s linear, top .27s linear; z-index: 3; } .tp .ntk > span { transform-origin: 56px 112px; } .tp .ntk i { font-size: 84px; font-style: normal; } .tp .ntk .hop1 { animation: nhop .33s ease-in-out; }
+.tp .wob1 .egb { transform-origin: 30px 48px; animation: nwob 3.6s var(--dl, 0s) ease-in-out infinite; } .tp .trn { animation: ntrn 4.5s var(--dl) ease-in-out infinite; } .tp .lid1 .lid { animation: nlid 4s var(--dl) ease-in-out infinite; }
+.tp #nfx2 { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; } .tp .nat, .tp .nat > span { position: absolute; }
+.tp .nfly { left: -25px; top: -25px; animation: nfly .95s cubic-bezier(.3,.1,.6,1) both; } .tp .ngift { left: -70px; top: -84px; animation: pp .5s cubic-bezier(.2,1.6,.4,1); } .tp .opn .lid { transform-origin: 52px 28px; animation: nopn .5s .35s ease-out forwards; }
+.tp .nris { left: -40px; top: -60px; font-size: 76px; line-height: 1; animation: nris .8s .55s cubic-bezier(.2,1.4,.4,1) both; } .tp .nris i { font-style: normal; } .tp .ntoss { left: -48px; top: -48px; animation: ntoss 1s ease-out both; }
+.tp .nray { position: absolute; left: 41px; top: 36px; width: 500px; height: 500px; border-radius: 50%; background: repeating-conic-gradient(#ffe39a 0 15deg, #fff3cd 15deg 30deg); animation: pp .45s cubic-bezier(.2,1.5,.4,1); } .tp .ncrk { position: absolute; left: 171px; top: 150px; } .tp .ncrk .egb { transform-origin: 30px 48px; animation: nwob2 1.5s ease-in-out both; }
+.tp .nsay { background: #fff; color: #1e1b3a; border-radius: 26px; padding: 12px 18px; font-size: 21px; line-height: 1.2; position: relative; min-height: 60px; box-sizing: border-box; } .tp .nsay b { display: block; font-weight: 800; } .tp .nsay small { display: block; font-size: 15px; font-weight: 600; color: #55506e; margin-top: 3px; }
+.tp .nsay::after { content: ''; position: absolute; left: -12px; bottom: 16px; border: 8px solid transparent; border-right-color: #fff; border-left: 0; border-right-width: 14px; }
+.tp .nleft { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 6px 12px; width: 100%; max-width: 460px; } .tp .npal { grid-row: 1 / 3; animation: nbre 3s ease-in-out infinite; transform-origin: 50% 100%; } .tp .npal svg { display: block; overflow: visible; } .tp .nsay { grid-column: 2; }
+.tp .nroll { grid-column: 2; border: 0; border-radius: 40px; min-height: 64px; background: #ffc23d; color: #3a2600; box-shadow: 0 8px 0 #d9940f; font: 800 25px Poppins, system-ui; display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 4px 10px 0; padding: 0 16px; } .tp .nroll:active { transform: translateY(5px); box-shadow: 0 3px 0 #d9940f; } .tp .nroll[disabled] { opacity: 1; background: #f3dfae; box-shadow: 0 8px 0 #d3bb85; color: #5f4a1c; }
+.tp .nst { align-self: flex-end; display: flex; gap: 8px; margin-right: 6px; } .tp .nst span { display: flex; align-items: center; gap: 6px; background: #fff; color: #1e1b3a; border-radius: 20px; padding: 5px 12px 5px 7px; font-weight: 800; font-size: 16px; }
+.tp .nb.w { flex-direction: row; justify-content: space-between; align-items: center; padding: 0 26px; border-radius: 0; overflow: visible; } .tp .nb.w .nleft { display: flex; flex-direction: column; align-items: center; width: 34vw; max-width: none; margin: 0 auto; gap: 26px; }
+.tp .nb.w .nsay { width: 100%; font-size: 30px; padding: 18px 28px; border-radius: 34px; } .tp .nb.w .nsay small { font-size: 20px; } .tp .nb.w .nsay::after { left: 60px; bottom: -22px; border: 12px solid transparent; border-top-color: #fff; border-bottom: 0; border-top-width: 24px; } .tp .nb.w .nroll { width: 100%; min-height: 80px; font-size: 33px; margin: 0; }
+@keyframes nhop { 15% { transform: scale(1.12,.86); } 50% { transform: translateY(-46px) scale(.94,1.08); } 85% { transform: none; } 93% { transform: scale(1.14,.84); } }
+@keyframes ntum { 25% { transform: translateY(-70px) rotate(130deg) scale(1.15); } 55% { transform: rotate(250deg); } 75% { transform: translateY(-26px) rotate(320deg); } 100% { transform: rotate(360deg); } }
+@keyframes nwob { 0%, 82%, 100% { transform: none; } 86%, 94% { transform: rotate(-9deg); } 90%, 98% { transform: rotate(9deg); } }
+@keyframes nwob2 { 0% { transform: scale(.4); } 20% { transform: none; } 35%, 55%, 75% { transform: rotate(-12deg); } 45%, 65%, 85% { transform: rotate(12deg); } 100% { transform: scale(1.12); } }
+@keyframes ntrn { 0%, 80%, 100% { transform: none; } 90% { transform: scaleX(.15); } } @keyframes nlid { 0%, 86%, 100% { transform: none; } 93% { transform: translateY(-5px); } }
+@keyframes nsway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } } @keyframes nbre { 50% { transform: scale(1.02,.98); } } @keyframes nglow { to { filter: brightness(1.14); } }
+@keyframes nopn { to { transform: rotate(68deg) translateY(-8px); } } @keyframes nris { from { transform: translateY(40px) scale(.2); opacity: 0; } to { transform: translateY(-74px); } } @keyframes ntoss { 0% { transform: scale(.4); } 45% { transform: translateY(-90px) rotate(220deg) scale(1.2); } 100% { transform: rotate(360deg); } }
+@keyframes nfly { 0% { transform: scale(.3); opacity: 0; } 30% { transform: translate(var(--x), var(--y)); opacity: 1; } 100% { transform: translate(var(--z), -190px) scale(.5); opacity: 0; } }
+.tp .lmeet { display: block; text-align: center; } .tp .lwd { margin: 0 16px 14px; } .tp .lwd .lword { font-size: 46px; line-height: 1.2; } .tp .lmean { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+@media (prefers-reduced-motion: reduce) { .tp .nb *, .tp .nb { animation: none !important; transition: none !important; } }
 .tp .pfull { z-index: 200; }`;
   if (!document.getElementById('tp-css')) { const st = document.createElement('style'); st.id = 'tp-css'; st.textContent = CSS; document.head.appendChild(st); }
   if (!document.getElementById('tp-defs')) { const d = document.createElement('div'); d.id = 'tp-defs'; d.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="fuzz" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter>
@@ -128,7 +164,7 @@
   const PIC_OF = {}; for (const pk of PACKS) pk.pals.forEach((p, i) => PIC_OF[p] = pk.pics[i]);
   const BASICS = { bow: ['🎀', 'Bow', 'head'], scarf: ['🧣', 'Scarf', 'neck'] };
   // ⚙️ control panel settings (shared by all players; defaults = the plan's starting numbers)
-  const DEF = { cap: 4, rLesson: 2, rKnown: 1, rStreak: 1, streakLen: 5, board: { pal: 2, coin: 5, again: 2, sur: 3 }, soft: 6, hard: 12, coin: 5, surMin: 3, surMax: 10,
+  const DEF = { cap: 4, rDay: 2, cDay: 10, rLesson: 2, rKnown: 1, rStreak: 1, streakLen: 5, board: { pal: 2, coin: 5, again: 2, sur: 3 }, soft: 6, hard: 12, coin: 5, surMin: 3, surMax: 10,
     picBonus: 50, raceBonus: 10, price: 20, prices: {}, basics: { bow: 5, scarf: 10 }, skin: 30, reruns: true, monthly: true, lessonDays: [2, 4, 6],
     gLesson: 2, gGoal: 1, gKnown: 1, gStory: 1, gcLesson: 5, gcGoal: 5, gcWeek: 15, gTreats: false, gCap: 2, gBoard: { pal: 1, coin: 8, again: 0, sur: 3 },   // grown-ups' own board and daily roll cap (v2.8.2)
     treats: [['sweet', '🍪', 'Sweet before dinner', 40], ['movie', '🎬', 'Pick the movie', 60], ['ipad', '📱', 'iPad hour (school night)', 80]] };
@@ -702,9 +738,9 @@ return {SC,art,W,H};
     } else if (r.step === 'meet') {
       const w = words[r.i];
       html = `${dadbar}${head('Meet the words', '#home')}${stepBar(0)}
-        <div class="pcard" style="text-align:center;padding:18px 14px"><div class="muted">Word ${r.i + 1} of ${words.length}</div><div class="bigpic" data-pic="${r.i}"></div>
-          <div class="lword" style="font-size:42px">${esc(w.form)}</div><div class="muted" style="font-size:15px">${esc(w.meaning)}</div>
-          <div class="row" style="justify-content:center;gap:8px;margin-top:10px"><button class="pchip ${hasVoice(w.form) ? 'on' : ''}" id="say">🔊 Hear it</button></div></div>
+        <div class="lmeet"><div class="pcard lpic"><div class="bigpic" data-pic="${r.i}"></div></div>
+          <div class="lwd"><div class="muted">Word ${r.i + 1} of ${words.length}</div><div class="lword">${esc(w.form)}</div><div class="lmean">${esc(w.meaning)}</div>
+          <button class="pchip ${hasVoice(w.form) ? 'on' : ''}" id="say">🔊 Hear it</button></div></div>
         <div class="pcard note"><div class="kick" style="color:#a8741a">Dada says</div><div style="margin-top:4px">Point at the picture. Say <b class="lword">${esc(w.form)}</b>, then she says it back. Twice is enough!</div></div>
         <div class="row" style="margin:0 16px 14px;gap:8px">${words.map((_, i) => `<div style="flex:1;height:8px;border-radius:5px;background:${i <= r.i ? 'var(--accent)' : 'var(--line)'}"></div>`).join('')}</div>
         ${nav(true, true, r.i < words.length - 1 ? 'Next word →' : 'Story time →')}`;
@@ -741,7 +777,7 @@ return {SC,art,W,H};
         ${r.knownNew?.length ? `<div class="muted" style="margin-top:10px">⭐ Now known: ${r.knownNew.map(esc).join(', ')}</div>` : ''}
         <div style="padding:30px 0 10px"><a class="pbig sun" href="#board">${die(4, 24)} Go roll!</a><a class="pbig pghost" href="#home">Home</a></div></div>`;
     }
-    paint(html, false);
+    paint(`<div data-les="${r.step}">${html}</div>`, false);
     document.querySelectorAll('[data-pic]').forEach(el => { const w = words[+el.dataset.pic]; if (w) picFill(el, w.form, w.meaning); });
     const say = $('#say'); if (say) say.onclick = () => hear(words[r.i].form);
     const next = { start: () => { r.step = 'meet'; r.i = 0; }, meet: () => r.i < words.length - 1 ? r.i++ : (r.step = L.story.length ? 'story' : 'act', r.i = 0),
@@ -772,7 +808,7 @@ return {SC,art,W,H};
     if (!ROOT) return;
     document.querySelectorAll('.tp-sheet').forEach(e => e.remove());
     const sub = tab && TABS.some(t => t[0] === tab) ? `<div class="ptabs psub">${TABS.map(([k, ic, l]) => `<a class="pchip ${k === tab ? 'on' : ''}" href="#${k}">${ic} ${l}</a>`).join('')}</div>` : '';
-    ROOT.innerHTML = `<div class="tp in">${sub}${html}</div>`;
+    ROOT.innerHTML = `<div class="tp in${OPTS.kids ? ' kidsp' : ''}">${sub}${html}</div>`;
     ROOT.querySelectorAll('a[href^="#"]').forEach(a => a.setAttribute('href', mapHref(a.getAttribute('href'))));
     if (OPTS.after) OPTS.after(tab);
     scrollTo(0, 0);
@@ -945,51 +981,90 @@ return {SC,art,W,H};
   // ---------- 🎲 board ----------
   const lit = () => S.pity >= cfg().soft;
   const kindAt = i => lit() && i % 2 === 0 ? 'pal' : BOARDF()[i];
-  const POS = [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3], [0, 3], [0, 2], [0, 1]];
-  const CELL = 82, GAP = 6, xy = i => [POS[i][0] * (CELL + GAP) + 6, POS[i][1] * (CELL + GAP) + 10];
+  const POS = [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3], [0, 3], [0, 2], [0, 1]], GR = 148;
   let busy = false;
-  function board(msg) {
-    const so = showoff(), tk = xy(S.pos);
-    const sq = i => { const t = kindAt(i), [x, y] = xy(i);
-      const st = { pal: ['#fbe6dc', '#c4502f', egg(36), 'Pal!'], coin: ['#fff3cf', '#e4c58f', coin(30), '+' + cfg().coin], again: ['#e2ead9', '#a9c97a', die(6, 30), 'Again'], sur: ['#efe6f8', '#c9b6ea', '<span style="font-size:30px">🎁</span>', 'Surprise'] }[t];
-      return `<div class="sq ${t === 'pal' && lit() ? 'glow' : ''}" style="left:${x}px;top:${y}px;background:${st[0]};border-color:${st[1]};box-shadow:0 4px 0 ${st[1]}55">${st[2]}<span>${st[3]}</span></div>`; };
-    paint(`${head(lit() ? 'Glowing board!' : 'Roll board', '', bal())}${GROWN ? earnCard() : ''}
-      <div class="board" id="bd"><div style="position:absolute;left:0;top:4px;width:364px;height:364px;border-radius:30px;background:${lit() ? '#fff4d6' : '#efe3cf'}"></div>
-        ${BOARDF().map((_, i) => sq(i)).join('')}
-        <div class="token" id="tk" style="left:${tk[0] + 18}px;top:${tk[1] - 16}px">${so ? palSVG(so, 'happy', 52) : '<span style="font-size:40px">⭐</span>'}</div>
-        <div style="position:absolute;left:${CELL + GAP + 6}px;top:${CELL + GAP + 10}px;width:${2 * CELL + GAP}px;height:${2 * CELL + GAP}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center" id="mid">
-          ${msg || (lit() ? '<div style="font-size:15px;font-weight:800;color:#a8741a">✨ 6 pal spaces now!</div><div class="muted" style="font-size:12px">Lucky meter is full</div>' : `<div class="dice" id="dc" style="transform:rotate(-8deg)">${die(S.lastDie || 5, 70)}</div>`)}</div></div>
-      <div class="pcard"><div class="row"><b class="grow">🍀 Lucky meter</b><span class="muted">${Math.min(S.pity, cfg().soft)} / ${cfg().soft}${lit() ? ' · glowing!' : ''}</span></div><div class="pmeter" style="margin-top:8px"><i style="width:${Math.min(1, S.pity / cfg().soft) * 100}%;${lit() ? 'background:linear-gradient(90deg,#f2c14e,#c4502f)' : ''}"></i></div>
-        <div class="muted" style="margin-top:6px">${lit() ? 'Land on any glowing egg to find a pal!' : 'Fills a bit every roll without a pal.'}</div></div>
-      <button class="pbig sun" id="roll" ${S.rolls ? '' : 'disabled'}>${die(3, 24)} &nbsp;${S.rolls ? `Roll (${S.rolls} saved)` : 'No rolls yet · do a lesson!'}</button>`, 'board');
+  // v2.9.0: the redrawn board. Same 12 spaces, odds and rewards. It is drawn once and then moves in place: the pal hops, tiles press down,
+  // a lantern lights on every roll without a pal (the lucky meter), and at 6 it turns to lantern night (= the glowing board).
+  const HID = 'aria-hidden="true"';
+  const N_EGG = (s, c = '') => `<svg ${HID} class="${c}" viewBox="0 0 60 60" width="${s}" height="${s}"><path d="M6 44 Q30 64 54 44 Q50 60 30 60 Q10 60 6 44Z" fill="#8a5c33"/><g class="egb"><path d="M30 4 C43 4 51 24 51 34 A21 19 0 0 1 9 34 C9 24 17 4 30 4Z" fill="#fff7e6"/><path d="M30 4 C43 4 51 24 51 34 A21 19 0 0 1 30 53 Q46 44 42 26 Q40 12 30 4Z" fill="#e9d6b4" opacity=".7"/><circle cx="21" cy="27" r="5" fill="#ff8a73"/><circle cx="37" cy="21" r="4" fill="#ffc23d"/><circle cx="33" cy="38" r="5.500" fill="#8cc8ff"/><circle cx="19" cy="41" r="3" fill="#b38be0"/></g><path d="M4 45 Q30 58 56 45 Q50 60 30 60 Q10 60 4 45Z" fill="#b07a3f"/><path d="M10 50 l8 4 M24 54 l8 0 M40 53 l8 -4" stroke="#7d5328" stroke-width="2.500" stroke-linecap="round"/></svg>`;
+  const N_COIN = (s, c = '') => `<svg ${HID} class="${c}" viewBox="0 0 60 60" width="${s}" height="${s}"><circle cx="30" cy="33" r="25" fill="#b87908"/><circle cx="30" cy="28" r="25" fill="#ffe08a"/><circle cx="30" cy="28" r="19" fill="#ffc23d"/><path d="M22 21h16M30 21v17" stroke="#a86c00" stroke-width="5.500" stroke-linecap="round"/><path d="M13 20 a19 19 0 0 1 10 -10" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
+  const N_GIFT = (s, c = '') => `<svg ${HID} class="${c}" viewBox="0 0 60 60" width="${s}" height="${s}"><rect x="9" y="27" width="42" height="29" rx="5" fill="#ff8fb0"/><rect x="25" y="27" width="10" height="29" fill="#fff"/><g class="lid"><rect x="5" y="18" width="50" height="13" rx="5" fill="#e86a92"/><rect x="25" y="18" width="10" height="13" fill="#fff"/><path d="M30 18 C18 2 8 10 18 18Z M30 18 C42 2 52 10 42 18Z" fill="#ffc23d"/></g></svg>`;
+  const N_DIE = (s, c = '') => `<svg ${HID} class="${c}" viewBox="0 0 60 60" width="${s}" height="${s}"><rect x="7" y="9" width="46" height="47" rx="12" fill="#cfc6e4"/><rect x="7" y="4" width="46" height="46" rx="12" fill="#fff"/>${[[20, 16], [40, 16], [20, 27], [40, 27], [20, 38], [40, 38]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.500" fill="#4b3fc7"/>`).join('')}</svg>`;
+  const PIPXY = [[26, 24], [26, 46], [26, 68], [48, 46], [70, 24], [70, 46], [70, 68]], PIPN = { 1: [3], 2: [0, 6], 3: [0, 3, 6], 4: [0, 2, 4, 6], 5: [0, 2, 3, 4, 6], 6: [0, 1, 2, 4, 5, 6] };
+  const LANC = ['#ff7a5c', '#ffb82e', '#7fc36a', '#5aa9e6', '#a98be8', '#ff8fb0'];
+  const lanN = () => Math.min(6, Math.max(0, Math.floor(S.pity / Math.max(1, cfg().soft) * 6)));   // 6 lanterns, whatever number the control panel uses
+  const lanSay = () => { const n = cfg().soft - S.pity; return lit() ? 'Lantern night! Glowing eggs are pals' : n === 1 ? '1 more roll to lantern night!' : `${n} more rolls to lantern night`; };
+  const tileFace = (t, i, glow) => `<span class="nf n-${t}${glow ? ' ngl' : ''}" style="--dl:${i * .3}s">${{ pal: N_EGG(70, 'wob1'), coin: N_COIN(64, 'trn'), sur: N_GIFT(66, 'lid1'), again: N_DIE(62) }[t]}<b>${{ pal: 'Pal!', coin: '+' + cfg().coin, sur: 'Surprise', again: 'Again' }[t]}</b></span>`;
+  function boardArt() {
+    const so = showoff(), B = BOARDF();
+    return `<svg ${HID} class="nslab" viewBox="0 0 640 650" width="640" height="650"><rect y="20" width="640" height="630" rx="62" fill="#a98352"/><rect width="640" height="630" rx="62" fill="#e9d3a6"/><rect x="14" y="14" width="612" height="602" rx="50" fill="none" stroke="#d3b57c" stroke-width="5" stroke-dasharray="26 14"/><rect x="177" y="172" width="286" height="286" rx="40" fill="#d9bf8c"/><circle cx="320" cy="345" r="92" fill="#f3e4c3"/><circle cx="320" cy="345" r="92" fill="none" stroke="#c9a868" stroke-width="6" stroke-dasharray="16 9"/><path d="M185 192 Q320 262 455 192" stroke="#7d5328" stroke-width="4" fill="none"/></svg>
+      ${B.map((t, i) => `<span class="nt" data-i="${i}" style="left:${POS[i][0] * GR}px;top:${POS[i][1] * GR}px">${tileFace(t, i)}${i % 2 === 0 ? tileFace('pal', i, 1) : ''}</span>`).join('')}
+      ${LANC.map((c, i) => `<span class="nl" data-l="${i}" style="left:${174 + i * 42.5}px;top:${182 + 26 * Math.sin((i + .5) / 6 * Math.PI)}px;--dl:${i * .25}s"><svg ${HID} viewBox="0 0 32 52" width="32" height="52"><path d="M16 0v8" stroke="#7d5328" stroke-width="3"/><rect x="9" y="7" width="14" height="6" rx="2" fill="#7d5328"/><ellipse cx="16" cy="27" rx="15" ry="16" fill="#fff" stroke="#d9c39b" stroke-width="2"/><rect x="10" y="41" width="12" height="5" rx="2" fill="#7d5328"/><g class="on"><ellipse cx="16" cy="27" rx="25" ry="26" fill="#ffc23d" opacity=".35"/><ellipse cx="16" cy="27" rx="15" ry="16" fill="${c}"/><ellipse cx="16" cy="27" rx="7" ry="10" fill="#fff6c9"/></g></svg></span>`).join('')}
+      <span class="nd" id="nd"><svg ${HID} viewBox="0 0 96 100" width="118" height="123"><rect x="6" y="14" width="84" height="82" rx="22" fill="#c9bfe0"/><rect x="6" y="4" width="84" height="84" rx="22" fill="#fff"/>${PIPXY.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8.500" fill="#cf3f2c"/>`).join('')}</svg></span>
+      <span id="nfx"></span><span class="ntk" id="tk"><span>${so ? palSVG(so, 'happy', 112) : '<i>⭐</i>'}</span></span><span id="nfx2"></span>`;
+  }
+  const setDie = n => { const d = $('#nd'); if (d) d.querySelectorAll('circle').forEach((c, i) => c.setAttribute('opacity', PIPN[n].includes(i) ? 1 : 0)); };
+  const setTok = () => { const tk = $('#tk'); if (!tk) return; tk.style.left = POS[S.pos][0] * GR + 13 + 'px'; tk.style.top = POS[S.pos][1] * GR - 26 + 'px'; ROOT.querySelectorAll('.nt').forEach((t, i) => t.classList.toggle('dn', i === S.pos)); };
+  const nsay = (a, b = '') => { const e = $('#nsay'); if (e) e.innerHTML = `<b>${a}</b>${b ? `<small>${b}</small>` : ''}`; };
+  function upd() {   // lanterns, day or night, and the numbers
+    const nb = ROOT?.querySelector('.nb'); if (!nb) return;
+    nb.classList.toggle('night', lit()); const n = lit() ? 6 : lanN(); nb.querySelectorAll('.nl').forEach((l, i) => l.classList.toggle('lit', i < n));
+    const b = $('#roll'); b.disabled = busy || !S.rolls; b.innerHTML = `${N_DIE(46)}<span>${S.rolls ? 'Roll!' : 'No rolls yet'}</span>`;
+    nb.querySelectorAll('[data-nc]').forEach(e => e.textContent = S.coins); nb.querySelectorAll('[data-nr]').forEach(e => e.textContent = S.rolls);
+    document.dispatchEvent(new Event('talpals:stats'));
+  }
+  const nbWide = () => !!OPTS.kids && innerWidth >= 900 && innerWidth > innerHeight;
+  function board() {
+    const w = nbWide(), so = showoff(), box = ROOT.clientWidth || innerWidth, k = w ? Math.min((innerHeight - 214) / 650, innerWidth * .52 / 640) : Math.min((box - 12) / 640, OPTS.kids ? Math.max(.45, (innerHeight - 392) / 650) : .9);
+    const sc = o => window.ART.scene(OPTS.kids ? innerWidth : box, OPTS.kids ? innerHeight : 640, { hz: .22, townx: w ? .3 : .75, ...o }), P1 = window.ART.palette('morning'), P2 = window.ART.palette('evening');
+    const hill = p => `<svg ${HID} viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 34 Q42 24 100 34 V100 H0Z" fill="${p.h2}"/><path d="M0 70 Q42 62 100 72 V100 H0Z" fill="${p.h3}"/></svg>`;
+    paint(`${GROWN ? earnCard() : ''}<div class="nb${w ? ' w' : ''}${OPTS.kids ? ' kd' : ''}"><div class="nbg">${sc({ t: 'morning' })}${hill(P1)}<div class="ngt">${sc({ t: 'evening', stars: 1 })}${hill(P2)}</div></div>
+      <div class="nleft"><div class="nsay" id="nsay" role="status"></div><div class="npal">${so ? palSVG(so, 'happy', w ? 240 : 130) : N_EGG(w ? 200 : 110, 'wob1')}</div><button class="nroll" id="roll"></button></div>
+      <div class="nbox" style="width:${640 * k}px;height:${650 * k}px"><div class="nin" style="transform:scale(${k})">${boardArt()}</div></div>
+      ${OPTS.kids ? '' : `<div class="nst"><span>${N_COIN(26)}<b data-nc></b></span><span>${N_DIE(26)}<b data-nr></b></span></div>`}</div>`, 'board');
+    const nb = ROOT.querySelector('.nb'); nb.classList.add('still'); setDie(S.lastDie || 5); setTok(); busy = false; upd(); void nb.offsetWidth; requestAnimationFrame(() => nb.classList.remove('still'));
+    nsay(S.rolls ? (lit() ? 'Lantern night!' : 'Your turn!') : 'No rolls yet', S.rolls ? lanSay() : OPTS.kids ? 'Do a lesson or play a game!' : 'Learning earns rolls');
     $('#roll').onclick = roll;
   }
+  const onBoard = () => ROOT && !!ROOT.querySelector('.nb');
   async function roll() {
-    if (busy || !S.rolls) return; busy = true; S.rolls--; S.rollsUsed++; day().rU++;
+    if (busy || !S.rolls) return; busy = true; const who = NAME; S.rolls--; S.rollsUsed++; day().rU++;
     let d = 1 + Math.floor(Math.random() * 6);
     if (S.pity >= cfg().hard - 1) { for (let k = 1; k <= 6; k++) if (kindAt((S.pos + k) % 12) === 'pal') { d = k; break; } }   // hard pity: roll N lands on a pal
-    save(); board(`<div class="dice spin">${die(1 + Math.floor(Math.random() * 6), 70)}</div><div class="muted">Rolling…</div>`);
-    $('#roll').disabled = true;
-    await wait(650); S.lastDie = d; $('#mid').innerHTML = `<div class="dice ppop" style="transform:rotate(-8deg)">${die(d, 70)}</div><div style="font-weight:800">You rolled ${d}!</div>`;
-    const tk = $('#tk');
-    for (let k = 0; k < d; k++) { await wait(260); S.pos = (S.pos + 1) % 12; const [x, y] = xy(S.pos); tk.style.left = (x + 18) + 'px'; tk.style.top = (y - 16) + 'px'; tk.classList.remove('hop'); void tk.offsetWidth; tk.classList.add('hop'); }
-    await wait(350); save(); busy = false; land(kindAt(S.pos));
+    // the landing is worked out and saved first, so leaving in the middle never loses it
+    const from = S.pos, wasLit = lit(); S.pos = (S.pos + d) % 12; const t = kindAt(S.pos), show = land(t); S.lastDie = d; save();
+    const nb = ROOT.querySelector('.nb'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; $('#roll').disabled = true; $('#nfx').innerHTML = $('#nfx2').innerHTML = '';
+    nb.querySelectorAll('[data-nr]').forEach(e => e.textContent = S.rolls - (t === 'again' ? 1 : 0)); document.querySelectorAll('[data-rolls]').forEach(e => e.textContent = S.rolls - (t === 'again' ? 1 : 0));
+    nsay('Rolling…'); const nd = $('#nd'); nd.classList.remove('go'); void nd.offsetWidth; nd.classList.add('go');
+    for (let i = 0; i < (calm ? 1 : 7); i++) { setDie(1 + Math.floor(Math.random() * 6)); await wait(100); if (!onBoard()) return busy = false; }
+    setDie(d); nsay(`You rolled ${d}!`); await wait(400);
+    const to = S.pos;
+    for (let k = 1; k <= d; k++) { if (!onBoard() || NAME !== who) return busy = false; S.pos = (from + k) % 12; setTok(); S.pos = to; const tk = $('#tk').firstElementChild; tk.classList.remove('hop1'); void tk.offsetWidth; tk.classList.add('hop1'); await wait(330); }
+    await wait(120); if (!onBoard() || NAME !== who) return busy = false;
+    const [cx, cy] = POS[S.pos], X = cx * GR + 69, Y = cy * GR + 60, fx = (h, over) => { $(over ? '#nfx2' : '#nfx').innerHTML = `<span class="nat" style="left:${X}px;top:${Y}px">${h}</span>`; };
+    if (t === 'coin') fx([0, 1, 2, 3, 4].map(i => `<span class="nfly" style="--x:${(i - 2) * 42}px;--y:${-60 - (i % 2) * 26}px;--z:${(i - 2) * 20}px;animation-delay:${i * .07}s">${N_COIN(50)}</span>`).join(''), 1);
+    if (t === 'sur') fx(`<span class="ngift">${N_GIFT(140, 'opn')}</span><span class="nris">${show.st || N_COIN(80)}</span>`, 1);
+    if (t === 'again') fx(`<span class="ntoss">${N_DIE(96)}</span>`, 1);
+    if (t === 'pal') { $('#nfx2').innerHTML = `<span class="nray"></span><span class="ncrk">${N_EGG(240)}</span>`; nsay('An egg!', show.hatch ? 'Who is inside?' : ''); await wait(calm ? 500 : 1500); if (!onBoard()) return busy = false; $('#nfx2').innerHTML = ''; busy = false; return show.then(); }
+    nsay(show.a, S.pity === cfg().soft && !wasLit ? '' : lanSay()); await wait(calm ? 200 : t === 'coin' ? 750 : 1000); if (!onBoard()) return busy = false;
+    if (t === 'coin' || t === 'sur') upd(); $('#roll').disabled = true; await wait(calm ? 100 : 450); if (!onBoard()) return busy = false;
+    $('#nfx2').innerHTML = ''; busy = false; upd(); if (lit() && !wasLit) { nsay('Lantern night!', 'Glowing eggs are pals!'); WL.celebrate?.(); }
   }
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  function land(t) {
+  function land(t) {   // gives the reward and saves it; returns what to show: { a: words } or { then: next screen }
     if (t !== 'pal') S.pity++;
-    if (t === 'coin') { const c = cfg().coin; addCoins(c); save(); return result(`${coin(54)}`, `+${c} coins!`, ''); }
-    if (t === 'again') { S.rolls++; day().rE.again++; save(); return result(die(6, 54), 'Roll again!', 'A free roll.'); }
-    if (t === 'sur') { if (Math.random() < .5) { const st = STICKERS[Math.floor(Math.random() * STICKERS.length)]; S.stickers.push(st); save(); return result(`<span style="font-size:54px">${st}</span>`, 'A sticker!', 'It goes in your room.'); }
-      const lo = cfg().surMin, hi = Math.max(lo, cfg().surMax), c = lo + Math.floor(Math.random() * (hi - lo + 1)); addCoins(c); save(); return result(`<span style="font-size:54px">🎁</span>`, `Surprise! +${c} coins`, ''); }
+    if (t === 'coin') { const c = cfg().coin; addCoins(c); return { a: `+${c} coins!` }; }
+    if (t === 'again') { S.rolls++; day().rE.again++; return { a: 'A free roll!' }; }
+    if (t === 'sur') { if (Math.random() < .5) { const st = STICKERS[Math.floor(Math.random() * STICKERS.length)]; S.stickers.push(st); return { a: 'A sticker for your room!', st: `<i>${st}</i>` }; }
+      const lo = cfg().surMin, hi = Math.max(lo, cfg().surMax), c = lo + Math.floor(Math.random() * (hi - lo + 1)); addCoins(c); return { a: `Surprise! +${c} coins` }; }
     // a pal space: lucky meter resets, a picture color comes in, maybe a pal hatches
     S.pity = 0; S.landings++; const P0 = curPic(), k = S.pics[P0] || 0, full = !S.cyc.pals.length || k >= 6;
     if (!full) S.pics[P0] = k + 1;
-    const hatch = toHatch(); save();
-    if (hatch) { pendingColor = !full; return go('#hatch/' + hatch); }
-    if (!full && S.pics[P0] === 6) return finale();
-    if (!S.cyc.pals.length) { addCoins(cfg().coin); save(); return result(egg(60), 'A pal space!', `New pals are on the way. +${cfg().coin} coins for now.`); }
-    result(egg(60), full ? 'A pal space!' : '+1 color for your picture!', full ? 'Your picture is already done this week.' : `${S.pics[P0]} of 6 colors`, !full);
+    const pid = toHatch();
+    if (pid) return { hatch: 1, then: () => { pendingColor = !full; go('#hatch/' + pid); } };
+    if (!full && S.pics[P0] === 6) return { then: finale };
+    if (!S.cyc.pals.length) { addCoins(cfg().coin); return { then: () => result(egg(60), 'A pal space!', `New pals are on the way. +${cfg().coin} coins for now.`) }; }
+    return { then: () => result(egg(60), full ? 'A pal space!' : '+1 color for your picture!', full ? 'Your picture is already done this week.' : `${S.pics[P0]} of 6 colors`, !full) };
   }
   let pendingColor = false;
   function toHatch() {   // week 1: first pal landing hatches one of the two (egg); week 2: the other is guaranteed
@@ -1196,6 +1271,14 @@ return {SC,art,W,H};
     S.coins += c; S.rolls += r; const d = day(); d.cE += c; d.gC = (d.gC || 0) + c; d.gR = (d.gR || 0) + r;
     S.gifts = [...(S.gifts || []), { c, r, note, t: Date.now(), seen: false }].slice(-50); save();
   }
+  // v2.9.0: a kid finished everything on today's list: rolls inside the daily cap; what doesn't fit is paid in coins (Chilly, 2026-12-21)
+  function dayGift(name) {
+    const c = cfg(); if (!c.rDay || !kidNames().includes(name) || peek(name).dayGift === today()) return null;
+    const keep = [NAME, GROWN]; use(name, false);
+    S.dayGift = today(); const k = earn(c.rDay, 'everything done today', 'lesson', true), co = Math.round(c.cDay * (c.rDay - k) / c.rDay); if (co) addCoins(co); save();
+    if (keep[0] && (keep[0] !== name || keep[1])) use(keep[0], keep[1]);
+    return { rolls: k, coins: co };
+  }
   function showGifts(name) {
     if (!name || document.querySelector('.tp-sheet')) return;
     const s = peek(name), un = (s.gifts || []).filter(g => !g.seen); if (!un.length) return;
@@ -1259,6 +1342,7 @@ return {SC,art,W,H};
           <button class="pchip" id="cpAdd" style="margin-top:8px">＋ Add a treat</button></div></div>
       <div class="pcard"><div class="kick">🎛️ Tuning</div>
         ${line('Rolls per day (cap)', num('cap', c.cap))}${line('Rolls: Lesson with Dada', num('rLesson', c.rLesson))}${line('Rolls: word becomes known', num('rKnown', c.rKnown))}
+        ${line('Rolls: everything on today’s list', num('rDay', c.rDay), 'counts toward the daily cap; 0 = off')}${line('…coins instead when at the cap', num('cDay', c.cDay))}
         ${line('Rolls: right in a row', num('rStreak', c.rStreak), 'how many in a row →')}${line('…in a row needed', num('streakLen', c.streakLen))}
         ${line(`Board spaces <span class="muted">(must add up to 12: now ${bsum})</span>`, '')}
         ${['pal', 'coin', 'again', 'sur'].map(k => line(`&nbsp;&nbsp;${{ pal: '🥚 Pal', coin: '🪙 Coins', again: '🎲 Roll again', sur: '🎁 Surprise' }[k]}`, num('board.' + k, c.board[k]))).join('')}
@@ -1319,7 +1403,8 @@ return {SC,art,W,H};
     // words from Lessons with Dada done in the last 7 days (they come first in the games)
     recentWords(name) { const s = peek(name), from = addDays(today(), -7), ns = new Set(lessonDates({ lessonLog: s.lessonLog }).length ? (s.lessonLog || []).filter(x => x.d >= from).map(x => x.n) : []);
       return LESSONS.filter(L => ns.has(L.n)).flatMap(L => L.words.map(w => wordObj(w.form)?.id).filter(Boolean)); },
-    summary(name) { const s = peek(name); return { coins: s.coins, rolls: s.rolls, pals: Object.keys(s.owned).length, showoff: s.showoff && s.owned[s.showoff] ? s.showoff : Object.keys(s.owned)[0] || null }; },
+    dayGift,
+    summary(name) { const s = peek(name); return { streak: s.streak || 0, coins: s.coins, rolls: s.rolls, pals: Object.keys(s.owned).length, showoff: s.showoff && s.owned[s.showoff] ? s.showoff : Object.keys(s.owned)[0] || null }; },
     // v2.4.1: a kid's pals as stickers on the 🎨 Decorate page (drawn in the outfit they wear now)
     palsOf(name) { return Object.keys(peek(name).owned || {}); },
     palArt(name, id, sz = 64) { const keep = [NAME, GROWN]; use(name, false); const out = S.owned[id] && PALS[id] ? palSVG(id, 'happy', sz) : ''; if (keep[0]) use(keep[0], keep[1]); return out; },

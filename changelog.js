@@ -2,8 +2,17 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-21', version: 'v2.8.3',
+    day: '2026-12-21', version: 'v2.9.0',
     groups: [
+      ['🏘 The Kids app has a new look (v2.9.0)', [
+        'Home is the town square: every building is a place to go, and her pal says what comes next',
+        'Games are market stalls, her pal cheers beside every question, and the family race is a road up the hill',
+        'It fits an iPad held sideways, an iPad held upright, and a phone',
+        'The roll board is redrawn, for grown-ups too: the die tumbles, pals hop, gifts pop open, and six lanterns light the way to lantern night',
+        'New: finishing everything on today’s list gives 2 rolls, or 10 coins when the rolls for the day are used up',
+        'Today’s list, the mission, tonight’s story and phrase are behind the Today button',
+        'Fixed: leaving a game right after an answer no longer brings the next question back',
+      ]],
       ['🧒 Kids (v2.8.3)', [
         'Spell it!: Peek is now Help me. It fills in one letter, once for each word, and that word gives no star',
       ]],
