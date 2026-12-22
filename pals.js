@@ -130,10 +130,10 @@
   // ⚙️ control panel settings (shared by all players; defaults = the plan's starting numbers)
   const DEF = { cap: 4, rLesson: 2, rKnown: 1, rStreak: 1, streakLen: 5, board: { pal: 2, coin: 5, again: 2, sur: 3 }, soft: 6, hard: 12, coin: 5, surMin: 3, surMax: 10,
     picBonus: 50, raceBonus: 10, price: 20, prices: {}, basics: { bow: 5, scarf: 10 }, skin: 30, reruns: true, monthly: true, lessonDays: [2, 4, 6],
-    gLesson: 2, gGoal: 1, gKnown: 1, gStory: 1, gcLesson: 5, gcGoal: 5, gcWeek: 15, gTreats: false,
+    gLesson: 2, gGoal: 1, gKnown: 1, gStory: 1, gcLesson: 5, gcGoal: 5, gcWeek: 15, gTreats: false, gCap: 2, gBoard: { pal: 1, coin: 8, again: 0, sur: 3 },   // grown-ups' own board and daily roll cap (v2.8.2)
     treats: [['sweet', '🍪', 'Sweet before dinner', 40], ['movie', '🎬', 'Pick the movie', 60], ['ipad', '📱', 'iPad hour (school night)', 80]] };
   let CFG = ls.get(CFGK, null);
-  const cfg = () => { const c = ls.get(CFGK, null)?.c || {}; return { ...DEF, ...c, board: { ...DEF.board, ...c.board }, prices: { ...DEF.prices, ...c.prices }, basics: { ...DEF.basics, ...c.basics } }; };
+  const cfg = () => { const c = ls.get(CFGK, null)?.c || {}; return { ...DEF, ...c, board: { ...DEF.board, ...c.board }, gBoard: { ...DEF.gBoard, ...c.gBoard }, prices: { ...DEF.prices, ...c.prices }, basics: { ...DEF.basics, ...c.basics } }; };
   const saveCfg = c => { CFG = { c, t: Date.now() }; ls.set(CFGK, CFG); };
   const TREATS = { find: f => cfg().treats.find(f), map: f => cfg().treats.map(f) };
   const priceOf = a => BASICS[a] ? cfg().basics[a] ?? 5 : cfg().prices[a] ?? cfg().price;
@@ -142,9 +142,10 @@
   const slotOf = a => BASICS[a] ? BASICS[a][2] : SLOTK[ART.SLOT[a]] || 'hold';
   const nameOf = a => BASICS[a] ? BASICS[a][1] : ART.NAMES[a] || a;
   const DEF_BOARD = ['pal', 'coin', 'sur', 'coin', 'again', 'coin', 'pal', 'sur', 'coin', 'again', 'sur', 'coin'];
+  const capOf = () => GROWN ? cfg().gCap : cfg().cap;
   function BOARDF() {   // the 12 spaces, spread evenly from the control panel counts
-    const b = cfg().board, ks = ['pal', 'coin', 'sur', 'again'], n = ks.reduce((s, k) => s + (+b[k] || 0), 0);
-    if (n !== 12 || (b.pal === 2 && b.coin === 5 && b.again === 2 && b.sur === 3)) return DEF_BOARD;
+    const b = GROWN ? cfg().gBoard : cfg().board, ks = ['pal', 'coin', 'sur', 'again'], n = ks.reduce((s, k) => s + (+b[k] || 0), 0);
+    if (n !== 12 || !GROWN && (b.pal === 2 && b.coin === 5 && b.again === 2 && b.sur === 3)) return DEF_BOARD;
     const out = [], placed = { pal: 0, coin: 0, sur: 0, again: 0 };
     for (let i = 0; i < 12; i++) { let best = null, bv = -9; for (const k of ks) { const v = b[k] * (i + 1) / 12 - placed[k]; if (b[k] > placed[k] && v > bv) { bv = v; best = k; } } out.push(best); placed[best]++; }
     return out;
@@ -179,7 +180,7 @@
   const spend = (n, kind) => { S.coins -= n; day().cS += n; day().sp[kind] += n; };
   function earn(n, why, src = 'lesson', quiet) {   // rolls from learning, capped per day
     if (S.earned.d !== today()) S.earned = { d: today(), n: 0 };
-    const CAP = cfg().cap, k = Math.max(0, Math.min(n, CAP - S.earned.n)); S.earned.n += k; S.rolls += k; day().rE[src] += k; if (k < n) day().capHit = 1; save();
+    const CAP = capOf(), k = Math.max(0, Math.min(n, CAP - S.earned.n)); S.earned.n += k; S.rolls += k; day().rE[src] += k; if (k < n) day().capHit = 1; save();
     if (!quiet) { if (k) toast(`🎲 +${k} roll${k > 1 ? 's' : ''} for your pals · ${why}`); else if (n) toast(`🎲 That's all the rolls for today (${CAP}). More tomorrow!`); }
     return k;
   }
@@ -670,7 +671,7 @@ return {SC,art,W,H};
       for (const k of ['lesson', 'story', 'goal', 'known']) { const n = Math.max(0, want[k] - x[k]); if (!n) continue; x[k] += n;
         r += n * { lesson: c.gLesson, story: c.gStory, goal: c.gGoal, known: c.gKnown }[k]; co += n * ({ lesson: c.gcLesson, goal: c.gcGoal }[k] || 0);
         got.push({ lesson: '📚 lesson', story: '📖 story', goal: '🎯 daily goal', known: '⭐ word known' }[k] + (n > 1 ? ` ×${n}` : '')); }
-      const room = Math.max(0, c.cap - x.r), rr = Math.min(room, r); x.r += rr; S.rolls += rr; if (rr) day(d).rE.lesson += rr; if (rr < r) day(d).capHit = 1;
+      const room = Math.max(0, c.gCap - x.r), rr = Math.min(room, r); x.r += rr; S.rolls += rr; if (rr) day(d).rE.lesson += rr; if (rr < r) day(d).capHit = 1;
       if (co) { S.coins += co; x.c += co; day(d).cE += co; }
     }
     for (const id of newKnown) S.gKnown[id] = today();
@@ -917,7 +918,7 @@ return {SC,art,W,H};
   function earnCard() {
     const got = grownSync(); if (got.length) setTimeout(() => toast('🐾 Earned from your learning: ' + got.join(', ')), 400);
     const c = cfg(), led = S.led?.[today()] || { r: 0 };
-    return `<details class="pcard" style="border-color:var(--accent);background:var(--soft)"><summary><b>🐾 How you earn</b> <span class="muted">· rolls today ${led.r} of ${c.cap}</span></summary>
+    return `<details class="pcard" style="border-color:var(--accent);background:var(--soft)"><summary><b>🐾 How you earn</b> <span class="muted">· rolls today ${led.r} of ${capOf()}</span></summary>
       ${[['📚', 'Finish a lesson', `+${c.gLesson} rolls · +${c.gcLesson} coins`, 'learn.html'], ['🎯', 'Hit your daily goal', `+${c.gGoal} roll · +${c.gcGoal} coins`, 'learn.html'], ['⭐', 'A word becomes Known', `+${c.gKnown} roll`, 'flashcards.html'], ['📖', 'Read a story to the end', `+${c.gStory} roll`, 'reader.html'], ['🏆', 'Hit your weekly goal', `+${c.gcWeek} coins`, 'progress.html']]
         .map(([e, a, b, h]) => `<a class="row" href="${h}" style="margin-top:8px;color:inherit;text-decoration:none"><span style="font-size:22px">${e}</span><div class="grow"><b style="font-size:14px">${a}</b><div class="muted">${b}</div></div><span>›</span></a>`).join('')}
       <div class="muted" style="margin-top:8px">Kids' games and Lessons with Dada don't count for grown-ups.</div></details>`;
@@ -1264,7 +1265,9 @@ return {SC,art,W,H};
         ${line('Lucky meter fills at (soft)', num('soft', c.soft), 'misses before the board glows')}${line('Guaranteed pal on roll (hard)', num('hard', c.hard))}
         ${line('Coins on a coin space', num('coin', c.coin))}${line('Surprise coins (min)', num('surMin', c.surMin))}${line('Surprise coins (max)', num('surMax', c.surMax))}
         ${line('Finished picture coins', num('picBonus', c.picBonus))}${line('Finished picture race points', num('raceBonus', c.raceBonus))}</div>
-      <div class="pcard"><div class="kick">👩 Grown-ups who opt in</div><div class="muted" style="margin:2px 0 4px">From their own learning only. Same daily roll cap.</div>
+      <div class="pcard"><div class="kick">👩 Grown-ups who opt in</div><div class="muted" style="margin:2px 0 4px">From their own learning only, with their own board and daily roll cap.</div>
+        ${line('Rolls per day (cap)', num('gCap', c.gCap))}${line(`Board spaces <span class="muted">(must add up to 12: now ${['pal', 'coin', 'again', 'sur'].reduce((s, k) => s + (+c.gBoard[k] || 0), 0)})</span>`, '')}
+        ${['pal', 'coin', 'again', 'sur'].map(k => line(`&nbsp;&nbsp;${{ pal: '🥚 Pal', coin: '🪙 Coins', again: '🎲 Roll again', sur: '🎁 Surprise' }[k]}`, num('gBoard.' + k, c.gBoard[k]))).join('')}
         ${line('Rolls: finish a lesson', num('gLesson', c.gLesson))}${line('Rolls: hit the daily goal', num('gGoal', c.gGoal))}${line('Rolls: a word becomes Known', num('gKnown', c.gKnown))}${line('Rolls: read a story to the end', num('gStory', c.gStory))}
         ${line('Coins: finish a lesson', num('gcLesson', c.gcLesson))}${line('Coins: hit the daily goal', num('gcGoal', c.gcGoal))}${line('Coins: hit the weekly goal', num('gcWeek', c.gcWeek))}
         ${line('Real treats for grown-ups', `<input type="checkbox" data-b="gTreats" ${c.gTreats ? 'checked' : ''} style="width:22px;height:22px">`)}</div>
@@ -1281,7 +1284,7 @@ return {SC,art,W,H};
       return c; };
     A('[data-ld]').forEach(i => i.onchange = () => i.parentElement.classList.toggle('on', i.checked));
     Q('#cpSave').onclick = () => { const c = read(), s = ['pal', 'coin', 'again', 'sur'].reduce((x, k) => x + c.board[k], 0);
-      if (s !== 12) return toast(`Board spaces add up to ${s}, not 12`); if (c.hard <= c.soft) return toast('Hard pity must be bigger than soft');
+      if (s !== 12) return toast(`Board spaces add up to ${s}, not 12`); const gs = ['pal', 'coin', 'again', 'sur'].reduce((x, k) => x + c.gBoard[k], 0); if (gs !== 12) return toast(`Grown-ups' board spaces add up to ${gs}, not 12`); if (c.hard <= c.soft) return toast('Hard pity must be bigger than soft');
       saveCfg(c); toast('⚙️ Settings saved'); admin(); };
     Q('#cpDef').onclick = () => { if (!confirm('Go back to the starting numbers?')) return; saveCfg({}); admin(); };
     Q('#cpAdd').onclick = () => { const c = read(); c.treats.push(['t' + Date.now(), '🎁', 'New treat', 50]); saveCfg(c); admin(); };

@@ -322,7 +322,7 @@
 
   // ---------- ✍️ check a sentence the person wrote ----------
   function check(text) {
-    const out = [], { T } = split(text), RAW = rawT(text), ends = RAW.map(t => /[,;:.!?—…][”)]*$/.test(t));   // where the punctuation ends a part
+    const out = [], { T } = split(text), RAW = rawT(text), ends = RAW.map(t => /[,;:.!?—…][”")]*$/.test(t));   // where the punctuation ends a part
     const rows = T.map(t => { const b = unLia(t.replace(/^[*(]+|[.!?…*)]+$/g, '') || t), A = WL.analyze(b), a = A.best, e = a?.parts.find(p => p.type === 'root')?.entry;
       const tg = a?.tags || []; return { t, b, f: low(b), a, e, tense: tg.find(g => /PST|FUT|WOULD|CMD/.test(g)), lia: t !== b ? t[0] : '' }; });
     const verb = r => r && (r.tense || (isVerbE(r.e) && !['ona', 'uce'].includes(r.f)) || r.f === 'a' || r.f === 'e' || r.f === 'zla' || r.f === 'nājol');
@@ -334,7 +334,14 @@
     const add = (at, msg, why, fix, sec) => out.push({ at, msg, why, fix, sec });
     rows.forEach((r, i) => { if (!r.a && !/^[0-9—–-]+$/.test(r.b) && !(i && /^[A-ZÀ-ÞŠŽČĞĀĒĪŌŪËĄĘĮŲ]/.test(r.b))) add([i], `<i>${r.t}</i> isn't in the word list`, 'Check the spelling, or look it up in 🔎 Lookup.', null, ''); });
     // stressed pronouns after a preposition or da (§6, 2026-12-15)
-    rows.forEach((r, i) => { const p = rows[i - 1]; if (p && STRESS[r.f] && (isPrep(p) || p.f === 'da') && !p.tense)
+    // v2.8.2: joiner + pronoun + verb (da to dol tsa) is a clause with the subject in the wrong place, not a stressed pronoun
+    const clauseSubj = i => { const p = rows[i - 1], n = rows[i + 1]; return !!(p && n && PRON[rows[i].f] && !ends[i] && ['da', 'pa', 'o', 'an', 'ije', 'afa', 'cri', 'si', 'komsi'].includes(p.f) && verb(n) && !isNounE(n.e)); };
+    rows.forEach((r, i) => { if (clauseSubj(i)) add([i, i + 1], 'The verb comes first', `Inside a part with <i>${rows[i - 1].t}</i> too: <b>${rows[i - 1].t} ${rows[i + 1].t}</b> …, and <i>${r.t}</i> goes after the verb and its object (§2, §8).`, null, '§8'); });
+    // a describer is a verb as well: hël ža, not ža hël (§5). Only when nothing but small words comes before the pronoun
+    rows.forEach((r, i) => { const n = rows[i + 1]; if (!n || !PRON[r.f] || ends[i] || !same(i, i + 1) || !isAdjE(n.e) || isBeforeAdj(n.e) || n.f === 'ce') return;
+      const lead = rows.slice(part.indexOf(part[i]), i); if (!lead.every(x => ['ğa', 'nie', 'ona', 'uce', 'kože', 'woži', 'tsilo', 'tōtsol', 'pavo', 'zjeno', 'ūwin', 'onlë', 'dzeda', 'šo', 'te', 'zan', 'mudz', 'moču', 'kluhem', 'orko', 'si', 'o', 'me', 'donk', 'i', 'u'].includes(x.f))) return;
+      add([i, i + 1], 'The describer comes first', `A describer works like a verb (“is …”), so it goes before <i>${r.t}</i>: <b>${n.b} ${r.t}</b> (§5).`, { swap: [i, i + 1] }, '§5'); });
+    rows.forEach((r, i) => { const p = rows[i - 1]; if (p && STRESS[r.f] && (isPrep(p) || p.f === 'da') && !p.tense && !clauseSubj(i))
       add([i - 1, i], `After <i>${p.t}</i>, “${PRON[r.f].obj.split('/')[0]}” is <i>${STRESS[r.f]}</i>`, `<i>mwa, twa, luwi</i> are required after every preposition and after <i>da</i> (§6, new 15 Dec): <b>${p.t} ${STRESS[r.f]}</b>.`, { i, to: STRESS[r.f] }, '§6'); });
     // family words: no da + pronoun, the pronoun joins on (§4)
     rows.forEach((r, i) => { const d = rows[i + 1], o = rows[i + 2]; if (isFam(r.e) && d?.f === 'da' && o && (PRON[o.f] || ['mwa', 'twa', 'luwi'].includes(o.f))) {
@@ -385,7 +392,7 @@
     const { T, end } = split(text); const f = issue.fix; if (!f) return text;
     if (f.whole) return f.whole + end;
     const t = rawT(text);
-    if (f.swap) { const [a, b] = f.swap; [t[a], t[b]] = [t[b], t[a]]; }
+    if (f.swap) { const [a, b] = f.swap; const P = /[,;:]+$/, ta = (t[a].match(P) || [''])[0], tb = (t[b].match(P) || [''])[0], x = t[a].replace(P, ''); t[a] = t[b].replace(P, '') + ta; t[b] = x + tb; }   // the comma stays where it was
     const put = (i, w) => { const tail = (t[i].match(/[,;:]+$/) || [''])[0]; if (!w && tail && i) t[i - 1] = t[i - 1].replace(/[,;:]+$/, '') + tail; t[i] = w ? w + tail : ''; };   // keep the comma
     if (f.i != null) put(f.i, f.to);
     if (f.also) put(f.also.i, f.also.to);
