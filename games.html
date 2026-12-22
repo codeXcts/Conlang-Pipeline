@@ -552,14 +552,17 @@
       const extra = shuffle(alpha.filter(c => !L.includes(c))).slice(0, L.length <= 3 ? 2 : 3);
       const tiles = shuffle([...L, ...extra]);
       $('#app').innerHTML = `${hud(qs, marks, score)}
-        <div class="prompt">${PICS.picHTML(q.p)}<div id="peekW" class="word" style="min-height:0"></div>
-          <div class="row" style="justify-content:center; gap:6px">${hearBtn(q)}<button class="chip" id="peek" style="font-size:20px; margin-top:6px">👀 Peek</button></div></div>
+        <div class="prompt">${PICS.picHTML(q.p)}
+          <div class="row" style="justify-content:center; gap:6px">${hearBtn(q)}<button class="chip" id="peek" style="font-size:20px; margin-top:6px">💡 Help me</button></div></div>
         <div class="slots">${L.map((_, k) => `<div class="slot ${k ? '' : 'on'}"></div>`).join('')}</div>
         <div class="tiles">${tiles.map((c, k) => `<button class="tile" data-k="${k}">${esc(c)}</button>`).join('')}</div>
         <div class="say" id="say"></div>`;
       $('#quit').onclick = home;
       if ($('#hear')) $('#hear').onclick = () => AUDIO.play('w:' + q.w.id);
-      $('#peek').onclick = () => { firstTry = false; $('#peekW').textContent = q.w.word; setTimeout(() => { if ($('#peekW')) $('#peekW').textContent = ''; }, 1500); };
+      // help (v2.8.3): one letter, once for each word, and that word gives no star (the old 👀 Peek showed the whole word, as often as she liked)
+      $('#peek').onclick = () => { if (pos >= L.length) return; firstTry = false; $('#peek').disabled = true; $('#peek').textContent = '💡 Help used';
+        const t = [...$('#app').querySelectorAll('.tile:not(.used)')].find(x => tiles[+x.dataset.k] === L[pos]); if (t) t.click();
+        if (pos < L.length) $('#say').innerHTML = '<span>One letter for you! 💡</span><div class="muted" style="font-size:18px">No star for this word. You can do the rest!</div>'; };
       const slots = $('#app').querySelectorAll('.slot');
       $('#app').querySelectorAll('.tile').forEach(t => t.onclick = () => {
         if (pos >= L.length || t.classList.contains('used')) return;
