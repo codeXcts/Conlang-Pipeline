@@ -66,6 +66,7 @@
     .bd .b.r { padding-bottom:19px; } .bd .w { display:block; font-size:12.5px; font-weight:700; opacity:.75; } .bd .t { display:block; font:700 21px/1.3 Lora, Georgia, serif; overflow-wrap:anywhere; } .bd .e { display:block; font-size:13.5px; opacity:.8; }
     .bd .m .b.en { background:${V('bg', '#f3efe8')} !important; border:2px dashed ${LINE}; color:${MUTED}; } .bd .b.en .t { font:500 15.5px/1.4 ${V('hfont', 'system-ui')}; }
     .bd .rx { position:absolute; right:12px; bottom:-13px; display:flex; gap:7px; align-items:center; padding:3px 9px; border-radius:14px; background:${PANEL}; border:2px solid ${LINE}; color:${INK}; font-size:12.5px; font-weight:700; } .bd .rx span { display:flex; align-items:center; gap:3px; }
+    .bd .hb { align-self:center; flex:none; width:44px; height:44px; min-width:0; min-height:0; padding:0; border:0; border-radius:50%; background:transparent; box-shadow:none; display:flex; align-items:center; justify-content:center; filter:grayscale(1); opacity:.45; } .bd .hb.on { filter:none; opacity:1; } .bd .hb.pop svg { animation:bdpop .35s; } @keyframes bdpop { 50% { transform:scale(1.35); } } @media (prefers-reduced-motion: reduce) { .bd .hb.pop svg { animation:none; } }
     .bd .day { text-align:center; font-size:13px; font-weight:700; color:${MUTED}; margin-bottom:-8px; } .bd .tw { cursor:pointer; } .bd .try { margin-top:8px; min-height:44px; border:0; border-radius:22px; padding:0 16px; background:${V('c3', '#1a6fa8')}; color:#fff; font-weight:700; font-size:13.5px; }`;
     document.head.appendChild(s); }
   const names = () => WL.familyNames();
@@ -79,7 +80,7 @@
       const d = dayName(m.at), sep = d !== last ? `<div class="day">${esc(d)}</div>` : ''; last = d;
       const mine = m.by === me, rx = Object.entries(m.rx).filter(([, s]) => s.size), star = m.star, tm = new Date(m.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
       const body = m.st ? `<span role="img" aria-label="${esc(STICK[m.st]?.[3] || 'sticker')} sticker" style="display:block; padding:4px 0">${sticker(m.st, 84)}</span>` : m.lang === 'en' ? `<span class="t">${esc(m.text)}</span>${o.kid ? '' : `<button class="try" data-try="${esc(m.id)}">Try it in Talo</button>`}` : `<span class="t">${WL.tappable(m.text)}</span>${m.en ? `<span class="e">${esc(m.en)}</span>` : ''}`;
-      return `${sep}<div class="m ${mine ? 'me' : ''}">${avatar(m.by)}<div class="b ${rx.length || star ? 'r' : ''} ${m.lang === 'en' && !m.st ? 'en' : ''}" data-msg="${esc(m.id)}" style="background:${tint(m.by)}"><span class="w">${esc(m.by)} · ${tm}${m.edited ? ' · edited' : ''}</span>${body}${rx.length || star ? `<span class="rx">${star ? `<span>${starIc(16)}from ${esc(star)}</span>` : ''}${rx.map(([r, s]) => `<span title="${esc([...s].join(', '))}">${sticker(r, 16)}${s.size > 1 ? s.size : ''}</span>`).join('')}</span>` : ''}</div></div>`; }).join('')}</div>`;
+      return `${sep}<div class="m ${mine ? 'me' : ''}">${avatar(m.by)}<div class="b ${rx.length || star ? 'r' : ''} ${m.lang === 'en' && !m.st ? 'en' : ''}" data-msg="${esc(m.id)}" style="background:${tint(m.by)}"><span class="w">${esc(m.by)} · ${tm}${m.edited ? ' · edited' : ''}</span>${body}${rx.length || star ? `<span class="rx">${star ? `<span>${starIc(16)}from ${esc(star)}</span>` : ''}${rx.map(([r, s]) => `<span title="${esc([...s].join(', '))}">${sticker(r, 16)}${s.size > 1 ? s.size : ''}</span>`).join('')}</span>` : ''}</div>${mine ? '' : `<button class="hb ${m.rx.heart?.has(me) ? 'on' : ''}" data-heart="${esc(m.id)}" aria-label="Heart" aria-pressed="${!!m.rx.heart?.has(me)}">${sticker('heart', 26)}</button>`}</div>`; }).join('')}</div>`;
   }
 
   // tap a message: react, see it word by word, edit or delete
@@ -100,11 +101,16 @@
       if (e.target.closest('[data-d]')) { if (confirm('Delete this message for everyone?')) write(me, { k: 'del', id }); d.remove(); } };
   }
   // clicks inside a board: a word shows its meaning, the rest of the bubble opens the menu
+  let lastTap = {};
   function bind(el, me, o = {}) { el.addEventListener('click', e => {
     const w = e.target.closest('.bd .tw'); if (w) { e.stopPropagation(); return WL.wordSheet(w.dataset.w); }
     const t = e.target.closest('[data-try]'); if (t) { const m = messages().find(x => x.id === t.dataset.try); sessionStorage.setItem('wl.write.en', m?.text || ''); location.href = 'grammar.html#write'; return; }
     if (e.target.closest('[data-older]')) return o.onOlder?.();
-    const b = e.target.closest('.bd [data-msg]'); if (b) menu(b.dataset.msg, typeof me === 'function' ? me() : me, o); }); }
+    const who = typeof me === 'function' ? me() : me, heart = id => { const m = messages().find(x => x.id === id); if (!m || m.by === who) return; write(who, { k: 'rx', id, r: 'heart', on: !m.rx.heart?.has(who) }); setTimeout(() => el.querySelector(`[data-heart="${CSS.escape(id)}"]`)?.classList.add('pop'), 60); };
+    const h = e.target.closest('[data-heart]'); if (h) return heart(h.dataset.heart);
+    const b = e.target.closest('.bd [data-msg]');
+    if (b) { const now = Date.now(); if (b.dataset.msg === lastTap.id && now - lastTap.t < 330) { clearTimeout(lastTap.tm); lastTap = {}; return heart(b.dataset.msg); }   // double-tap = heart
+      const id = b.dataset.msg; clearTimeout(lastTap.tm); lastTap = { id, t: now, tm: setTimeout(() => { lastTap = {}; menu(id, who, o); }, 300) }; return; } }); }
   const opened = () => { const t = String(Date.now()); localStorage.setItem('talo.board.opened', t); localStorage.setItem('talo.board.told', t); if (store.get('wl.board.new', 0)) { store.set('wl.board.new', 0); document.dispatchEvent(new CustomEvent('wl:badge')); } };
 
   // ---------- 🌤 moments ----------

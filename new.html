@@ -34,10 +34,10 @@
     const me = WL.me(), all = WL.newWords(), pile = WL.pile(me).words, inPile = all.filter(w => pile[w.id]).length;
     const days = []; for (const w of all.slice(0, show)) { const d = new Date(w.added).toDateString(); let g = days.find(x => x.d === d); if (!g) days.push(g = { d, t: w.added, ws: [] }); g.ws.push(w); }
     $('#app').innerHTML = `
-      <div class="hdr"><a class="back" href="learn.html" aria-label="Back to Learn">←</a><h1>🆕 New words</h1>${WL.info('Words that arrived with a word list update, newest first. Batches 17–19 (talking and feelings, getting around, work and money) count as new from Dec 2. Add them to your pile to practise them first in Cards.')}</div>
+      <div class="hdr"><a class="back" href="learn.html" aria-label="Back to Learn">←</a><h1>🆕 New words</h1>${WL.info('Words that arrived with a word list update, newest first. Batches 17–19 (talking and feelings, getting around, work and money) count as new from Dec 2. Add them to your pile to practice them first in Cards.')}</div>
       ${all.length ? `<div class="row" style="margin-bottom:10px">
           <button class="primary grow" id="addAll" ${inPile === all.length ? 'disabled' : ''}>📌 Add all ${all.length} to my pile</button>
-          <a href="flashcards.html#pile" class="grow"><button style="width:100%" ${inPile ? '' : 'disabled'}>🃏 Practise (${inPile})</button></a></div>`
+          <a href="flashcards.html#pile" class="grow"><button style="width:100%" ${inPile ? '' : 'disabled'}>🃏 Practice (${inPile})</button></a></div>`
         : '<p class="muted">No new words yet. When a new word list arrives, its new words show up here.</p>'}
       ${days.map(g => `<div class="card"><div class="kick">${esc(new Date(g.t).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }))} · ${g.ws.length}${g.ws.length < all.filter(w => new Date(w.added).toDateString() === g.d).length ? '+' : ''}</div>
         ${g.ws.map(w => `<div class="wrow" data-w="${esc(w.id)}" style="display:flex; align-items:center; gap:8px; min-height:44px; border-top:1px solid var(--line); padding:6px 0">

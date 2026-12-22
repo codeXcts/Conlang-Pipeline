@@ -432,7 +432,7 @@
       ${(() => { const p = WL.phraseOfDay(); return p ? `<div class="potd"><div class="lbl">Phrase of the day${p.week ? ` · 📘 Week ${p.week}` : ''}</div>
         <div class="pj">${WL.tappable(p.phrase)} ${window.AUDIO ? AUDIO.html(AUDIO.phraseKey(p.phrase)) : ''}</div>
         <div class="row" style="gap:6px"><span class="grow">${esc(p.meaning)}</span>${WL.formCardBtn(p.phrase, p.meaning, 'phrase of the day', '🃏')}</div></div>` : ''; })()}
-      <div class="st" style="display:flex; gap:10px; align-items:flex-start">${WL.ringHTML(who)}<div>${st.days ? `🔥 <b>${st.days} day${st.days > 1 ? 's' : ''}</b> in a row, ${esc(who)}${st.today ? ' ✓ today' : ' · practise today to keep it going'}${st.freezes ? ` · 🧊 ${st.freezes}` : ''}`
+      <div class="st" style="display:flex; gap:10px; align-items:flex-start">${WL.ringHTML(who)}<div>${st.days ? `🔥 <b>${st.days} day${st.days > 1 ? 's' : ''}</b> in a row, ${esc(who)}${st.today ? ' ✓ today' : ' · practice today to keep it going'}${st.freezes ? ` · 🧊 ${st.freezes}` : ''}`
         : `${esc(who)}: start a streak in <a href="flashcards.html">Cards</a> or <a href="quiz.html">Quiz</a>`}
         ${nPile ? `<br>📌 ${nPile} in your practice pile · <a href="flashcards.html">Cards</a> · <a href="quiz.html#phrases">Phrases</a>` : ''}
         ${window.LESSONS && LESSONS.current() ? `<br>📘 This week: <a href="lessons.html">Week ${LESSONS.current().n} · ${esc(LESSONS.current().title)}</a>` : ''}

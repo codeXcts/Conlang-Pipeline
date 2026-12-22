@@ -123,7 +123,7 @@
       $('#pin').click(); return;
     }
     const sub = decodeURIComponent(location.hash.slice(7));   // #admin/<name>
-    if (sub.startsWith('~pals')) return palsPanel(back.replace('👑 Admin', '🐾 Pals'));
+    if (sub.startsWith('~pals')) return location.replace('manage.html#pals' + (sub.endsWith('/cp') ? '/cp' : ''));   // v2.8.1: the pals side lives in Manage now
     if (sub) return panel(sub, back.replace('href="manage.html" aria-label="Back to Manage"', 'href="#admin" aria-label="Back"').replace('👑 Admin', esc(sub)));
     const pr = P.get(), devs = Object.entries(pr.devices || {}), mine = P.deviceId();
     const sumOf = n => { const r = P.roleOf(n); if (r === 'admin') return 'everything · this panel'; const fs = P.FEATS.filter(f => (f.group === 'kids') === (r === 'kid'));
@@ -131,7 +131,7 @@
       return [off ? `${off} off` : 'all on', ...when.map(f => `${f.label.replace(/^\S+\s/, '')} ${P.ruleLabel(P.ruleOf(n, f.key))}`)].join(' · '); };
     $('#app').innerHTML = back + `<p class="muted" style="margin:0 0 10px">Who's who, and what each person sees. Changes sync to every phone.</p>
       <div class="card" data-permfree>${everyone().map(n => `<a class="lrow" href="#admin/${encodeURIComponent(n)}"><span class="lic" style="width:auto">${WL.avatarHTML(n, 40)}</span><div class="grow"><b>${esc(n)}</b> ${roleChip(n)}<small>${esc(sumOf(n))}</small></div><span>›</span></a>`).join('')}</div>
-      ${window.TALPALS ? (() => { const n = TALPALS.pending(); return `<div class="card" data-permfree><div class="kick">🐾 Pals</div><a class="lrow" href="#admin/~pals"><span class="lic">🐾</span><div class="grow"><b>Pals</b><small>treat requests, games today, kids insights, players, control panel</small></div>${n ? `<span class="mdot" style="position:static; margin-right:6px">${n}</span>` : ''}<span>›</span></a></div>`; })() : ''}
+      ${window.TALPALS ? (() => { const n = TALPALS.pending(); return `<div class="card" data-permfree><div class="kick">🐾 Pals</div><a class="lrow" href="manage.html#pals"><span class="lic">🐾</span><div class="grow"><b>Pals</b><small>treat requests, games today, kids insights, players, control panel</small></div>${n ? `<span class="mdot" style="position:static; margin-right:6px">${n}</span>` : ''}<span>›</span></a></div>`; })() : ''}
       <div class="card" data-permfree><div class="kick">👑 Admin lock</div>
         <div class="lrow"><span class="lic">🔐</span><div class="grow"><b>Admin PIN</b><small>set · changing it signs out every other admin phone</small></div><button class="chip" id="chg">Change</button></div>
         ${devs.map(([id, d]) => `<div class="lrow"><span class="lic">📱</span><div class="grow"><b>${esc(d.label)}</b><small>${id === mine ? 'this phone · ' : ''}admin since ${new Date(d.t).toLocaleDateString()}</small></div><button class="chip" data-rm="${esc(id)}">${id === mine ? 'Stop' : 'Remove'}</button></div>`).join('')}

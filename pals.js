@@ -1172,7 +1172,7 @@ return {SC,art,W,H};
     const A = s => AROOT.querySelectorAll(s);
     A('[data-dt]').forEach(b => b.onclick = () => { aTab = b.dataset.dt; admin(); });
     A('[data-kid]').forEach(b => b.onclick = () => { aKid = b.dataset.kid; admin(); });
-    if (aTab === 'cp') bindControl();
+    if (aTab === 'cp' && AROOT.querySelector('#cpSave')) bindControl();
     A('[data-w]').forEach(b => b.onclick = () => wordSheet(b.dataset.w));
     A('[data-yes]').forEach(b => b.onclick = () => { use(b.dataset.who, !kidNames().includes(b.dataset.who)); const t = S.treats.find(x => x.t === +b.dataset.yes), tr = cfg().treats.find(x => x[0] === t?.id);
       if (!t || !tr) return admin(); if (S.coins < tr[3]) return toast('Not enough coins anymore'); spend(tr[3], 'treat'); t.st = 'yes'; save(); toast('✅ Approved'); admin(); });

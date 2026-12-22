@@ -2,6 +2,19 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-21', version: 'v2.8.1',
+    groups: [
+      ['🛠 From your reports (v2.8.1)', [
+        'All the special letters fit on the screen at once, so there’s no sliding to find one',
+        'Answers in English are no longer marked wrong for “did not” instead of “didn’t”, or for “a lemon” instead of “lemon” (Talo has no words for a and the)',
+        'Closing your ring with a lesson shows the celebration once the lesson is over, even if you leave the page or the app straight away',
+        'The family board has a heart beside each message. Tap it, or tap a message twice',
+        'Practise is now spelled Practice',
+        'The pals control panel moved into Manage, in the app’s look',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-17', version: 'v2.8.0',
     groups: [
       ['✍️ Your own writing (v2.8.0)', [

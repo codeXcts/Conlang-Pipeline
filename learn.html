@@ -38,7 +38,7 @@
 /* ☀️ Learn (v2.5.0): the app opens here. Four sub-tabs, kept in the address: #today · #lessons · #practise · #library */
 (() => {
   const { $, esc, store, toast } = WL, A = ART, S = SHELL;
-  const TABS = [['today', 'Today'], ['lessons', 'Lessons'], ['practise', 'Practise'], ['library', 'Library']];
+  const TABS = [['today', 'Today'], ['lessons', 'Lessons'], ['practise', 'Practice'], ['library', 'Library']];
   const tabNow = () => { const h = location.hash.slice(1).split('/')[0]; return TABS.some(t => t[0] === h) ? h : 'today'; };
   const can = k => !WL.can || WL.can(k);
   let showWeek = null, scrolled = '';
@@ -94,7 +94,7 @@
     const step = x => { const on = x.done || x === nx, y = x.c === 5, tag = x.act === 'phrase' ? 'button data-phrase' : `a href="${act(x)}"`;
       return `<${tag} class="${on ? 'on' : ''} ${x === nx ? 'nx' : ''} k${x.c}" aria-label="${esc(x.long)}${x.done ? ', done' : ''}"><span class="tile ${x === nx ? 'ahp' : ''}">${A.ic(x.ic, 33, on ? (y ? 'var(--on5)' : '#fff') : `var(--c${x.c})`, on && !y ? '#ffd66b' : on ? '#fff' : 'var(--c5)')}${x.done ? `<span class="ticked">${A.ic('check', 15, 'var(--tick)')}</span>` : ''}</span><span class="sn">${esc(x.k === 'lesson' && !onRoad() && nextLesson() && !x.done ? 'Lesson ' + nextLesson().ls.n : x.t)}</span>${!x.done && x.target > 1 && x.have ? `<small>${x.have}/${x.target}</small>` : ''}</${tag.split(' ')[0]}>`; };
     const main = nx ? (() => { const tag = nx.act === 'phrase' ? 'button data-phrase' : `a href="${act(nx)}"`, sub = subOf(nx); return `<${tag} class="bigbtn apu"><span class="r">${A.ic('play', 28)}</span><span class="grow"><b>${esc(nx.k === 'lesson' && !onRoad() && nextLesson() ? 'Lesson ' + nextLesson().ls.n : nx.long)} · ${R.done ? 'Next up' : 'Start here'}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></${tag.split(' ')[0]}>`; })()
-      : `<button data-tab="practise" class="bigbtn done"><span class="r">${A.ic('leaf', 28, 'var(--on-accent)', 'var(--on-accent)')}</span><span class="grow"><b>Practise more</b><small>Only if you feel like it. It still counts in the race.</small></span></button>`;
+      : `<button data-tab="practise" class="bigbtn done"><span class="r">${A.ic('leaf', 28, 'var(--on-accent)', 'var(--on-accent)')}</span><span class="grow"><b>Practice more</b><small>Only if you feel like it. It still counts in the race.</small></span></button>`;
     const soft = (k, href, b, s, ic, attr = '') => `<${href ? `a href="${href}"` : 'button'} class="soft k${k}" ${attr}><b>${b}</b><small>${esc(s)}</small>${A.ic(ic, 50, `var(--c${k === 5 ? 1 : k})`, 'var(--c5)')}</${href ? 'a' : 'button'}>`;
     const road = onRoad() && !R.items.some(x => x.k === 'lesson') ? nextStop() : null;
     const extra = [soft(1, 'pile.html', 'My pile', nP ? `${nP} to fix` : 'nothing to fix', 'pin', 'data-perm="pile"')];
@@ -103,7 +103,7 @@
     if (!R.items.some(x => x.act === 'phrase') && WL.tonightPhrase() && can('tonight')) extra.push(soft(6, '', "Tonight's phrase", WL.saidToday(me) ? 'said today ✓' : WL.tonightPhrase().jo, 'moon', 'data-phrase'));
     if (window.GRAMMAR && can('grammar') && !R.items.some(x => x.k === 'grammar') && WL.words().length) { const d = GRAMMAR.dueCount(); if (d) extra.push(soft(2, 'grammar.html', 'Grammar', `${d} due today`, 'blocks')); }
     if (road) extra.splice(1, 0, soft(4, road.href, 'Next stop', road.t, 'sun'));
-    if (extra.length % 2) extra.length > 1 ? extra.pop() : extra.push(soft(4, '#practise', 'Practise', 'cards, quiz, listening', 'cards', 'data-tab="practise"'));
+    if (extra.length % 2) extra.length > 1 ? extra.pop() : extra.push(soft(4, '#practise', 'Practice', 'cards, quiz, listening', 'cards', 'data-tab="practise"'));
     const chk = can('check') && window.CHECK && (CHECK.isDue(me) || CHECK.running(me)) ? `<a class="hrow k6" href="check.html">${A.ic('bell', 44, 'var(--c6)', 'var(--c5)')}<span class="g"><b>Level check</b><small>${CHECK.running(me) ? 'Paused: finish it' : 'Due today · about 20 min'}</small></span></a>` : '';
     draw({ h: 470, hz: .66, t: undefined, stars: A.part() === 'evening' && A.look() !== 'bright' || A.look() === 'jasmine' }, `<div class="ringbox">${S.ringSVG(R)}<button class="mid" data-ringinfo aria-label="What's on today's list">${mid}</button></div>
       <div class="hubsheet" style="margin-top:32px"><div class="steps">${R.items.map(step).join('')}</div>${main}${COURSE.replyRow()}
@@ -154,7 +154,7 @@
     const d = S.up(`<div class="row" style="flex-wrap:nowrap"><h2 class="grow">This week's checklist</h2>${S.closeB}</div><div data-l style="margin-top:8px">${paint()}</div>`);
     d.addEventListener('click', e => { const b = e.target.closest('[data-td]'); if (!b) return; const x = store.get(k, {}) || {}; if (x[b.dataset.td]) delete x[b.dataset.td]; else x[b.dataset.td] = Date.now(); store.set(k, x); d.querySelector('[data-l]').innerHTML = paint(); render(); }); }
 
-  // ---------- 🎴 Practise ----------
+  // ---------- 🎴 Practice ----------
   const bold = (k, href, t, s, ic, o = {}) => `<a class="bold k${k} ${o.w2 ? 'w2' : ''} ${k === 5 ? 'y' : ''}" href="${href}"><b class="sn">${t}</b><small>${esc(s)}</small>${A.ic(ic, o.w2 ? 104 : 72, k === 5 ? '#7a4d00' : '#fff', k === 5 ? '#cf3f2c' : '#ffd66b')}</a>`;
   function practise() {
     const me = WL.me(), p = WL.pace(me), n = due(), g = window.GRAMMAR && WL.words().length ? GRAMMAR.dueCount() : 0, l = window.CHECK ? CHECK.last(me) : null;

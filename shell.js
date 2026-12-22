@@ -158,7 +158,7 @@
     const me = WL.me(), st = WL.streak(me), act = WL.activity(me), now = new Date(), m = new Date(now.getFullYear(), now.getMonth() + calM, 1), n = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(), off = (m.getDay() + 6) % 7;
     const cells = Array.from({ length: off + n }, (_, i) => { if (i < off) return '<span></span>'; const d = i - off + 1, k = WL.day(new Date(m.getFullYear(), m.getMonth(), d)), on = !!act[k], fr = st.frozen.includes(k), today = k === WL.day();
       return `<span style="aspect-ratio:1; border-radius:50%; display:flex; align-items:center; justify-content:center; font:700 15px/1 var(--hfont); ${on ? 'background:var(--c5); color:var(--on5)' : fr ? 'background:var(--s3)' : 'color:var(--muted)'}; ${today ? 'box-shadow:0 0 0 3px var(--c1)' : ''}">${fr ? '🧊' : d}</span>`; }).join('');
-    const d = up(`<div class="row" style="flex-wrap:nowrap; gap:12px">${A.ic('flame', 58, st.today ? 'var(--fire)' : 'var(--muted)', '#ffd23f')}<div class="grow"><h2>${st.days} day${st.days === 1 ? '' : 's'} in a row</h2><div class="muted">${st.today ? 'Practised today. Any practice counts.' : st.days ? 'Practise anything today to keep it.' : 'Practise anything today to start one.'}</div></div>${closeB}</div>
+    const d = up(`<div class="row" style="flex-wrap:nowrap; gap:12px">${A.ic('flame', 58, st.today ? 'var(--fire)' : 'var(--muted)', '#ffd23f')}<div class="grow"><h2>${st.days} day${st.days === 1 ? '' : 's'} in a row</h2><div class="muted">${st.today ? 'Practiced today. Any practice counts.' : st.days ? 'Practice anything today to keep it.' : 'Practice anything today to start one.'}</div></div>${closeB}</div>
       <div class="row" style="margin:16px 0 8px"><button class="rnd" data-m="-1" aria-label="Month before">‹</button><b class="grow" style="text-align:center; font:800 17px/1 var(--hfont)">${m.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</b><button class="rnd" data-m="1" aria-label="Next month" ${calM >= 0 ? 'disabled' : ''}>›</button></div>
       <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:6px; text-align:center">${'MTWTFSS'.split('').map(x => `<small class="muted">${x}</small>`).join('')}${cells}</div>
       <p class="muted" style="margin:14px 0 0">🧊 ${st.freezes} of 2 saved. Seven days in a row earns one; a missed day uses it and the streak goes on.</p>`);
@@ -246,7 +246,8 @@
   let celebT = null;
   function maybeCelebrate(wait = 700) { clearTimeout(celebT); celebT = setTimeout(() => {
     const me = WL.me(); if (!me || WL.isKid(me) || WL.kidsLocked() || WL.perm?.previewing?.() || seenToday(me)) return;
-    if (document.visibilityState !== 'visible' || $('dialog[open], #celeb, #tour, .more.open, #lookup, .upsheet') || tourDue()) { if (kind === 'hub') maybeCelebrate(1500); return; }
+    const busy = document.body.classList.contains('study') && !document.body.classList.contains('k-done');   // never in the middle of a lesson, cards or a quiz
+    if (busy || document.visibilityState !== 'visible' || $('dialog[open], #celeb, #tour, .more.open, #lookup, .upsheet, #bdmenu, .ctdim') || tourDue()) { if (document.visibilityState === 'visible') maybeCelebrate(1500); return; }
     const R = ring(me); if (!R.full) return;
     store.set(RK(me), { t: Date.now(), d: WL.day() }); celebrateRing(R);
   }, wait); }
@@ -275,6 +276,7 @@
   }
   // a run has just ended: if that filled the ring, show it once the result has had a moment on screen
   const end0 = WL.flow?.end; if (end0) WL.flow.end = (...a) => { const r = end0(...a); maybeCelebrate(2600); return r; };
+  addEventListener('pageshow', e => { if (e.persisted) maybeCelebrate(900); }); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') maybeCelebrate(900); });
   if (kind === 'hub') { window.addEventListener('load', () => maybeCelebrate(900)); document.addEventListener('wl:tonight', () => maybeCelebrate(900)); }
 
   // ---------- the tour (v2.5.0): the first time each person opens Learn on a phone, or from Settings → Take the tour ----------
@@ -284,7 +286,7 @@
   const STOPS = () => [
     ['.ringbox', 'Your ring', 'One part for each step on your daily checklist. Close the ring and you’re done for today.'],
     ['.bigbtn', 'Start here', 'This button always opens your next step. Not sure what to do? Press it.'],
-    ['.subtabs', 'Everything for learning', '<b>Lessons</b> is your path up to the town. <b>Practise</b> has cards, quizzes and drills. <b>Library</b> has the words, your pile, phrases and stories.'],
+    ['.subtabs', 'Everything for learning', '<b>Lessons</b> is your path up to the town. <b>Practice</b> has cards, quizzes and drills. <b>Library</b> has the words, your pile, phrases and stories.'],
     ['.topbar', 'You, at a glance', 'Tap the <b>flag</b> for your level, the <b>flame</b> for your streak, the <b>race flag</b> for the family race, the <b>bug</b> to report a problem or an idea, and the <b>gear</b> for Settings and looks.'],
     ['nav.tabbar', 'Three tabs', 'There is no Home or More any more. <b>Talk</b> has the family board and the tools for making sentences. <b>Family</b> has the race, Conquest and the kids.'],
     ['.lookbtn', 'Lookup', 'Find any word from any page. It opens on top, so you don’t lose your place.'],

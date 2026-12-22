@@ -233,8 +233,8 @@
     const newBest = best[key] == null || r.score > best[key];
     if (newBest) { best[key] = r.score; store.set(BKEY, best); }
     const missed = r.qs.filter((_, i) => r.marks[i] === false);
-    $('#app').innerHTML = doneTop(pct === 1 ? 'Perfect!' : pct >= .7 ? 'Great job' : pct >= .4 ? 'Good try' : 'Keep practising', newBest && pct >= .4 ? 'Your best score so far' : '', [[`${r.score}/${r.qs.length}`, 'right', 4], r.bestStreak >= 3 && [r.bestStreak, 'in a row', 1], [`+${r.qs.length}`, 'points', 2]])
-      + ST.rows('Words to practise', missed.map(w => [esc(w.word), esc(clean(w.meaning))])) + addAllHTML(missed.length)
+    $('#app').innerHTML = doneTop(pct === 1 ? 'Perfect!' : pct >= .7 ? 'Great job' : pct >= .4 ? 'Good try' : 'Keep practicing', newBest && pct >= .4 ? 'Your best score so far' : '', [[`${r.score}/${r.qs.length}`, 'right', 4], r.bestStreak >= 3 && [r.bestStreak, 'in a row', 1], [`+${r.qs.length}`, 'points', 2]])
+      + ST.rows('Words to practice', missed.map(w => [esc(w.word), esc(clean(w.meaning))])) + addAllHTML(missed.length)
       + (location.hash === '#mix-words' ? WL.mix.nextHTML('words', r.qs.length) : '') + `<div class="stfoot"><button class="stgh" id="menu">Quizzes</button><button class="${location.hash === '#mix-words' ? 'stgh' : 'primary'}" id="again">Play again</button></div>`;
     bindAddAll(missed.map(w => ({ id: w.id })));
     $('#again').onclick = start; $('#menu').onclick = setup;
@@ -340,7 +340,7 @@
     $('#app').innerHTML = `
       ${cover('Quiz')}${tabs('phrases')}
       ${!window.PHRASES || !window.SENTENCES ? `<p class="bad">Missing file on the website: ${[!window.PHRASES && 'phrases.js', !window.SENTENCES && 'sentences.js'].filter(Boolean).join(' and ')}. Upload it next to quiz.html.</p>` : ''}
-      <div class="card"><div class="row"><span class="grow">Who's practising?</span>${personSelect()}</div></div>
+      <div class="card"><div class="row"><span class="grow">Who's practicing?</span>${personSelect()}</div></div>
       <p class="muted">See the English, type it in Talo. Accents and silent letters are forgiven but pointed out.</p>
       ${pilePhrases.length ? `<button class="primary" id="ppile" style="width:100%; padding:14px; border-radius:14px; margin-bottom:6px">📌 Practice pile: ${pilePhrases.length} you missed</button>` : ''}
       <h2>Which phrases?</h2>
@@ -386,7 +386,7 @@
     const ok = results.filter(r => r.good).length, w = gateW, pass = results.length >= 5 && ok / results.length >= .7, st = ROAD.state(), nx = ROAD.stretches().find(x => x.w > w), missed = results.filter(r => !r.good);
     ST.on('done', { hero: 'me', exit: 'learn.html#lessons' });
     $('#app').innerHTML = ST.head(pass ? 'Through the gate!' : 'The gate stays shut for now', pass ? nx ? `Next stretch: ${esc(nx.title)}` : 'That was the last gate. You’ve walked the whole road.' : `Seven out of ten opens it. Try again whenever you like.`)
-      + ST.stats([[`${ok}/${results.length}`, 'right', 4], [`+${results.length}`, 'points', 2]]) + ST.rows('Practise these', missed.map(r => [esc(r.p.phrase), esc(r.p.meaning)]))
+      + ST.stats([[`${ok}/${results.length}`, 'right', 4], [`+${results.length}`, 'points', 2]]) + ST.rows('Practice these', missed.map(r => [esc(r.p.phrase), esc(r.p.meaning)]))
       + `<div class="stfoot">${pass ? '<a class="stbig" href="learn.html#lessons">Keep walking</a>' : '<a class="stgh" href="learn.html#lessons" style="display:flex; align-items:center; justify-content:center; text-decoration:none">Back to the road</a><button class="primary" id="again">Try again</button>'}</div>`;
     if ($('#again')) $('#again').onclick = () => gateRun(w); void st;
   }
@@ -476,7 +476,7 @@
     const pct = score / qs.length;
     const missed = results.filter(r => !r.good);
     $('#app').innerHTML = doneTop(pct >= .95 ? 'Flawless!' : pct >= .7 ? 'Strong work' : 'Keep at it', pct >= .7 ? '' : 'It sticks with practice', [[`${num(score)}/${qs.length}`, 'right', 4], [`+${qs.length}`, 'points', 2]])
-      + ST.rows('Practise these', missed.map(r => [esc(r.p.phrase), esc(r.p.meaning)])) + addAllHTML(missed.length)
+      + ST.rows('Practice these', missed.map(r => [esc(r.p.phrase), esc(r.p.meaning)])) + addAllHTML(missed.length)
       + (location.hash === '#mix-phrases' ? WL.mix.nextHTML('phrases', qs.length) : '')
       + `<div class="stfoot"><button class="stgh" id="menu">Quizzes</button><button class="stgh" id="again">New round</button>${missed.length ? `<button class="primary" id="redo">Retry ${missed.length}</button>` : '<a class="stbig" href="learn.html">Back to Learn</a>'}</div>`;
     bindAddAll(missed.map(r => ({ word: r.p.phrase, meaning: r.p.meaning, note: r.p.cat || '' })));
@@ -520,7 +520,7 @@
     const items = listenItems(), nW = items.filter(x => x.kind === 'word').length, nP = items.length - nW;
     const pool = items.filter(x => lcfg.what === 'both' || x.kind === lcfg.what);
     $('#app').innerHTML = `${cover('Listen')}${tabs('listen')}
-      <div class="card"><div class="row"><span class="grow">Who's practising?</span>${personSelect()}</div></div>
+      <div class="card"><div class="row"><span class="grow">Who's practicing?</span>${personSelect()}</div></div>
       <p class="muted">Hear a recording, then type what you heard. Uses the voices you've recorded.</p>
       ${items.length ? `
         <h2>What to hear</h2>
@@ -660,8 +660,8 @@
     const stats = WL.drillStats(WL.me());
     const acc = id => { const s = stats[id]; return s && s.r + s.w ? Math.round(s.r / (s.r + s.w) * 100) : null; };
     $('#app').innerHTML = `${cover('Endings')}${tabs('drills')}
-      <div class="card"><div class="row"><span class="grow">Who's practising?</span>${personSelect()}</div></div>
-      <p class="muted">Practise putting endings on words, using the same rules as the Build tab. Tricky ones (went, was, mōka, tsošta…) come up more.</p>
+      <div class="card"><div class="row"><span class="grow">Who's practicing?</span>${personSelect()}</div></div>
+      <p class="muted">Practice putting endings on words, using the same rules as the Build tab. Tricky ones (went, was, mōka, tsošta…) come up more.</p>
       <h2>What to practise</h2>
       <div class="pick" id="dset" style="grid-template-columns:1fr">${Object.entries(DSETS).map(([k, s]) => `<button data-s="${k}" aria-pressed="${dcfg.set === k}">${s.label}<br><small class="muted">${s.sub}</small></button>`).join('')}</div>
       <h2>How</h2>

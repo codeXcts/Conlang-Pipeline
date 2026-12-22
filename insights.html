@@ -157,7 +157,7 @@
 
   function render() {
     const ppl = everyone();
-    if (!ppl.length) { $('#app').innerHTML = '<div class="empty-state">No one has practised yet.</div>'; return; }
+    if (!ppl.length) { $('#app').innerHTML = '<div class="empty-state">No one has practiced yet.</div>'; return; }
     let p = sessionStorage.getItem('wl.insights.who'); if (!ppl.includes(p)) p = ppl.includes(WL.me()) ? WL.me() : ppl[0];
     const sel = $('#who'); sel.hidden = false;
     sel.innerHTML = ppl.map(n => `<option ${n === p ? 'selected' : ''}>${esc(n)}</option>`).join('');
@@ -192,9 +192,9 @@
     for (const g of GRAMMAR.report(p)) if (g.n) rows.push([`${g.P.ic} ${g.P.name}`, Math.round(g.acc * g.n), g.n, 'grammar.html']);
     rows.sort((a, b) => a[1] / a[2] - b[1] / b[2]);
     const gMissed = GRAMMAR.report(p).flatMap(g => g.missed.slice(0, 2).map(m => ({ ...m, P: g.P }))).sort((a, b) => b.w - a.w).slice(0, 4);
-    // ---- slipping: words whose level has dropped since they were last practised, or that keep being forgotten
+    // ---- slipping: words whose level has dropped since they were last practiced, or that keep being forgotten
     const slipping = str.filter(x => RANK[x.peak] > RANK[x.level] || (x.shaky && x.level !== 'met')).sort((a, b) => (RANK[b.peak] - RANK[b.level]) - (RANK[a.peak] - RANK[a.level]) || b.days - a.days);
-    const slipWhy = x => [RANK[x.peak] > RANK[x.level] ? `not practised for ${Math.round(x.days)} days` : '', x.lapses >= 2 ? `forgot ${x.lapses}× in Cards` : '', x.n >= 2 && x.r / x.n < .6 ? `${x.r}/${x.n} right` : ''].filter(Boolean).join(' · ');
+    const slipWhy = x => [RANK[x.peak] > RANK[x.level] ? `not practiced for ${Math.round(x.days)} days` : '', x.lapses >= 2 ? `forgot ${x.lapses}× in Cards` : '', x.n >= 2 && x.r / x.n < .6 ? `${x.r}/${x.n} right` : ''].filter(Boolean).join(' · ');
     // ---- story readiness: the fewest new words that take each story to 90%
     const set = WL.known(p);
     const stories = (window.FAM ? FAM.stories() : []).map(s => {
@@ -226,7 +226,7 @@
 
       <div class="card"><div class="kick">Words · ${str.length} met</div>${lvBar(lvl, str.length)}
         <div class="leg">${WL.LEVELS.map(k => `<span style="--c:${LC[k]}" data-go="lv-${k}">${WL.LEVEL_LABEL[k]} <b>${lvl(k).length}</b></span>`).join('')}</div>
-        <p class="note">${WL.info('Met = seen in a lesson, story, game or card, not practised yet. Learning → Known → Solid come from how long a word stays: the Cards interval or right answers in games, quiz and listening. Forgetting in Cards lowers it, and it fades when a word isn\'t practised.', 'About word levels')} One score per word from every source. It fades when a word isn't practised.</p></div>
+        <p class="note">${WL.info('Met = seen in a lesson, story, game or card, not practiced yet. Learning → Known → Solid come from how long a word stays: the Cards interval or right answers in games, quiz and listening. Forgetting in Cards lowers it, and it fades when a word isn\'t practiced.', 'About word levels')} One score per word from every source. It fades when a word isn't practised.</p></div>
 
       <div class="card" id="weeks"><div class="kick">Last 8 weeks</div>
         <div class="wk">${W.map(x => `<i class="${x.a ? '' : 'zero'}" style="height:${x.a / maxA * 100}%" title="${x.a}" data-go="wk-${x.m}"></i>`).join('')}
@@ -240,7 +240,7 @@
       <div class="card"><div class="kick">Mix-ups</div>
         ${mixups.length ? mixups.map(x => { const w = byId.get(x.k); return `<div class="mx"><span><b data-w="${esc(w.word)}">${esc(w.word)}</b> ${esc(short(w.meaning))} → ${x.h === 'type' ? 'typed' : 'said'} ${said(x.a)}</span><span>×${x.n}</span>
           <small>${MODE[x.m] || x.m}${x.d === 'w2m' ? ', word → meaning' : x.d === 'm2w' ? ', meaning → word' : ''}${x.h === 'pick' ? ', picked' : x.h === 'type' ? ', typed' : ''} · last: ${ago(x.t)}</small></div>`; }).join('') : '<p class="note">No mix-ups yet.</p>'}
-        ${mixups.length ? `<div class="acts">${learnBtn([...new Set(mixups.flatMap(x => [x.k, byId.has(x.a) ? x.a : null]).filter(Boolean))], `🃏 Practise these in Cards`)}</div>` : ''}</div>
+        ${mixups.length ? `<div class="acts">${learnBtn([...new Set(mixups.flatMap(x => [x.k, byId.has(x.a) ? x.a : null]).filter(Boolean))], `🃏 Practice these in Cards`)}</div>` : ''}</div>
 
       <div class="card"><div class="kick">Endings & grammar</div>
         ${rows.length ? rows.map(([l, r, n, href]) => `<a href="${href}" style="display:block; color:inherit; text-decoration:none">${bar(esc(l), r, n)}</a>`).join('') + '<p class="note">Ending drills and the grammar track, weakest first.</p>' : '<p class="note">No ending drills or grammar practice yet.</p>'}
@@ -256,8 +256,8 @@
 
       ${L ? `<div class="card"><div class="kick">This week's lesson · Week ${L.n}</div>${lvBar(lwl, lw.length)}
         <p class="note" style="margin-top:0">${lw.length} words: ${WL.LEVELS.map(k => `${lwl(k).length} ${k}`).join(' · ')}</p>
-        ${lwl('met').length ? `<p class="note">Not practised yet: ${lwl('met').map(x => `<span data-w="${esc(x.e.word)}">${esc(x.e.word)}</span>`).join(', ')}</p>
-          <div class="acts">${learnBtn(lwl('met').map(x => x.e.id), `🃏 Practise the ${lwl('met').length} new ones`)}<button data-go="learn.html">📘 Open Learn</button></div>` : '<div class="acts"><button data-go="learn.html">📘 Open Learn</button></div>'}</div>` : ''}
+        ${lwl('met').length ? `<p class="note">Not practiced yet: ${lwl('met').map(x => `<span data-w="${esc(x.e.word)}">${esc(x.e.word)}</span>`).join(', ')}</p>
+          <div class="acts">${learnBtn(lwl('met').map(x => x.e.id), `🃏 Practice the ${lwl('met').length} new ones`)}<button data-go="learn.html">📘 Open Learn</button></div>` : '<div class="acts"><button data-go="learn.html">📘 Open Learn</button></div>'}</div>` : ''}
 
       <details class="card" id="allw"><summary>Every word by level (${str.length})</summary><div class="wl">
         ${['solid', 'known', 'learning', 'met'].map(k => `<h4 id="lv-${k}">${WL.LEVEL_LABEL[k]} (${lvl(k).length})</h4>${sorted(k).slice(0, 150).map(item).join('') || '<p class="muted">None.</p>'}${lvl(k).length > 150 ? `<p class="muted">…and ${lvl(k).length - 150} more</p>` : ''}`).join('')}</div></details>
@@ -289,7 +289,7 @@
         `Words: ${WL.LEVELS.map(k => `${lvl(k).length} ${k}`).join(', ')} (${str.length} met in all).`,
         svs.length ? `Seeing vs saying: ${svs.map(([l, g]) => `${l} ${pct(g.r, g.n)}% (${g.n})`).join(', ')}` : '',
         rows.length ? `Endings & grammar (weakest first): ${rows.map(([l, r, n]) => `${l.replace(/^\S+ (?=[A-Z])/u, '')} ${r}/${n}`).join(', ')}` : '',
-        L ? `This week (Week ${L.n}, ${L.title}): ${WL.LEVELS.map(k => `${lwl(k).length} ${k}`).join(', ')}${lwl('met').length ? `; not practised: ${lwl('met').map(x => x.e.word).join(', ')}` : ''}` : '',
+        L ? `This week (Week ${L.n}, ${L.title}): ${WL.LEVELS.map(k => `${lwl(k).length} ${k}`).join(', ')}${lwl('met').length ? `; not practiced: ${lwl('met').map(x => x.e.word).join(', ')}` : ''}` : '',
         '', '## Mix-ups', ...mixups.map(x => { const w = byId.get(x.k), a = byId.get(x.a); return `- ${w.word} (${short(w.meaning)}) → ${a ? `${a.word} (${short(a.meaning)})` : x.a} ×${x.n} [${MODE[x.m] || x.m}]`; }),
         '', '## Slipping', ...slipping.slice(0, 20).map(x => `- ${x.e.word} = ${short(x.e.meaning)}: ${RANK[x.peak] > RANK[x.level] ? `${x.peak} → ${x.level}; ` : ''}${slipWhy(x)}`),
         '', '## Grammar missed most', ...gMissed.map(m => `- ${m.P.name}: ${m.jo} (missed ${m.w}×)`),

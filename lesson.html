@@ -224,7 +224,7 @@
     ST.on('cover', { hero: 'scene', exit: 'learn.html' });
     const part = (n, t, ic, k) => n ? `<div><i style="background:var(--c${k}); box-shadow:0 4px 0 var(--c${k}d)">${A.ic(ic, 32, k === 5 ? 'var(--on5)' : '#fff', k === 5 ? '#fff' : '#ffd66b', `var(--c${k})`)}</i><b>${n}</b><small>${t}</small></div>` : '';
     const top = `<div class="sthead"><p style="margin:0 0 2px; font-size:15px">${when}</p><h1>${esc(ex ? ls.base.title : ls.title)}</h1></div>
-      <div class="stparts">${part(nIdea, nIdea > 1 ? 'ideas' : 'idea', 'sun', 5)}${part(nTx, nTx > 1 ? 'texts' : 'text', 'book', 3)}${part(nSee, 'examples', 'sound', 3)}${part(nQ, 'to practise', 'quiz', 2)}${part(nSay, 'to say', 'talk', 1)}</div>`;
+      <div class="stparts">${part(nIdea, nIdea > 1 ? 'ideas' : 'idea', 'sun', 5)}${part(nTx, nTx > 1 ? 'texts' : 'text', 'book', 3)}${part(nSee, 'examples', 'sound', 3)}${part(nQ, 'to practice', 'quiz', 2)}${part(nSay, 'to say', 'talk', 1)}</div>`;
     const foot = h => `<div class="stfoot">${h}</div>`;
     if (legacy(s)) {
       const h = (s.history || []).slice(-1)[0];
@@ -338,7 +338,7 @@
     let html = frame(pos, st, label(pos)), after = null;
     const fresh = justDid; justDid = null;
     const nav = (next, back = pos > 0) => `<div class="stfoot">${back ? `<button class="stgh" id="back">${tt('back', 'Back')}</button>` : ''}<button class="primary" id="next">${next}</button></div>`;
-    const nextName = () => { const n = screens[pos + 1]; if (tl()) return !n || n.t === 'wrap' ? CO.T.done : st.t === 'text' && n.t === 'q' ? CO.T.q : CO.T.next; return !n || n.t === 'wrap' ? 'Finish' : n.t === 'text' ? 'Read it' : n.t === 'idea' ? 'Next idea' : n.t === 'see' ? 'See it' : n.t === 'say' ? 'Say it' : n.t === 'build' ? 'Build a sentence' : st.t === 'q' ? 'Keep walking' : 'Practise'; };
+    const nextName = () => { const n = screens[pos + 1]; if (tl()) return !n || n.t === 'wrap' ? CO.T.done : st.t === 'text' && n.t === 'q' ? CO.T.q : CO.T.next; return !n || n.t === 'wrap' ? 'Finish' : n.t === 'text' ? 'Read it' : n.t === 'idea' ? 'Next idea' : n.t === 'see' ? 'See it' : n.t === 'say' ? 'Say it' : n.t === 'build' ? 'Build a sentence' : st.t === 'q' ? 'Keep walking' : 'Practice'; };
     if (st.t === 'text') {
       html += `<h1 class="big" style="display:flex; align-items:center; justify-content:space-between; gap:10px"><span>${esc(st.title)}</span>${CO.playB(st)}</h1><div class="stcard col" style="padding:8px 6px">${CO.passage(st)}</div>` + nav(nextName() + A.ic('play', 22, 'currentColor'));
     } else if (st.t === 'idea') {

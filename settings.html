@@ -179,8 +179,8 @@
     if (!$('#peopleCard')) return;
     const ppl = WL.people(), me = WL.me();
     $('#peopleCard').innerHTML = ppl.map((p, i) => `<div class="prow"><button class="av" data-avatar="${esc(p)}" title="Change picture">${WL.personAvatar(p)}</button>
-        <div><b>${esc(p)}</b>${p === me ? ' <span class="pos">practising on this device</span>' : ''}</div>
-        <div class="acts">${p !== me ? `<button data-use="${i}" title="Practise as ${esc(p)} on this device">Use</button>` : ''}<button data-ren="${i}">✏️</button><button data-del="${i}">🗑️</button></div></div>`).join('')
+        <div><b>${esc(p)}</b>${p === me ? ' <span class="pos">practicing on this device</span>' : ''}</div>
+        <div class="acts">${p !== me ? `<button data-use="${i}" title="Practice as ${esc(p)} on this device">Use</button>` : ''}<button data-ren="${i}">✏️</button><button data-del="${i}">🗑️</button></div></div>`).join('')
       + `<div class="row" style="margin-top:10px"><button class="primary" id="whoBtn">👋 Who's using this device?</button><button id="addP">＋ Add person</button></div>
          <p class="muted" style="margin-bottom:0">People use Cards, Quiz, phrases and listening. Names must match exactly on every device.</p>${trashHTML()}`;
     bindTrash($('#peopleCard'));

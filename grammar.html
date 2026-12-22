@@ -109,7 +109,7 @@
   const srcOf = it => it.srcs.slice(0, 2).join(' · ');
   const whenTxt = d => { const n = G.daysUntil(d); return n <= 0 ? 'due now' : n === 1 ? 'next tomorrow' : `next in ${n} days`; };
 
-  // ---------- grammar drills (v2.5.0: in Learn → Practise; Say it and Write are on Talk) ----------
+  // ---------- grammar drills (v2.5.0: in Learn → Practice; Say it and Write are on Talk) ----------
   // the rulings since 8 Dec, newest first (canon/grammar-freeze-log.md and grammar.md; examples copied from canon)
   const NEWR = [
     ['Two describers', 'pųwan hëg i šiwev', 'warm salty bread', 2],
@@ -135,7 +135,7 @@
         <div class="kick" style="color:inherit; opacity:.85">Today</div>
         <div style="font-size:19px; font-weight:700; margin:4px 0 8px">${due ? `${due} short question${due === 1 ? '' : 's'} due` : 'All caught up'} · 🔥 ${sk.days} day${sk.days === 1 ? '' : 's'}</div>
         ${plan.length ? `<div class="row" style="gap:6px; flex-wrap:wrap; margin-bottom:10px">${plan.slice(0, 4).map(p => `<span style="font-size:12px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(255,255,255,.2)">${esc(G.byId[p.id]?.name || p.id)}</span>`).join('')}</div>` : ''}
-        <button id="go" style="background:#fff; color:#2a2160; border:0; font-weight:700; padding:12px 18px; border-radius:12px">${due ? '▶ Start practice' : '▶ Practise anyway'}</button></div>
+        <button id="go" style="background:#fff; color:#2a2160; border:0; font-weight:700; padding:12px 18px; border-radius:12px">${due ? '▶ Start practice' : '▶ Practice anyway'}</button></div>
       <div class="tools4">
         <a href="#change"><span class="ti" style="background:#fff0dc">🔁</span><b>Change it</b><small>Make it past, a question, not…</small></a>
         <a href="#ask"><span class="ti" style="background:#fde7f0">❓</span><b>Ask it</b><small>Who, what, where, when, why…</small></a>
@@ -206,7 +206,7 @@
       <div class="row" style="gap:8px; margin-top:16px">
         <button class="grow" id="pile" style="border:1px solid var(--accent); color:var(--accent)">Save</button>
         <button class="grow" id="fam" data-perm="board" style="border:1px solid var(--accent); color:var(--accent)">Send to the family</button></div>
-      <div class="row" style="gap:8px; margin-top:8px"><button class="grow" id="write">Try writing it</button><a class="grow" href="#change"><button class="primary" style="width:100%">Practise</button></a></div>`;
+      <div class="row" style="gap:8px; margin-top:8px"><button class="grow" id="write">Try writing it</button><a class="grow" href="#change"><button class="primary" style="width:100%">Practice</button></a></div>`;
     document.querySelectorAll('[data-ask]').forEach(b => b.onclick = () => { const k = b.dataset.ask; s.q = k === 'q'; s.ask = k === 'q' ? '' : k; re(); });
     document.querySelectorAll('[data-join]').forEach(b => b.onclick = () => { const k = b.dataset.join;
       if (!k) { SAY = SAYJ.b; SAYJ = null; return re(); }
@@ -417,7 +417,7 @@
       ${tryIt(id)}
       <div class="card"><div class="kick gr">From canon</div><div id="exs">${exHTML(ex.slice(0, 4))}</div>
         ${its.length > 4 ? `<button class="chip" id="all" style="margin-top:6px">All ${its.length} ›</button>` : ''}</div>
-      ${G.isOpen(id) ? `<button class="primary gbtn" id="go" style="width:100%; padding:14px; font-size:17px">▶ Practise ${esc(P.name.toLowerCase())}${d ? ` (${d.n} due)` : ''}</button>`
+      ${G.isOpen(id) ? `<button class="primary gbtn" id="go" style="width:100%; padding:14px; font-size:17px">▶ Practice ${esc(P.name.toLowerCase())}${d ? ` (${d.n} due)` : ''}</button>`
         : `<div class="card" style="text-align:center">🔒 ${esc(G.lockWhy(id))}. You can read the rule now.</div>`}
       <div style="text-align:center; margin-top:10px"><a class="chip" href="#book/${P.sec.replace('§', '')}">📚 More in the rule book (${P.sec})</a>${P.taught ? ` <a class="chip" href="lesson.html#w${P.taught[0]}-l${P.taught[1]}">📘 Week ${P.taught[0]} · Lesson ${P.taught[1]}</a>` : ''}</div>`;
     if ($('#all')) $('#all').onclick = () => { $('#exs').innerHTML = exHTML([...ex, ...its.filter(x => !x.en)]); $('#all').remove(); };
@@ -642,7 +642,7 @@
       } else if (sec != null && ch.find(c => c.n === String(sec))) {
         const c = ch.find(x => x.n === String(sec)), i = ch.indexOf(c);
         const P = pts.filter(x => x.sec === '§' + c.n);
-        body += `${P.length ? `<div class="row" style="gap:6px; flex-wrap:wrap; margin-bottom:8px">${P.map(x => `<a class="chip" href="#rule-${x.id}">${x.ic} Practise: ${esc(x.name)}</a>`).join('')}</div>` : ''}
+        body += `${P.length ? `<div class="row" style="gap:6px; flex-wrap:wrap; margin-bottom:8px">${P.map(x => `<a class="chip" href="#rule-${x.id}">${x.ic} Practice: ${esc(x.name)}</a>`).join('')}</div>` : ''}
           <div class="card bk"><h2 style="margin-top:4px">§${c.n} ${esc(c.title)}</h2>${blocks(c.lines).filter(keep).map(blockHTML).join('')}</div>
           <div class="row" style="justify-content:space-between">${i > 0 ? `<a class="chip" href="#book/${ch[i - 1].n}">‹ §${ch[i - 1].n}</a>` : '<span></span>'}${i < ch.length - 1 ? `<a class="chip" href="#book/${ch[i + 1].n}">§${ch[i + 1].n} ›</a>` : ''}</div>`;
       } else {
