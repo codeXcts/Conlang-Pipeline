@@ -1341,7 +1341,7 @@
     $('#ktop').innerHTML = `<h1><a href="#home" style="color:inherit; text-decoration:none">← 👪 Our family</a></h1>`;
     const ph = WL.tonightPhrase(), said = WL.saidToday(me), ticks = WL.ticksFor();
     $('#app').innerHTML = `
-      ${KL.road(FAM.race(), me, x => x.av)}
+      ${KL.road(FAM.race(), me, x => WL.palKey(x.n) ? WL.avatarHTML(x.n, 80) : x.av)}
       ${(() => { const r = FAM.race(), i = r.findIndex(x => x.n === me); return i < 0 ? '' : `<div class="krline">${i === 0 ? (r[0].week ? 'You’re in front!' : 'Ready, set, go!') : `${Math.max(1, r[i - 1].pct - r[i].pct)}% more to catch ${esc(r[i - 1].n)}!`}</div>`; })()}
       <div class="kcols"><div class="kcard krow">${WL.famRingHTML(72)}<div class="grow"><b style="font-size:20px">${WL.famCount()} of ${WL.famGoal()}</b><div class="muted" style="font-size:16px; font-weight:700">${WL.famCount() >= WL.famGoal() ? '🏆 We did it together!' : "We're doing it together!"}</div></div></div>
       <div class="kcard" id="race"><div class="kh" style="margin-top:0">Points this week</div>${FAM.raceHTML(true)}</div>

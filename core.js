@@ -1239,12 +1239,25 @@
     '🦊', '🐻', '🐺', '🦁', '🐯', '🐼', '🦉', '🐢', '🐙', '🦈', '🦅', '🐉', '🌻', '🌵', '🍄', '⭐', '🌙', '🔥', '⚡', '🎸', '🚂', '🏎️', '⚽', '☕'];
   function personAvatar(n) {
     const k = (store.get('wl.kids.players', []) || []).find(x => x.name === n);
-    const a = store.get(AVS, {})[n]; return k?.avatar || (a?.d && emojiOf('d:' + a.d)) || a?.e || '🧑';
+    const a = store.get(AVS, {})[n]; return k?.avatar || (palKey(n) ? a.e || '🐾' : a?.d && emojiOf('d:' + a.d)) || a?.e || '🧑';
   }
   // v2.5.0: a drawn avatar ('d:lemon') if they picked one, else their emoji on a soft circle. personAvatar() stays plain text for places that need it.
   const emojiOf = v => { const m = /^d:(.+)$/.exec(v || ''); return m ? (window.ART?.AV?.[m[1]]?.[4] || '🧑') : v; };
   const avatarKey = n => { const v = store.get(AVS, {})[n]?.d; return v && window.ART?.AV?.[v] ? v : ''; };
+  // v2.9.1: one of their own TalPals as their picture ('pal:<id>'), in the outfit it wears now. pals.js draws it; pages without it load it the first time.
+  const palIds = n => Object.keys((store.get('talo.pals.p.' + n, {}) || {}).owned || {});
+  const palKey = n => { const m = /^pal:(.+)$/.exec(store.get(AVS, {})[n]?.d || ''); return m && palIds(n).includes(m[1]) ? m[1] : ''; };
+  let palsAsked = false;
+  function palArt(n, id, size) {
+    const draw = () => { try { return window.TALPALS?.avatar?.(n, id, size) || ''; } catch { return ''; } };
+    if (!window.TALPALS && !palsAsked) { palsAsked = true; const s = document.createElement('script'); s.src = 'pals.js';
+      s.onload = () => document.querySelectorAll('[data-palav]').forEach(e => { const [who, p, z] = JSON.parse(e.dataset.palav); const art = window.TALPALS?.avatar?.(who, p, z); if (art) { e.innerHTML = art; e.removeAttribute('data-palav'); } });
+      s.onerror = () => { palsAsked = false; }; document.head.appendChild(s); }
+    const art = draw();
+    return `<span class="avd palpic" role="img" aria-label="${esc(n)}" ${art ? '' : `data-palav="${esc(JSON.stringify([n, id, Math.round(size * .92)]))}"`} style="width:${size}px; height:${size}px; font-size:${Math.round(size * .5)}px; background:#ffe9b8">${art ? window.TALPALS.avatar(n, id, Math.round(size * .92)) : '🐾'}</span>`;
+  }
   function avatarHTML(n, size = 40) {
+    const pk = palKey(n); if (pk) return palArt(n, pk, size);
     const k = avatarKey(n); if (k) return ART.av(k, size);
     return `<span class="avd em" role="img" aria-label="${esc(n)}" style="width:${size}px; height:${size}px; font-size:${Math.round(size * .6)}px">${personAvatar(n)}</span>`;
   }
@@ -1257,14 +1270,15 @@
   }
   function avatarDialog(n) {
     const d = document.createElement('dialog'), cur = personAvatar(n);
-    const dk = avatarKey(n);
+    const pk = palKey(n), pals = palIds(n), dk = avatarKey(n) || pk;
     d.innerHTML = `<h3 style="margin-top:0">Pick ${esc(n)}'s picture</h3>
+      ${pals.length ? `<div class="muted" style="margin-bottom:6px">${n === store.get('wl.cards.me', '') ? 'Your' : 'Their'} TalPals</div><div style="display:grid; grid-template-columns:repeat(5,1fr); gap:8px; justify-items:center; margin-bottom:14px">${pals.map(k => `<button data-d="pal:${esc(k)}" aria-label="TalPal ${esc(window.TALPALS?.PALS?.[k]?.name || k)}" aria-pressed="${k === pk}" class="avpick">${palArt(n, k, 48)}</button>`).join('')}</div>` : ''}
       ${window.ART ? `<div style="display:grid; grid-template-columns:repeat(5,1fr); gap:8px; justify-items:center; margin-bottom:14px">${Object.keys(ART.AV).map(k => `<button data-d="${k}" aria-label="${ART.AV[k][0]}" aria-pressed="${k === dk}" class="avpick">${ART.av(k, 48)}</button>`).join('')}</div><div class="muted" style="margin-bottom:6px">or an emoji</div>` : ''}
       <div style="display:grid; grid-template-columns:repeat(6,1fr); gap:6px">${ADULT_EMOJI.map(e => `<button data-e="${e}" style="font-size:26px; padding:6px 0; ${e === cur && !dk ? 'border-color:var(--accent); background:var(--accent-soft)' : ''}">${e}</button>`).join('')}</div>
       <div class="row" style="justify-content:flex-end; margin-top:12px"><button data-x>Close</button></div>`;
     document.body.appendChild(d);
     const end = () => { d.close(); d.remove(); };
-    d.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { setDrawn(n, b.dataset.d); end(); toast(`${n}: ${ART.AV[b.dataset.d][0]}`); });
+    d.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { setDrawn(n, b.dataset.d); end(); const m = /^pal:(.+)$/.exec(b.dataset.d); toast(`${n}: ${m ? window.TALPALS?.PALS?.[m[1]]?.name || 'TalPal' : ART.AV[b.dataset.d][0]}`); });
     d.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { setPersonAvatar(n, b.dataset.e); end(); toast(`${b.dataset.e} ${n}`); });
     $('[data-x]', d).onclick = end; d.addEventListener('cancel', end); d.showModal();
   }
@@ -1780,7 +1794,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.9.0 · 2026-12-21';
+  const VERSION = 'v2.9.1 · 2026-12-22';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1793,7 +1807,7 @@
     wordSheet, analysisHTML, morphHTML, sayHTML, SAYHINT: SAY, GHOST, tappable, tokenRe,
     pace, setPace, PACES, look, setLook, LOOKS, applyLook, motion, setMotion, celebrate, newWords, recapDays, storiesReadIn, phrasesSaidIn, known, knownList, storyKnown, markStoryRead, markWeek, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
     tonightPhrase, tonightCandidates, swapTonight, tick, weekDays, ticksFor, saidToday, saidCount, tonightState, setTonight, info,
-    avatarHTML, avatarKey, setDrawn, emojiOf, backHref, MANAGE_PAGES, HUBS, avatarDialog,
+    avatarHTML, avatarKey, palKey, setDrawn, emojiOf, backHref, MANAGE_PAGES, HUBS, avatarDialog,
     reportSheet, enableShake, disableShake, shakeOn, shakeNeedsPermission, isSecret, shrinkImage, PAGE_NAMES, here, pageDetail: '',
   };
   document.addEventListener('DOMContentLoaded', mountNav);

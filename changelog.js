@@ -2,6 +2,14 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-22', version: 'v2.9.1',
+    groups: [
+      ['🐾 TalPals (v2.9.1)', [
+        'Your TalPal can be your picture: in the family race, on the family board and everywhere else, in the outfit it wears. Pick it in Family → your name → Picture, or on the pal’s own page',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-21', version: 'v2.9.0',
     groups: [
       ['🏘 The Kids app has a new look (v2.9.0)', [

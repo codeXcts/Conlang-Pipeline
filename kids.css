@@ -100,3 +100,4 @@ body.kf-play .pots { width: 100%; } body.kn .album button.no { background: #ffff
 /* the egg, the new pal and the finished picture fill the screen */
 body.kn .tp .pfull { position: fixed !important; inset: 0; min-height: 0 !important; overflow: auto; justify-content: safe center; } body.kn:has(.tp .pfull) :is(header.ktop, .tabbar.kids) { display: none; } body.kn:has(.tp .pfull) .tp.in { animation: none; } body.kwide .tp .pfull .pcard { max-width: 520px; } body.kwide .tp .pfull :is(.pbig, .row) { max-width: 520px; }
 body.kf-win .reward .chip { color: #3a2600; background: #ffc23d; border: 0; } body.kf-les [data-les=meet] { --accent: #ffc23d; }
+.krun i .avd { width: 100% !important; height: 100% !important; }

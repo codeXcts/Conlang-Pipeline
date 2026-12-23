@@ -900,11 +900,12 @@ return {SC,art,W,H};
     }
     paint(`${head(`Dress up ${p.name}`, '#room', `<span class="stat">${coin()} ${S.coins}</span>`)}
       <div class="pcard" style="text-align:center;background:linear-gradient(#e6f3e0,#fffdf8);padding:4px">${palSVG(pid, 'happy', 210)}
-        <div class="row" style="justify-content:center;gap:8px;margin:-4px 0 8px;flex-wrap:wrap"><span class="lword" style="font-size:20px">${esc(p.word)}</span><span class="muted">${esc(p.meaning)}</span><button class="pchip" id="say">🔊</button><button class="pchip ${showoff() === pid ? 'on' : ''}" id="star">⭐ ${showoff() === pid ? 'Show-off pal' : 'Show off'}</button></div></div>
+        <div class="row" style="justify-content:center;gap:8px;margin:-4px 0 8px;flex-wrap:wrap"><span class="lword" style="font-size:20px">${esc(p.word)}</span><span class="muted">${esc(p.meaning)}</span><button class="pchip" id="say">🔊</button><button class="pchip ${showoff() === pid ? 'on' : ''}" id="star">⭐ ${showoff() === pid ? 'Show-off pal' : 'Show off'}</button>${GROWN && WL.setDrawn ? `<button class="pchip ${WL.palKey(NAME) === pid ? 'on' : ''}" id="mypic">🖼️ ${WL.palKey(NAME) === pid ? 'My picture' : 'Use as my picture'}</button>` : ''}</div></div>
       <div class="ptabs">${slots.map(s => `<button class="pchip ${s === slotTab ? 'on' : ''}" data-slot="${s}">${s === 'looks' ? '🎨 Looks' : s[0].toUpperCase() + s.slice(1)}</button>`).join('')}</div>
       <div class="grid3">${grid}</div>
       <div class="muted" style="margin:0 16px 16px">${slotTab === 'looks' ? 'Looks change the colors. They are not accessories.' : `🔒 = special, only for ${p.name}. Earned by learning <span class="lword">${esc(p.word)}</span>.`}</div>`, 'room');
     ROOT.querySelector('#say').onclick = () => hear(p.word);
+    if ($('#mypic')) $('#mypic').onclick = () => { WL.setDrawn(NAME, 'pal:' + pid); toast(`${p.name} is your picture now`); palPage(pid); };
     ROOT.querySelector('#star').onclick = () => { S.showoff = pid; save(); toast(`⭐ ${p.name} is your show-off pal`); palPage(pid); };
     ROOT.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { slotTab = b.dataset.slot; palPage(pid); });
     ROOT.querySelectorAll('[data-skin]').forEach(b => b.onclick = () => {
@@ -1408,6 +1409,8 @@ return {SC,art,W,H};
     // v2.4.1: a kid's pals as stickers on the 🎨 Decorate page (drawn in the outfit they wear now)
     palsOf(name) { return Object.keys(peek(name).owned || {}); },
     palArt(name, id, sz = 64) { const keep = [NAME, GROWN]; use(name, false); const out = S.owned[id] && PALS[id] ? palSVG(id, 'happy', sz) : ''; if (keep[0]) use(keep[0], keep[1]); return out; },
+    // v2.9.1: a pal as someone's picture; only reads their save, so it is safe anywhere, even in the middle of a roll
+    avatar(name, id, sz = 40) { const keep = S; S = peek(name); try { return S.owned[id] && PALS[id] ? palSVG(id, 'happy', sz) : ''; } finally { S = keep; } },
     palHTML(name, sz = 80) { const keep = [NAME, GROWN]; use(name, GROWN); const so = showoff(), out = so ? palSVG(so, 'happy', sz) : egg(sz * .7); if (keep[0]) use(keep[0], keep[1]); return out; },
   };
 })();
