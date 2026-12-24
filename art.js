@@ -1,4 +1,4 @@
-/* 🎨 Drawn art for Talo (v2.5.0): Monfumo scenes, icons, the Talo flag, drawn avatars, and each look's scene colours.
+/* 🎨 Drawn art for Hadzia (v2.5.0): Madzeria scenes, icons, the Hadzia flag, drawn avatars, and each look's scene colours.
  * Loaded in the page head right after look.js, before core.js. Everything here only returns SVG strings.
  *   ART.scene(w, h, opts)  the town over the sea · opts { t: part of day (default: now), uid, sun:[x,y,r], townx, hz }
  *   ART.ic(name, size, a, b, k)   a two-tone icon (a main, b second, k line) · ART.flag(w) · ART.av(key, size)
@@ -151,9 +151,9 @@
     return `<svg class="aic" aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 48 48">${(I[n] || I.star)()}</svg>`;
   }
 
-  // ---------- the Talo flag (Chilly's pick B, 2026-12-16): the ridge and the sun, with the French flag in the corner ----------
+  // ---------- the Hadzia flag (Chilly's pick B, 2026-12-16): the ridge and the sun, with the French flag in the corner ----------
   function flag(w = 36, rad = 0) {
-    return `<svg role="img" aria-label="Talo flag" width="${w}" height="${n1(w * 2 / 3)}" viewBox="0 0 360 240" style="display:block; flex:none; border-radius:${rad}px"><rect width="360" height="240" fill="#1f78b4"/><rect width="40" height="80" fill="#1f3f94"/><rect x="40" width="40" height="80" fill="#fff"/><rect x="80" width="40" height="80" fill="#d5303e"/>
+    return `<svg role="img" aria-label="Hadzia flag" width="${w}" height="${n1(w * 2 / 3)}" viewBox="0 0 360 240" style="display:block; flex:none; border-radius:${rad}px"><rect width="360" height="240" fill="#1f78b4"/><rect width="40" height="80" fill="#1f3f94"/><rect x="40" width="40" height="80" fill="#fff"/><rect x="80" width="40" height="80" fill="#d5303e"/>
       <g transform="translate(196 138) scale(1.18)"><circle cy="-6" r="46" fill="#ffc93c"/><path d="M-74 52 Q-50 20 -8 14 Q36 10 74 52Z" fill="#fff8e8"/><path d="M-7 18 V-30 L2 -44 L11 -30 V18Z" fill="#fff8e8"/><path d="M-34 24 V4 L-22 -7 L-10 4 V24ZM14 22 V2 L26 -9 L38 2 V28Z" fill="#fff8e8"/><path d="M-1 -14 v-7 a3 3 0 0 1 6 0 v7Z" fill="#1f78b4"/></g></svg>`;
   }
 

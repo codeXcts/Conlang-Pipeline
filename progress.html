@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Talo">
+<meta name="apple-mobile-web-app-title" content="Hadzia">
 <title>Family progress</title>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="v2.css">
@@ -86,7 +86,7 @@
     const anyS = rows.some(r => r.stories), anyP = rows.some(r => r.said), anyB = rows.some(r => r.badges);
     const famTot = rows.reduce((a, r) => a + r.tot, 0), monthName = wk[6].toLocaleDateString(undefined, { month: 'long' });
     const lesson = window.LESSONS && LESSONS.current();
-    recapText = [`📅 Talo week, ${fmt(wk[0])}–${fmt(wk[6])}`, `Family practice: ${famTot} · family streak 🔥 ${fam}`,
+    recapText = [`📅 Hadzia week, ${fmt(wk[0])}–${fmt(wk[6])}`, `Family practice: ${famTot} · family streak 🔥 ${fam}`,
       ...rows.map((r, i) => `${i === 0 ? '👑' : '•'} ${r.name}: ${r.tot} practiced${r.weekOk ? ' 🏆 weekly goal' : ''}, ${r.on}/7 days, 🎯 daily goal ${r.goals}×, 🔥 ${r.streak}${r.stories ? `, 📖 ${r.stories} stor${r.stories > 1 ? 'ies' : 'y'} read` : ''}${r.said ? `, 🌙 said Tonight's phrase ${r.said}×` : ''}${r.badges ? `, 🏅 ${r.badges} new badge${r.badges > 1 ? 's' : ''}` : ''}`),
       newW ? `🆕 ${newW} new word${newW > 1 ? 's' : ''} arrived` : '',
       `📆 ${monthName} so far: ${rows.map(r => `${r.name} ${r.month}`).join(' · ')}`,
@@ -140,7 +140,7 @@
       if (kid) out.push(`- 🌟 ${(kid.stickers || []).length} stickers · 🏅 ${Object.values(kid.badges || {}).filter(d => keys.includes(d)).length} new badges this week`);
     }
     const lw = window.LESSONS && LESSONS.current(); if (lw) out.push(`\n📘 Current lessons: Week ${lw.n} · ${lw.title}`);
-    return { title: `📄 Family report · ${fmt(wk[0])}–${fmt(wk[6])}`, text: out.filter(x => x !== '').join('\n').replace(/\n## /g, '\n\n## '), file: `talo-family-report-${keys[0]}.md` };
+    return { title: `📄 Family report · ${fmt(wk[0])}–${fmt(wk[6])}`, text: out.filter(x => x !== '').join('\n').replace(/\n## /g, '\n\n## '), file: `hadzia-family-report-${keys[0]}.md` };
   }
   let repOpen = false;
   async function showReport() {

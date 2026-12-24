@@ -10,7 +10,7 @@ can: put the stress in the right place on any word
 can: greet each person the right way: miroto the first time, tijente after that, adzer, anmūči
 can: say what someone eats, drinks, likes or sees: maği pųwan, lëdel ūfo baši
 can: use klubi, tēne to, rišen, wi, nie and hem! at the table
-todo: Tue · Read Lesson 1's words aloud twice. Greet in Talo all day. · 5 min
+todo: Tue · Read Lesson 1's words aloud twice. Greet in Hadzia all day. · 5 min
 todo: Thu · At the pause meal, name three things in a sentence: maği pųwan… · 5 min
 todo: Sat · Act out the table talk from Lesson 3 with Chilly. · 10 min
 todo: Sun · Look at the can-do list. Redo the extra practice for anything you can't do yet. · 15 min
@@ -24,8 +24,8 @@ kids: amu to = (I) love you
 
 ### Lesson 1 · Sounds and greetings (Mon)
 words: baši, vuno, ūfo, pųwan, čavi, maği, jōva, cimu, hëg, dzom, tobas, žom, miroto, tijente, adzer, anmūči
-idea: One letter, one sound | Every Talo letter always makes the same sound. Learn the few unusual letters and you can read any word aloud, even one you've never seen.
-more: English spelling is a mess: though, through and tough all spell ough differently, and you just have to know. Talo was written down to match how it sounds, so a letter never changes from word to word.
+idea: One letter, one sound | Every Hadzia letter always makes the same sound. Learn the few unusual letters and you can read any word aloud, even one you've never seen.
+more: English spelling is a mess: though, through and tough all spell ough differently, and you just have to know. Hadzia was written down to match how it sounds, so a letter never changes from word to word.
 more: Most letters sound as you'd guess. The vowels i e a u o sound as in Spanish or Italian: short and clean, never "ay" or "oh-oo".
 more: The ones to learn: *š* is sh in ship (*baši*). *ž* is the s in measure (*ža*). *č* is ch in chip (*čavi*). *ğ* is j in jam (*maği*). *j* is y in yes (*jōva*). *c* is th in thin (*cimu*). *ë* is uh, the a in sofa (*hëg*). *h* is a hissy h, like the start of huge. *r* is the French r at the back of the throat (*miro*). *ts* and *dz* are one quick sound (*tsa*, *dzom*).
 more: The common mistake: reading *j* and *c* the English way. *j* is never the j in jam (that's *ğ*), and *c* is never k or s. So *jōva* is "YŌ-va" and *cimu* is "THI-mu".
@@ -44,7 +44,7 @@ pick: How do you say *ë*? | uh, the a in sofa | ee, as in see | eh, as in bed
 pick: How do you say *č*? | ch, as in chip | k, as in kite | ts, as in cats
 pick: What does the line on *ū* in *ūfo* mean? | hold the vowel a little longer | stress this syllable | the letter is silent
 idea: The silent ų | A few letters are written but not said: ą į ę ų ç ş. For now you need just one word with one: *pųwan* (bread) is said "pwan".
-more: English has silent letters too: the k in knife, the b in lamb. Talo's are easy to spot because each one has a little hook or tail under it.
+more: English has silent letters too: the k in knife, the b in lamb. Hadzia's are easy to spot because each one has a little hook or tail under it.
 more: They aren't there by accident. They're letters the language used to say, and some of them come back when an ending is added. You'll meet that in Week 3 and later; for now, just skip over them when you read.
 more: The common mistake is to say "pu-wan" in two syllables. Say it as one: pwan.
 see: maği pųwan baši. = Dad eats bread.
@@ -53,7 +53,7 @@ see: maği pųwan. = (I) eat bread.
 gloss: maği = eat · pųwan = bread
 pick: How do you say *pųwan*? | pwan | pu-wan | poon
 idea: Where the stress goes | Stress the last syllable if it ends in a consonant or has a long vowel. Otherwise stress the one before it.
-more: English stress is all over the place: PHOtograph, phoTOgraphy. In Talo one rule covers almost every word, so you can work it out from the spelling.
+more: English stress is all over the place: PHOtograph, phoTOgraphy. In Hadzia one rule covers almost every word, so you can work it out from the spelling.
 more: Step by step: look at the last syllable. Does it end in a consonant (to-BAS) or have a long vowel with a line on top? Then stress it. If not, stress the syllable before it (BA-ši, ČA-vi). So *ūfo* is Ū-fo and *frūtsu* is FRŪ-tsu.
 more: Endings move the stress, because they add a syllable: MI-ro (see) becomes mi-RO-ka (saw). You'll meet the endings in Week 2. Just apply the rule again to the new word.
 more: The common mistake is stressing the first syllable every time, the English habit. Check the end of the word first.
@@ -79,7 +79,7 @@ say: hëg = warm
 say: dzom = house, home
 say: žom = hot
 idea: Greet by the time of day | Say *miroto* the first time you see someone that day, and *tijente* any time after that.
-more: English says good morning as often as it likes, to anyone, until noon. Talo ties the morning greeting to the person, not the clock: it's said once per person per day, the first time you see them.
+more: English says good morning as often as it likes, to anyone, until noon. Hadzia ties the morning greeting to the person, not the clock: it's said once per person per day, the first time you see them.
 more: *miroto* literally means "I see you": you're saying you've seen them for the first time today. That's why saying it twice to the same person is odd, even rude: you already saw them.
 more: After that first greeting, use *tijente* (hello) whenever you meet again. When someone leaves, say *adzer*. When they come home, say *a to nëtsu!*, "you're here!". At bedtime, *anmūči* means goodnight ("until early morning"), and *nōvinši ğal* means sweet dreams.
 more: A tip: in the morning, whoever you see first gets *miroto*. Even if it's 2 pm, if it's the first time you've seen Chilly today, it's still *miroto*.
@@ -134,8 +134,8 @@ say: tobas = table
 
 ### Lesson 2 · The verb comes first (Wed)
 words: maği, pųwan, lëdel, ūfo, miro, čavi, amu, baši, dol, vuno, sa, to, ža, tsa, hi, ro, tros, dzu
-idea: Action first | A Talo sentence starts with the action (the verb), then what it's done to, then who does it.
-more: English puts the doer first: Dad eats bread. Talo turns it around: eats bread Dad, *maği pųwan baši*.
+idea: Action first | A Hadzia sentence starts with the action (the verb), then what it's done to, then who does it.
+more: English puts the doer first: Dad eats bread. Hadzia turns it around: eats bread Dad, *maği pųwan baši*.
 more: Step by step: find the verb and say it first (*maği*, eat). Then the thing (*pųwan*, bread). Then, last, the person doing it (*baši*, Dad). That's the whole pattern: action · what · who.
 more: The common mistake is starting with the person out of English habit: *baši maği pųwan*. If the first word isn't a verb, stop and move it.
 more: A tip: think of it as "eating bread, Dad is". The action is the news, so it comes first.
@@ -144,12 +144,12 @@ gloss: maği = eat · pųwan = bread · baši = Dad
 see: lëdel ūfo vuno. = Mom drinks water.
 gloss: lëdel = drink · ūfo = water · vuno = Mom
 see: dol čavi ža. = She likes lemons.
-pick: "Mom drinks water" in Talo order is… | lëdel ūfo vuno | vuno lëdel ūfo | ūfo lëdel vuno
+pick: "Mom drinks water" in Hadzia order is… | lëdel ūfo vuno | vuno lëdel ūfo | ūfo lëdel vuno
 order: Dad eats bread. | maği pųwan baši
 order: Mom eats bread. | maği pųwan vuno
 idea: Leave out "I" | When it's clear who's doing it, leave the person out. Usually that's "I" or "you".
-more: English always needs a subject: I eat, you see. Talo drops it when the situation makes it obvious. *maği pųwan* on its own means (I) eat bread, because you're the one talking.
-more: In the English of these lessons, the missing word is in (brackets): (I) eat bread. It's not said in Talo; it's just there so the English makes sense.
+more: English always needs a subject: I eat, you see. Hadzia drops it when the situation makes it obvious. *maği pųwan* on its own means (I) eat bread, because you're the one talking.
+more: In the English of these lessons, the missing word is in (brackets): (I) eat bread. It's not said in Hadzia; it's just there so the English makes sense.
 more: Say the person only when it changes or when you want to stress it: *maği pųwan sa* is I eat bread, with the I stressed (I do, not someone else). Both are correct.
 more: The common mistake is adding *sa* every time, the way English does. It's not wrong, but it sounds heavy, like saying "I myself" all the time.
 see: maği pųwan. = (I) eat bread.
@@ -162,9 +162,9 @@ type: (I) drink water. | lëdel ūfo | lëdel ūfo sa
 type: (I) like bread. | dol pųwan | dol pųwan sa
 read: maği čavi. | (I) eat a lemon | I eat a lemon | (I) eat lemons
 idea: The small people words | *sa* I, me · *to* you · *ža* he, she · *tsa* it · *hi* we (you and I) · *ro* we (not you) · *tros* you all · *dzu* they.
-more: English changes the word: I see him, he sees me. Talo uses the same small word whether it's doing the action or receiving it. What changes is where it sits.
+more: English changes the word: I see him, he sees me. Hadzia uses the same small word whether it's doing the action or receiving it. What changes is where it sits.
 more: The spot right after the verb is the thing; the last spot is the doer. So *miro sa to* is "see me you": you see me. Swap them, *miro to sa*, and it's I see you.
-more: Talo has two words for we. *hi* includes the person you're talking to (you and I). *ro* leaves them out (me and others, not you). At the table, *maği pųwan hi* is we're all eating; telling a guest *maği pųwan ro* means my family eats bread.
+more: Hadzia has two words for we. *hi* includes the person you're talking to (you and I). *ro* leaves them out (me and others, not you). At the table, *maği pųwan hi* is we're all eating; telling a guest *maği pųwan ro* means my family eats bread.
 more: The common mistake is reading the first small word as the doer, English-style. Always look at the end of the sentence to find who does it.
 see: miro sa to. = You see me.
 gloss: miro = see · sa = I, me · to = you
@@ -223,7 +223,7 @@ say: miro vuno baši. = Dad sees Mom.
 words: i, u, tse, an, pa, klubi, tēne, rišen, wi, nie, hem, pelda, rulke, frūtsu, zan
 idea: Where, when, with whom go last | Extras like "with whom" and "where" go after the doer, at the end of the sentence.
 ref: Week 1 · Lesson 2 · verb first
-more: English adds these bits almost anywhere: at home I eat, I eat at home. In Talo they have one place: the end, after the person.
+more: English adds these bits almost anywhere: at home I eat, I eat at home. In Hadzia they have one place: the end, after the person.
 more: Step by step: build the main sentence first (verb · what · who), then add *tse* (with) + person, then *an* (at, in) + place. *maği pųwan baši* + *tse vuno* + *an dzom* becomes *maği pųwan baši tse vuno an dzom*.
 more: If the doer is left out, the extras simply follow the thing: *maği pųwan tse baši an dzom*, (I) eat bread with Dad at home.
 more: The common mistake is putting the place first, as in "at home, I eat". Keep it for the end.
@@ -238,7 +238,7 @@ type: (I) eat at home. | maği an dzom
 order: (I) eat bread with Dad at home. | maği pųwan tse baši an dzom
 order: Mom drinks water at home. | lëdel ūfo vuno an dzom
 idea: The linking sound | Ten small words add a linking sound before a word that starts with a vowel. It's written with an apostrophe on the next word.
-more: English has one word like this: a pear but an apple. Talo has ten, and the sound depends on the small word.
+more: English has one word like this: a pear but an apple. Hadzia has ten, and the sound depends on the small word.
 more: Learn three now: *i* (and) adds n', *u* (or) adds m', and *tse* (with) adds l'. So *pųwan i n'ūfo* (bread and water), *čavi u m'uliva* (lemon or olive), *tse l'abu* (with the children). *pa* (to) also adds l': *pa l'ekol*.
 more: The small word itself never changes. The sound goes on the next word, the one starting with a vowel.
 more: The common mistake is linking when the next word starts with a consonant. No vowel, no link: *baši i vuno*, *tse baši*.
@@ -330,7 +330,7 @@ kids: mağiši hi tju. = We'll eat soon.
 words: maği, lëdel, miro, ven, dur, dzu, edo, tju, hūtsu, jēha, mūju, zūti
 idea: One ending per time | The plain verb is now. Add *-ka* for the past and *-ši* for the future.
 ref: Week 1 · Lesson 2 · verb first
-more: English changes verbs in many ways: eat, ate, will eat, and see, saw, will see, and it changes again for he (eats). Talo uses one small ending per time, the same for every verb and every person.
+more: English changes verbs in many ways: eat, ate, will eat, and see, saw, will see, and it changes again for he (eats). Hadzia uses one small ending per time, the same for every verb and every person.
 more: Step by step: take the plain verb (*miro*, see), add the ending (*miro* + *ka*), and keep the rest of the sentence exactly as it was. *miro to sa* (I see you) becomes *miroka to sa* (I saw you) and *miroši to sa* (I will see you).
 more: The ending is the same for everyone: *mağika pųwan sa*, *mağika pųwan to*, *mağika pųwan hi*: I, you, we ate bread. And the verb stays first.
 more: The common mistake is forgetting the stress moves: MI-ro but mi-RO-ka. Say the new word with the stress on the syllable before the ending.
@@ -369,7 +369,7 @@ type: We (you and I) will eat bread. | mağiši pųwan hi
 type: They slept. | durka dzu
 idea: When words go at the end | Six time words go at the very end of the sentence: *edo* now · *tju* soon · *hūtsu* later · *jēha* today · *mūju* tomorrow · *zūti* yesterday.
 ref: Week 1 · Lesson 3 · extras go last
-more: English puts time words almost anywhere: yesterday Dad came, Dad came yesterday. In Talo they sit at the end, after the person if there is one.
+more: English puts time words almost anywhere: yesterday Dad came, Dad came yesterday. In Hadzia they sit at the end, after the person if there is one.
 more: Step by step: build the sentence with the right ending first, then add the time word: *venka baši* (Dad came) + *zūti* becomes *venka baši zūti*.
 more: The time word doesn't replace the ending: you still say *venka* with zūti and *venši* with mūju. The ending and the time word agree.
 more: *hūtsu* also works on its own as an answer: *hūtsu!* is not yet, later.
@@ -415,10 +415,10 @@ say: miroka to sa. = I saw you.
 words: hifo, ēto, fazom, mun, blo, ven, nie, klubi
 idea: Commands with -šta | Add *-šta* to a verb to tell someone to do it: *miro* (see) becomes *mirošta!*, look!
 ref: Week 2 · Lesson 1 · past and future endings
-more: English makes a command by dropping the you: Look! Eat! Talo adds an ending instead, just like the past and future.
+more: English makes a command by dropping the you: Look! Eat! Hadzia adds an ending instead, just like the past and future.
 more: Step by step: take the plain verb, add *-šta*, and keep the rest in order: command · what · (who). *maği pųwan* becomes *mağišta pųwan!*, eat the bread!
 more: At home a command is the normal, friendly way to ask, not rude. Add *klubi* at the end to soften it: *fazomšta pųwan pa mwa, klubi*, pass me the bread, please.
-more: Notice *pa mwa*, to me. After a small word like *pa*, Talo says *mwa* (me) in place of *sa*. You'll learn the whole rule in Week 5.
+more: Notice *pa mwa*, to me. After a small word like *pa*, Hadzia says *mwa* (me) in place of *sa*. You'll learn the whole rule in Week 5.
 more: Two chunks to learn whole: *hifošta ze cimu!* (wash your hands; *ze* is the plural word from Week 5) and *ëbjašta!* (be quiet).
 see: mirošta! = Look!
 gloss: mirošta = see (command)
@@ -442,7 +442,7 @@ type: Do it! | dzešta tsa!
 hint: dze: do
 idea: Let's and don't | For let's, say *šta* + the plain verb + *hi*. For don't, put *nie* before a command.
 ref: Week 1 · Lesson 2 · small people words
-more: English makes let's and don't with extra words in front: let's go, don't go. Talo does the same, with its own small words.
+more: English makes let's and don't with extra words in front: let's go, don't go. Hadzia does the same, with its own small words.
 more: Let's, step by step: *šta* first, then the plain verb (no ending), then whatever goes with it, then *hi* (we, you included). *šta vo hi* is let's go; *šta lëdel ūfo hi* is let's drink water.
 more: Don't, step by step: make the command (*mağišta*) and put *nie* in front: *nie mağišta tsa!*, don't eat it!
 more: The common mistake is mixing them up: *šta* at the front is let's, *-šta* at the end of the verb is a command. Let's never has the ending: *šta maği hi*, not *šta mağišta hi*.
@@ -497,7 +497,7 @@ say: hifošta ze cimu! = Wash (your) hands!
 words: vam, fe, fegu, fube, ona, uce, hūtsu
 idea: Would, to ask politely | *-kaši* means would. *vam* (want) becomes *vamkaši*, (I)'d like, the polite way to ask for something.
 ref: Week 2 · Lesson 1 · past and future endings
-more: English softens a request with would: I'd like some water. Talo does it with the ending *-kaši*, which is just the past and future endings side by side. Learn it as one piece.
+more: English softens a request with would: I'd like some water. Hadzia does it with the ending *-kaši*, which is just the past and future endings side by side. Learn it as one piece.
 more: Step by step: *vam fegu* (I want meat) becomes *vamkaši fegu* ((I)'d like meat). Add *fe* (some) for an amount: *vamkaši fe ūfo*, (I)'d like some water.
 more: *vam* on its own is fine at home, but *vamkaši* is politer, good with guests or when you want to be gentle.
 more: The common mistake is putting the ending on the wrong word. It goes on *vam*, the first verb.
@@ -513,7 +513,7 @@ type: (I)'d like meat. | vamkaši fegu | vamkaši fegu sa
 read: vamkaši fe pųwan. | (I)'d like some bread. | I would like some bread.
 idea: Right now and already | *ona* before the verb means happening right now. *uce* before the verb means already done, and then the verb takes *-ka*.
 ref: Week 2 · Lesson 1 · past and future endings
-more: English says I'm eating and I've already eaten. Talo puts one small word in front of the verb instead.
+more: English says I'm eating and I've already eaten. Hadzia puts one small word in front of the verb instead.
 more: Right now: *ona* + the plain verb. *ona maği* is (I'm) eating; *ona dur fube* is the child is sleeping.
 more: Already: *uce* + the verb with *-ka*. *uce mağika* is (I've) already eaten. The *-ka* is needed, because it's done.
 more: The common mistake is using *-ka* after *ona*, or forgetting it after *uce*. A tip: *uce* goes with the past, *ona* with now.
@@ -539,7 +539,7 @@ read: uce hifoka ze cimu. | (I've) already washed (my) hands.
 read: ona dur fube. | The child is sleeping. | The child's sleeping.
 idea: Asking and not yet | Start a yes/no question with *ğa*. Answer *wi* (yes) or *hūtsu!* (not yet).
 ref: Week 1 · Lesson 3 · table words
-more: English turns a sentence around to ask: you ate becomes did you eat? Talo just puts *ğa* in front and changes nothing else.
+more: English turns a sentence around to ask: you ate becomes did you eat? Hadzia just puts *ğa* in front and changes nothing else.
 more: Step by step: *uce mağika* (I've already eaten) becomes *ğa r'uce mağika?*, have (you) already eaten?
 more: See the r'? Before a vowel, *ğa* adds r', just like the other linking words.
 ref: Week 1 · Lesson 3 · the linking sound
@@ -607,7 +607,7 @@ idea: Helper first | A helper verb goes first, and the second verb stays plain: 
 ref: Week 1 · Lesson 2 · verb first
 ref: Week 2 · Lesson 3 · the would ending
 more: English piles up little helper words before a verb (can, want to, have to, should), and some of them change for he and she: he wants, he has to.
-more: Talo puts the helper first, then the main verb with no ending, then (only if you need it) who. Today's helpers: *šar* can · *vam* want to · *pafi* have to · *pafikaši* should.
+more: Hadzia puts the helper first, then the main verb with no ending, then (only if you need it) who. Today's helpers: *šar* can · *vam* want to · *pafi* have to · *pafikaši* should.
 more: The helper never changes for the person: *vam maği* is (I) want to eat, and *vam maği baši* is Dad wants to eat. There's no to in between.
 more: The common mistake is putting the person between the two verbs, as in English. Keep the verbs together and the person last.
 more: A tip: *pafikaši* (should) is *pafi* (have to) plus the would ending from Week 2: "would have to". Learn it as one word.
@@ -637,7 +637,7 @@ order: (You) should try it. | pafikaši lučo tsa
 order: I can play. | šar blo sa
 idea: Endings go on the helper | Past, future and would go on the helper, never on the second verb.
 ref: Week 2 · Lesson 1 · past and future endings
-more: English puts the time on the helper too: I wanted to eat, not I want to ate. Talo works the same way, which makes it easy.
+more: English puts the time on the helper too: I wanted to eat, not I want to ate. Hadzia works the same way, which makes it easy.
 more: Step by step: add the ending to the first verb only. *vam maği* becomes *vamka maği* ((I) wanted to eat). *pafi vo* becomes *pafiši vo* ((I) will have to go).
 more: The second verb stays plain no matter what: *maği*, *vo*, *dur*.
 more: The common mistake is putting the ending on both verbs (*vamka mağika*) or on the second one. One ending per sentence, on the helper.
@@ -657,7 +657,7 @@ ref: Week 2 · Lesson 3 · the would ending
 idea: Not and questions | *nie* goes right before the helper. *ğa* goes first for a question.
 ref: Week 2 · Lesson 2 · let's and don't
 ref: Week 2 · Lesson 3 · asking with ğa
-more: English splits these up: I don't want to eat, do you want to eat? Talo just adds one small word in front.
+more: English splits these up: I don't want to eat, do you want to eat? Hadzia just adds one small word in front.
 more: Not: *nie* + the helper. *vam maği* becomes *nie vam maği*, (I) don't want to eat.
 more: Question: *ğa* at the very front. *vam maği to* becomes *ğa vam maği to?*, do you want to eat?
 more: The common mistake is putting *nie* between the two verbs (*vam nie maği*). It goes before the first verb.
@@ -718,7 +718,7 @@ type: (I'm) about to sleep. | vo dur
 type: (I) go home. | vo pa dzom
 read: vo blo dzu. | They're about to play.
 idea: Used to | *dolka* means used to. Put it first and the main verb stays plain: *dolka maği fegu*, (I) used to eat meat.
-more: English says used to for something you did often but don't any more. Talo has one word for it, *dolka*.
+more: English says used to for something you did often but don't any more. Hadzia has one word for it, *dolka*.
 more: Step by step: *dolka* first, then the plain verb, then the rest: *dolka blo* is (I) used to play.
 more: Use *dolka* just as it is: no other ending goes on it or on the verb after it.
 more: The common mistake is adding *-ka* to the second verb too (*dolka mağika*). The past is already in *dolka*.
@@ -733,7 +733,7 @@ read: dolka lëdel ūfo baši. | Dad used to drink water.
 idea: Let and make | *flë* means let and *mos* means make. Both work like helpers: they come first and take the ending.
 ref: Week 2 · Lesson 2 · commands
 ref: Week 3 · Lesson 1 · helper first
-more: English says let the child sleep and make the child sleep. Talo uses the same shape: helper · verb · who.
+more: English says let the child sleep and make the child sleep. Hadzia uses the same shape: helper · verb · who.
 more: Step by step: *flëšta* (let, as a command) + *dur* (sleep) + *fube* (the child): *flëšta dur fube!*, let the child sleep!
 more: *mos* is one of the odd verbs: its forms get a long vowel, *mōka*, *mōši*, *mōšta*. So make the child sleep! is *mōšta dur fube!* More on odd verbs on Friday.
 more: The common mistake is putting the child before the verb, as in English. The person always comes last.
@@ -787,7 +787,7 @@ say: vo dur. = (I'm) about to sleep.
 words: zla, e, a, an, mos, dos, gus, nano, kuwiču, tsos, kus, clus, žlëš, dzom
 idea: Went and was | Two verbs have odd pasts: *vo* (go) becomes *zla* (went), and *a* (be) becomes *e* (was).
 ref: Week 2 · Lesson 1 · past and future endings
-more: English has lots of odd pasts: go, went; be, was; have, had. Talo has only a handful, and these two are the most common.
+more: English has lots of odd pasts: go, went; be, was; have, had. Hadzia has only a handful, and these two are the most common.
 more: Step by step: swap the verb and keep everything else where it was. *vo pa dzom* becomes *zla pa dzom*; *a baši an dzom* becomes *e baši an dzom*.
 more: The future of *a* is *aši*. Would go and would be are built on the odd past: *zlaši* (would go), *eši* (would be).
 more: The common mistake is the regular form, *voka* or *aka*. Those don't exist.
@@ -912,7 +912,7 @@ words: nie, ūwin, nu, maği, fegu, pųwan, lëdel, ūfo, dol, miva, dur, vam
 idea: Not | *nie* goes right before the verb: *nie maği fegu*, (I) don't eat meat.
 ref: Week 2 · Lesson 2 · let's and don't
 ref: Week 3 · Lesson 1 · nie before the helper
-more: English needs do to say not: I don't eat, he doesn't eat. Talo just puts *nie* in front of the verb.
+more: English needs do to say not: I don't eat, he doesn't eat. Hadzia just puts *nie* in front of the verb.
 more: Step by step: build the sentence, then put *nie* at the front. *dol miva sa* (I like beans) becomes *nie dol miva sa* (I don't like beans).
 more: With an ending, the ending stays and *nie* still goes first: *nie mağika* ((I) didn't eat), *nie mağiši* ((I) won't eat). With a helper, *nie* goes before the helper: *nie vam maği*.
 more: The common mistake is putting *nie* after the verb. It always comes first.
@@ -938,7 +938,7 @@ read: nie lëdel ūfo dzu. | They don't drink water.
 read: nie durka baši. | Dad didn't sleep.
 read: nie dol fegu vuno. | Mom doesn't like meat.
 idea: Never and none | *ūwin* (never) and *nu* (no, none) already mean not, so they take no *nie*.
-more: English sometimes doubles up its no's in casual speech. Talo never does: one no-word per sentence.
+more: English sometimes doubles up its no's in casual speech. Hadzia never does: one no-word per sentence.
 more: Never: *ūwin* goes before the verb, where *nie* would be. *ūwin maği fegu* is (I) never eat meat.
 more: None: *nu* goes before the thing. *mağika nu pųwan* is (I) ate no bread. The same works with there was: *nājolka nu pųwan*, there was no bread.
 more: The common mistake is adding *nie* as well (*nie ūwin maği*). Use just one.
@@ -990,7 +990,7 @@ say: ūwin dur fube. = The child never sleeps.
 words: ğa, ne, wi, nie, hūtsu, hem, pelda, rulke, dzūši
 idea: Asking with ğa | Put *ğa* first to make a yes/no question: *ğa mağika?*, did (you) eat? You can also just raise your voice.
 ref: Week 2 · Lesson 3 · asking with ğa
-more: English moves words around to ask: you ate becomes did you eat? Talo moves nothing. It adds *ğa* at the front, or just lets the voice go up at the end.
+more: English moves words around to ask: you ate becomes did you eat? Hadzia moves nothing. It adds *ğa* at the front, or just lets the voice go up at the end.
 more: Step by step: say the sentence as a statement, then put *ğa* in front. *venši baši* (Dad will come) becomes *ğa venši baši?*
 more: Everything after *ğa* stays in the normal order: verb first, person last. *ğa vam maği to?* is do you want to eat?
 more: The common mistake is putting the person first to make it sound like English (*ğa to vam maği?*). Keep the order.
@@ -1014,7 +1014,7 @@ read: ğa hifoka ze cimu? | Washed (your) hands? | Did you wash your hands?
 order: Do you want to eat? | ğa vam maği to
 order: Did Mom come? | ğa venka vuno
 idea: Expecting a yes: ne? | Add *ne?* at the end when you expect a yes, like "right?" or "isn't it?".
-more: English has lots of tag questions: isn't it?, didn't you?, won't he? Talo has one, *ne?*, and it never changes.
+more: English has lots of tag questions: isn't it?, didn't you?, won't he? Hadzia has one, *ne?*, and it never changes.
 more: Step by step: say the statement, add a comma, then *ne?*. *dzūši baši* (Dad's late) becomes *dzūši baši, ne?*
 more: Use *ğa* when you really don't know, and *ne?* when you're pretty sure and want a yes.
 more: The common mistake is using both at once. Pick one: *ğa* in front or *ne?* at the end.
@@ -1030,7 +1030,7 @@ read: venši vuno, ne? | Mom will come, right? | Mom's coming, right?
 idea: Answering | *wi* is yes, *nie* is no. Or answer by repeating the verb, with or without *nie*.
 ref: Week 2 · Lesson 1 · past and future endings
 ref: Week 2 · Lesson 3 · asking with ğa
-more: English answers with yes I did, no I didn't. Talo likes to repeat the verb itself as the answer.
+more: English answers with yes I did, no I didn't. Hadzia likes to repeat the verb itself as the answer.
 more: Step by step: take the verb from the question and say it back. *ğa mağika?* (did you eat?) gets *mağika* (yes, I ate) or *nie mağika* (no, I didn't).
 more: You can add *wi* to a yes: *wi, mağika*. And *hūtsu!* means not yet, when something will happen but hasn't.
 more: The common mistake is answering with the plain verb. Keep the ending the question used: *mağika* for *mağika?*
@@ -1074,7 +1074,7 @@ say: ğa r'uce mağika? = Have (you) already eaten?
 ### Lesson 3 · The k-words (Fri)
 words: kela, kulom, kamas, kohra, kalra, kluhem, kula, dzën
 idea: Question words start with k | The seven question words all start with k: *kela* what · *kulom* who · *kamas* where · *kohra* when · *kalra* why · *kluhem* how · *kula* whose.
-more: In English, question words (what, who, where) all start with wh. In Talo they all start with k, which makes them easy to spot in a sentence.
+more: In English, question words (what, who, where) all start with wh. In Hadzia they all start with k, which makes them easy to spot in a sentence.
 more: Learn them in pairs: *kela* what, *kulom* who; *kamas* where, *kohra* when; *kalra* why, *kluhem* how; and *kula* whose.
 more: *kela* also means how many. You'll use that later with numbers.
 see: maği kela to? = What do you eat?
@@ -1096,7 +1096,7 @@ pick: kula | whose | who | what
 idea: Same spot as the answer | A k-word sits exactly where the answer would go. Nothing moves to the front.
 ref: Week 1 · Lesson 2 · verb first
 ref: Week 1 · Lesson 3 · extras go last
-more: English moves question words to the front: you eat bread becomes what do you eat? Talo doesn't. It swaps the answer for the k-word and leaves everything else in place.
+more: English moves question words to the front: you eat bread becomes what do you eat? Hadzia doesn't. It swaps the answer for the k-word and leaves everything else in place.
 more: Step by step: think of the answer sentence, then replace the part you're asking about. *maği pųwan to* (you eat bread) becomes *maği kela to?* (what do you eat?). *venši baši mūju* (Dad will come tomorrow) becomes *venši baši kohra?* (when will Dad come?).
 more: So the thing-word *kela* goes right after the verb, the person-word *kulom* goes last (*ven kulom?*), and where and when go at the end (*a baši kamas?*). *kula* follows its noun: *dzom kula?*, whose house?
 more: The common mistake is putting the k-word first, English-style (*kela maği to?*). Put it where the answer would be.
@@ -1162,7 +1162,7 @@ can: count to 12, build bigger numbers, and ask how many with kela
 can: put describing words after the noun, and the small before-group in front
 can: say this and that (nuge, nōmar)
 can: say whose something is with da, and join the owner onto family words (bašisa, vunoto)
-todo: Tue · Count things around the house in Talo up to 12. · 5 min
+todo: Tue · Count things around the house in Hadzia up to 12. · 5 min
 todo: Thu · At the pause, describe three things on the table. · 5 min
 todo: Sat · Point at things with Chilly and say whose each one is. · 10 min
 todo: Sun · Look at the can-do list. Redo the extra practice for anything you can't do yet. · 15 min
@@ -1177,9 +1177,9 @@ kids: a nuge da mwa. = this is mine.
 
 ### Lesson 1 · One, more, how many (Mon)
 words: ze, tus, nano, tru, fel, jëmo, dzago, sëžo, ğen, nam, kem, olër, adzo, fube, abu, žųwe, ğëco, kela
-idea: No a, no the | Talo has no word for a or the. *pųwan* is bread, a bread or the bread.
-more: English makes you choose every time: a cup, the cup. Talo just says *čames* and lets the moment make it clear.
-more: Step by step: take your English sentence, cross out a and the, then put what's left in Talo order. Dad sees the cat becomes see, cat, Dad: *miro minu baši*.
+idea: No a, no the | Hadzia has no word for a or the. *pųwan* is bread, a bread or the bread.
+more: English makes you choose every time: a cup, the cup. Hadzia just says *čames* and lets the moment make it clear.
+more: Step by step: take your English sentence, cross out a and the, then put what's left in Hadzia order. Dad sees the cat becomes see, cat, Dad: *miro minu baši*.
 ref: Week 1 · Lesson 2 · verb first
 more: The common mistake is hunting for a word for the. There isn't one, so say nothing.
 see: miro minu baši. = Dad sees the cat.
@@ -1193,7 +1193,7 @@ type: (I) see the house. | miro dzom | miro dzom sa
 read: lëdel lamde fube. | The child drinks the milk. | The child drinks milk.
 read: maği šenmo vuno. | Mom eats an apple. | Mom eats the apple. | Mom is eating an apple.
 idea: More than one: ze | Put *ze* before a noun to make it plural. The noun itself never changes.
-more: English changes the end of the word (cat, cats), with odd ones like foot, feet. Talo puts one small word in front instead: *minu* is a cat, *ze minu* is cats.
+more: English changes the end of the word (cat, cats), with odd ones like foot, feet. Hadzia puts one small word in front instead: *minu* is a cat, *ze minu* is cats.
 more: *ze* is one of the linking words. Before a vowel it adds l': *ze l'uliva*, olives. You've already been saying *hifošta ze cimu!*
 ref: Week 1 · Lesson 3 · the linking sound
 more: One word is odd. *fube* is child, but children is *abu*, with no *ze*.
@@ -1263,7 +1263,7 @@ say: kem tru = thirteen
 ### Lesson 2 · Describing, this and that (Wed)
 words: hëg, duwiso, frūtsu, fotsu, vëno, hada, bru, fi, olkle, dzëne, zlëfi, hem, mal, lerbi, nuge, nōmar
 idea: Describers come after | Most describing words follow the noun: *pųwan hëg*, warm bread.
-more: English puts them in front: warm bread, red car. Talo mostly does what French does and puts them behind: *vųwatur fotsu*, a red car.
+more: English puts them in front: warm bread, red car. Hadzia mostly does what French does and puts them behind: *vųwatur fotsu*, a red car.
 more: Step by step: say the thing first, then what it's like. Cold water is water, cold: *ūfo duwiso*.
 more: In a sentence the pair stays together, and the doer still comes last: *lëdel ūfo duwiso vuno*, Mom drinks cold water.
 more: The common mistake is English order, *hëg pųwan*. In front, it turns into a whole sentence (the bread is warm). That's next week.
@@ -1281,7 +1281,7 @@ type: white bread | pųwan hada
 order: Dad eats warm bread. | maği pųwan hëg baši
 read: miro žafa vëno. | (I) see a blue bird.
 idea: The before-group | A few very common describers go in front: size, age, good and bad, and pretty.
-more: French does this too, with petit, vieux, bon. In Talo the group is small enough to learn whole.
+more: French does this too, with petit, vieux, bon. In Hadzia the group is small enough to learn whole.
 more: Size: *bru* big, *fi* small. Age: *olkle* old, *dzëne* young, *zlëfi* new. Good and bad: *hem* good, *mal* bad. Looks: *lerbi* pretty.
 more: A thing can have one of each: *fi čames vëno*, a small blue cup.
 more: The common mistake is putting colors in front too. Colors always follow.
@@ -1344,7 +1344,7 @@ say: lerbi šëmmi = a pretty flower
 ### Lesson 3 · Whose is it? (Fri)
 words: da, a, nuge, mwa, twa, luwi, baši, vuno, bogu, žaso, ōzul, dzūli, ğadi, ğaza, lofa, luba, jōsin, abu
 idea: Of: da | For things, and for people who aren't family, use *da*: *dzom da baši*, Dad's house.
-more: English uses 's or my and your. Talo puts the thing first, then *da*, then the owner: house of Dad.
+more: English uses 's or my and your. Hadzia puts the thing first, then *da*, then the owner: house of Dad.
 more: Step by step: thing, *da*, owner. My bread is *pųwan da mwa*, your cup is *čames da twa*.
 ref: Week 1 · Lesson 2 · small people words
 more: *da* links before a vowel, like *ze*: *žųwe da l'abu*, the children's toy.
@@ -1368,7 +1368,7 @@ fix: čames da mwa → yours | čames da twa
 order: This toy is Dad's. | a nuge žųwe da baši
 read: miro vųwatur da vuno. | (I) see Mom's car.
 idea: Me, you, him and her after small words | After a small word (*pa, tse, ği, o, da* and the rest), use *mwa* (me), *twa* (you) or *luwi* (him, her) in place of *sa, to, ža*.
-more: French does the same: *avec moi*, *pour toi*. Talo borrowed those three words, so they should feel familiar if you know a little French.
+more: French does the same: *avec moi*, *pour toi*. Hadzia borrowed those three words, so they should feel familiar if you know a little French.
 more: Step by step: find the small word, then swap the pronoun. *pa sa* becomes *pa mwa* (to me). *tse to* becomes *tse twa* (with you). *ği ža* becomes *ği luwi* (from him, from her).
 more: Everywhere else the plain words stay. *miro sa to* is still you see me. And *tsa, hi, ro, tros, dzu* never change, so it's *tse hi*, with us.
 more: On their own, they add stress: *mwa!* is me!, *fo mwa* is me too, *a luwi* is it's him or it's her.
@@ -1398,7 +1398,7 @@ order: Pass me the bread. | fazomšta pųwan pa mwa
 say: pa mwa = to me
 say: tse twa = with you
 idea: Family is part of you | With family there's no *da*. The owner joins onto the word: *bašisa*, my dad.
-more: In Talo your family isn't something you own like a cup. They're part of you, so the little people word sticks straight onto them.
+more: In Hadzia your family isn't something you own like a cup. They're part of you, so the little people word sticks straight onto them.
 more: Step by step: family word, then *sa*, *to*, *ža*, *hi* or another people word, written as one. *vuno* and *to* make *vunoto*, your mom. *abu* and *sa* make *abusa*, my children.
 ref: Week 1 · Lesson 2 · small people words
 more: The stress moves because the word got longer: BA-ši but ba-ŠI-sa.
@@ -1472,7 +1472,7 @@ kids: nājol fe lamde. = there's some milk.
 ### Lesson 1 · Describers are verbs (Mon)
 words: pelda, rulke, hël, wīhu, ūvë, omto, žom, hëg, duwiso, urğo, pëbas, mağila, ūfo, šo, te
 idea: No word for is | A describing word works as its own verb. Put it first: *žom ūfo*, the water is hot.
-more: English needs is: the water is hot. Talo doesn't. The describer takes the verb's spot at the front, and whatever it describes comes after.
+more: English needs is: the water is hot. Hadzia doesn't. The describer takes the verb's spot at the front, and whatever it describes comes after.
 ref: Week 1 · Lesson 2 · verb first
 more: Step by step: what's it like, then who or what. Tired is my dad: *hël bašisa*.
 more: As with other verbs, you can leave out who when it's clear: *pelda* alone is (I'm) hungry.
@@ -1497,7 +1497,7 @@ read: ūvë fube. | The child is sad.
 read: te žom ūfo. | The water is too hot.
 order: My mom is very tired. | šo hël vunosa
 idea: Endings go on the describer | Because it's a verb, it takes *-ka* and *-ši*: *žomka ūfo*, the water was hot.
-more: English changes is to was or will be. Talo changes the describer itself, with the endings you already know.
+more: English changes is to was or will be. Hadzia changes the describer itself, with the endings you already know.
 ref: Week 2 · Lesson 1 · past and future endings
 more: Step by step: *hël bašisa* becomes *hëlka bašisa* (my dad was tired) or *hëlši bašisa* (my dad will be tired).
 more: The common mistake is reaching for *e* (was). *e* is only for where something is and what something is. For what it's like, use the ending.
@@ -1559,7 +1559,7 @@ say: wīhu abu. = The children are happy.
 ### Lesson 2 · Where it is, what it is (Wed)
 words: a, e, an, dzom, cloja, tašun, ekol, nëtsu, nājol, ğūįwo, žāįju, pulcu, magīter, medsen, minu, uliva
 idea: Where: a | *a* means is, for where something is: *a baši an dzom*, Dad is at home.
-more: Last lesson had no is. There are just two jobs where Talo does use a word for it: where something is, and what something is.
+more: Last lesson had no is. There are just two jobs where Hadzia does use a word for it: where something is, and what something is.
 more: Step by step: *a*, then who, then the place: *a vuno an cloja*, Mom is in the kitchen.
 more: The past is *e* and the future is *aši*: *e baši an dzom*, Dad was at home.
 ref: Week 3 · Lesson 3 · went and was
@@ -1593,7 +1593,7 @@ read: nëtsu minu. | The cat is here. | The cat's here.
 read: a baši nājol. | Dad is there. | Dad's there.
 pick: "outside" | žāįju | ğūįwo | nëtsu
 idea: What it is | *a* also says what someone or something is. The order is *a*, what, who.
-more: English says Grandpa is a farmer. Talo says is, farmer, Grandpa: *a pulcu ōzul*.
+more: English says Grandpa is a farmer. Hadzia says is, farmer, Grandpa: *a pulcu ōzul*.
 more: Step by step: *a* first, then the kind of thing, and the one you're talking about last.
 more: Before a vowel, add d': *a d'uliva tsa*, it's an olive. To ask what something is: *a kela tsa?*
 ref: Week 4 · Lesson 3 · the k-words
@@ -1744,7 +1744,7 @@ words: tōtsol, dzeda, onlë, zjeno, āpul, ūwin, pavo, tsilo, žūt, žlenço,
 idea: How often: before the verb | Words like *tōtsol* (always) and *onlë* (often) go right before the verb: *onlë ven dzūli*.
 ref: Week 1 · Lesson 2 · verb first
 ref: Week 4 · Lesson 1 · never and none
-more: English moves these around: I often eat fish, sometimes I eat fish. Talo gives them one spot, the same spot as *nie*, right before the verb.
+more: English moves these around: I often eat fish, sometimes I eat fish. Hadzia gives them one spot, the same spot as *nie*, right before the verb.
 more: From most to least: *tōtsol* always · *dzeda* usually · *onlë* often · *zjeno* sometimes · *āpul* rarely · *ūwin* never. *pavo* (again) sits there too.
 more: *ūwin* already means not, so no *nie* with it. With the others, *nie* comes first: *nie tōtsol maği*, (I) don't always eat.
 more: The common mistake is putting the word at the end, like a time word. *jēha* goes at the end. *onlë* goes before the verb.
@@ -1919,7 +1919,7 @@ say: a baši rëlo dzom. = Dad is in front of the house.
 words: zan, zam, can, cam, ğuwis, dzūvo, vëm, šlem, šer, bonmarše, ane, comį, ëro, kela, merkado, komprare
 idea: More and most | *zan* (more) and *zam* (most) go right before the describing word. Than is *ği*.
 ref: Week 6 · Lesson 1 · describers are verbs
-more: English adds endings (bigger, biggest) or words (more careful, most careful). Talo only uses words: *zan bru* bigger, *zam bru* biggest.
+more: English adds endings (bigger, biggest) or words (more careful, most careful). Hadzia only uses words: *zan bru* bigger, *zam bru* biggest.
 more: Step by step: *zan*, the describer, who, then *ği* and the other one: *zan bru baši ği vuno*, Dad is bigger than Mom.
 more: Than me or you uses the stressed words: *ği mwa*, *ği twa*.
 ref: Week 5 · Lesson 3 · me and you after small words
@@ -2023,7 +2023,7 @@ kids: ētošta pa ven vuno. = wait until Mom comes.
 words: i, u, me, donk, an, ona, ije, afa, ta, metsu, srin, hifo
 idea: And, or, but, so | *i* and · *u* or · *me* but · *donk* so. They sit between the two pieces, like English.
 ref: Week 1 · Lesson 3 · the linking sound
-more: *me* and *donk* come from French (mais, donc). *i* and *u* are Talo's own.
+more: *me* and *donk* come from French (mais, donc). *i* and *u* are Hadzia's own.
 more: *i* and *u* link before a vowel: *i n'uliva*, *u m'uliva*. *me* and *donk* don't.
 more: Each half keeps verb first. When the doer changes, say it: *nie maği slil sa, me maği tsa to*, I don't eat fish but you do.
 see: hël, me nie vam dur. = (I'm) tired, but (I) don't want to sleep.
@@ -2109,7 +2109,7 @@ read: dzën fube kalra? o pelda. | Why is the child crying? Because (he's) hungr
 idea: If and even though | *si* is if. *orko si* (even if) is although. *si nie* is unless.
 more: *si* is borrowed from French and only starts a sentence part: *si pelda to, mağišta pųwan*, if you're hungry, eat bread.
 more: Unless is just *si* plus *nie*: *si nie venši ža, mağiši hi*, unless he comes, we'll eat.
-more: *orko* means even, so *orko si* is "even if", which is how Talo says although.
+more: *orko* means even, so *orko si* is "even if", which is how Hadzia says although.
 see: si pelda to, mağišta pųwan! = If you're hungry, eat bread!
 gloss: si = if · pelda = hungry · to = you · mağišta = eat (command) · pųwan = bread
 see: si nie venši ža, mağiši hi. = Unless he comes, we'll eat.
@@ -2262,7 +2262,7 @@ kids: kla ce kela to? = what's your name?
 ### Lesson 1 · Building words (Mon)
 words: dur, maği, amu, hëg, dzom, kabo, minu, baši, bëčin, ğëdza, žisi, tenle, omto, dze, sër, oha
 idea: Small and dear: -be | Add *-be* to a noun to make it small or sweet: *dzom* house, *dzombe* little house.
-more: English does it here and there (dog, doggy; book, booklet). In Talo any noun can take *-be*.
+more: English does it here and there (dog, doggy; book, booklet). In Hadzia any noun can take *-be*.
 more: It's also how you show affection: *baši* Dad, *bašibe* Daddy. *minube* is a kitten and *kabobe* a puppy.
 more: With "my", *-be* comes first: *bašibesa*, my daddy.
 ref: Week 5 · Lesson 3 · family words join
@@ -2359,7 +2359,7 @@ type: in the afternoon | an purço
 type: (I) ate a snack. | mağika čažlu | mağika čažlu sa
 idea: Weather | The weather word is the verb, with nobody after it: *dzučoka*, it rained.
 ref: Week 6 · Lesson 1 · describers are verbs
-more: English needs an "it": it's raining, it's cold. Talo just says the word.
+more: English needs an "it": it's raining, it's cold. Hadzia just says the word.
 more: *dzučo* rain · *duwiso* cold · *žom* hot · *hëg* warm. They take endings: *dzučoši*, it'll rain.
 more: How's the weather is *kluhem vlamo?*
 see: ona dzučo. = It's raining.
@@ -2453,7 +2453,7 @@ type: me too | fo mwa
 type: (It's) late, right? | dzūši, ne?
 type: How pretty! | kluhem lerbi!
 idea: Outside words | At home: *tēne*, *adzer*, *klubi*. With strangers: *mersi*, *orëvųwar*, *silvuple*.
-more: Talo has a second set of words, borrowed from French, for shops, officials and people you don't know.
+more: Hadzia has a second set of words, borrowed from French, for shops, officials and people you don't know.
 more: *bonžur* hello · *orëvųwar* goodbye · *silvuple* please · *mersi* thank you · *pardon* sorry, excuse me · *dakor* OK.
 more: With strangers, ask instead of ordering: *ğa šar tudzas sa to?*, could you help me?
 ref: Week 3 · Lesson 1 · helper first
@@ -2515,14 +2515,14 @@ say: dza venšta nëtsu. = Just come here.
 
 ## Week 10 · The pause, for real
 goal: Hold a whole conversation at the pause, read a real story, and check everything from the last ten weeks.
-can: get through a meal at the table in Talo only
+can: get through a meal at the table in Hadzia only
 can: read a 17-line story and say what happened
 can: tell what you did yesterday and what you'll do tomorrow
 can: ask and answer about people, places, times and prices
 can: write your own short dialogue
 todo: Tue · Act the dialogue from Lesson 1 with Chilly, both parts. · 10 min
 todo: Thu · Read the story aloud once without looking at the English. · 10 min
-todo: Sat · Have a whole pause meal in Talo. · 20 min
+todo: Sat · Have a whole pause meal in Hadzia. · 20 min
 todo: Sun · Look at the can-do lists from Weeks 1 to 10. Pick the two weakest and redo them. · 20 min
 kids: šta maği hi. = let's eat.
 kids: zan, klubi! = more, please!
@@ -2610,7 +2610,7 @@ words: čāmi, jugan, žloro, banāta, guwunes, jōvaso, tësnurētanka, hrōmu,
 idea: Part 1: the olive harvest | Read for the gist first. You don't need every word.
 more: This is the family's first real story. In it, a village picks olives, and one old man eats by himself at the pause.
 more: New words: *jugan* green olive · *žloro* black olive · *banāta* basket · *guwunes* press · *jōvaso* the pause place · *tësnurētanka* terrace wall · *hrōmu* stranger.
-see: an žinuliva, zla kųwu tsuben da Monfumo pacolo an unval. = At olive time, everyone in Monfumo went up the slope in the morning.
+see: an žinuliva, zla kųwu tsuben da Madzeria pacolo an unval. = At olive time, everyone in Madzeria went up the slope in the morning.
 see: kuska ze jugan i ze žloro, i ğibka ze banāta pa guwunes. = (They) picked green olives and black olives, and carried the baskets to the press.
 see: an jōva, zla kųwu jōsin pa jōvaso. = At the pause, every family went to its pause place.
 see: me nuzoka tus olkle gātsu šlažeç maro tësnurētanka. = But one old man stayed by himself beside the terrace wall.
@@ -2657,7 +2657,7 @@ type: Yesterday I was the odd one out. | zūti, e čāmi sa
 read: wonše jōva tse tros. | (I) share the pause with you. | (I'm) sharing the pause with you.
 pick: Who says welcome? | Grandma | Mira | the old man
 type: (I'm) tired. | hël | hël sa
-free: Tell the story again in three or four short Talo sentences.
+free: Tell the story again in three or four short Hadzia sentences.
 say: nie jōžešta! = Don't eat alone!
 say: venšta, wonšešta jōva tse ro! = Come, share the pause with us!
 
@@ -2985,7 +2985,7 @@ fix: nie vo nōdzi. → one "not" only | vo nōdzi.
 order: There's bread everywhere. | nājol pųwan jënço
 idea: One "not" is enough | *nu*, *ūwin* and *nōdzi* already mean not. Never add *nie* to them.
 ref: Week 4 · Lesson 1 · never and none
-more: English says "I don't see anybody". Talo says "see nobody": *miro nu tsuben*.
+more: English says "I don't see anybody". Hadzia says "see nobody": *miro nu tsuben*.
 more: The one place *nie* and an amount word meet is "not all": *nie ner kųwu unbis*, (I) don't know everything.
 see: miro nu tsuben. = (I) don't see anybody.
 see: ūwin dëm tsa. = (I) never say it.
@@ -3082,7 +3082,7 @@ read: nie šo hël. | (I'm) not very tired.
 fix: šo žom ūfo. → too | te žom ūfo.
 order: Dad isn't too tired. | nie te hël baši
 type: (It's) too late! | te dzūši!
-idea: Two kinds of "too" | English "too" is two Talo words: *fo* means also, *te* means too much.
+idea: Two kinds of "too" | English "too" is two Hadzia words: *fo* means also, *te* means too much.
 more: *hël fo baši* is Dad is tired too (like me). *te hël baši* is Dad is too tired (to go on).
 more: Ask yourself: is it "as well", or "more than is good"?
 see: hël fo baši. = Dad is tired too.
@@ -3374,7 +3374,7 @@ say: amu ce dzu. = They love each other.
 words: tsa, ža, dzu, hifo, cimu, minu, kabo, ezar, lōtom, hlu
 idea: *tsa* for one thing or many | *tsa* is it and them, when "them" are things: *wi, hifoka tsa*, yes, (I) washed them.
 ref: Week 2 · Lesson 1 · past -ka
-more: English switches from "it" to "them". Talo keeps *tsa* for any number of things.
+more: English switches from "it" to "them". Hadzia keeps *tsa* for any number of things.
 more: *dzu* is only for people and animals: *miroka dzu*, (I) saw them (the kids).
 more: So *ğa hifoka ze cimu?* is answered *wi, hifoka tsa*, never *hifoka dzu*.
 see: ğa hifoka ze cimu? wi, hifoka tsa. = Did (you) wash (your) hands? Yes, (I) washed them.
@@ -3646,7 +3646,7 @@ pick: "Keep walking!" | nuzošta ğur! | ğuršta nuzo! | nuzo ğuršta!
 type: It started to rain. | cenka dzučo
 type: (I) finished eating. | metsuka maği
 type: The child keeps crying. | nuzo dzën fube
-read: cenka cëgu Talo vuno. | Mom started learning Talo.
+read: cenka cëgu Hadzia vuno. | Mom started learning Hadzia.
 order: The kids finished eating. | metsuka maği abu
 fix: nuzo ğuršta! → command on the first verb | nuzošta ğur!
 idea: Used to | *dol* (like) in the past + verb is used to: *dolka maği fegu*, (I) used to eat meat.
@@ -3725,9 +3725,9 @@ read: gwëraka ven dzūli. | (I) persuaded Grandma to come. | (I) convinced Gran
 read: ronlo maği bamdza abu baši. | Dad forbids the kids to eat candy. | Dad doesn't let the kids eat candy.
 order: (I) asked Dad to come. | rëşka ven baši
 pick: "Mom asked me to help." | rëşka tudzas sa vuno | rëşka sa tudzas vuno | rëşka vuno tudzas sa
-idea: Steal, and no passive | *kabiç* can take the victim (rob) or the thing (steal, with *ği* for the victim). And Talo has no passive: just leave out who did it.
+idea: Steal, and no passive | *kabiç* can take the victim (rob) or the thing (steal, with *ği* for the victim). And Hadzia has no passive: just leave out who did it.
 more: *kabiç sa to!* is you're robbing me! *kabiçka aržan ği mwa* is (someone) stole money from me.
-more: English says "the window was broken". Talo says "broke the window", with no subject: *crëka tuwimu*.
+more: English says "the window was broken". Hadzia says "broke the window", with no subject: *crëka tuwimu*.
 more: Say who did it only if it matters: *crëka tuwimu fube*, the child broke the window.
 see: kabiçka aržan ği mwa. = (Someone) stole money from me.
 gloss: kabiçka = steal (past) · aržan = money · ği = from · mwa = me
@@ -3776,7 +3776,7 @@ can: say outside of and far from with ği
 can: use a place word as the whole sentence: ğūįwo baši, boču sa!
 todo: Tue · On a walk, say three places you go through, along or around. · 5 min
 todo: Thu · At the pause, ask where three people are and answer with ğūįwo, žāįju or dęjo. · 5 min
-todo: Sat · Hide something and give Chilly directions to it in Talo. · 10 min
+todo: Sat · Hide something and give Chilly directions to it in Hadzia. · 10 min
 todo: Sun · Look at the can-do list. Redo the extra practice for anything you can't do yet. · 15 min
 kids: ğūįwo baši! = Dad's inside!
 kids: vošta dęjo! = go upstairs!
@@ -3978,12 +3978,12 @@ idea: The place word as the sentence | A place word can be the whole verb: *ğū
 ref: Week 6 · Lesson 1 · describers are verbs
 more: Like a describer, it sits in the verb slot: *žāįju abu*, the kids are outside. *a* works too: *a baši ğūįwo*.
 more: *boču* (first) can do this too: *boču sa!*, me first! *tōtsol boču to*, you're always first.
-more: Outside of is the place word + *ği*: *a tadil da mwa žāįju ği monfumo*, my job is outside of town.
+more: Outside of is the place word + *ği*: *a tadil da mwa žāįju ği Madzeria*, my job is outside of town.
 see: ğūįwo baši. = Dad's inside.
 gloss: ğūįwo = inside · baši = Dad
 see: boču sa! = Me first!
 see: tōtsol boču to. = You're always first.
-see: a tadil da mwa žāįju ği monfumo. = My job is outside of town.
+see: a tadil da mwa žāįju ği Madzeria. = My job is outside of town.
 pick: "The kids are outside." | žāįju abu | abu žāįju | žāįju a abu
 type: Dad's inside. | ğūįwo baši | a baši ğūįwo
 type: Me first! | boču sa!
@@ -4012,7 +4012,7 @@ order: The market is nearby. | a merkado danço
 order: Run away! | ğolšta froo
 fix: a baši an ğūįwo. → no an before a place word | a baši ğūįwo.
 fix: venši zįjanç ža. → subject first | venši ža zįjanç.
-type: outside of town | žāįju ği monfumo
+type: outside of town | žāįju ği Madzeria
 pick: "Grandma's outside." | žāįju dzūli | dzūli žāįju | a žāįju dzūli
 say: boču sa! = Me first!
 
@@ -4165,7 +4165,7 @@ pick: "for three days" | tru žurne | cri tru žurne | o tru žurne
 type: (I've) known her since March. | ner ža cri mars
 read: ēto cri tru ër. | (I've) been waiting since three.
 free: Write how long you've lived where you live, and since when you've done something every day.
-sample: dzor ro nëtsu jëmo ane. cëgu Talo cri žanvje.
+sample: dzor ro nëtsu jëmo ane. cëgu Hadzia cri žanvje.
 say: ētoka tus ër. = (I) waited an hour.
 say: travaj ği lendi pa vandrëdi. = (I) work from Monday to Friday.
 
@@ -4328,7 +4328,7 @@ type: Unfortunately, Grandma is sick. | malërëzman, gul dzūli
 read: propo, kluhem to? | By the way, how are you?
 pick: You're telling what you really think. | franšman, nie dol suba | propo, nie dol suba | aparaman, nie dol suba
 free: Write three short pieces of news from your week, each starting with a different comment word.
-sample: bjensur, cëgu Talo. malërëzman, gul ğadisa. propo, venši dzūli mūju.
+sample: bjensur, cëgu Hadzia. malërëzman, gul ğadisa. propo, venši dzūli mūju.
 say: bjensur, amu to. = Of course (I) love you.
 say: franšman, nie dol tsa. = Honestly, (I) don't like it.
 say: malërëzman, nie šar ven ža. = Unfortunately, he can't come.
@@ -4430,7 +4430,7 @@ say: mağika, ta durka. = (I) ate, then (I) slept.
 words: šigro, šlažeç, kalo, kuse, gadzu, zogulę, tsūųšuç, gožëmį, šlem, ğal, zjëm
 idea: How: a describer with no ending | Any describer can say how, just as it is, at the end: *mağišta šlem!*, eat slowly! *dur ğal*, sleep well.
 ref: Week 6 · Lesson 1 · describers are verbs
-more: No "-ly" in Talo: *ğol vëm*, run fast · *mun zjëm*, talk loudly.
+more: No "-ly" in Hadzia: *ğol vëm*, run fast · *mun zjëm*, talk loudly.
 more: Two join with *i*: *zla pa dzom kabrabe, lem i duwiso*, the kid went home, wet and cold.
 more: *ğōko* (together) works the same way.
 see: mağišta šlem! = Eat slowly!
@@ -4676,7 +4676,7 @@ words: da, ža, tsa, dzu, gātsu, dzumi, fazom, ōzul, ğadi, zūti
 idea: Extras after a *da* part | A time or place right after a *da* part belongs to that part: *maği pųwan da mōka tsa ža zūti*, (I) eat the bread he made yesterday.
 ref: Week 8 · Lesson 3 · that, who, which
 more: To tie it to the main verb instead, put it first: *zūti, mağika pųwan da mōka tsa ža*, yesterday (I) ate the bread he made.
-more: Talo has no comma rule for this: position does the work.
+more: Hadzia has no comma rule for this: position does the work.
 see: maği pųwan da mōka tsa ža zūti. = (I) eat the bread he made yesterday.
 gloss: maği = eat · pųwan = bread · da = that · mōka = make (past) · tsa = it · ža = he · zūti = yesterday
 see: zūti, mağika pųwan da mōka tsa ža. = Yesterday (I) ate the bread he made.
@@ -4838,7 +4838,7 @@ say: rëşka vuno: "Ğa pelda to?" = Mom asked: "Are you hungry?"
 words: dëm, da, si, rëş, šef, dzūši, hëg, pųwan, tsilo
 idea: Same tense as it was said | To pass on what someone said, use *da* and keep their tense: *dëmka dzūli da tsilo hëg pųwan*, Grandma said the bread was still warm.
 ref: Week 8 · Lesson 3 · think that, say that
-more: Grandma's words were "it's still warm", so the Talo stays in the present. English shifts to "was"; Talo doesn't.
+more: Grandma's words were "it's still warm", so the Hadzia stays in the present. English shifts to "was"; Hadzia doesn't.
 more: Same with the future: *dëmka ža da venši ža*, he said he'd come (his words: "I'll come").
 more: The *da* part goes last, after the speaker.
 see: dëmka dzūli da tsilo hëg pųwan. = Grandma said the bread was still warm.
@@ -4929,17 +4929,17 @@ read: maği ža komsi pelda ža. | He eats like he's hungry. | She eats as if sh
 order: Do it like Dad does. | dzešta tsa komsi dze baši
 fix: mun ža komsi ner kųwu. → as if (not true) | mun ža komsi nerkaši kųwu.
 type: You sing like Grandma! | ūtu to komsi dzūli!
-idea: By doing: *tse* + verb | *tse* (with) before a verb means by doing it: *cëgu Talo tse mun tsa*, (I) learn Talo by speaking it.
+idea: By doing: *tse* + verb | *tse* (with) before a verb means by doing it: *cëgu Hadzia tse mun tsa*, (I) learn Hadzia by speaking it.
 ref: Week 8 · Lesson 1 · joining words
 more: It's the same trick as *an* (when) and *afa* (after): a small word before a verb joins a sentence.
 more: *cëgu tse sër*, (I) learn by reading · *tsoltsu aržan tse bëčin an dzom*, (I) save money by cooking at home.
-see: cëgu Talo tse mun tsa. = (I) learn Talo by speaking it.
-gloss: cëgu = learn · Talo = Talo · tse = by · mun = speak · tsa = it
+see: cëgu Hadzia tse mun tsa. = (I) learn Hadzia by speaking it.
+gloss: cëgu = learn · Hadzia = Hadzia · tse = by · mun = speak · tsa = it
 see: cëgu tse sër. = (I) learn by reading.
 see: tsoltsu aržan tse bëčin an dzom. = (I) save money by cooking at home.
 pick: "by reading" | tse sër | o sër | an sër
 type: (I) learn by reading. | cëgu tse sër
-type: (I) learn Talo by speaking it. | cëgu Talo tse mun tsa
+type: (I) learn Hadzia by speaking it. | cëgu Hadzia tse mun tsa
 read: tsoltsu aržan tse bëčin an dzom. | (I) save money by cooking at home.
 order: (I) learn by reading. | cëgu tse sër
 fix: cëgu o sër. → by doing | cëgu tse sër.
@@ -4959,10 +4959,10 @@ fix: orko si dur to, amu to. → even when | orko an dur to, amu to.
 order: Even when you sleep, (I) love you. | orko an dur to amu to
 type: We eat together even when it rains. | maği ro ğōko orko an dzučo
 read: orko an mun to, eğor sa. | Even when you talk, I listen.
-free: Write how you're learning Talo (tse…), and one thing you do even when you're tired.
-sample: cëgu Talo tse sër i tse mun tsa tse baši. bëčin orko an hël.
+free: Write how you're learning Hadzia (tse…), and one thing you do even when you're tired.
+sample: cëgu Hadzia tse sër i tse mun tsa tse baši. bëčin orko an hël.
 say: dzešta tsa komsi dze baši. = Do it like Dad does.
-say: cëgu Talo tse mun tsa. = (I) learn Talo by speaking it.
+say: cëgu Hadzia tse mun tsa. = (I) learn Hadzia by speaking it.
 say: orko an dur to, amu to. = Even when you sleep, (I) love you.
 
 ### Extra · Lesson 3
@@ -4992,7 +4992,7 @@ can: write your own scene with at least two long sentences
 can: find your weak weeks from the check
 todo: Tue · Act the Lesson 1 dialogue with Chilly, both parts. · 10 min
 todo: Thu · Read the Lesson 2 dialogue aloud once without the English. · 10 min
-todo: Sat · Have a whole pause in Talo and use one quote, one komsi and one long subject. · 20 min
+todo: Sat · Have a whole pause in Hadzia and use one quote, one komsi and one long subject. · 20 min
 todo: Sun · Look at the can-do lists from Weeks 11 to 20. Pick the two weakest and redo them. · 20 min
 kids: nājol fes uliva! = there are lots of olives!
 kids: kušta zan, klubi! = pick more, please!
@@ -5079,7 +5079,7 @@ idea: Part 1: back in time | Read for the gist first. This is the start of a dia
 more: New words: *kusaluliva* olive harvest · *vųwajaž* trip · *jugan* green olive · *nōtsu* worried · *bītsor* strange · *sodor* delay.
 more: "Ho" is hey. *plum* is glad. *o miro to* is "for seeing you".
 see: Ho, Emiley! Plum, o miro to! = Hey, Emiley! Glad to see you!
-see: Gletseka to pa monfumo ije kusaluliva! = You came back to town before the olive harvest!
+see: Gletseka to pa Madzeria ije kusaluliva! = You came back to town before the olive harvest!
 see: Anzeka da voši to froo o tadil! = (I) thought you'd be away for work!
 see: Ūwin ulvenkaši kusaluliva, pafi sa jōsinsa! = (I)'d never miss the harvest, my family needs me!
 see: Īdul, metsuka vųwajaž da tadil; donk, gletseka sa pa dzom. = My work trip ended early, so I came home.
@@ -5087,7 +5087,7 @@ see: Ğa r'uce omto ze jugan? Kuši hi kamas mūju? = Are the green olives ready
 pick: Why did Chilly think Emiley would miss the harvest? | she was away for work | she was sick | she was on vacation
 pick: *ūwin ulvenkaši* means | (I)'d never miss | (I) never came | (I)'d always miss
 hint: ul- makes the opposite; -kaši is would
-read: Gletseka to pa monfumo ije kusaluliva! | You came back to town before the olive harvest!
+read: Gletseka to pa Madzeria ije kusaluliva! | You came back to town before the olive harvest!
 read: Ğa r'uce omto ze jugan? | Are the green olives ready yet? | Are the green olives already ready?
 type: Glad to see you! | plum, o miro to!
 idea: Part 2: news about the brother | Chilly tells her how things are.
@@ -5123,8 +5123,8 @@ order: Tomorrow (I)'ll bring warm bread. | mūju trëneši pųwan hëg
 fix: miroka boguto žaču ği merkado. → at the market | miroka boguto žaču an merkado.
 read: dëmka Emiley da trëneši pųwan ža. | Emiley said she would bring bread.
 type: Should (I) bring baskets too? | ğa pafikaši trëne fo ze banāta?
-free: Retell the dialogue in three short Talo sentences: who came back, what the brother felt, what Emiley will bring.
-sample: gletseka Emiley pa monfumo. nōtsuka boguža. trëneši pųwan hëg Emiley.
+free: Retell the dialogue in three short Hadzia sentences: who came back, what the brother felt, what Emiley will bring.
+sample: gletseka Emiley pa Madzeria. nōtsuka boguža. trëneši pųwan hëg Emiley.
 say: Ūwin ulvenkaši kusaluliva! = (I)'d never miss the harvest!
 say: Voši žos bogusa jeço. = (I)'ll go find my brother right away.
 
@@ -5213,7 +5213,7 @@ type: Whose is this? | a nuge kula?
 type: Tell the boss I'm late. | dëmšta pa šef da dzūši sa
 read: venši u baši u vuno. | Either Dad or Mom will come.
 read: an udzomį fa, venšta zan īdul. | Next time, come earlier.
-read: cëgu Talo tse mun tsa. | (I) learn Talo by speaking it.
+read: cëgu Hadzia tse mun tsa. | (I) learn Hadzia by speaking it.
 order: (I) don't know where Dad is. | nie ner a baši kamas
 fix: gul cri tru žurne. → a length, not a point | gul tru žurne.
 fix: a sa! → stressed form | a mwa!
@@ -5241,7 +5241,7 @@ kids: dziruse = brush
 words: holuliva, blerčavi, žučavi, bleruliva, gato, šokola, gjo, dimanš, čul, lun, luculogrol, dzučona, solejon
 idea: Fixed joined words | Some pairs are joined into one word, with the main thing first: *hol* oil and *uliva* olive make *holuliva*, olive oil.
 ref: Week 9 · Lesson 1 · building words
-more: Talo puts the main noun first, then what kind: *blerčavi* is tree + lemon, a lemon tree. *žučavi* is juice + lemon, lemon juice.
+more: Hadzia puts the main noun first, then what kind: *blerčavi* is tree + lemon, a lemon tree. *žučavi* is juice + lemon, lemon juice.
 more: These are names the family made long ago, and they're in the word list. You learn them like any word.
 more: If two vowels would meet at the join, an *l* links them: *lucu* mouth and *ogrol* cave make *luculogrol*, the mouth of the cave.
 see: holuliva = olive oil
@@ -5468,7 +5468,7 @@ read: mosërka tsa ža nano pon. | He reread it twice. | She reread it twice.
 say: omohaka magazen. = The shop reopened.
 
 ## Week 22 · Sounding like family
-goal: Say Talo with the family's rhythm and melody: which words lean, where stress goes, how questions and lists rise and fall, and how sounds link.
+goal: Say Hadzia with the family's rhythm and melody: which words lean, where stress goes, how questions and lists rise and fall, and how sounds link.
 can: find the stress in any word, with and without endings
 can: let small words lean on the next word, and stress a subject only for contrast
 can: make statements fall, questions without ğa rise, and lists rise and fall
@@ -5738,7 +5738,7 @@ kids: gučo! = certainly!
 
 ### Lesson 1 · Two ways to be polite (Mon)
 words: klubi, silvuple, tēne, mersi, hem, dakor, tijente, bonžur, adzer, orëvųwar, rišen, pardon, nurišen
-idea: Home words and outside words | Talo has two sets: home words for family and friends, and French ones for shops, officials and strangers.
+idea: Home words and outside words | Hadzia has two sets: home words for family and friends, and French ones for shops, officials and strangers.
 ref: Week 9 · Lesson 3 · outside words
 more: Please: *klubi* at home, *silvuple* outside. Thank you: *tēne to* / *mersi*. OK: *hem!* / *dakor*.
 more: Hello: *tijente* / *bonžur*. Goodbye: *adzer* / *orëvųwar*. Sorry: *rišen* / *pardon*.
@@ -5823,15 +5823,15 @@ read: dekrošeka baši. | Dad picked up the phone.
 read: sone telefon! | The phone's ringing!
 order: Hello? Who is it? | aloę a kulom
 idea: In which language? | "In French" is *an* + the language: *ğa mun to an fransa?*, do you speak French? It goes at the end, like a place.
-more: *fransa* French · *angle* English · *Talo* Talo.
-more: *rëşka turīt an fransa*, the tourist asked in French. *mun ro an Talo an dzom*, we speak Talo at home.
+more: *fransa* French · *angle* English · *Hadzia* Hadzia.
+more: *rëşka turīt an fransa*, the tourist asked in French. *mun ro an Hadzia an dzom*, we speak Hadzia at home.
 see: ğa mun to an fransa? = Do you speak French?
 gloss: ğa = (yes/no question) · mun = speak · to = you · an = in · fransa = French
 see: rëşka turīt an angle. = The tourist asked in English.
-see: mun ro an Talo an dzom. = We speak Talo at home.
+see: mun ro an Hadzia an dzom. = We speak Hadzia at home.
 pick: "in English" | an angle | pa angle | da angle
 type: Do you speak French? | ğa mun to an fransa?
-type: We speak Talo at home. | mun ro an Talo an dzom
+type: We speak Hadzia at home. | mun ro an Hadzia an dzom
 read: rëşka turīt an angle. | The tourist asked in English.
 read: nie mun baši an fransa. | Dad doesn't speak French.
 idea: Shops and offices | Use outside words, ask with *ğa šar … to?*, and use *vamkaši* for "I'd like".
@@ -5870,7 +5870,7 @@ read: mun vezin da mwa an fransa. | My neighbor speaks French.
 read: vamkaši tru baget, silvuple. | (I)'d like three baguettes, please.
 read: sineka formuler baši. | Dad signed the form.
 order: Could you sign the form? | ğa šar sine formuler to
-order: We speak Talo at home. | mun ro an Talo an dzom
+order: We speak Hadzia at home. | mun ro an Hadzia an dzom
 fix: sinešta formuler! → ask a stranger | ğa šar sine formuler to?
 fix: mun to pa fransa? → in a language | ğa mun to an fransa?
 type: (I)'d like an appointment. | vamkaši randevu
@@ -5883,7 +5883,7 @@ words: woži, kože, gučo, aparaman, uce, fan, ğirpe, hël, a
 idea: Must be, might be | A guess opens the sentence: *woži* (must, probably) or *kože* (might). The verb stays in its normal tense.
 ref: Week 7 · Lesson 1 · maybe at the front
 more: *woži hël ža*, he must be tired. *kože a baši*, it might be Dad.
-more: Talo has no special "must" verb for guesses. The guess word up front does it all.
+more: Hadzia has no special "must" verb for guesses. The guess word up front does it all.
 more: Sure is *gučo*: *gučo, venši ža*, he'll certainly come.
 see: woži hël ža. = He must be tired.
 gloss: woži = probably · hël = tired · ža = he
@@ -6858,8 +6858,8 @@ fix: orko si kluhem hël ža, travaj ža. → no matter how | orko kluhem hël �
 type: No matter what you say, (I) love you. | orko kela dëm to, amu to
 read: orko kluhem duwiso, ğur ro. | No matter how cold it is, we walk.
 type: The less you eat, the hungrier you are. | ulzan maği to, zan pelda to
-free: Write one "the more…, the more…" about learning Talo, and one "no matter what…".
-sample: zan mun sa, zan zuja tsa. orko kela dëm to, mun sa an Talo.
+free: Write one "the more…, the more…" about learning Hadzia, and one "no matter what…".
+sample: zan mun sa, zan zuja tsa. orko kela dëm to, mun sa an Hadzia.
 say: zan cëgu to, zan zuja tsa. = The more you learn, the easier it is.
 say: orko kela dze to, amu to. = No matter what you do, (I) love you.
 
@@ -7114,7 +7114,7 @@ type: Sit wherever you want. | tsošta kųwu gačin da vam to nājol
 say: amuši to kųwu gačin da vo to nājol. = (I)'ll love you wherever you go.
 
 ## Week 29 · Reading for real
-goal: Read a long story written straight in Talo, My Life in Monfumo, follow it part by part, and retell it in your own words.
+goal: Read a long story written straight in Hadzia, My Life in Madzeria, follow it part by part, and retell it in your own words.
 can: read a long story for the gist, without every word
 can: answer who, where, when and why about each part
 can: spot the grammar from Weeks 11 to 28 inside real sentences
@@ -7133,18 +7133,18 @@ kids: tōtsol nājol wenur vowu. = there's always an empty chair.
 
 ### Lesson 1 · Part 1: Lyon to Grasse (Mon)
 words: guwewa, tsas, cohin, fabrik, bulanžri, onum, rëklam, saler, ampa, konže, parfen, prunda, bengęjurin, kart
-idea: Lyon | Read for the gist first. This is the family's longest story: a man from Lyon who finds Monfumo. He tells it himself.
+idea: Lyon | Read for the gist first. This is the family's longest story: a man from Lyon who finds Madzeria. He tells it himself.
 more: New words: *guwewa* life · *tsas* the past · *cohin* be born · *onum* draw · *rëklam* ad · *saler* pay · *ampa* heart.
 more: Chapter titles are just a word or two on their own line.
-see: Guwewa da mwa an Monfumo. = My life in Monfumo.
+see: Guwewa da mwa an Madzeria. = My life in Madzeria.
 see: Kla ce Julien Carrel. = My name is Julien Carrel.
-see: An tsas, nie nerka Monfumo sa. = In the past, I didn't know Monfumo.
+see: An tsas, nie nerka Madzeria sa. = In the past, I didn't know Madzeria.
 see: Cohinka an Lyon. A bru vil tsa an Frans. = I was born in Lyon. It's a big city in France.
 see: Travajka bašisa an fabrik, i vendereka pųwan vunosa an bulanžri. = My dad worked in a factory, and my mom sold bread in a bakery.
 see: Nie gūka fes aržan ro, me gūka papje i ze krejon sa. = We didn't have much money, but I had paper and pencils.
 see: Kųwu ofra, onumka an cloja. = Every evening, I drew in the kitchen.
 see: Dëmka bašisa: "Hem tsa, me nie a tadil tsa." = My dad said, "It's good, but it isn't a job."
-pick: Where was Julien born? | Lyon | Grasse | Monfumo
+pick: Where was Julien born? | Lyon | Grasse | Madzeria
 pick: What did his mom do? | sold bread in a bakery | worked in a factory | drew pictures
 pick: What did his dad think of the drawings? | good, but not a job | bad | a great job
 read: Kųwu ofra, onumka an cloja. | Every evening, (I) drew in the kitchen.
@@ -7156,7 +7156,7 @@ see: An e nano kem ane sa, cenka travaj an buro. = When I was twenty, I started 
 see: Onumka ze rëklam o ze magazen. = I drew ads for shops.
 see: Hemka saler, me vowuka ampa da mwa. = The pay was good, but my heart was empty.
 see: Kųwu žurne, mağika ronği sa šlažeç maro ekran. = Every day, I ate lunch alone beside a screen.
-see: Nie nerka da l'a krim tsa an Monfumo. = I didn't know that's a crime in Monfumo.
+see: Nie nerka da l'a krim tsa an Madzeria. = I didn't know that's a crime in Madzeria.
 see: An e tru kem tus ane sa, šo hëlka. = When I was thirty-one, I was very tired.
 pick: How old was he when he started at the office? | twenty | thirty-one | twelve
 pick: What was the "crime"? | eating lunch alone | drawing ads | being tired
@@ -7169,10 +7169,10 @@ see: Demandeka konže, i komprareka bije da tren pa Nisa. = I asked for time off
 see: Ği Nisa, zla pa Gras, o vamka miro mos parfen dzu kluhem. = From Nice, I went to Grasse, because I wanted to see how they make perfume.
 see: An fabrik, nājolka ze prunda da ze šëmmi. = At a factory, there were sacks of flowers.
 see: Rëşka olkle gātsu sa: "Ven ze nuge šëmmi ği kamas?" = I asked an old man, "Where do these flowers come from?"
-see: "Ği Monfumo," dëmka olkle gātsu. "A fi drūfan tsa losan bengęjurin. Nie miroši tsa to losan kart." = "From Monfumo," said the old man. "It's a small town on a ridge. You won't see it on the map."
+see: "Ği Madzeria," dëmka olkle gātsu. "A fi drūfan tsa losan bengęjurin. Nie miroši tsa to losan kart." = "From Madzeria," said the old man. "It's a small town on a ridge. You won't see it on the map."
 see: Wëdika tsa sa losan kart, i froka olkle gātsu. Nājolka nu fašu. = I looked for it on the map, and the old man was right. There was no name.
 pick: Why did he go to Grasse? | to see how they make perfume | to visit family | to find work
-pick: Where do the flowers come from? | Monfumo | Nice | Lyon
+pick: Where do the flowers come from? | Madzeria | Nice | Lyon
 pick: What was on the map? | no name for the town | a big city | a ridge with a name
 read: Nājolka nu fašu. | There was no name.
 read: Wëdika tsa sa losan kart. | I looked for it on the map.
@@ -7183,10 +7183,10 @@ pick: How did he get to Nice? | by train | by bus | by car
 read: Dëmka bašisa: "Hem tsa." | My dad said, "It's good."
 read: Demandeka konže. | (I) asked for time off.
 type: My heart was empty. | vowuka ampa da mwa
-type: I didn't know Monfumo. | nie nerka Monfumo sa
+type: I didn't know Madzeria. | nie nerka Madzeria sa
 order: I asked an old man. | rëşka olkle gātsu sa
 free: Retell Part 1 in five short sentences of your own.
-sample: cohinka Julien an Lyon. onumka ža kųwu ofra. travajka ža an buro, me vowuka ampa da luwi. zla ža pa Gras. dëmka olkle gātsu da ven ze šëmmi ği Monfumo.
+sample: cohinka Julien an Lyon. onumka ža kųwu ofra. travajka ža an buro, me vowuka ampa da luwi. zla ža pa Gras. dëmka olkle gātsu da ven ze šëmmi ği Madzeria.
 say: Hemka saler, me vowuka ampa da mwa. = The pay was good, but my heart was empty.
 say: Nie miroši tsa to losan kart. = You won't see it on the map.
 
@@ -7205,8 +7205,8 @@ order: My dad worked in a factory. | travajka bašisa an fabrik
 order: The pay was good. | hemka saler
 fix: Nājolka nie fašu. → one "not" only | Nājolka nu fašu.
 type: It's a small town. | a fi drūfan tsa
-pick: "From Monfumo," said the old man. | "Ği Monfumo," dëmka olkle gātsu. | "Ği Monfumo," olkle gātsu dëmka. | dëmka "Ği Monfumo" olkle gātsu.
-say: An tsas, nie nerka Monfumo sa. = In the past, I didn't know Monfumo.
+pick: "From Madzeria," said the old man. | "Ği Madzeria," dëmka olkle gātsu. | "Ği Madzeria," olkle gātsu dëmka. | dëmka "Ği Madzeria" olkle gātsu.
+say: An tsas, nie nerka Madzeria sa. = In the past, I didn't know Madzeria.
 
 ### Lesson 2 · Part 2: The stairs (Wed)
 words: hlutsi, romocolo, pacolo, žraj, srodar, srësuna, jōže, tsųwor, urti, cųwën, ğëfor, cānëgamur, klōča, cerçowam, demenaže
@@ -7234,23 +7234,23 @@ see: Klaka ce Mirela ža. = Her name was Mirela.
 see: An tobas da luwi, nājolka sëžo tsuben, cānëgamur, miva i pųwan hëg. = At her table, there were seven people, lamb stew, beans and warm bread.
 see: Afa mağila, durka kųwu tsuben. Nie durka sa. Onumka tuwimu, ze rētanka i wadzu. = After the meal, everyone slept. I didn't sleep. I drew the window, the terraces and the sea.
 pick: What did Julien think at first? | that she was angry | that she was sick | that she was singing
-pick: In which language did Mirela speak to him? | French | Talo | English
+pick: In which language did Mirela speak to him? | French | Hadzia | English
 pick: How many people were at her table? | seven | three | twelve
 pick: What did he do while everyone slept? | he drew | he slept too | he went home
 read: Jōže nu tsuben nëtsu. | Nobody eats alone here.
 read: Klaka ce Mirela ža. | Her name was Mirela.
 type: She shouted, "Don't eat alone!" | tsųworka ža: "Nie jōžešta!"
-idea: A heart in Monfumo | He goes home, but keeps coming back.
+idea: A heart in Madzeria | He goes home, but keeps coming back.
 ref: Week 16 · Lesson 2 · how long
 see: Gletseka sa pa Lyon, me nuzoka ampa da mwa losan bengęjurin. = I went back to Lyon, but my heart stayed on the ridge.
 see: Omdzë nano ane, pavo venka sa an kųwu cerçowam. = For two years, I came again every season.
 see: An tus ofra, rëşka sa Mirela: "Tōtsol gletse to kalra?" = One evening, Mirela asked me, "Why do you always come back?"
 see: "Nie ner," dëmka sa. Hluka ža. "Ner sa. A to an dzom." = "I don't know," I said. She laughed. "I know. You're home."
-see: An e tru kem tru ane sa, vendereka vųwatur da mwa, ğëforka ze krejon, i demenažeka pa Monfumo. = When I was thirty-three, I sold my car, took my pencils, and moved to Monfumo.
+see: An e tru kem tru ane sa, vendereka vųwatur da mwa, ğëforka ze krejon, i demenažeka pa Madzeria. = When I was thirty-three, I sold my car, took my pencils, and moved to Madzeria.
 pick: How often did he come back? | every season | once | every day
 pick: What does "A to an dzom" mean here? | you're home | you're at your house | go home
 read: Tōtsol gletse to kalra? | Why do you always come back?
-type: I moved to Monfumo. | demenažeka pa Monfumo
+type: I moved to Madzeria. | demenažeka pa Madzeria
 idea: Check Part 2 | Quick questions on all of Part 2.
 pick: What did they eat at Mirela's? | lamb stew, beans and warm bread | fish and rice | only bread
 pick: What did the family do before the meal? | sang a short song | prayed in French | went to sleep
@@ -7282,15 +7282,15 @@ type: I know. You're home. | ner sa. a to an dzom
 pick: "My heart stayed on the ridge." | nuzoka ampa da mwa losan bengęjurin | nuzoka ampa sa losan bengęjurin | ampa da mwa nuzoka losan bengęjurin
 say: Omdzë nano ane, pavo venka sa an kųwu cerçowam. = For two years, I came again every season.
 
-### Lesson 3 · Part 3: Talo, the chair, the map (Fri)
+### Lesson 3 · Part 3: Hadzia, the chair, the map (Fri)
 words: fëdël, ğëdza, nōvin, jōvali, frēni, tuzu, žlutsa, pentur, wenur, vowu, žurnalīt, galri, gazet, prelno, gagor
-idea: Learning Talo | In the shop they speak French with him; in the kitchen, Talo. He wants to be in the kitchen.
+idea: Learning Hadzia | In the shop they speak French with him; in the kitchen, Hadzia. He wants to be in the kitchen.
 ref: Week 11 · Lesson 2 · not all
-see: Mun fransa kųwu tsuben an Monfumo, me nie mun Talo kųwu tsuben an Frans. = Everyone in Monfumo speaks French, but not everyone in France speaks Talo.
+see: Mun fransa kųwu tsuben an Madzeria, me nie mun Hadzia kųwu tsuben an Frans. = Everyone in Madzeria speaks French, but not everyone in France speaks Hadzia.
 see: Ğëdzaka ze lilše abu pa mwa. Mōka fes fëdël sa. = The children taught me the words. I made many mistakes.
 see: An abumç žurne, dëmka sa an merkado: "Clūši liber!" Hluka kųwu tsuben. = Another day, I said at the market, "I'll plow a book!" Everyone laughed.
 see: Me zan mōka fëdël sa, zan wonšeka jōva dzu tse mwa. = But the more mistakes I made, the more they shared the pause with me.
-see: Afa tru ane, nōvinka sa an Talo an fa tuson. Dëmka Mirela: "A jōvali to." = After three years, I dreamed in Talo for the first time. Mirela said, "You're one of us at the pause."
+see: Afa tru ane, nōvinka sa an Hadzia an fa tuson. Dëmka Mirela: "A jōvali to." = After three years, I dreamed in Hadzia for the first time. Mirela said, "You're one of us at the pause."
 pick: Who taught him the words? | the children | Mirela | the baker
 pick: Why did everyone laugh at "Clūši liber!"? | he said plow (clūši) instead of write (cluši) | he spoke French | he forgot the word book
 pick: *zan mōka fëdël sa, zan wonšeka jōva dzu tse mwa* means | the more mistakes he made, the more they shared the pause with him | he made more mistakes than them | they made mistakes too
@@ -7311,7 +7311,7 @@ idea: On the map, and now | A journalist comes, tourists follow, and Julien worr
 ref: Week 26 · Lesson 1 · real and unreal
 see: Rëşka ze nihil sa: "Ğa mōka fëdël sa?" = I asked the elders, "Did I make a mistake?"
 see: Dëmka olkle gagor: "Šar ven dzu. Me an jōva, srësuna ze magazen, i maği tse hi dzu." = An old shepherd said, "They can come. But at the pause, the shops are closed, and they eat with us."
-see: Edo, dëm ze gazet da l'a tsuben prelno tuson da Monfumo sa. Nie šras tsa. = Now the newspapers say that I'm the first famous person from Monfumo. That's not true.
+see: Edo, dëm ze gazet da l'a tsuben prelno tuson da Madzeria sa. Nie šras tsa. = Now the newspapers say that I'm the first famous person from Madzeria. That's not true.
 see: Si jōže fe tsuben losan hlutsi, oha tuwimu sa, i tsųwor: "Nie jōžešta!" = If someone is eating alone on the stairs, I open the window and shout, "Don't eat alone!"
 see: Tōtsol nājol wenur vowu. = There's always an empty chair.
 pick: What did the shepherd say about tourists? | they can come, but they eat with us at the pause | they can't come | they must pay
@@ -7319,11 +7319,11 @@ pick: What does Julien do now when someone eats alone? | shouts "Don't eat alone
 read: Nie šras tsa. | That's not true.
 type: There's always an empty chair. | tōtsol nājol wenur vowu
 idea: Check Part 3 | Quick questions on all of Part 3.
-pick: How long before he dreamed in Talo? | three years | one month | ten years
+pick: How long before he dreamed in Hadzia? | three years | one month | ten years
 pick: What did he do during the pause? | painted | slept | sold bread
 pick: What color comes from mimosa? | yellow | black | brown
 pick: Who hung his paintings? | a gallery in Paris | Mirela | the baker
-pick: Why does Julien say the papers are wrong? | Mirela's bread is famous too | he isn't from Monfumo | he stopped painting
+pick: Why does Julien say the papers are wrong? | Mirela's bread is famous too | he isn't from Madzeria | he stopped painting
 read: Hluka kųwu tsuben. | Everyone laughed.
 read: Cenka eprun ze turīt. | Tourists started arriving.
 type: (I) made many mistakes. | mōka fes fëdël sa
@@ -7349,20 +7349,20 @@ type: That's not true. | nie šras tsa
 order: There's always an empty chair. | tōtsol nājol wenur vowu
 order: During the pause, (I) painted. | omdzë jōva tuzuka
 fix: A tsa da to. → after a small word | A tsa da twa.
-fix: Mun Talo kųwu tsuben an Frans. → not all | Nie mun Talo kųwu tsuben an Frans.
+fix: Mun Hadzia kųwu tsuben an Frans. → not all | Nie mun Hadzia kųwu tsuben an Frans.
 type: Everyone laughed. | hluka kųwu tsuben
-pick: "I dreamed in Talo for the first time." | nōvinka sa an Talo an fa tuson | nōvinka sa an Talo boču | nōvinka sa an fa tuson Talo
+pick: "I dreamed in Hadzia for the first time." | nōvinka sa an Hadzia an fa tuson | nōvinka sa an Hadzia boču | nōvinka sa an fa tuson Hadzia
 say: A jōvali to. = You're one of us at the pause.
 
 ## Week 30 · Lemon time, all of it
-goal: Use all of Talo's grammar in one go: review Weeks 21 to 29, take the final check, and write your own long text.
+goal: Use all of Hadzia's grammar in one go: review Weeks 21 to 29, take the final check, and write your own long text.
 can: hold a long conversation with weight, comments, guesses and what-ifs
 can: pass the final check, or know which weeks to redo
 can: plan and write a text of ten sentences or more
 can: read your own text aloud with the family's melody
-can: say what you think of your year of Talo
+can: say what you think of your year of Hadzia
 todo: Tue · Act the Lesson 1 scene with Chilly, both parts. · 15 min
-todo: Thu · Read My Life in Monfumo aloud, the whole thing. · 20 min
+todo: Thu · Read My Life in Madzeria aloud, the whole thing. · 20 min
 todo: Sat · Read your Lesson 3 text to the family at the pause. · 15 min
 todo: Sun · Look at the can-do lists from Weeks 21 to 30. Pick the two weakest and redo them. · 20 min
 kids: wa, žinčavi! = wow, lemon time!
@@ -7408,9 +7408,9 @@ idea: After the pause | Thanks, plans, and a toast.
 see: mağišta kųwu unbis da dol tsa to! = Eat whatever you like!
 see: mağika gožëmį, jo! = (I) ate too much, I tell you!
 see: dëvreka maği šlem! = (You) should have eaten slowly!
-see: felisite to, vuno! mun to Talo komsi cohinkaši to an Monfumo! = Congratulations, Mom! You speak Talo as if you'd been born in Monfumo!
+see: felisite to, vuno! mun to Hadzia komsi cohinkaši to an Madzeria! = Congratulations, Mom! You speak Hadzia as if you'd been born in Madzeria!
 see: çulešta! = Cheers!
-pick: Why does someone congratulate Mom? | she speaks Talo very well | she picked the most lemons | it's her birthday
+pick: Why does someone congratulate Mom? | she speaks Hadzia very well | she picked the most lemons | it's her birthday
 pick: *dëvreka maği šlem* means | (you) should have eaten slowly | (you) must eat slowly | (you) ate slowly
 hint: Week 26 · should have
 type: Eat whatever you like! | mağišta kųwu unbis da dol tsa to!
@@ -7495,8 +7495,8 @@ fix: baši, mōka tsa baši. → a pronoun in its place | baši, mōka tsa ža.
 fix: šo hël pa vo. → too… to | te hël pa vo.
 pick: "(I) agree with you." | žlum tse twa | žlum tse to | žlum twa
 pick: "Mom, are you hungry?" | Vuno, ğa pelda to? | Vunosa, ğa pelda? | Ğa vuno pelda to?
-free: Write six lines about your year with Talo: what you learned first, what was hard, and what you think now.
-sample: boču, cëguka miroto i amu to. sëpandan, nie zujaka tsa. zan mun sa, zan zuja tsa. edo, mun sa Talo tse jōsinsa kųwu žurne. tēne to, baši!
+free: Write six lines about your year with Hadzia: what you learned first, what was hard, and what you think now.
+sample: boču, cëguka miroto i amu to. sëpandan, nie zujaka tsa. zan mun sa, zan zuja tsa. edo, mun sa Hadzia tse jōsinsa kųwu žurne. tēne to, baši!
 say: zan cëgu to, zan zuja tsa. = The more you learn, the easier it is.
 say: orko kela dze to, amu to. = No matter what you do, (I) love you.
 

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6fc0ee">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hadzia">
+<meta name="robots" content="noindex">
+<title>Madzeria</title>
+<link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="themes.css">
+<script>try { if (!sessionStorage.getItem('talo.pals.open')) location.replace('testing.html'); } catch {}</script>
+<script src="look.js"></script>
+<script src="art.js"></script>
+<style>
+  html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; background: #f6f1fb; }
+  nav, .topbar, #mixbar { display: none !important; }
+  body::before, body::after { display: none !important; }
+  #town { padding: 0; margin: 0; max-width: none; min-height: 0; box-sizing: border-box; position: fixed; left: 0; right: 0; top: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; font-family: Poppins, system-ui, sans-serif; font-weight: 600; color: #1e1b3a; -webkit-user-select: none; user-select: none; }
+  #town button { font: inherit; min-width: 0; min-height: 0; margin: 0; border: 0; box-shadow: none; }
+  #town .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #9fd4f0; }
+  #town .sc { position: absolute; left: 0; top: 0; width: 390px; height: 580px; transform-origin: 0 0; }
+  #town .tsky, #town .tlay { position: absolute; left: 0; top: 0; width: 390px; height: 580px; overflow: visible; }
+  .act { transition: transform .7s linear, opacity .4s; }
+  .act .lie { transform: translate(44px, -16px) rotate(-90deg); }
+  .act .em { opacity: 0; } .act .em.up { animation: emup 1.4s ease-out both; }
+  @keyframes emup { 0% { opacity: 0; transform: translateY(16px); } 25%, 75% { opacity: 1; transform: none; } 100% { opacity: .9; transform: translateY(-4px); } }
+  .walk { animation: walk .3s ease-in-out infinite alternate; } @keyframes walk { from { transform: translateY(0) rotate(-2.5deg); } to { transform: translateY(-5px) rotate(2.5deg); } }
+  .an-hop { animation: hop .35s ease-in-out infinite alternate; } @keyframes hop { to { transform: translateY(-9px); } }
+  .an-jump { animation: jmp .7s ease-in-out infinite; } @keyframes jmp { 45% { transform: translateY(-58px); } }
+  .an-lean { animation: lean .5s ease-in-out infinite alternate; } @keyframes lean { to { transform: scale(1.05, .97); } }
+  .an-rear { animation: rear .6s ease-in-out both; } @keyframes rear { to { transform: rotate(-26deg) translate(6px, -4px); } }
+  .an-munch { animation: munch .28s ease-in-out infinite alternate; } @keyframes munch { to { transform: translateY(3px) rotate(2.5deg); } }
+  .an-shake { animation: shk .12s linear infinite alternate; } @keyframes shk { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+  .an-sway { animation: sway .42s ease-in-out infinite alternate; } @keyframes sway { from { transform: rotate(-9deg) translateY(0); } to { transform: rotate(9deg) translateY(-6px); } }
+  .an-wave { animation: wv .25s ease-in-out infinite alternate; } @keyframes wv { to { transform: rotate(3deg); } }
+  .an-bow { animation: bow 1.2s ease-in-out both; } @keyframes bow { 50% { transform: scaleY(.72) rotate(8deg); } }
+  .an-spin { animation: spn .8s linear infinite; } @keyframes spn { 50% { transform: scaleX(-1); } }
+  #tdoor { transform-origin: 78px 330px; transition: transform .5s; } #tdoor.open { transform: scaleX(.16); }
+  #tbell { transform-origin: 288px 156px; } #tbell.ring { animation: ring .55s ease-in-out infinite alternate; } @keyframes ring { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+  #ttree.shake { animation: tsh .15s linear infinite alternate; } @keyframes tsh { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+  .tflow { animation: flow 1s linear infinite; } .tflow.splash { stroke-width: 11; } @keyframes flow { to { stroke-dashoffset: -14; } }
+  .shut { transition: transform .4s; }
+  #town .tag { position: absolute; transform: translateX(-50%); background: #ffffffe8; color: #1e1b3a; border-radius: 12px; padding: 1px 8px; font: 700 13.5px/1.45 Lora, serif; white-space: nowrap; box-shadow: 0 2px 0 #0002; }
+  #town .tag::after { content: ''; position: absolute; inset: -10px -6px; }
+  .bub { position: absolute; max-width: 210px; background: #fff; border-radius: 18px; padding: 8px 14px; box-shadow: 0 3px 0 #0002; animation: pop .25s ease-out; z-index: 3; } .bub b { display: block; font: 700 19px/1.25 Lora, serif; } .bub span { font-size: 13px; color: #55506e; }
+  .bub::after { content: ''; position: absolute; bottom: -9px; left: 22px; border: 10px solid transparent; border-top-color: #fff; border-bottom: 0; } .bub.r::after { left: auto; right: 22px; }
+  @keyframes pop { from { transform: scale(.7); opacity: 0; } }
+  #town .top { position: absolute; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top)); display: flex; gap: 8px; align-items: center; z-index: 5; }
+  #town .rb { position: relative; width: 46px; height: 46px; border-radius: 23px; background: #fff; display: grid; place-items: center; flex: none; padding: 0; } #town .rb i { position: absolute; right: -3px; top: -4px; background: #1e1b3a; color: #fff; font: 700 12px/20px Poppins, sans-serif; min-width: 20px; border-radius: 10px; text-align: center; box-sizing: border-box; padding: 0 4px; } #town .rb i:empty { display: none; }
+  #town .pill { flex: 1; height: 46px; border-radius: 23px; background: #fff; color: #1e1b3a; display: flex; align-items: center; justify-content: center; gap: 8px; } #town .pill b { font: 700 19px Lora, serif; } #town .pill b.s { font-size: 16px; }
+  #card { position: absolute; left: 12px; right: 12px; top: calc(64px + env(safe-area-inset-top)); z-index: 6; display: flex; justify-content: center; pointer-events: none; }
+  .cd { pointer-events: auto; position: relative; width: 100%; max-width: 440px; box-sizing: border-box; background: #fff; border-radius: 22px; padding: 12px 16px; box-shadow: 0 4px 0 #0002; animation: pop .22s ease-out; max-height: 46vh; overflow: auto; } .cd.no { background: #fff6dc; }
+  .cd h2 { margin: 0 30px 2px 0; font: 800 18px/1.3 Poppins, sans-serif; color: #1e1b3a; } .cd p { margin: 3px 0 0; font-size: 14px; line-height: 1.4; color: #55506e; } .cd .fx b, .cd p b { font-family: Lora, serif; color: #1e1b3a; } .cd .fx { margin-top: 7px; padding-top: 7px; border-top: 2px solid #eee7f7; } .cd .got { color: #8a5a00; font-weight: 700; }
+  #town .cx { position: absolute; right: 6px; top: 6px; width: 40px; height: 40px; background: none; font-size: 24px; line-height: 1; color: #55506e; padding: 0; }
+  .sg { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; } #town .sg button { background: #ffc23d; color: #3a2600; border-radius: 14px; min-height: 42px; padding: 0 13px; font: 700 16.5px Lora, serif; box-shadow: 0 3px 0 #d9940f; }
+  .lit { display: flex; gap: 6px; margin: 7px 0 4px; } .lit span { flex: 1; border-radius: 13px; padding: 5px 6px; text-align: center; min-width: 0; } .lit b { display: block; font: 700 17px/1.25 Lora, serif; } .lit i { font-style: normal; font-size: 13px; }
+  .kv { background: #ffd9d2 !important; color: #8f1f10 !important; } .ko { background: #d5eafa !important; color: #0f4a73 !important; } .ks { background: #e4e0ff !important; color: #352b96 !important; } .kx { background: #e2f0d0 !important; color: #33521a !important; }
+  #town .sheet { display: block; position: relative; inset: auto; transform: none; flex: none; background: #f6f1fb; border-radius: 26px 26px 0 0; margin-top: -22px; padding: 13px 0 calc(8px + env(safe-area-inset-bottom)); z-index: 7; box-shadow: none; max-height: none; width: auto; max-width: none; }
+  #town form { display: flex; gap: 8px; align-items: center; margin: 0 14px; } #town #inp { flex: 1; min-width: 0; height: 54px; box-sizing: border-box; border-radius: 20px; background: #fff; border: 3px solid #4b3fc7; padding: 0 14px; font: 700 20px Lora, serif; color: #1e1b3a; margin: 0; -webkit-user-select: text; user-select: text; } #inp::placeholder { color: #6b6680; }
+  #town #bs { width: 40px; height: 54px; background: none; color: #55506e; font-size: 21px; padding: 0; } #town #go { flex: none; width: 54px; height: 54px; border-radius: 27px; background: #ffc23d; box-shadow: 0 4px 0 #d9940f; padding: 0; display: grid; place-items: center; } #town.busy #go { opacity: .45; }
+  .rw { display: flex; gap: 7px; overflow-x: auto; padding: 9px 14px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; } .rw::-webkit-scrollbar { display: none; }
+  #town .tl { flex: none; border-radius: 14px; padding: 4px 12px 5px; min-height: 47px; text-align: center; } #town .tl b { display: block; font: 700 17px/1.25 Lora, serif; } #town .tl i { display: block; font: 600 12px/1.25 Poppins, sans-serif; opacity: .85; } #town .tl.find { background: #1e1b3a; color: #fff; } .tl.find svg { display: block; margin: 0 auto; }
+  #town.kb .tray { display: none; }
+  #over.on { position: absolute; inset: 0; background: #1e1b3a88; z-index: 20; display: flex; align-items: flex-end; justify-content: center; } #over .pan { position: relative; background: #f6f1fb; border-radius: 28px 28px 0 0; width: 100%; max-width: 560px; height: 84%; box-sizing: border-box; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); overflow: auto; } #over h2 { margin: 0 40px 8px 0; font: 800 22px Poppins, sans-serif; } #over h3 { font: 800 17px Poppins, sans-serif; margin: 18px 0 8px; }
+  #over input { width: 100%; height: 52px; box-sizing: border-box; border-radius: 18px; border: 3px solid #4b3fc7; padding: 0 14px; font: 600 18px Poppins, sans-serif; background: #fff; color: #1e1b3a; margin: 0 0 10px; } .mu { font-size: 14px; color: #55506e; line-height: 1.5; margin: 4px 0; }
+  #town .fw { display: block; width: 100%; text-align: left; background: #fff; color: #1e1b3a; border-radius: 16px; padding: 9px 14px; margin-bottom: 7px; } .fw b { font: 700 18px Lora, serif; margin-right: 8px; } .fw span { font-size: 14px; color: #55506e; } .fw em { float: right; font-style: normal; font-size: 12px; background: #e2f0d0; color: #33521a; border-radius: 9px; padding: 2px 8px; } #town .rs { margin-top: 18px; text-align: center; font-weight: 700; }
+  .gg { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; } .gg span { border: 2px dashed #a99fc4; border-radius: 13px; padding: 6px 11px; font-size: 14px; color: #55506e; } .gg .f { border: 2px solid #ffc23d; background: #fff6dc; color: #3a2600; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #town button:focus-visible, #town a:focus-visible { outline: 3px solid #4b3fc7; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { #town * { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
+</style>
+</head>
+<body data-notalo>
+<main id="town"></main>
+<script src="core.js"></script>
+<script src="talogram.js"></script>
+<script src="pals.js"></script>
+<script src="townart.js"></script>
+<script src="townread.js"></script>
+<script>
+  // the town needs the word list; on a new phone it may still be loading
+  (() => { let n = 0; const go = () => { if (WL.words().length > 100) { const s = document.createElement('script'); s.src = 'town.js'; document.body.appendChild(s); } else if (n++ < 100) setTimeout(go, 150); else document.getElementById('town').innerHTML = '<p style="padding:90px 24px">The word list isn’t on this phone yet. Open the app online once, then come back.</p>'; }; go(); })();
+</script>
+</body>
+</html>

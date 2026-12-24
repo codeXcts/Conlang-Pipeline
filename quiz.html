@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Talo">
+<meta name="apple-mobile-web-app-title" content="Hadzia">
 <title>Word Quiz</title>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="themes.css">
@@ -188,7 +188,7 @@
     const w = r.qs[r.i], opts = choicesFor(w);
     const prompt = cfg.mode === 'w2m' ? esc(w.word) : esc(clean(w.meaning));
     const talo = cfg.mode === 'w2m', voice = talo && window.AUDIO && AUDIO.has('w:' + w.id) ? AUDIO.html('w:' + w.id) : '';
-    $('#app').innerHTML = frame('quiz', talo ? 'What does it mean?' : 'Say it in Talo', 'quiz', r.i, r.qs.length, setup) + `
+    $('#app').innerHTML = frame('quiz', talo ? 'What does it mean?' : 'Say it in Hadzia', 'quiz', r.i, r.qs.length, setup) + `
       <div class="row" style="justify-content:center; gap:12px; min-height:84px; text-align:center"><h1 class="ask ${talo ? 'lo' : ''}" style="font-size:${talo ? 46 : 30}px">${prompt}</h1>${voice}</div>
       <div class="choices two ${talo ? '' : 'lo'}">${opts.map(o => `<button data-id="${esc(o.id)}">${esc(talo ? clean(o.meaning) : o.word)}</button>`).join('')}</div>${r.streak >= 3 ? `<p class="sthint" style="text-align:center">${r.streak} right in a row</p>` : ''}`;
     $('#app').querySelectorAll('.choices button').forEach(b => b.onclick = () => answer(b, w)); WL.asked();
@@ -242,7 +242,7 @@
 
 
   // =====================================================================
-  // ✍️ Phrase typing: see the English, type the Talo.
+  // ✍️ Phrase typing: see the English, type the Hadzia.
   // =====================================================================
   const PSKEY = 'wl.quiz.phr.stats', PCKEY = 'wl.quiz.phr.cfg';
   const PSK = () => PSKEY + '.' + WL.me();
@@ -341,7 +341,7 @@
       ${cover('Quiz')}${tabs('phrases')}
       ${!window.PHRASES || !window.SENTENCES ? `<p class="bad">Missing file on the website: ${[!window.PHRASES && 'phrases.js', !window.SENTENCES && 'sentences.js'].filter(Boolean).join(' and ')}. Upload it next to quiz.html.</p>` : ''}
       <div class="card"><div class="row"><span class="grow">Who's practicing?</span>${personSelect()}</div></div>
-      <p class="muted">See the English, type it in Talo. Accents and silent letters are forgiven but pointed out.</p>
+      <p class="muted">See the English, type it in Hadzia. Accents and silent letters are forgiven but pointed out.</p>
       ${pilePhrases.length ? `<button class="primary" id="ppile" style="width:100%; padding:14px; border-radius:14px; margin-bottom:6px">📌 Practice pile: ${pilePhrases.length} you missed</button>` : ''}
       <h2>Which phrases?</h2>
       <div id="pcats">
@@ -398,9 +398,9 @@
       const p = qs[i];
       let hinted = 0, checked = false;
       const words = toks(answersOf(p)[0]);
-      $('#app').innerHTML = frame('quiz', 'Write it in Talo', 'pen', i, qs.length, phraseSetup) + `
+      $('#app').innerHTML = frame('quiz', 'Write it in Hadzia', 'pen', i, qs.length, phraseSetup) + `
         <h1 class="ask" style="font-size:27px">${esc(p.meaning)}</h1>
-        <input id="typed" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="In Talo" aria-label="Your answer">
+        <input id="typed" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="In Hadzia" aria-label="Your answer">
         <div class="keys" id="keys">${KEYS.map(k => `<button data-k="${k}">${k}</button>`).join('')}</div>
         <div class="hintbox" id="hint"></div>
         <div class="stfoot" id="btns"><button class="stgh" id="giveup">Show me</button><button class="stgh" id="hintBtn">Hint</button><button class="primary" id="check">Check</button></div>`;

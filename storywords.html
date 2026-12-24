@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Talo">
+<meta name="apple-mobile-web-app-title" content="Hadzia">
 <title>Story word list</title>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="v2.css">
@@ -53,7 +53,7 @@
     const used = new Set(), lines = [];
     for (const [g, test] of GROUPS) { const xs = ws.filter(e => !used.has(e.id) && test(e)); xs.forEach(e => used.add(e.id)); if (xs.length) lines.push(`${g}: ${xs.map(e => `${e.word} (${WL.shortMeaning(e.meaning)})`).join(', ')}`); }
     const wk = window.LESSONS?.currentN();
-    return [`Please write a short story in Talo (our family language) of about ${cfg.size} words, for ${who}.`,
+    return [`Please write a short story in Hadzia (our family language) of about ${cfg.size} words, for ${who}.`,
       `Use only these ${ws.length} words (any of their forms and endings from the lessons so far${wk ? `, up to Week ${wk}` : ''})${cfg.nw ? `, plus at most ${cfg.nw} new words` : ', and no new words'}.`,
       'Give each line with its English, so it can go straight into the app.', '', ...lines].join('\n');
   }

@@ -35,7 +35,7 @@
   const PUNCT = /[.,!?;:"“”«»¿¡…]/g;
   const norm = (s, cs) => { s = String(s).normalize('NFC').replace(/[’‘`]/g, "'").replace(PUNCT, ' ').replace(/\s+/g, ' ').trim(); return cs ? s : s.toLowerCase(); };
   const loose = s => WL.fold(norm(s).replace(/[ąęįųçş]/g, '')).replace(/'/g, '').replace(/\s+/g, ' ').trim();
-  // an English answer (read:): contractions written out, and no a / an / the, since Talo has no articles
+  // an English answer (read:): contractions written out, and no a / an / the, since Hadzia has no articles
   const EN = [[/\bwon't\b/g, 'will not'], [/\bcan't\b|\bcannot\b/g, 'can not'], [/\bshan't\b/g, 'shall not'], [/\bain't\b/g, 'is not'], [/\b(\w+)n't\b/g, '$1 not'], [/\bi'm\b/g, 'i am'], [/\b(you|we|they|who|what)'re\b/g, '$1 are'], [/\b(\w+)'ll\b/g, '$1 will'], [/\b(i|you|we|they|who)'ve\b/g, '$1 have'], [/\b(i|you|we|they|he|she|it|who|that|there)'d\b/g, '$1 would'], [/\b(he|she|it|that|there|what|who|where|here|how|when|why|let)'s\b/g, (m, w) => w === 'let' ? 'let us' : w + ' is']];
   const en = s => { s = norm(s).replace(/^\(?i\)?\s+/, ''); for (const [r, t] of EN) s = s.replace(r, t); return s.replace(/\b(a|an|the)\b/g, ' ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim(); };
   // every form of the key that counts: "A — or: B", "A (or B)", with or without the (bracketed) words

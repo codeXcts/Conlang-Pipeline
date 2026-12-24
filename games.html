@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Talo">
+<meta name="apple-mobile-web-app-title" content="Hadzia">
 <title>Kids Word Games</title>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="v2.css">
@@ -1205,7 +1205,7 @@
       box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { p.look = { ...look, p: b.dataset.p }; save(); sfx.flip(); kDecorate(); });
     }
   }
-  // v2.4.1: a placed item is an emoji sticker, or 'pal:<id>' = one of her Talo pals (drawn by pals.js)
+  // v2.4.1: a placed item is an emoji sticker, or 'pal:<id>' = one of her TalPals (drawn by pals.js)
   const isPal = e => String(e).startsWith('pal:');
   const stickerHTML = (p, e, sz) => isPal(e) ? (window.TALPALS?.palArt?.(p.name, e.slice(4), sz) || '🐾') : esc(e);
   // drag from the palette onto the page, or move / remove a placed sticker
@@ -1471,7 +1471,7 @@
     ask();
   }
 
-  // ---------- 🚂 Word train (v2.5.0): load the wagons in Talo order, verb · what · who. Sentences only from kids.txt ----------
+  // ---------- 🚂 Word train (v2.5.0): load the wagons in Hadzia order, verb · what · who. Sentences only from kids.txt ----------
   const VPIC = { drink: '🥤', eat: '😋', see: '👀', sleep: '😴', love: '❤️', play: '🪁', touch: '👆', wash: '🧼', delicious: '😋', tasty: '😋', yummy: '😋' };
   const ROLE = { v: ['tv', 'do'], o: ['to', 'what'], s: ['ts', 'who'], x: ['tx', 'where'] };
   function trainSentences() {

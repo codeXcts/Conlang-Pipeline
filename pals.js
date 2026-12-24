@@ -1,4 +1,4 @@
-/* 🐾 Talo pals (v2.3.6 release). A side file: sw.js fetches it fresh when online (own cache, no update banner), so new pal packs ship silently.
+/* 🐾 TalPals (v2.3.6 release). A side file: sw.js fetches it fresh when online (own cache, no update banner), so new pal packs ship silently.
  * Used by: games.html (Kids → 🐾 Pals tab, Lessons with Dada), talpals.html (grown-ups who opted in), workshop.html#pals (Pals control panel).
  * Data: localStorage 'talo.pals.p.<name>' per player, 'talo.pals.cfg' {c,t} settings, 'talo.pals.optin' {on:{name:date},t}; all synced by sync.js (newest t wins).
  * Plan + rules: claude/kids-update-plan.md. */
@@ -14,9 +14,9 @@
   const toast = m => WL.toast(m);
 
   // ---------- scoped look (every Pals screen sits inside .tp) ----------
-  const CSS = `@font-face { font-family: 'Poppins'; src: url(fonts/poppins-500.woff) format('woff'), url(poppins-500.woff) format('woff'); font-weight: 400 600; }
-@font-face { font-family: 'Poppins'; src: url(fonts/poppins-700.woff) format('woff'), url(poppins-700.woff) format('woff'); font-weight: 700 900; }
-@font-face { font-family: 'Lora'; src: url(fonts/lora.ttf) format('truetype'), url(lora.ttf) format('truetype'); font-weight: 400 700; }
+  const CSS = `@font-face { font-family: 'Poppins'; src: url(poppins-500.woff) format('woff'), url(fonts/poppins-500.woff) format('woff'); font-weight: 400 600; }
+@font-face { font-family: 'Poppins'; src: url(poppins-700.woff) format('woff'), url(fonts/poppins-700.woff) format('woff'); font-weight: 700 900; }
+@font-face { font-family: 'Lora'; src: url(lora.ttf) format('truetype'), url(fonts/lora.ttf) format('truetype'); font-weight: 400 700; }
 @keyframes pin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes gl { to { box-shadow: 0 0 0 3px #fff8, 0 0 26px 10px #f2c14e; } }
 @keyframes hop { 50% { transform: translateY(-14px); } }
@@ -240,7 +240,7 @@
   }
 
   // ---------- art: plush pals + weekly pictures (locked look) ----------
-/* ART: Talo pals (locked look 2026-12-07) + weekly pictures. From claude/mocks-plush-pals.html and claude/mocks-banners.html. */
+/* ART: TalPals (locked look 2026-12-07) + weekly pictures. From claude/mocks-plush-pals.html and claude/mocks-banners.html. */
 const ART=(()=>{
 const PAW=(x,y,c)=>`<ellipse cx="${x}" cy="${y}" rx="6.5" ry="5.5" fill="${c}"/><path d="M${x-3} ${y-1} v3 M${x} ${y-1.5} v3.4 M${x+3} ${y-1} v3" stroke="#0003" stroke-width="1" stroke-linecap="round"/>`;
 const ACC={
@@ -679,7 +679,7 @@ function scene4(){sd=31;const L={};
   s+=`<circle cx="${x}" cy="${y}" r="${10*k}" fill="#6a4020"/><circle cx="${x}" cy="${y}" r="${6.4*k}" fill="#4a2a14"/>`;for(let i=0;i<8;i++)s+=`<circle cx="${(x+(R()-.5)*12*k).toFixed(1)}" cy="${(y+(R()-.5)*12*k).toFixed(1)}" r="${.9*k}" fill="#8a5a2a"/>`});
  L.flowers=s;
  return {L,order:[['sky','Blue sky','#3f8fd8'],['sun','Sun','#ffe066'],['hills','Green hills','#86ad54'],['farm','Farm & barn','#b84a34'],['field','Lavender rows','#9a7ac8'],['flowers','Sunflowers','#f5c518']]}}
-// ---------- Scene 5: Snowy night in monfumo (pack 3, 2026-12-16) ----------
+// ---------- Scene 5: Snowy night in Madzeria (pack 3, 2026-12-16) ----------
 function snowCap(y0,amp,ph,shift){let d=`M-10 ${y0}`;for(let x=-10;x<=W+10;x+=10){const y=y0+Math.sin((x+ph)/95)*amp-(x/W)*shift;d+=` L${x} ${(y-2-R()*2).toFixed(1)}`}for(let x=W+10;x>=-10;x-=10){const y=y0+Math.sin((x+ph)/95)*amp-(x/W)*shift;d+=` L${x} ${(y+3).toFixed(1)}`}return `<path d="${d}Z" fill="#f4f8ff"/>`}
 function snowTree(x,y,s){return oliveTree(x,y,s)+`<g fill="#f4f8ff" opacity=".95">${[[-10,-30,9,3],[8,-34,8,2.6],[0,-42,7,2.4],[-16,-22,6,2],[14,-24,6,2]].map(([dx,dy,rx,ry])=>`<ellipse cx="${(x+dx*s).toFixed(1)}" cy="${(y+dy*s).toFixed(1)}" rx="${(rx*s).toFixed(1)}" ry="${(ry*s).toFixed(1)}"/>`).join('')}</g>`}
 function scene5(){sd=41;const L={};
@@ -825,7 +825,7 @@ function scene10(){sd=97;const L={};
  s=bf(196,226,1.050,-14,'#8a7ae8','#c4b8fa')+bf(420,208,.9,16,'#f58a4a','#ffd08a')+bf(270,128,.7,8,'#ef6a90','#ffc0d2')+bf(468,262,.75,-20,'#5ab4e0','#bfe6f8')+bee(380,262,.9)+bee(160,322,.8);
  s+=`<path d="M392 258 q18 -14 30 0 t26 -6" stroke="#8a7a5a" stroke-width="1.500" stroke-dasharray="2 5" fill="none" stroke-linecap="round" opacity=".8"/>`;L.fly=s;
  return {L,order:[['sky','Spring sky','#7cc4ee'],['hills','Green hills','#84c070'],['meadow','Meadow and stream','#74b65e'],['trees','Pink blossom trees','#f7a8c0'],['flowers','Flowers','#ef5a78'],['fly','Butterflies and bees','#8a7ae8']]}}
-const SC={1:{t:'Night over the olive terraces',f:scene1},2:{t:'Lemon harbor at sunset',f:scene2},3:{t:'Morning in the village square',f:scene3},4:{t:'Sunflower farm at noon',f:scene4},5:{t:'Snowy night in monfumo',f:scene5},6:{t:'Mountain pass at sunrise',f:scene6},7:{t:'Treehouse in the autumn woods',f:scene7},8:{t:'Coral reef under the sea',f:scene8},9:{t:'Campfire under the stars',f:scene9},10:{t:'Spring flower meadow',f:scene10}};
+const SC={1:{t:'Night over the olive terraces',f:scene1},2:{t:'Lemon harbor at sunset',f:scene2},3:{t:'Morning in the village square',f:scene3},4:{t:'Sunflower farm at noon',f:scene4},5:{t:'Snowy night in Madzeria',f:scene5},6:{t:'Mountain pass at sunrise',f:scene6},7:{t:'Treehouse in the autumn woods',f:scene7},8:{t:'Coral reef under the sea',f:scene8},9:{t:'Campfire under the stars',f:scene9},10:{t:'Spring flower meadow',f:scene10}};
 function art(n,done,w=334){const {L,order}=SC[n].f();let g='';order.forEach(([k],i)=>{g+=done.includes(i)?`<g>${L[k]}</g>`:`<g filter="url(#gray)">${L[k]}</g>`});
  return `<svg width="${w}" height="${(w*H/W).toFixed(1)}" viewBox="0 0 ${W} ${H}" style="display:block;border-radius:14px;max-width:100%;height:auto">${g}<rect width="${W}" height="${H}" fill="#fff" filter="url(#grain)"/></svg>`}
 return {SC,art,W,H};
@@ -881,7 +881,7 @@ return {SC,art,W,H};
   }
 
 
-  // ---------- words: the app's own word levels (Known = the Talo strength level, same as everywhere else) ----------
+  // ---------- words: the app's own word levels (Known = the Hadzia strength level, same as everywhere else) ----------
   const lvl = f => { const id = wordObj(f)?.id; try { return id ? WL.wordLevel(NAME, id) : null; } catch { return null; } };
   const known = f => ['known', 'solid'].includes(lvl(f));
   const lessonDone = n => !!S.lessons[n]?.done;
@@ -1406,7 +1406,7 @@ return {SC,art,W,H};
     let body = '';
     if (aTab === 'req') {
       const who = allPlayers(); if (!who.some(([n]) => n === gWho)) gWho = who[0]?.[0] || null;
-      body = (who.length ? `<div class="pcard" style="border-color:var(--sun)"><div class="kick">🎁 Reward</div><div class="muted" style="margin:2px 0 6px">For Talo spoken outside the app, or anything you want to cheer. Rolls from you don't count toward the daily cap.</div>
+      body = (who.length ? `<div class="pcard" style="border-color:var(--sun)"><div class="kick">🎁 Reward</div><div class="muted" style="margin:2px 0 6px">For Hadzia spoken outside the app, or anything you want to cheer. Rolls from you don't count toward the daily cap.</div>
         <div class="ptabs" style="margin:0 0 4px;padding:0">${who.map(([n]) => `<button class="pchip ${n === gWho ? 'on' : ''}" data-gw="${esc(n)}">${esc(n)}</button>`).join('')}</div>
         <div class="row" style="margin-top:6px;flex-wrap:nowrap"><b style="width:84px;white-space:nowrap">🪙 Coins</b>${[5, 10, 20].map(n => `<button class="pchip" data-gc="${n}">+${n}</button>`).join('')}<input class="cin" type="number" id="gC" value="${gC}" style="width:62px"></div>
         <div class="row" style="margin-top:6px;flex-wrap:nowrap"><b style="width:84px;white-space:nowrap">🎲 Rolls</b>${[1, 2, 3].map(n => `<button class="pchip" data-gr="${n}">+${n}</button>`).join('')}<input class="cin" type="number" id="gR" value="${gR}" style="width:62px"></div>
@@ -1444,7 +1444,7 @@ return {SC,art,W,H};
           ${pts.length ? `<svg width="100%" height="120" viewBox="0 0 330 120" style="margin-top:6px"><polyline fill="none" stroke="#16a36b" stroke-width="3" stroke-linejoin="round" points="${pts.map((p, i) => `${X(i)},${100 - p * .9}`).join(' ')}"/>${pts.map((p, i) => `<circle cx="${X(i)}" cy="${100 - p * .9}" r="4" fill="#16a36b"/>`).join('')}</svg><div class="muted">by game day, last 14 days</div>` : '<div class="muted" style="margin-top:6px">Play some games to see the line.</div>'}</div>
         <div class="pcard"><div class="kick" style="color:var(--accent)">Needs help</div>${help.map(w => wrow(w, true)).join('') || '<div class="muted" style="margin-top:6px">Nothing yet.</div>'}</div>
         <div class="pcard"><div class="kick">Doing great</div>${great.map(w => wrow(w)).join('') || '<div class="muted" style="margin-top:6px">No known words yet.</div>'}</div>
-        <div class="pcard"><div class="row"><b class="grow">${ws.filter(w => ['known', 'solid'].includes(w.x.level)).length} known · ${ws.filter(w => !['known', 'solid'].includes(w.x.level)).length} learning</b><span class="muted">Talo word levels</span></div>${ws.sort((a, b) => a.x.e.word.localeCompare(b.x.e.word)).map(w => wrow(w)).join('')}</div>`;
+        <div class="pcard"><div class="row"><b class="grow">${ws.filter(w => ['known', 'solid'].includes(w.x.level)).length} known · ${ws.filter(w => !['known', 'solid'].includes(w.x.level)).length} learning</b><span class="muted">Hadzia word levels</span></div>${ws.sort((a, b) => a.x.e.word.localeCompare(b.x.e.word)).map(w => wrow(w)).join('')}</div>`;
     } else if (aTab === 'les') {
       const st = status(aKid);
       body = `<div class="pcard note"><b>${st.due ? '🧑‍🍼 A lesson is due' : st.next ? `Next lesson day: ${dayName(st.nextDay || today())}` : 'All lessons done 🎉'}</b><div class="muted">${st.done} of ${st.all} done · games ${st.open ? 'open' : 'locked until the lesson'}</div></div>
@@ -1500,7 +1500,7 @@ return {SC,art,W,H};
     S.gifts.forEach(g => g.seen = true); save();
     if (keep[0] && keep[0] !== name) use(keep[0], keep[1]);
     const { sh, close } = sheet(`<div style="text-align:center"><div style="font-size:64px" class="hop">🎁</div><div class="kick">From Dada</div>
-      <h2 style="margin:4px 0 8px">${notes.length ? notes.map(esc).join('<br>') : 'Great job speaking Talo!'}</h2>
+      <h2 style="margin:4px 0 8px">${notes.length ? notes.map(esc).join('<br>') : 'Great job speaking Hadzia!'}</h2>
       <div class="row" style="justify-content:center;gap:16px;font-size:22px;font-weight:800">${c ? `<span>${coin(26)} +${c}</span>` : ''}${r ? `<span>${die(5, 26)} +${r}</span>` : ''}</div>
       <button class="pbig sun" id="gOk" style="margin:14px 0 4px;width:100%">Yay! 🎉</button></div>`);
     WL.celebrate(); sh.querySelector('#gOk').onclick = () => { close(); if (ROOT && location.hash.includes('pals') || OPTS.grown) route(PATH); };

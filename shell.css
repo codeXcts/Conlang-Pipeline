@@ -1,4 +1,4 @@
-/* Talo v2.5.0: the new layout (top bar, bottom tabs, scenes, hubs, Lookup, ring celebration) and each look's colour blocks. Loaded after themes.css. */
+/* Hadzia v2.5.0: the new layout (top bar, bottom tabs, scenes, hubs, Lookup, ring celebration) and each look's colour blocks. Loaded after themes.css. */
 /* Colour blocks for each look (v2.5.0): --c1…--c6 bold blocks, --c1d… their edges, --s1…--s6 soft tints, --on5 text on the bright one. */
 html[data-look=bright] { --c1:#cf3f2c; --c1d:#99281a; --c2:#4b3fc7; --c2d:#2f2690; --c3:#1a6fa8; --c3d:#0f4c77; --c4:#5a752b; --c4d:#3c511a; --c5:#ffc23d; --c5d:#d4921a; --c6:#8a4fb5; --c6d:#623486; --s1:#ffe2da; --s2:#e6e3ff; --s3:#d8ecfa; --s4:#e6efd2; --s5:#fff0c2; --s6:#f0e1fa; --on5:#3a2600; --chip:#fffffffa; --fire:#d8461f; --flagc:#1a6fa8; --crown:#b87f00; --gear:var(--muted); --tick:#ffffff; }
 @media (prefers-color-scheme: dark) { html[data-look=bright] { --c1:#cf3f2c; --c1d:#99281a; --c2:#4b3fc7; --c2d:#2f2690; --c3:#1a6fa8; --c3d:#0f4c77; --c4:#5a752b; --c4d:#3c511a; --c5:#ffc23d; --c5d:#d4921a; --c6:#8a4fb5; --c6d:#623486; --s1:#502638; --s2:#2b2664; --s3:#1e335b; --s4:#303538; --s5:#5e4a3d; --s6:#3d2a5f; --on5:#3a2600; --chip:#1f1c3dfa; --fire:#ff8a3d; --flagc:#8cc8ff; --crown:#ffc93c; --gear:#d8d4ff; --tick:#0c2a1e; } }
@@ -123,7 +123,7 @@ html[data-look=mono] :is(.bold, .soft) { border-radius: 14px; } html[data-look=m
 .pills { display: flex; gap: 8px; flex-wrap: wrap; }
 html[data-look] .pillb { min-height: 44px; padding: 0 15px; border-radius: 22px; border: 0; box-shadow: none; background: var(--panel); color: var(--ink); font: 700 14px/1.1 var(--hfont); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 html[data-look] .pillb[aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
-/* Talo moment card */
+/* Hadzia moment card */
 .moment { position: relative; overflow: hidden; height: 190px; border-radius: 28px; }
 .moment .in { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 12px 12px 12px 16px; border-radius: 20px; background: var(--panel); color: var(--ink); display: flex; align-items: center; gap: 8px; }
 .moment .t { font: 700 23px/1.25 Lora, Georgia, serif; } .moment small { display: block; font-size: 13.5px; color: var(--muted); } .moment small.k { font-size: 12.5px; font-weight: 700; }
@@ -175,7 +175,7 @@ html[data-look] #lookup .tabs button[aria-pressed=true] { background: var(--acce
 #celeb.mv .pt { transform-box: fill-box; animation: cpt .9s ease-out backwards; } #celeb.mv .s2 { animation: cup .5s 2s ease-out backwards; } #celeb.mv .s3 { animation: cup .5s 3.1s ease-out backwards; }
 #celeb.mv .gl { transform-box: fill-box; transform-origin: center; animation: cgl 3s ease-in-out infinite; }
 
-/* ---------- 🌗 Talo mode ---------- */
+/* ---------- 🌗 Hadzia mode ---------- */
 .tl { display: inline-flex; flex-direction: column; align-items: inherit; line-height: 1.1; text-align: inherit; vertical-align: middle; }
 .tl small { display: block !important; font: 500 11px/1.15 system-ui, sans-serif !important; opacity: .8; color: inherit !important; max-width: none !important; margin: 1px 0 0 !important; }
 h1 .tl small, h2 .tl small { font-size: 13px !important; }

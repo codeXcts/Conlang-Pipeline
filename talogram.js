@@ -1,4 +1,4 @@
-/* 🛠 Sentence engine (v2.4.7) for the Grammar tab: builds, changes and checks Talo sentences by the rules in grammar.md.
+/* 🛠 Sentence engine (v2.4.7) for the Grammar tab: builds, changes and checks Hadzia sentences by the rules in grammar.md.
  *
  * Every word comes from the word list; every rule is written out below with its grammar.md section.
  * Sentences it builds are NOT canon: the app labels them "built by the app".
@@ -301,7 +301,7 @@
       const extra = kind === 'ask' ? ['ğa', KW.filter(k => k !== p.w && k !== 'kula')[Math.floor(rnd() * 6)]] : JW.filter(w => w !== p.w && !L.includes(w)).slice(0, 2);
       const tiles = [...L, ...extra]; for (let i = tiles.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [tiles[i], tiles[j]] = [tiles[j], tiles[i]]; }
       const why = kind === 'ask' ? `<b>${p.w}</b> (${ASK[p.w] || 'whose'}) sits where the answer goes; nothing moves, and there is no <i>ğa</i> (§7).` : `<b>${p.w}</b> joins the two parts; each part keeps its own verb-first order (§8).`;
-      return { it, build: 1, ch: { toks: L, text: it.jo, why, kind, label: kind === 'ask' ? 'Ask it in Talo' : 'Join it in Talo' }, tiles }; });
+      return { it, build: 1, ch: { toks: L, text: it.jo, why, kind, label: kind === 'ask' ? 'Ask it in Hadzia' : 'Join it in Hadzia' }, tiles }; });
   }
   function drills(n = 8, rnd = Math.random, only = '') { if (only) { const x = buildDrills(n, only, rnd); if (x.length) return x; } const a = buildDrills(Math.round(n / 4), 'ask', rnd), b = buildDrills(Math.round(n / 4), 'join', rnd), c = changeDrills(n - a.length - b.length, rnd), out = []; while (a.length || b.length || c.length) { for (const q of [c.shift(), a.shift(), c.shift(), b.shift()]) if (q) out.push(q); } return out; }
   function changeDrills(n = 8, rnd = Math.random) {
@@ -363,7 +363,7 @@
     // verb first (§2)
     for (const c of new Set(part)) { const from = part.indexOf(c), k = rows.findIndex((x, j) => part[j] === c && verb(x)), skip = ['ğa', 'šta', 'nie', 'ona', 'uce', 'kože', 'woži', 'tōtsol', 'pavo', 'zjeno', 'ūwin', 'tsilo', 'onlë', 'āpul', 'dzeda', 'boču', 'žlenço', 'žūt', 'šo', 'te', 'zan', 'dza', 'mudz', 'moču', 'cotso', ...PRE];
       if (k > from && !(x => x && isAdjE(x.e) && !isBeforeAdj(x.e))(rows.slice(from, k).find(r => !skip.includes(r.f))) && rows.slice(from, k).some(r => (isNounE(r.e) || PRON[r.f]) && !skip.includes(r.f)) && !KW.includes(rows[from].f) && !(/^[A-ZÀ-ÞŠŽČĞĀĒĪŌŪËĄĘĮŲ]/.test(rows[k].b) && k > 0))
-        add([k], 'The verb comes first', `Talo is verb – object – subject: start with <b>${rows[k].t}</b> (§2).`, null, '§2'); }
+        add([k], 'The verb comes first', `Hadzia is verb – object – subject: start with <b>${rows[k].t}</b> (§2).`, null, '§2'); }
     // tense on the first verb only (§5)
     { const vs = rows.map((r, i) => verb(r) ? i : -1).filter(i => i >= 0);
       if (vs.length > 1 && vs[1] === vs[0] + 1 && same(vs[0], vs[1]) && rows[vs[1]].tense && rows[vs[1]].f !== 'nājol') { const r = rows[vs[1]], root = r.a.parts.find(p => p.type === 'root')?.entry?.word;

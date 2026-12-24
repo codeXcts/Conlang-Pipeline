@@ -118,7 +118,7 @@ html[data-look] body.study #toast { bottom: auto; top: calc(66px + env(safe-area
 .stdots { position: relative; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; } .stdots::before { content: ''; position: absolute; left: 8px; right: 8px; top: 12px; height: 10px; border-radius: 5px; background: #f0dcab; }
 .stdots i { position: relative; width: 34px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fff8e8; box-shadow: 0 4px 0 #cdb98f; } .stdots i.done { background: var(--c2); box-shadow: 0 4px 0 var(--c2d); } .stdots i.now { background: var(--c1); box-shadow: 0 4px 0 var(--c1d); }
 
-/* 📖 the Talo-only course (v2.8.0, course.js): a lower hill so more text fits, the passage, the player, longer writing */
+/* 📖 the Hadzia-only course (v2.8.0, course.js): a lower hill so more text fits, the passage, the player, longer writing */
 body.study.talo:not(.sthero):not(.kb) #stwalk .in { aspect-ratio: 390 / 132; } body.study.talo:not(.sthero):not(.kb) #stwalk .in > svg { height: calc(var(--w) * .5436) !important; top: calc(var(--w) * -.087) !important; bottom: auto !important; }
 html[data-look] body.study.talo:not(.sthero):not(.kb) #app { margin-top: calc(var(--w) * -.077); min-height: calc(100svh - var(--w) * .262 - env(safe-area-inset-top)); }
 .ctlines { display: flex; flex-direction: column; } .ctl { display: flex; gap: 12px; align-items: baseline; padding: 7px 10px; border-radius: 14px; color: var(--ink); } .ctl i { flex: none; min-width: 15px; font: 700 14px/1 var(--hfont); color: var(--muted); } .ctl span { font: 700 21px/1.4 Lora, Georgia, serif; } .ctl.hi { background: var(--c5); color: var(--on5); } .ctl.hi i, .ctl.hi .tw { color: inherit; }

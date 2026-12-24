@@ -1,9 +1,9 @@
 /* 🎨 Looks (v2.0.8). Each grown-up picks one in Settings → App → Look (synced per person).
    look.js sets <html data-look="bright|terrace|olive"> before the page draws. Bright is the default.
    Not loaded by games.html: the kids' app keeps its own style. */
-@font-face { font-family: 'Poppins'; src: url(fonts/poppins-500.woff) format('woff'); font-weight: 400 600; font-display: swap; }
-@font-face { font-family: 'Poppins'; src: url(fonts/poppins-700.woff) format('woff'); font-weight: 700 900; font-display: swap; }
-@font-face { font-family: 'Lora'; src: url(fonts/lora.ttf) format('truetype'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Poppins'; src: url(poppins-500.woff) format('woff'), url(fonts/poppins-500.woff) format('woff'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: 'Poppins'; src: url(poppins-700.woff) format('woff'), url(fonts/poppins-700.woff) format('woff'); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: 'Lora'; src: url(lora.ttf) format('truetype'), url(fonts/lora.ttf) format('truetype'); font-weight: 400 700; font-display: swap; }
 
 /* ---------- colors ---------- */
 html[data-look=bright] { --bg:#fff7ec; --panel:#ffffff; --ink:#1e1b3a; --muted:#625e7c; --line:#ece4f3;

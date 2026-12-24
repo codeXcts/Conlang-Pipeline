@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Talo">
+<meta name="apple-mobile-web-app-title" content="Hadzia">
 <title>Talk</title>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="v2.css">
@@ -62,7 +62,7 @@
   function comp() {
     const c = $('#comp'), had = document.activeElement?.id === 'msg';
     c.innerHTML = `<div class="in">${issue ? fixHTML() : ''}${edit ? `<div class="row" style="gap:8px"><b class="grow" style="font-size:14px">Editing your message</b><button class="pillb" data-noedit style="background:var(--s2)">Cancel</button></div>` : stick ? `<div class="q">${Object.keys(BOARD.STICK).map(k => `<button data-st="${k}" aria-label="${BOARD.STICK[k][3]} sticker" style="padding:0 8px">${BOARD.sticker(k, 36)}</button>`).join('')}</div>` : `<div class="q">${BOARD.quick().map(q => `<button data-q="${esc(q.jo)}" data-en="${esc(q.en)}" title="${esc(q.en)}">${esc(q.jo)}</button>`).join('')}</div>`}
-      <div class="row" style="flex-wrap:nowrap; gap:8px; align-items:flex-end"><button class="snd" data-stk aria-label="Stickers" aria-pressed="${stick}" style="background:${stick ? 'var(--c5)' : 'var(--s5)'}">${BOARD.sticker('flower', 28)}</button><textarea id="msg" rows="1" aria-label="Message" placeholder="Write in Talo">${esc(draft)}</textarea><button class="snd" data-send aria-label="Check and send">${A.ic('send', 26, '#fff', '#8cc8ff')}</button></div></div>`;
+      <div class="row" style="flex-wrap:nowrap; gap:8px; align-items:flex-end"><button class="snd" data-stk aria-label="Stickers" aria-pressed="${stick}" style="background:${stick ? 'var(--c5)' : 'var(--s5)'}">${BOARD.sticker('flower', 28)}</button><textarea id="msg" rows="1" aria-label="Message" placeholder="Write in Hadzia">${esc(draft)}</textarea><button class="snd" data-send aria-label="Check and send">${A.ic('send', 26, '#fff', '#8cc8ff')}</button></div></div>`;
     const t = $('#msg'); grow(t); if (had) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
     t.oninput = () => { draft = t.value; grow(t); if (issue) { issue = null; $('.fix', c)?.remove(); } };
     t.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };

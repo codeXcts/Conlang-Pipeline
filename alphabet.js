@@ -1,4 +1,4 @@
-/* 🔠 The Talo alphabet, shared by the grown-ups' page (alphabet.html) and the kids' Letters (games.html#abc).
+/* 🔠 The Hadzia alphabet, shared by the grown-ups' page (alphabet.html) and the kids' Letters (games.html#abc).
  * Letters, order and names: canon/lexicon/batch-28.md (Chilly, 2026-12-15) and phonology.md §4a: 28 letters,
  * ts and dz are two letters each (said "tē, sē"). Sounds: phonology.md §4. Silent letters: §4b.
  * Example words are rows of the word list; the app reads their meaning and sound from it.

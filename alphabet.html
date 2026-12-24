@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Talo">
+<meta name="apple-mobile-web-app-title" content="Hadzia">
 <title>Alphabet</title>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="v2.css">
@@ -82,8 +82,8 @@
       : filt === 'silent' ? ABC.SILENT.map(x => ({ l: x.l, g: ABC.upper(x.l) + x.l, name: x.name, ipa: 'silent · was ' + x.ghost, ex: x.ex, to: x.l }))
       : ABC.LETTERS.map(x => ({ l: x.l, g: ABC.upper(x.l) + x.l, name: x.name, ipa: '/' + x.ipa + '/', ex: x.ex, to: x.l }));
     $('#app').innerHTML = `
-      <div class="hdr"><a class="back" href="${back()}" aria-label="Back">‹</a><h1 style="font-family:var(--hfont, inherit)">The alphabet</h1>${WL.info('The 28 Talo letters in order, with their names (Lexicon batch 28), their sound (phonology §4) and a word from the word list.\nSilent letters are written but not said; each is the ghost of an old sound and is said again before an ending.\nA long vowel is the letter with the length mark, the firose: ā = “ā” or “a firose”.\nts and dz are two letters each: spell them tē, sē and dē, zē.', 'About the alphabet')}</div>
-      <p class="muted" style="margin:0">One letter, one sound. Spell aloud by name: <i>talo</i> = <b>tē, ā, lē, ō</b>.</p>
+      <div class="hdr"><a class="back" href="${back()}" aria-label="Back">‹</a><h1 style="font-family:var(--hfont, inherit)">The alphabet</h1>${WL.info('The 28 Hadzia letters in order, with their names (Lexicon batch 28), their sound (phonology §4) and a word from the word list.\nSilent letters are written but not said; each is the ghost of an old sound and is said again before an ending.\nA long vowel is the letter with the length mark, the firose: ā = “ā” or “a firose”.\nts and dz are two letters each: spell them tē, sē and dē, zē.', 'About the alphabet')}</div>
+      <p class="muted" style="margin:0">One letter, one sound. Spell aloud by name: <i>hadzia</i> = <b>hē, ā, dē, zē, ī, ā</b>.</p>
       <div class="filt">${[['letters', `Letters · ${ABC.LETTERS.length}`], ['long', 'Long ā ē ī'], ['silent', 'Silent · 6']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${filt === k}">${t}</button>`).join('')}</div>
       <div class="abh"><span>Letter</span><span>Name</span><span>Sound · example</span><span></span></div>
       ${rows.map(r => `<a class="ab" href="#l/${encodeURIComponent(r.to)}"><span class="gl"${filt === 'silent' ? ' style="color:var(--clay)"' : ''}>${esc(r.g)}</span><span class="nm">${esc(r.name)}</span>

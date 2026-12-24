@@ -11,7 +11,7 @@
   const colOf = w => w > 45 && w < 61 ? 2 : w > 30 ? 3 : COL[(w - 1) % 10], placeOf = w => (w - 1) % 10, seasonOf = w => Math.floor((w - 1) / 10) % 3;
   const SEASON = [['flower time', 'žinšëmmi'], ['olive time', 'žinuliva'], ['lemon time', 'žinčavi'], ['reading and writing, Weeks 31 to 45', 'cenil'], ['reading and writing, Weeks 46 to 60', 'dįjumar']];
   const partOf = w => w > 45 ? 4 : w > 30 ? 3 : Math.floor((w - 1) / 10);
-  // 📖 Weeks taught only in Talo climb the stairs of the town instead: a door on alternating sides for each stop, a table with an empty chair on each landing
+  // 📖 Weeks taught only in Hadzia climb the stairs of the town instead: a door on alternating sides for each stop, a table with an empty chair on each landing
   const isSt = w => !!R.stretch(w)?.talo, SGAP = 124, STOP = 236, gapOf = s => s.talo ? SGAP : GAP;
   const xAt = (i, n, w) => i >= n - 1 ? 195 : isSt(w) ? (i % 2 ? 292 : 98) : 195 + (w % 2 ? 1 : -1) * [0, 62, 88, 62, 0, -62, -88, -62][i % 8];
   const height = s => BOT + (s.stops.length - 1) * gapOf(s) + (s.talo ? STOP : TOP);
@@ -216,7 +216,7 @@
     }
     S.up(h);
   }
-  // 📖 a stop in a Talo-only week: in Talo, like the rest of it
+  // 📖 a stop in a Hadzia-only week: in Hadzia, like the rest of it
   const T = () => window.COURSE?.T || {};
   function taloStop(x, st, m) {
     const t = T(), c = colOf(x.w), K = { i: t.idea, r: t.read, l: t.listen, w: t.write, t: t.q, g: t.test }[x.kind], k = m === 'now' ? 1 : c, prev = m === 'next' ? st.now : null, w0 = x.kind === 'w' ? x.steps.find(s => s.q)?.q : null;

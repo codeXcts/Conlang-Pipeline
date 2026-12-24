@@ -103,8 +103,17 @@
     return rowsToWords(rows);
   }
 
+  // ---------- the new names (v2.9.2, Chilly 2026-12-24): Talo -> Hadzia, monfumo -> Madzeria ----------
+  // The two word rows are put right here until a newer word list has them, and stories the family added are shown with the
+  // new names (their id stays, so read marks and sync still match). Recordings are found by the text of the line.
+  const newNames = s => typeof s === 'string' ? s.replace(/\bTalo\b/g, 'Hadzia').replace(/\b[Mm]onfumo\b/g, 'Madzeria') : s;
+  const NAMEROW = { w5583: ['talo', { word: 'hadzia', ipa: 'çadzia', meaning: 'Hadzia (the name of our language)' }], w0005: ['monfumo', { word: 'madzeria', ipa: 'madzeʁia', meaning: "Madzeria (the town's name)" }] };
+  const nameRows = ws => { for (const w of ws || []) { const n = NAMEROW[w.id]; if (n && String(w.word).toLowerCase() === n[0]) Object.assign(w, n[1]); } return ws; };
+  const TEXTS = 'wl.reader.texts', get0 = store.get;
+  store.get = (k, d) => { const v = get0(k, d); return k === TEXTS && Array.isArray(v) ? v.map(t => t && !t.builtin ? { ...t, id: t.id || t.title, title: newNames(t.title), lines: (t.lines || []).map(l => l && typeof l === 'object' ? { ...l, jo: newNames(l.jo), en: newNames(l.en) } : l) } : t) : v; };
+
   // ---------- library ----------
-  let lib = store.get(KEY, { name: '', words: [], importedAt: null });
+  let lib = store.get(KEY, { name: '', words: [], importedAt: null }); nameRows(lib.words);
   const byKey = new Map();   // folded spelling -> [entries]
   const bySound = new Map(); // spelling without silent letters -> [entries]
   function push(map, k, w) { if (!k) return; const a = map.get(k); a ? a.push(w) : map.set(k, [w]); }
@@ -143,7 +152,7 @@
   const markChangesSeen = () => { store.set(CHG, null); document.querySelectorAll('.newdot').forEach(d => d.remove()); };
 
   function setWords(words, mode, name) {
-    const before = lib.words;
+    nameRows(words); const before = lib.words;
     if (mode === 'merge' && lib.words.length) {
       const map = new Map(lib.words.map(w => [w.id, w]));
       for (const w of words) {
@@ -432,7 +441,7 @@
     return `<nav class="tabbar v25">${TABS.map(([f, ic, l]) => { const on = !!tab && tab[0] === f; return `<a href="${f}" data-tab="${ic}" class="${on ? 'on' : ''}"${on ? ' aria-current="page"' : ''}><span class="ic">${icon(ic, on)}</span>${dotHTML(dot[f])}<span class="tl0">${l}</span></a>`; }).join('')}
       ${window.SHELL?.lookOK?.() ? `<button class="lookbtn" data-lookup aria-label="Look up a word">${A ? A.ic('lens', 30, 'var(--on5)', '#fff') : '🔎'}</button>` : ''}</nav>`;
   }
-  // v2.4.1: no autocorrect / auto-capitals / spell check when typing (iPhones kept "fixing" Talo words). Add data-ac="on" to keep them.
+  // v2.4.1: no autocorrect / auto-capitals / spell check when typing (iPhones kept "fixing" Hadzia words). Add data-ac="on" to keep them.
   const noAC = el => { if (el.dataset?.ac === 'on' || el.type === 'password' || el.dataset?.acDone) return; el.setAttribute('autocorrect', 'off'); el.setAttribute('autocapitalize', 'off'); el.setAttribute('spellcheck', 'false'); if (!el.hasAttribute('autocomplete')) el.setAttribute('autocomplete', 'off'); el.dataset.acDone = '1'; };
   const sweepAC = root => { if (root.matches?.('input, textarea')) noAC(root); root.querySelectorAll?.('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), textarea, [contenteditable]').forEach(noAC); };
   document.addEventListener('focusin', e => { if (e.target.matches?.('input, textarea, [contenteditable]')) noAC(e.target); }, true);
@@ -1388,7 +1397,7 @@
     return mine;                                              // settings, word list, etc.: keep this phone's
   }
   async function backupRestore(b, mode) {
-    if (!b || b.app !== 'family-language' || !b.local) throw new Error('Not a Talo backup');
+    if (!b || b.app !== 'family-language' || !b.local) throw new Error('Not a Hadzia backup');
     if (mode === 'replace') {
       const drop = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (ownKey(k)) drop.push(k); }
       drop.forEach(k => localStorage.removeItem(k));
@@ -1729,7 +1738,7 @@
         const text = await r.text();
         const h = hash(text);
         if (lib.srcHash === h && lib.words.length) return;
-        const w = parseWordList(text);
+        const w = nameRows(parseWordList(text));
         if (!w.length) continue;
         const old = new Map(lib.words.map(x => [x.id, x]));
         setWords(w, 'replace', '');
@@ -1794,7 +1803,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.9.1 · 2026-12-22';
+  const VERSION = 'v2.9.2 · 2026-12-24';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1826,7 +1835,7 @@
   // [key, group, label, note, learner default (1 on / 0 off), pages it covers (file or file#hash)]
   const FEATS = [
     ['tonight', 'home', "🌙 Tonight's review, story and phrase", '', 1, []],
-    ['moments', 'home', '🌤 Talo moments', 'a phrase for each part of the day', 1, []],
+    ['moments', 'home', '🌤 Hadzia moments', 'a phrase for each part of the day', 1, []],
     ['recap', 'home', '📅 Weekly recap card', '', 1, []],
     ['famgoal', 'home', '👪 Family goal card', '', 1, []],
     ['grammar', 'home', '🧠 Grammar', 'Grammar drills, the Rule book, Say it, and Write and check', 1, ['grammar.html']],

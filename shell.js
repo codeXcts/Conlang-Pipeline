@@ -1,9 +1,9 @@
 /* 🧭 The new layout (v2.5.0), on every grown-up page (after core.js; art.js draws the pictures):
- *   top bar      Talo flag (level, words, what's new) · 🔥 streak · 🏁 race place · ⚙️ settings · 👑 Manage (admins)
+ *   top bar      Hadzia flag (level, words, what's new) · 🔥 streak · 🏁 race place · ⚙️ settings · 👑 Manage (admins)
  *   🔎 Lookup    an overlay over the page you're on; never on lessons, quizzes, cards, checks or Conquest
  *   the ring     SHELL.ring(): today's checklist (or tonight's three steps), one coloured part per step
  *   🎉           the full-screen moment when the ring closes: once a day, only when nothing is running
- *   🌗 Talo mode app labels in Talo (Lexicon batch 33 list), English small underneath, per person
+ *   🌗 Hadzia mode app labels in Hadzia (Lexicon batch 33 list), English small underneath, per person
  */
 (function () {
   'use strict';
@@ -27,11 +27,11 @@
   const isAdmin = () => { const P = WL.perm; if (!P || P.previewing?.() || WL.kidsLocked()) return false; return !P.active() ? !WL.isKid(WL.me()) : P.roleOf(WL.me()) === 'admin'; };
   const palsWaiting = () => { try { return window.TALPALS ? TALPALS.pending() : +(store.get('wl.pals.pending', 0) || 0); } catch { return 0; } };
   function waiting() { const b = store.get('wl.sheets.badge', null) || {}; const w = { grade: b.grade || 0, reports: +(store.get('wl.reports.badge', 0) || 0), pals: palsWaiting(), write: writeWaiting() }; w.n = w.grade + w.reports + w.pals + w.write; return w; }
-  // 📖 pieces from the Talo-only course nobody has answered yet (course.js has the rest)
+  // 📖 pieces from the Hadzia-only course nobody has answered yet (course.js has the rest)
   function writeWaiting() { let n = 0; try { const me = WL.me(), K = Object.keys(localStorage), got = {}; for (const k of K) if (k.startsWith('talo.write.r.')) for (const [q, r] of Object.entries(store.get(k, null)?.items || {})) if (!got[q] || r.t > got[q].t) got[q] = r;
     for (const k of K) if (k.startsWith('talo.write.p.') && !WL.isGone?.(k.slice(13))) for (const [id, x] of Object.entries(store.get(k, null)?.items || {})) if ((k.slice(13) !== me || x.w === 99) && got[k.slice(13) + '|' + id]?.at !== x.at) n++; } catch {} return n; }
 
-  // ---------- 🌗 Talo mode: labels from canon/lexicon/batch-33.md; anything not here stays English ----------
+  // ---------- 🌗 Hadzia mode: labels from canon/lexicon/batch-33.md; anything not here stays English ----------
   const TALO = { Home: 'dzom', Learn: 'cëgu', 'Read & Listen': 'sër i eğor', Family: 'jōsin', More: 'zan', Study: 'cebom', Settings: 'dersala', Manage: 'golfu', 'Back to learning': 'zįjanç pa cëguso',
     Lookup: 'wëdi', Phrases: 'frazbe', 'My pile': 'grorso da mwa', Grammar: 'gramer', Record: 'šarbaço', Recording: 'šarbaço', Grading: 'not', Kids: 'abu', Pals: 'kamarad', Lessons: 'lëson', Flashcards: 'jalhos', Cards: 'jalhos', Quiz: 'zerįvaç',
     Alphabet: 'alfabe', Stories: 'mečos', Workshop: 'atelje', Insights: 'aseral', Reports: 'rapor', Rewards: 'sënsola', 'The family board': 'tablo da jōsin', 'Family board': 'tablo da jōsin',
@@ -150,7 +150,7 @@
         <a class="soft k1" href="learn.html#library"><b>${n.toLocaleString()}</b><small>words you know, of ${tot.toLocaleString()}</small>${A.ic('cards', 44, 'var(--c1)', 'var(--c5)')}</a></div>
       <a class="hrow k4" href="new.html" style="margin-top:12px">${A.ic('leaf', 34, 'var(--c4)', 'var(--c5)')}<span class="g"><b>New words</b><small>${nw ? nw + ' in the last 30 days' : 'none lately'}</small></span></a>
       <a class="hrow k3" href="settings.html#whatsnew" style="margin-top:12px">${A.ic('star', 34, 'var(--c3)')}<span class="g"><b>What's new in the app</b><small>${esc(WL.VERSION)}</small></span></a>
-      <button class="hrow k6" data-tm style="margin-top:12px">${A.ic('moon', 34, 'var(--c6)', 'var(--c6)')}<span class="g"><b>Talo mode: ${on ? 'on' : 'off'}</b><small>${on ? 'The app’s buttons are in Talo, with the English underneath.' : 'Put the app’s buttons in Talo, with the English underneath.'}</small></span></button>`)
+      <button class="hrow k6" data-tm style="margin-top:12px">${A.ic('moon', 34, 'var(--c6)', 'var(--c6)')}<span class="g"><b>Hadzia mode: ${on ? 'on' : 'off'}</b><small>${on ? 'The app’s buttons are in Hadzia, with the English underneath.' : 'Put the app’s buttons in Hadzia, with the English underneath.'}</small></span></button>`)
       .querySelector('[data-tm]').onclick = () => setTalo(!on);
   }
   let calM = 0;
@@ -177,7 +177,7 @@
     if (!lookOK()) return; if (q != null) LQ = q;
     if ($('#lookup')) return;
     const d = document.createElement('div'); d.id = 'lookup'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Look up'); d.setAttribute('data-notalo', '');
-    d.innerHTML = `<div class="p"><div class="row" style="flex-wrap:nowrap"><label class="q">${A.ic('lens', 24, '#3a2600')}<input type="search" aria-label="Look up a word, in Talo or English" placeholder="Talo or English" enterkeyhint="search" value="${esc(LQ)}"></label><button class="cx" data-lx aria-label="Close">${A.ic('x', 24, 'var(--ink)')}</button></div><div class="tabs"></div><div class="res"></div></div>`;
+    d.innerHTML = `<div class="p"><div class="row" style="flex-wrap:nowrap"><label class="q">${A.ic('lens', 24, '#3a2600')}<input type="search" aria-label="Look up a word, in Hadzia or English" placeholder="Hadzia or English" enterkeyhint="search" value="${esc(LQ)}"></label><button class="cx" data-lx aria-label="Close">${A.ic('x', 24, 'var(--ink)')}</button></div><div class="tabs"></div><div class="res"></div></div>`;
     document.body.appendChild(d); document.documentElement.style.overflow = 'hidden';
     const inp = $('input', d); inp.focus(); inp.select();
     inp.oninput = () => { LQ = inp.value; LOPEN = ''; drawLookup(); };
@@ -227,7 +227,7 @@
     if (raw && LTAB !== 'words' && !T.find(t => t[0] === LTAB)[2]) LTAB = 'words';
     $('.tabs', d).innerHTML = raw ? T.map(([k, l, n]) => `<button data-lt="${k}" aria-pressed="${k === LTAB}" ${n || k === 'words' ? '' : 'disabled'}>${l}${n ? ` <span style="opacity:.75">${n > 99 ? '99+' : n}</span>` : ''}</button>`).join('') : '';
     const R = $('.res', d);
-    if (!raw) { R.innerHTML = `<p class="muted" style="margin:6px 14px 14px; font-size:15px">Type a word in Talo or English. Endings are fine: <i>mağika</i> finds <i>maği</i>.</p>`; return; }
+    if (!raw) { R.innerHTML = `<p class="muted" style="margin:6px 14px 14px; font-size:15px">Type a word in Hadzia or English. Endings are fine: <i>mağika</i> finds <i>maği</i>.</p>`; return; }
     const row = (w, i) => { const id = w.id + (w.form ? '*' : ''), on = LOPEN === id, k = 'w:' + w.id, snd = window.AUDIO?.has?.(k);
       return `<div class="lkrow ${on ? 'on' : ''}" data-lw="${esc(id)}" role="button" tabindex="0" aria-expanded="${on}"><span class="grow"><span class="t">${esc(w.form || w.word)}</span><span class="e">${w.form ? esc(w.gl) + ' · from <b>' + esc(w.word) + '</b>' : w.ipa ? `/${esc(w.ipa)}/` : ''} · ${esc(w.meaning)}</span></span>${snd ? `<button class="rnd" data-lplay="${esc(k)}" aria-label="Play" style="background:none">${A.ic('sound', 26, 'var(--c3)', 'var(--c5)')}</button>` : ''}</div>${on ? `<div class="lkdet">${WL.analysisHTML(WL.analyze(w.form || w.word), true)}${example(w)}</div>` : ''}`; };
     const link = x => `<a class="lkrow" href="${x.h}"><span class="grow"><span class="t" style="font-size:18px">${esc(x.t)}</span><span class="e">${esc(x.s || '')}${x.m ? ` · ${esc(x.m)}` : ''}</span></span></a>`;
@@ -303,7 +303,7 @@
       const last = i === list.length, s = list[i], el = s && $(s[0]);
       if (s && !el) { i++; return show(); }
       d.classList.toggle('mid', !el);
-      tip.innerHTML = i < 0 ? `<div style="display:flex; justify-content:center">${A.flag(74, 14)}</div><h2>Talo has a new home</h2><p>A lot has moved. Here’s where to find things, in about 30 seconds.</p><div class="row"><button data-x>Skip</button><button class="tnx" data-n>Show me</button></div>`
+      tip.innerHTML = i < 0 ? `<div style="display:flex; justify-content:center">${A.flag(74, 14)}</div><h2>Hadzia has a new home</h2><p>A lot has moved. Here’s where to find things, in about 30 seconds.</p><div class="row"><button data-x>Skip</button><button class="tnx" data-n>Show me</button></div>`
         : last ? `<h2>That’s everything</h2><p>You can take the tour again from Settings.</p><div class="row"><button data-news>What’s new</button><button class="tnx" data-n>Start learning</button></div>`
         : `<h2>${s[1]}</h2><p>${s[2]}</p><div class="row"><span class="dots" role="img" aria-label="${i + 1} of ${list.length}">${list.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span><button data-x>Skip</button><button class="tnx" data-n>Next</button></div>`;
       if (el) {

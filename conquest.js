@@ -1,6 +1,6 @@
 /* ⚔️ Conquest (v2.3.8): grown-up head-to-head map game. Page: conquest.html (Family → Conquest).
  * The 🧪 Testing page opens a separate test copy with test controls: CONQUEST.open(host, { test: true }).
- * Concept: project file claude/conquest-plan.md. Two players share a map of monfumo; claim a spot by writing a Talo
+ * Concept: project file claude/conquest-plan.md. Two players share a map of Madzeria; claim a spot by writing a Hadzia
  * sentence about it, take the other player's spot (once the map is full) by answering their sentence. Each retake
  * raises that spot's price. Most land when the timer runs out wins the round.
  * Data (v2.3.9): one move list per person 'talo.conquest.p.<name>', synced by sync.js; the game is rebuilt from all of them (see 'state'). Test copy: 'talo.conquest.t.<name>' (this phone only).
@@ -274,7 +274,7 @@ window.CONQUEST = (() => {
     for (const c of cl) {
       const X = c.map(i => rows[i]);
       // verb first: a noun opening the clause straight before its verb
-      if (X.length > 1 && noun(X[0]) && verb(X[1])) out.push([`Verb first: <i>${esc(X[1].t)} … ${esc(X[0].t)}</i>`, 'Talo puts the verb first (verb, object, subject).']);
+      if (X.length > 1 && noun(X[0]) && verb(X[1])) out.push([`Verb first: <i>${esc(X[1].t)} … ${esc(X[0].t)}</i>`, 'Hadzia puts the verb first (verb, object, subject).']);
       // tense only on the first verb
       const fv = X.findIndex(verb);
       X.forEach((x, k) => { if (k > fv && fv >= 0 && tensed(x)) out.push([`Ending on <i>${esc(x.t)}</i>`, 'Tense and commands go on the first verb only; the second verb stays bare.']); });
@@ -519,10 +519,10 @@ window.CONQUEST = (() => {
     const box = document.createElement('div'); box.className = 'cmp';
     box.innerHTML = `<div class="row"><button class="bk" data-c="x">✕</button><div><div style="font-weight:800;font-size:17px">${({ take: 'Take', claim: 'Claim', fix: 'Fix' })[mode]} ${t.ic} ${esc(id)}</div><div class="en">${esc(t.en)} · need ${need0} pts · ${S.cfg.land[t.s]} land</div></div></div>
       ${mode === 'take' ? `<div class="quote"><div class="lbl" style="color:#a24a22">${esc(nm(S.own[id]))} said</div>${esc(pl?.text || '')}<div class="rd" style="margin-top:4px">📖 ${esc(read(pl?.text || '').lit)}</div></div>` : ''}
-      <div class="box"><textarea id="cqT" placeholder="${mode === 'take' ? 'Answer in Talo… pick up one of their words' : 'Write in Talo… use the word ' + esc(id)}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"></textarea><div class="rd" id="cqR" style="border-top:1px dashed #e6dac4;padding-top:7px">📖 The reader shows what it understands as you type.</div></div>
+      <div class="box"><textarea id="cqT" placeholder="${mode === 'take' ? 'Answer in Hadzia… pick up one of their words' : 'Write in Hadzia… use the word ' + esc(id)}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"></textarea><div class="rd" id="cqR" style="border-top:1px dashed #e6dac4;padding-top:7px">📖 The reader shows what it understands as you type.</div></div>
       <div id="cqF"></div>
       <div class="card" id="cqM"></div>
-      <div class="srch">🔍<input id="cqQ" placeholder="Find a word (English or Talo)" autocomplete="off"></div><div class="res" id="cqS" hidden></div>
+      <div class="srch">🔍<input id="cqQ" placeholder="Find a word (English or Hadzia)" autocomplete="off"></div><div class="res" id="cqS" hidden></div>
       <div class="chips" id="cqC"></div>
       <details style="margin-top:12px"><summary class="lbl" style="cursor:pointer">📚 Show me how (harder moves, +2 each)</summary>
         ${Object.values(MOVES).map(v => `<div class="mr" style="border-top:1px solid #f0e6d4;padding:6px 0"><span><b>${esc(v[0])}</b> <span class="en">${esc(v[1])}</span><br><i>${esc(v[2])}</i> <span class="en">= ${esc(v[3])}</span></span></div>`).join('')}
@@ -606,7 +606,7 @@ window.CONQUEST = (() => {
     const d = S.done, m = me(), o = other(m);
     const sent = p => S.log.filter(e => e.by === p && (e.kind === 'claim' || e.kind === 'take')).length, words = p => (S.used[p] || []).length;
     const fights = Object.entries(S.flips).sort((a, b) => b[1] - a[1])[0];
-    const title = !d.w ? "It's a tie!" : d.w === m ? 'You win monfumo!' : `${esc(nm(d.w))} wins monfumo!`;
+    const title = !d.w ? "It's a tie!" : d.w === m ? 'You win Madzeria!' : `${esc(nm(d.w))} wins Madzeria!`;
     return `<div class="dim" style="background:linear-gradient(180deg,rgba(30,22,12,0) 30%,rgba(30,22,12,.35) 55%)"></div><div class="end gl"><div style="font-size:42px">${d.w ? '👑' : '🤝'}</div><div class="lbl">Round ${S.round} is over${d.mercy ? ` · 🏳️ mercy rule (${S.cfg.mercy}% of the land)` : ''}</div><div class="tw" style="font-size:24px">${title}</div>
       <div class="row" style="justify-content:center;gap:18px;margin:8px 0"><div><div class="big c${m}" style="font-size:32px">${landOf(m)}</div><div class="lnd">You</div></div><b class="en">vs</b><div><div class="big c${o}" style="font-size:32px">${landOf(o)}</div><div class="lnd">${esc(nm(o))}</div></div></div>
       <div class="tbl"><span></span><b class="c${m}">You</b><b class="c${o}">${esc(nm(o))}</b><span>Sentences written</span><b>${sent(m)}</b><b>${sent(o)}</b><span>Different words used</span><b>${words(m)}</b><b>${words(o)}</b>
@@ -713,8 +713,8 @@ window.CONQUEST = (() => {
   function setup() {
     const meN = WL.me(), others = WL.people().filter(n => n !== meN && !WL.isKid?.(n));
     root.innerHTML = `<div class="cmp" style="padding-bottom:30px"><div class="row"><button class="bk" data-a="exit">‹</button><div class="ttl">⚔️ Conquest</div></div>
-      <div style="text-align:center;margin-top:22px"><div style="font-size:54px">⚔️</div><div class="tw" style="font-size:24px">Conquer monfumo</div>
-      <p class="en" style="margin:8px 6px 0;font-size:14px;line-height:1.45">A head-to-head game for two grown-ups. Claim spots of the town with your own Talo sentences. Once the map is full, take the other player's spots by answering their sentences. Most land when the timer runs out wins.</p></div>
+      <div style="text-align:center;margin-top:22px"><div style="font-size:54px">⚔️</div><div class="tw" style="font-size:24px">Conquer Madzeria</div>
+      <p class="en" style="margin:8px 6px 0;font-size:14px;line-height:1.45">A head-to-head game for two grown-ups. Claim spots of the town with your own Hadzia sentences. Once the map is full, take the other player's spots by answering their sentences. Most land when the timer runs out wins.</p></div>
       <div class="card" style="margin-top:18px"><div class="lbl">How it works</div><div class="rd" style="font-size:13.5px;line-height:1.5">🏠 You each start from a home (a different pair each round) and spread to spots that touch your land.<br>🎯 ${DEF.start} moves to start, 1 more every ${DEF.regenH} hours (up to ${DEF.cap}); learning and losing a spot earn extra.<br>📖 The reader scores your sentence: more words, new words and harder grammar score more. A grammar slip is shown with the rule and a fix, and never costs points.<br>⚑ Think a sentence is wrong? Flag it. The spot waits until you settle it together.<br>⏳ A round lasts ${DEF.hours} hours, or ends early if someone holds ${DEF.mercy}% of the land.</div></div>
       ${!meN ? '<p class="en" style="text-align:center;margin-top:16px">Pick who you are on the Home page first.</p>'
         : others.length ? `<div class="lbl" style="margin-top:16px">${esc(meN)}, who do you want to play?</div><div class="tc" style="grid-template-columns:1fr">${others.map(n => `<button data-a="vs" data-n="${esc(n)}" style="padding:14px">⚔️ ${esc(n)}</button>`).join('')}</div>`
@@ -730,7 +730,7 @@ window.CONQUEST = (() => {
       ? `<div class="bot gl"><div class="hint">${esc(B)} said not now.</div><div class="row"><button class="btn gh" data-a="reinvite" style="flex:1">⚔️ Ask again</button><button class="btn gh" data-a="newfoe" style="flex:1">👥 Someone else</button></div></div>`
       : `<div class="bot gl"><div class="hint">📨 Challenge sent to <b>${esc(B)}</b>. The ${S.cfg.hours}-hour clock starts when ${esc(B)} accepts on their phone.</div><div class="row"><button class="btn gh" data-a="sync" style="flex:1">🔄 Sync now</button><button class="btn gh" data-a="cancel" style="flex:1">✕ Cancel</button></div></div>`;
     return `<div class="dim"></div><div class="end gl"><div style="font-size:44px">⚔️</div><div class="tw" style="font-size:23px">${esc(A)} challenged you!</div>
-      <p class="en" style="margin:8px 4px 12px;font-size:13.5px;line-height:1.45">Conquer monfumo with your own Talo sentences. You start from 🏠 ${esc(S.homes[m])} (${esc(byId[S.homes[m]].en)}), ${esc(A)} from ${esc(S.homes[other(m)])} (${esc(byId[S.homes[other(m)]].en)}). ${S.cfg.start} moves to start; 1 more every ${S.cfg.regenH} hours, and learning or losing a spot earns extra. The ${S.cfg.hours}-hour clock starts when you accept. Take over ${S.cfg.mercy}% of the land and it ends early.</p>
+      <p class="en" style="margin:8px 4px 12px;font-size:13.5px;line-height:1.45">Conquer Madzeria with your own Hadzia sentences. You start from 🏠 ${esc(S.homes[m])} (${esc(byId[S.homes[m]].en)}), ${esc(A)} from ${esc(S.homes[other(m)])} (${esc(byId[S.homes[other(m)]].en)}). ${S.cfg.start} moves to start; 1 more every ${S.cfg.regenH} hours, and learning or losing a spot earns extra. The ${S.cfg.hours}-hour clock starts when you accept. Take over ${S.cfg.mercy}% of the land and it ends early.</p>
       <div class="row"><button class="btn gh" data-a="decline" style="flex:1">Not now</button><button class="btn" data-a="accept" style="flex:1.4">⚔️ Accept</button></div></div>`;
   }
 

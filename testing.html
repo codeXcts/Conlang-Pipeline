@@ -9,9 +9,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Talo">
+<meta name="apple-mobile-web-app-title" content="Hadzia">
 <meta name="robots" content="noindex">
-<title>Talo · Testing</title>
+<title>Hadzia · Testing</title>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="v2.css">
 <link rel="stylesheet" href="themes.css">
@@ -33,13 +33,14 @@
 <script src="conquest.js"></script>
 <script>
 /* 🧪 Testing: new features are tried here before they ship to everyone. A side file (sw.js fetches it fresh), so test builds upload alone.
- * v2.8.0: 📖 the Talo-only course, as a try-out week (Week 99) that only this phone sees until it's switched off.
+ * v2.8.0: 📖 the Hadzia-only course, as a try-out week (Week 99) that only this phone sees until it's switched off.
+ * v2.9.2: 🏘 the living town (town.html, town.js, townart.js, townread.js; plan in claude/v3-town-plan.md).
  * Testing now: ⚔️ Conquest (test build, 2026-12-09; concept in the project's claude/conquest-plan.md). v2.3.7: this page moved from pals.html to testing.html (pals.html forwards here). v2.3.8: Conquest released; the engine is conquest.js, this page opens its test copy. The password is set by Chilly on his phone (only a scrambled copy is kept, on this phone). */
 (() => {
   const { $ } = WL;
   const PWK = 'talo.pals.pw', OPEN = 'talo.pals.open';
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-  // 📖 the try-out week. The passage and the sample are from My Life in Monfumo; the questions were written by the tools chat, only for this test
+  // 📖 the try-out week. The passage and the sample are from My Life in Madzeria; the questions were written by the tools chat, only for this test
   const WEEK = `## Week 99 · Hlutsi
 mode: talo
 
@@ -73,7 +74,10 @@ sample: Kųwu unval, tsilo mūči sa. Lëdel kafe, i šre wadzu.
   }
   function empty() {
     const b = 'style="width:100%;min-height:50px;font-size:18px;margin-top:10px"';
-    $('#app').innerHTML = `<div class="card" style="padding:16px"><div style="display:flex;gap:12px;align-items:center"><div style="font-size:40px">📖</div><div><h2 style="margin:0">Talo-only course · try-out week</h2>
+    $('#app').innerHTML = `<div class="card" style="padding:16px"><div style="display:flex;gap:12px;align-items:center"><div style="font-size:40px">🏘</div><div><h2 style="margin:0">Madzeria · the living town</h2>
+        <p class="muted" style="margin:2px 0 0">Write what you do in Hadzia and it happens. The square is open. It saves on this phone only and earns no points yet.</p></div></div>
+        <a class="btn primary" id="tn" href="town.html" style="display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:50px;font-size:18px;margin-top:12px;text-decoration:none;border-radius:16px;background:var(--accent,#4b3fc7);color:#fff;font-weight:700">Walk into the square</a></div>
+      <div class="card" style="padding:16px"><div style="display:flex;gap:12px;align-items:center"><div style="font-size:40px">📖</div><div><h2 style="margin:0">Hadzia-only course · try-out week</h2>
         <p class="muted" style="margin:2px 0 0">One short lesson to play: read, listen, write, town check. Only this phone shows it, until you turn it off or close the app. It earns no points.</p></div></div>
         ${trying() ? `<button class="primary" id="tcGo" ${b}>Open the stairs</button><button id="tcRec" ${b}>Record the listening line</button><button id="tcOff" ${b}>Turn it off</button>` : `<button class="primary" id="tcOn" ${b}>Turn it on</button>`}</div>
       <div class="card" style="padding:16px"><div style="display:flex;gap:12px;align-items:center"><div style="font-size:40px">⚔️</div><div><h2 style="margin:0">Conquest · test copy</h2>

@@ -1,4 +1,4 @@
-/* 💬 The family board and 🌤 Talo moments (v2.5.0). Used by Talk, by Learn → Today, and by the kids' app.
+/* 💬 The family board and 🌤 Hadzia moments (v2.5.0). Used by Talk, by Learn → Today, and by the kids' app.
  *
  * Board: each person writes only their own list, talo.board.p.<name> = { t, ev: [event…] }, synced as side data (sync.js):
  *   { k:'msg', id, at, text, en?, lang:'talo'|'en', st? }   a message (st = a sticker's name, no text)
@@ -55,7 +55,7 @@
   }
   const post = (me, text, o = {}) => write(me, { k: 'msg', id: uid(), text, lang: o.lang || 'talo', ...(o.en ? { en: o.en } : {}), ...(o.st ? { st: o.st } : {}) });
 
-  // English or Talo? Talo if at least half the words are found (names left out)
+  // English or Hadzia? Hadzia if at least half the words are found (names left out)
   function lang(text) { const t = WL.tokensOf(text); let n = 0, ok = 0; for (const w of t) { const a = WL.analyze(w).best; if (!a && /^\p{Lu}/u.test(w) && t.length > 1) continue; n++; if (a && !a.compound && a.cost <= 4.5) ok++; } return n && ok / n < .5 ? 'en' : 'talo'; }
   const gloss = text => WL.tokensOf(text).map(w => ({ w, g: WL.glossOf(WL.analyze(w).best) }));
 
@@ -79,7 +79,7 @@
     return `<div class="bd">${all.length > list.length ? `<button class="pillb" data-older style="align-self:center">Earlier messages</button>` : ''}${list.map(m => {
       const d = dayName(m.at), sep = d !== last ? `<div class="day">${esc(d)}</div>` : ''; last = d;
       const mine = m.by === me, rx = Object.entries(m.rx).filter(([, s]) => s.size), star = m.star, tm = new Date(m.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      const body = m.st ? `<span role="img" aria-label="${esc(STICK[m.st]?.[3] || 'sticker')} sticker" style="display:block; padding:4px 0">${sticker(m.st, 84)}</span>` : m.lang === 'en' ? `<span class="t">${esc(m.text)}</span>${o.kid ? '' : `<button class="try" data-try="${esc(m.id)}">Try it in Talo</button>`}` : `<span class="t">${WL.tappable(m.text)}</span>${m.en ? `<span class="e">${esc(m.en)}</span>` : ''}`;
+      const body = m.st ? `<span role="img" aria-label="${esc(STICK[m.st]?.[3] || 'sticker')} sticker" style="display:block; padding:4px 0">${sticker(m.st, 84)}</span>` : m.lang === 'en' ? `<span class="t">${esc(m.text)}</span>${o.kid ? '' : `<button class="try" data-try="${esc(m.id)}">Try it in Hadzia</button>`}` : `<span class="t">${WL.tappable(m.text)}</span>${m.en ? `<span class="e">${esc(m.en)}</span>` : ''}`;
       return `${sep}<div class="m ${mine ? 'me' : ''}">${avatar(m.by)}<div class="b ${rx.length || star ? 'r' : ''} ${m.lang === 'en' && !m.st ? 'en' : ''}" data-msg="${esc(m.id)}" style="background:${tint(m.by)}"><span class="w">${esc(m.by)} · ${tm}${m.edited ? ' · edited' : ''}</span>${body}${rx.length || star ? `<span class="rx">${star ? `<span>${starIc(16)}from ${esc(star)}</span>` : ''}${rx.map(([r, s]) => `<span title="${esc([...s].join(', '))}">${sticker(r, 16)}${s.size > 1 ? s.size : ''}</span>`).join('')}</span>` : ''}</div>${mine ? '' : `<button class="hb ${m.rx.heart?.has(me) ? 'on' : ''}" data-heart="${esc(m.id)}" aria-label="Heart" aria-pressed="${!!m.rx.heart?.has(me)}">${sticker('heart', 26)}</button>`}</div>`; }).join('')}</div>`;
   }
 

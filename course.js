@@ -1,5 +1,5 @@
-/* 📖 The Talo-only course, Weeks 31–60 (v2.8.0): the pieces the lesson page, the road and Manage share.
- *   COURSE.T            the Talo labels (canon/lexicon/batch-33.md and batch-34.md)
+/* 📖 The Hadzia-only course, Weeks 31–60 (v2.8.0): the pieces the lesson page, the road and Manage share.
+ *   COURSE.T            the Hadzia labels (canon/lexicon/batch-33.md and batch-34.md)
  *   COURSE.word(w)      tap a word: picture, a story sentence with it, English behind a button
  *   COURSE.review(text) the sentence checker on a whole text: { fixed, html, left }
  *   COURSE.submit(…)    a finished piece goes to the grown-ups; COURSE.replies(me) = their answers

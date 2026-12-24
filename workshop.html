@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Talo">
+<meta name="apple-mobile-web-app-title" content="Hadzia">
 <title>Workshop</title>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="v2.css">
@@ -141,7 +141,7 @@
       if (!confirm(id === mine ? 'Stop using this phone as an admin phone? Passwords will be asked again here.' : 'Remove this admin phone? It will need the Admin PIN again.')) return;
       P.forgetDevice(id); if (id === mine) { for (const k of ['wl.gate.open', 'wl.grownup.unlocked']) sessionStorage.removeItem(k); location.href = 'learn.html'; } else admin(); });
   }
-  // 🐾 Pals (v2.3.6): Dada's side of Talo pals (pals.js draws it)
+  // 🐾 Pals (v2.3.6): Dada's side of TalPals (pals.js draws it)
   function palsPanel(back) {
     $('#app').innerHTML = back + '<div id="palsAdmin" data-permfree></div>';
     if (!window.TALPALS) { $('#palsAdmin').innerHTML = '<div class="card">Pals need the internet once to load.</div>'; return; }

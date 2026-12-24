@@ -3,21 +3,22 @@
  * voice packs: fetched fresh when online, the saved copy is used when offline.
  * Bump VERSION if you ever want to force every phone to drop its old copy.
  */
-const VERSION = 'family-language-v2.9.1';
+const VERSION = 'family-language-v2.9.2';
 const SHELL = [
   './', 'home.html', 'index.html', 'lessons.html', 'forms.html', 'flashcards.html', 'quiz.html', 'glosser.html', 'builder.html', 'phrasebook.html', 'reader.html', 'games.html', 'kids.css', 'kidlook.js',
   'core.js', 'core.css', 'phrases.js', 'sentences.js', 'stories.js', 'lessons.js', 'changelog.js', 'pictures.js', 'audio.js', 'sync.js',
-  'progress.html', 'talpals.html', 'conquest.html', 'conquest.js', 'alphabet.html', 'alphabet.js', 'insights.html', 'settings.html', 'sheet.html', 'sheets.js', 'sheets.css', 'grading.html', 'record.html', 'learn.html', 'talk.html', 'manage.html', 'shell.css', 'shell.js', 'art.js', 'board.js', 'roadmap.js', 'course.js', 'study.js', 'study.css', 'pile.html', 'workshop.html', 'storywords.html', 'reports.html', 'family.js', 'v2.css', 'grammar.js', 'grammar.html', 'talogram.js', 'grammar.md', 'check.js', 'check.html', 'themes.css', 'look.js', 'new.html', 'lesson.html', 'fonts/poppins-500.woff', 'fonts/poppins-700.woff', 'fonts/lora.ttf', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png',
+  'progress.html', 'talpals.html', 'conquest.html', 'conquest.js', 'alphabet.html', 'alphabet.js', 'insights.html', 'settings.html', 'sheet.html', 'sheets.js', 'sheets.css', 'grading.html', 'record.html', 'learn.html', 'talk.html', 'manage.html', 'shell.css', 'shell.js', 'art.js', 'board.js', 'roadmap.js', 'course.js', 'study.js', 'study.css', 'pile.html', 'workshop.html', 'storywords.html', 'reports.html', 'family.js', 'v2.css', 'grammar.js', 'grammar.html', 'talogram.js', 'grammar.md', 'check.js', 'check.html', 'themes.css', 'look.js', 'new.html', 'lesson.html', 'poppins-500.woff', 'poppins-700.woff', 'lora.ttf', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png',
   'wordlist.txt', 'sentences.txt', 'lessons.txt', 'pictures.json', 'audio.json',
 ];
 const SIDE = 'talo-side';   // side files with their own cache, fetched fresh when online, so uploading them never asks for an app update
-const SIDEF = /\/(pals\.js|pals\.html|testing\.html|kids\.txt)$/;   // v2.3.6: pals.js = the pals (new packs upload alone) · v2.3.7: testing.html = the 🧪 Testing page (pals.html forwards to it)
+const SIDEF = /\/(pals\.js|pals\.html|testing\.html|kids\.txt|town\.html|town\.js|townart\.js|townread\.js)$/;   // v2.9.2: + the living town (test build)
+//   // v2.3.6: pals.js = the pals (new packs upload alone) · v2.3.7: testing.html = the 🧪 Testing page (pals.html forwards to it)
 const DATA = /\/(wordlist\.txt|words\.json|sentences\.txt|lessons\.txt|pictures\.json|audio\.json)$/;
 
 self.addEventListener('install', e => {
   // add one by one so a file you haven't uploaded doesn't stop the rest from caching
   e.waitUntil(Promise.all([caches.open(VERSION).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))),
-    caches.open(SIDE).then(c => Promise.all(['pals.js', 'kids.txt', 'testing.html'].map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {}))))]));
+    caches.open(SIDE).then(c => Promise.all(['pals.js', 'kids.txt', 'testing.html', 'town.html', 'town.js', 'townart.js', 'townread.js'].map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {}))))]));
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {

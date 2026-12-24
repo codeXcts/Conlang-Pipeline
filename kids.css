@@ -1,4 +1,4 @@
-/* v2.9.0: the kids' app in Talo's look. Loaded after games.html's own styles. body.kn = the look is on (off only for the grown-ups' picture page).
+/* v2.9.0: the kids' app in Hadzia's look. Loaded after games.html's own styles. body.kn = the look is on (off only for the grown-ups' picture page).
    Frames are set by kidlook.js: kf-home, kf-page, kf-play, kf-win, kf-board, kf-pals, kf-les, kf-deco. kwide = an iPad or computer held sideways. */
 body.kn { --panel: #fff; --ink: #1e1b3a; --muted: #55506e; --line: #e4dff0; --bg: #f5f1fb; --good: #2f7d32; --bad: #c0392b; --pop: #cf3f2c; --sun: #ffc23d; color: var(--ink); font-family: Poppins, system-ui, sans-serif; font-weight: 600; }
 body.kn button { font-family: inherit; color: inherit; }

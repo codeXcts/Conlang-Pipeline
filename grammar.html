@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Talo">
+<meta name="apple-mobile-web-app-title" content="Hadzia">
 <title>Grammar</title>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="v2.css">
@@ -138,7 +138,7 @@
     const st = G.state(me()), plan = G.plan(me()), due = plan.reduce((a, x) => a + x.n, 0);
     const sk = WL.streak(me()), showN = hub.all ? NEWR.length : 4;
     $('#app').innerHTML = `
-      <div class="hdr"><a class="back" href="learn.html#practise" aria-label="Back to Learn">‹</a><h1>Grammar drills</h1>${WL.info('Today asks short questions on the points that are due, with real Talo sentences.\nChange it turns sentences around, asks with the question words, and joins two sentences.\nBuilding your own sentences (Say it, Write) is on the Talk tab. The Rule book is in Learn, Library.')}</div>
+      <div class="hdr"><a class="back" href="learn.html#practise" aria-label="Back to Learn">‹</a><h1>Grammar drills</h1>${WL.info('Today asks short questions on the points that are due, with real Hadzia sentences.\nChange it turns sentences around, asks with the question words, and joins two sentences.\nBuilding your own sentences (Say it, Write) is on the Talk tab. The Rule book is in Learn, Library.')}</div>
       <div class="card" style="background:var(--accent); color:var(--on-accent); border-color:var(--accent)">
         <div class="kick" style="color:inherit; opacity:.85">Today</div>
         <div style="font-size:19px; font-weight:700; margin:4px 0 8px">${due ? `${due} short question${due === 1 ? '' : 's'} due` : 'All caught up'} · 🔥 ${sk.days} day${sk.days === 1 ? '' : 's'}</div>
@@ -261,7 +261,7 @@
       .sort((a, b) => (f ? (WL.fold(a.word).startsWith(f) ? 0 : 1) - (WL.fold(b.word).startsWith(f) ? 0 : 1) : 0) || a.word.length - b.word.length).slice(0, limit);
   }
   function pickWord(title, filter, cb, extra = '') {
-    sheet(title, `${extra}<input type="search" id="pq" placeholder="Search Talo or English" style="width:100%; margin-top:8px; font-size:17px"><div class="pk" id="pl"></div>`, (d, end) => {
+    sheet(title, `${extra}<input type="search" id="pq" placeholder="Search Hadzia or English" style="width:100%; margin-top:8px; font-size:17px"><div class="pk" id="pl"></div>`, (d, end) => {
       const draw = () => { const ws = wordList(filter, d.querySelector('#pq').value);
         d.querySelector('#pl').innerHTML = ws.map(e => `<button data-id="${e.id}"><b>${esc(e.word)}</b><small>${esc(e.meaning)}</small></button>`).join('') || '<p class="muted">Nothing found.</p>';
         d.querySelectorAll('#pl [data-id]').forEach(b => b.onclick = () => { const e = WL.words().find(x => x.id === b.dataset.id); end(); cb(e.word, d); }); };
@@ -362,12 +362,12 @@
   // ---------- ✍️ Write and check ----------
   let WRITE = { en: '', jo: '' };
   function writeIt() {
-    const en0 = sessionStorage.getItem('wl.write.en'); if (en0) { sessionStorage.removeItem('wl.write.en'); WRITE = { en: en0, jo: '' }; }   // “Try it in Talo” on the family board
+    const en0 = sessionStorage.getItem('wl.write.en'); if (en0) { sessionStorage.removeItem('wl.write.en'); WRITE = { en: en0, jo: '' }; }   // “Try it in Hadzia” on the family board
     $('#app').innerHTML = `
       <div class="hdr"><a class="back" href="talk.html" aria-label="Back to Talk">‹</a><h1>✍️ Write</h1></div>
       <label class="muted" for="wen" style="font-size:13px; font-weight:600">What you want to say (optional)</label>
       <input id="wen" value="${esc(WRITE.en)}" placeholder="Mom gave me bread" type="text" style="width:100%; font-size:16px; margin:4px 0 10px; min-height:48px; padding:0 14px; border:2px solid var(--line); border-radius:16px; background:var(--panel); color:var(--ink)" data-ac="on">
-      <label class="muted" for="wjo" style="font-size:13px; font-weight:600">Your Talo</label>
+      <label class="muted" for="wjo" style="font-size:13px; font-weight:600">Your Hadzia</label>
       <textarea id="wjo" rows="2" style="width:100%; font-size:20px; font-weight:600; margin-top:4px" placeholder="fazomka pųwan vuno pa mwa">${esc(WRITE.jo)}</textarea>
       <button class="primary gbtn" id="wchk" style="width:100%; margin-top:10px; padding:14px">Check</button>
       <div id="wout"></div>`;
@@ -452,7 +452,7 @@
     if (S.i >= S.qs.length) return done();
     const q = S.qs[S.i], P = G.byId[q.pt]; let answered = false;
     WL.flow?.step('grammar', S.only || 'mix', `question ${S.i + 1} of ${S.qs.length} (${P?.name || q.pt})`);
-    const TT = { spot: 'Spot it', why: 'Why?', gap: 'Fill the gap', order: 'Put it in order', write: 'Write it in Talo', oops: 'Find the mistake' }, TI = { spot: 'lens', why: 'quiz', gap: 'gap', order: 'blocks', write: 'pen', oops: 'lens' };
+    const TT = { spot: 'Spot it', why: 'Why?', gap: 'Fill the gap', order: 'Put it in order', write: 'Write it in Hadzia', oops: 'Find the mistake' }, TI = { spot: 'lens', why: 'quiz', gap: 'gap', order: 'blocks', write: 'pen', oops: 'lens' };
     const stop = () => { S.results.length ? done() : (S = null, location.hash = '', route()); };
     const top = ST.on('build', { title: `${TT[q.type]} · ${esc(P.name)}`, icon: TI[q.type], label: `${S.i + 1} of ${S.qs.length}`, prog: (S.i + .4) / S.qs.length, exit: stop });
     const tools = `<div class="stfoot"><button class="stgh" id="rulebtn">Rule</button><button class="stgh" id="skip">Skip</button>${q.type === 'write' ? '<button class="primary" id="check">Check</button>' : ''}</div>`;
@@ -465,7 +465,7 @@
     if (q.type === 'gap') body = `<div class="stcard col" style="text-align:center"><div class="sent">${q.T.map((t, i) => i === q.gap ? `<span class="nw"><span class="gb" id="gap">&nbsp;</span>${q.show ? esc(q.show) : ''}</span>` : esc(t)).join(' ')}</div>${en || '<div class="en">Liaison or not?</div>'}</div>
         <div class="choices ${q.opts.length === 4 || q.opts.length === 2 ? 'two' : ''} lo">${q.opts.map((o, k) => `<button data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
     if (q.type === 'order') body = `<h1 class="ask" style="font-size:27px">${esc(q.it.en)}</h1><div class="slots" id="slots"></div><div class="tiles" id="tiles">${q.tiles.map((t, k) => `<button data-k="${k}">${esc(t)}</button>`).join('')}</div>`;
-    if (q.type === 'write') body = `<h1 class="ask" style="font-size:27px">${esc(q.it.en)}</h1><input class="wr" id="wr" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="In Talo" aria-label="Your answer">`;
+    if (q.type === 'write') body = `<h1 class="ask" style="font-size:27px">${esc(q.it.en)}</h1><input class="wr" id="wr" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="In Hadzia" aria-label="Your answer">`;
     $('#app').innerHTML = top + body + tools;
     WL.asked();
     $('#rulebtn').onclick = () => ruleDialog(q.pt);
@@ -567,7 +567,7 @@
       if (issues.length) rows.push({ w: w.n, n, extra: ls.n > 100, title: ls.title, issues });
     }
     const never = G.POINTS.filter(P => !P.taught);
-    const txt = [`# Grammar ↔ lessons check (${new Date().toLocaleDateString()})`, 'From the Talo app: lesson sentences that use a grammar point before the lesson that teaches it.', '',
+    const txt = [`# Grammar ↔ lessons check (${new Date().toLocaleDateString()})`, 'From the Hadzia app: lesson sentences that use a grammar point before the lesson that teaches it.', '',
       ...rows.flatMap(r => [`## Week ${r.w} · ${r.extra ? 'Extra ' : 'Lesson '}${r.n}: ${r.title}`, ...r.issues.map(i => `- ${G.byId[i.id].name}: ${i.why} (e.g. ${i.ex.slice(0, 2).join(' / ')})`), '']),
       '## Points no lesson teaches yet', ...never.map(P => `- ${P.name} (${P.sec}): ${P.sub}${used[P.id] ? `; already used in ${used[P.id].length} lesson(s)` : ''}`)].join('\n');
     $('#app').innerHTML = `<div class="hdr"><a class="back" href="#" aria-label="Back to Grammar drills">‹</a><h1>🔍 Lessons check</h1></div>

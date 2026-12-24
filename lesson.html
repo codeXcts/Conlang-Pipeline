@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Talo">
+<meta name="apple-mobile-web-app-title" content="Hadzia">
 <title>Lesson</title>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="v2.css">
@@ -87,7 +87,7 @@
   const points = () => Math.max(5, Math.round(WL.goal(me()) * 0.5));
   let W = 0, N = 0, L = null, s = null, screens = [], revealed = new Set(), pulled = false, review = false;
   const isExtra = () => N > 100;
-  // 📖 a week taught only in Talo (v2.8.0): Talo labels, no English on screen, words open the course's own sheet
+  // 📖 a week taught only in Hadzia (v2.8.0): Hadzia labels, no English on screen, words open the course's own sheet
   const CO = COURSE, tl = () => !!L?.wk?.talo, tt = (k, en) => tl() ? CO.T[k] : en, trying = () => W === CO.DEMO;
   const isFree = q => q.kind === 'free' || q.kind === 'write', ready = st => st.t !== 'q' || !st.q.aud || ROAD.rec(st.q.aud);   // a listening question waits for its recording
   // 🛤 a stop on the road (v2.7.0): #road-<w-l-i> · /know = a short check instead · #road-walk = a review walk. Its answers are kept apart from the lesson's sheet.
@@ -103,7 +103,7 @@
   const qidOf = (st, q) => `${st.ex}.${q.n}`;
   const exOf = id => L.ls.ex.find(e => e.id === id) || { flags: {} };
   const firstAlt = a => String(a || '').split(/\s+—\s+or:\s+/)[0];
-  // Talo words in a line, each tappable for its meaning and 🔤
+  // Hadzia words in a line, each tappable for its meaning and 🔤
   const tw = t => esc(t).split(/(\s+)/).map(x => /\S/.test(x) ? `<span class="tw" data-w="${x.replace(/[.,!?;:"“”()]/g, '')}">${x}</span>` : x).join('');
   const fmt = t => refs(esc(t).replace(/\*([^*]+)\*/g, (_, w) => `<span class="l">${w.split(/(\s+)/).map(x => /\S/.test(x) ? `<span class="tw" data-w="${x.replace(/[.,!?;:"“”()]/g, '')}">${x}</span>` : x).join('')}</span>`));
   // "Week 2" / "Week 2, Lesson 3" / "Lesson 1" pointing back to an earlier lesson → a 📖 link that opens its ideas (Dada's report, 12/7)
@@ -153,7 +153,7 @@
     if ((!RD.walk || warm.length) && !trying()) WL.flow?.start('stop', flowId());
     draw(Math.min(s.pos || 0, screens.length - 1));
   }
-  // the town check of a Talo-only week: ten of its own questions, 7 right opens the gate
+  // the town check of a Hadzia-only week: ten of its own questions, 7 right opens the gate
   function checkStart(w) {
     const x = ROAD.stretch(w); if (!x?.talo) return location.replace(roadHome);
     W = w; N = 0; RD = { stop: { w, l: 0, i: 0, key: 'g' + w, kind: 'c', title: x.title, steps: [] }, check: true, key: 'check-' + w }; L = { wk: LESSONS.load().find(y => y.n === w), ls: { title: x.title, steps: [], ex: [], words: [] } };
@@ -296,7 +296,7 @@
   }
   // v2.6.0: the walk up the hill takes the place of the dashes; each kind of step has its own colour (study.js)
   const LOOKS = { idea: ['idea', 'A new idea', 'sun'], see: ['see', 'See it, and say it aloud', 'sound'], say: ['say', 'Say it aloud', 'talk'], build: ['build', 'Build a sentence', 'blocks'], text: ['see', 'Read', 'book'] };
-  const QLOOK = { pick: ['Pick the right one', 'quiz'], type: ['Write it in Talo', 'pen'], read: ['What does it mean?', 'talk'], order: ['Put the words in order', 'blocks'], fix: ['Change it', 'pen'], free: ['In your own words', 'pen'], tf: ['True or false', 'quiz'], ask: ['Answer in Talo', 'quiz'], write: ['Write', 'pen'] };
+  const QLOOK = { pick: ['Pick the right one', 'quiz'], type: ['Write it in Hadzia', 'pen'], read: ['What does it mean?', 'talk'], order: ['Put the words in order', 'blocks'], fix: ['Change it', 'pen'], free: ['In your own words', 'pen'], tf: ['True or false', 'quiz'], ask: ['Answer in Hadzia', 'quiz'], write: ['Write', 'pen'] };
   const TLOOK = { idea: 'idea', see: 'see', say: 'say', text: 'read', pick: 'q', ask: 'q', type: 'q', read: 'q', tf: 'tf', order: 'order', fix: 'fix', free: 'write', write: 'write' };
   function frame(pos, st, lab) {
     const n = screens.length - 1, far = Math.min(s.far || 0, n - 1), q = st.t === 'q' ? QLOOK[st.q.kind] || QLOOK.pick : null, [kind, t0, i0] = q ? [st.q.kind === 'write' ? 'build' : st.q.aud ? 'see' : 'quiz', ...q] : LOOKS[st.t], done = st.q && s.marks?.[qidOf(st, st.q)];
@@ -397,10 +397,10 @@
       h += `<div class="slot tiles" id="slot">${cur.map((t, i) => `<button class="tile" data-un="${i}" ${done ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>
         <div class="tiles">${tiles.map((t, i) => `<button class="tile ${usedIdx(cur, tiles).has(i) ? 'used' : ''}" data-tile="${i}" ${done || usedIdx(cur, tiles).has(i) ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>`;
     } else if (q.kind === 'free') {
-      h += `<textarea class="ans-in" id="ans" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${done ? 'disabled' : ''} placeholder="${tl() ? '' : 'In Talo'}" aria-label="Your answer">${esc(a || '')}</textarea>
+      h += `<textarea class="ans-in" id="ans" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${done ? 'disabled' : ''} placeholder="${tl() ? '' : 'In Hadzia'}" aria-label="Your answer">${esc(a || '')}</textarea>
         ${!done ? `<div class="keys">${KEYS.map(k => `<button data-key="${esc(k)}">${esc(k)}</button>`).join('')}</div>` : ''}`;
     } else {
-      h += `<input class="ans-in" id="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(a || '')}" ${done ? 'disabled' : ''} placeholder="${q.kind === 'read' ? 'In English' : tl() ? '' : 'In Talo'}" aria-label="Your answer">
+      h += `<input class="ans-in" id="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(a || '')}" ${done ? 'disabled' : ''} placeholder="${q.kind === 'read' ? 'In English' : tl() ? '' : 'In Hadzia'}" aria-label="Your answer">
         ${q.kind !== 'read' && !done ? `<div class="keys">${KEYS.map(k => `<button data-key="${esc(k)}">${esc(k)}</button>`).join('')}</div>` : ''}`;
     }
     h += `<div id="hintbox"></div>` + refRow(st);
@@ -441,7 +441,7 @@
       ${why.html && why.letters ? `<div class="diff">You wrote: ${why.html}</div>` : ''}${talo ? answerCard(ans, q.kind === 'type' || q.kind === 'order' ? q.q : '') : `<div class="stcard"><b style="font-size:19px; text-align:center">${esc(ans)}</b></div>`}
       ${why.note ? `<div class="sub">${esc(why.note)}</div>` : ''}${hint}<div class="sub">This one is in your pile, so it will come back.</div>${B}` });
   }
-  // 📖 the answer in a Talo-only week: right, or the answer with the line of the text that shows it
+  // 📖 the answer in a Hadzia-only week: right, or the answer with the line of the text that shows it
   function taloSheet(st, q, a, right, pos, next, fresh) {
     const B = btns(next, pos, false), line = q.tx && q.at ? q.tx.lines[q.at - 1] : '', ans = firstAlt(q.a);
     if (q.kind === 'free') { const R = CO.review(a || ''); return ST.sheet('ok', { fresh, title: `<span class="lo">${tt('compare', 'Compare')}</span>`, html: `<div class="stcard col ctcard" style="text-align:left"><b>${tt('you', 'You')}</b><div class="ctdiff">${R.html}</div></div>${sampleHTML(q)}${R.changed ? `<button class="stgh" id="fixit">${tt('edit', 'Change it')}</button>` : ''}${B}` }); }
@@ -652,7 +652,7 @@
         ${ex.map(p => `<div class="stcard"><div class="grow"><div class="jo">${tint(p)}</div><div class="en">${esc(p.en)}</div>${p.gloss ? `<div class="gl">${esc(p.gloss)}</div>` : ''}</div></div>`).join('')}</section>`; };
     $('#app').innerHTML = `<div class="sthead"><p style="margin:0 0 2px; font-size:15px">Week ${W}, lesson ${baseN()}: all the ideas</p><h1>${esc(isExtra() ? L.ls.base.title : L.ls.title)}</h1></div>
       ${S.map((x, i) => x.t === 'idea' ? block(i) : '').join('') || '<p class="muted">No notes for this lesson.</p>'}
-      <p class="muted" style="font-size:14.5px; text-align:center">Tap a Talo word for its meaning and how to say it.</p>
+      <p class="muted" style="font-size:14.5px; text-align:center">Tap a Hadzia word for its meaning and how to say it.</p>
       <div class="stfoot">${earlierList().length ? '<button class="stgh" id="old">Earlier lessons</button>' : ''}<a class="stbig" href="#w${W}-l${N}">Back to the lesson</a></div>`;
     document.querySelectorAll('.tw').forEach(el => el.onclick = () => el.dataset.w && WL.wordSheet(el.dataset.w));
     bindRefs(document); if ($('#old')) $('#old').onclick = () => earlier();

@@ -2,6 +2,17 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2026-12-24', version: 'v2.9.2',
+    groups: [
+      ['🏘 New names (v2.9.2)', [
+        'Our language is now called Hadzia (ha-DZI-a), and the town is Madzeria (ma-dze-RI-a). Lessons, stories, games and grammar all use the new names',
+        'Outsiders call the language Madzerian',
+        'A new app icon: the H is two bell towers with the sun between them',
+        'The app’s own fonts load again on every page',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-22', version: 'v2.9.1',
     groups: [
       ['🐾 TalPals (v2.9.1)', [

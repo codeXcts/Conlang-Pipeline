@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Talo">
+<meta name="apple-mobile-web-app-title" content="Hadzia">
 <title>Insights</title>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="v2.css">
@@ -127,7 +127,7 @@
         ${S.map(x => `<div style="margin-top:6px; font-size:13px">🕒 ${new Date(x.t0).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} · ${fm(x.ms)}${x.dev ? ` · 📱 ${esc(x.dev)}` : ''}<div class="path">${x.path.map(l => `<span>${esc(l)}</span>`).join('')}</div></div>`).join('')}</div>`; })() : '';
     const html = `
       <div class="sum"><a href="#" data-u="days"><b>${fm(wk.ms)}</b>last 7 days${arrow(wk.ms, pw.ms)}</a><a href="#" data-u="ses"><b>${wk.s}</b>sessions${arrow(wk.s, pw.s)}</a><a href="#" data-u="days"><b>${wk.s ? fm(wk.ms / wk.s) : '–'}</b>per session</a></div>
-      <div class="card" id="u-days"><div class="kick">Time in Talo · 14 days</div>
+      <div class="card" id="u-days"><div class="kick">Time in Hadzia · 14 days</div>
         <div class="ubars">${days14.map(k => `<i class="${U.days[k]?.ms ? '' : 'zero'} ${uDay === k ? 'sel' : ''}" data-day="${k}" style="height:${(U.days[k]?.ms || 0) / maxD * 100}%" title="${fm(U.days[k]?.ms || 0)}"></i>`).join('')}</div>
         <div class="ubl">${days14.map((k, i) => `<span>${i % 2 ? '' : new Date(k + 'T12:00').toLocaleDateString(undefined, { weekday: 'narrow' })}</span>`).join('')}</div>
         <p class="note">Active time only (screen on and in use). ${wk.on}/7 days used this week${pw.on ? `, ${pw.on}/7 the week before` : ''}. Tap a day for its sessions.</p>${dayCard}</div>
@@ -142,7 +142,7 @@
         ${ses.length ? ses.map(x => `<div class="mx" style="display:block"><div class="row"><b class="grow">${when(x.t0)}</b><span>${fm(x.ms)}</span></div><small>${x.dev ? `📱 ${esc(x.dev)}` : ''}</small><div class="path">${x.path.map(l => `<span>${esc(l)}</span>`).join('')}</div></div>`).join('') : '<p class="note">None yet.</p>'}</div>
       ${Object.keys(U.devs).length > 1 ? `<div class="card"><div class="kick">Phones</div><p class="note" style="margin-top:0">${Object.entries(U.devs).sort((a, b) => b[1] - a[1]).map(([d, v]) => `📱 ${esc(d)} ${fm(v)}`).join(' · ')}</p></div>` : ''}
       <button class="primary" id="ucopy" style="width:100%; padding:13px; font-size:16px">📋 Copy usage report</button>`;
-    const txt = () => [`# ${p}: how Talo is used (${new Date().toLocaleDateString()})`,
+    const txt = () => [`# ${p}: how Hadzia is used (${new Date().toLocaleDateString()})`,
       `Last 7 days: ${fm(wk.ms)} in ${wk.s} sessions (${wk.s ? fm(wk.ms / wk.s) : '–'} each), ${wk.on}/7 days. Week before: ${fm(pw.ms)}, ${pw.s} sessions.`,
       '', '## Where the time goes (30 days)', ...top.slice(0, 12).map(([l, v]) => `- ${l}: ${fm(v)} (${Math.round(v / ptot * 100)}%)`),
       '', '## Started vs finished', ...runs.map(([k, f]) => `- ${(RUNK[k] || k).replace(/^\S+\s/, '')}: ${f.st} started, ${f.fin} finished${stops(f) ? `; stops at: ${stops(f).replace(/&[^;]+;/g, '')}` : ''}`),
@@ -284,7 +284,7 @@
       location.href = g; });
     if ($('#slip')) $('#slip').onclick = () => { for (const x of slipping.slice(0, 20)) WL.pileAdd(p, 'words', x.id); if (WL.people().includes(p)) WL.setMe(p); location.href = 'flashcards.html#pile'; };
     $('#copy').onclick = () => {
-      const txt = [`# ${p}: Talo progress (${new Date().toLocaleDateString()})`,
+      const txt = [`# ${p}: Hadzia progress (${new Date().toLocaleDateString()})`,
         `Streak ${st.days} days · ${now.a} answers this week${accNow != null ? `, ${accNow}% right` : ''}${accPrev != null ? ` (last week ${accPrev}%)` : ''}${secNow ? ` · ${secNow} s per answer` : ''}`,
         `Words: ${WL.LEVELS.map(k => `${lvl(k).length} ${k}`).join(', ')} (${str.length} met in all).`,
         svs.length ? `Seeing vs saying: ${svs.map(([l, g]) => `${l} ${pct(g.r, g.n)}% (${g.n})`).join(', ')}` : '',
