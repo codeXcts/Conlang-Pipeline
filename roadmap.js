@@ -76,8 +76,8 @@
   }
   function stairs(s, st) {
     const p = sPal(s.w), H = height(s), n = s.stops.length, gy = yAt(n - 1, H, s), C = stone(s.w), night = eve(s.w);
-    let o = `<rect width="390" height="${H}" fill="${C[0]}"/>`;
-    for (let y = 70, i = 0; y < H; y += 124, i++) o += `<path d="M0 ${y} Q195 ${y - 26} 390 ${y} V${y + 62} Q195 ${y + 36} 0 ${y + 62}Z" fill="${C[1]}" opacity=".5"/>`;
+    let o = `<rect x="-900" width="2190" height="${H}" fill="${C[0]}"/>`;
+    for (let y = 70, i = 0; y < H; y += 124, i++) o += `<path d="M-900 ${y} H0 Q195 ${y - 26} 390 ${y} H1290 V${y + 62} H390 Q195 ${y + 36} 0 ${y + 62} H-900Z" fill="${C[1]}" opacity=".5"/>`;
     const at = s.stops.findIndex(x => x === st.now), top = at >= 0 ? yAt(at, H, s) : s.stops.every(x => st.of(x) === 'done') ? -20 : H + 20;   // the steps already climbed
     for (let y = Math.ceil(H / 17) * 17, k = 0; y > -18; y -= 17, k++) { const x = stX(y, H), w = 84, walked = y > top; o += `<rect x="${n1(x - w / 2)}" y="${y}" width="${w}" height="18" fill="${walked ? (k % 2 ? '#ffd98a' : '#ffcf6b') : k % 2 ? C[2] : C[1]}"/><rect x="${n1(x - w / 2)}" y="${y + 12}" width="${w}" height="5" fill="${walked ? '#d99a1c' : C[3]}" opacity=".8"/>`; }
     for (let i = n - 2; i >= 0; i--) { const left = i % 2, y = yAt(i, H, s) + 34, b = k => left ? k : 390 - k;   // something green, or a lamp, across from each door
@@ -95,16 +95,16 @@
   function land(s, p, st) {
     if (s.talo) return stairs(s, st);
     const H = height(s), n = s.stops.length, P = place(s.w, p), gy = yAt(n - 1, H, s), uid = 'r' + s.w;
-    let o = `<rect width="390" height="${H}" fill="${P.land[1]}"/>`;
+    let o = `<rect x="-900" width="2190" height="${H}" fill="${P.land[1]}"/>`;
     const water = P.edge === 'quay' || P.edge === 'shore';
     for (let y = -30, i = 0; y < H; y += 150, i++) {
-      const l = i % 2, a = y + (l ? 26 : -8), b = y + (l ? -8 : 26), cv = `M0 ${a} Q195 ${y - 36} 390 ${b}`, up = d => `M0 ${a + d} Q195 ${y - 36 + d} 390 ${b + d}`;
-      o += `<path d="${cv} V${H} H0Z" fill="${P.land[i % 3]}"/>`;
+      const l = i % 2, a = y + (l ? 26 : -8), b = y + (l ? -8 : 26), up = d => `M-900 ${b + d} Q-600 ${y - 36 + d} -390 ${b + d} T0 ${a + d} Q195 ${y - 36 + d} 390 ${b + d} Q585 ${y + 62 + d} 780 ${a + d} T1290 ${b + d}`, cv = up(0);
+      o += `<path d="${cv} V${H} H-900Z" fill="${P.land[i % 3]}"/>`;
       if (P.edge === 'wall') o += `<path d="${up(3)}" stroke="${p.stone}" stroke-width="8" fill="none"/><path d="${up(3)}" stroke="#00000022" stroke-width="8" stroke-dasharray="2 16" fill="none"/>`;
       if (P.edge === 'rows') for (const d of [28, 62, 96]) o += `<path d="${up(d)}" stroke="${seasonOf(s.w) === 2 ? mix(p.lav, '#8a8a7a', .6) : p.lav}" stroke-width="11" stroke-dasharray="1 15" stroke-linecap="round" fill="none" opacity=".75"/>`;
       if (P.edge === 'paved' || P.edge === 'quay') for (const d of [22, 60, 98]) o += `<path d="${up(d)}" stroke="#ffffff" stroke-width="3" stroke-dasharray="22 12" fill="none" opacity=".28"/>`;
     }
-    const wob = (side, x, amp) => { let d = `M${side} 0`; for (let y = 0; y <= H + 60; y += 60) d += ` L${n1(x + Math.sin(y / 95 + s.w) * amp)} ${y}`; return d + ` L${side} ${H + 60}Z`; };
+    const wob = (side, x, amp) => { side = 1290; let d = `M${side} 0`; for (let y = 0; y <= H + 60; y += 60) d += ` L${n1(x + Math.sin(y / 95 + s.w) * amp)} ${y}`; return d + ` L${side} ${H + 60}Z`; };
     if (water) {   // the sea runs along one side
       const side = 390, x = 338;
       o += `<path d="${wob(side, x - 12, 10)}" fill="${P.edge === 'shore' ? '#ffffffaa' : p.stone}"/><path d="${wob(side, x, 10)}" fill="${p.sea}"/>`;
@@ -115,7 +115,7 @@
     const line = q => q.reduce((d, [x, y], i) => i ? d + `C${q[i - 1][0]} ${n1((q[i - 1][1] + y) / 2)} ${x} ${n1((q[i - 1][1] + y) / 2)} ${x} ${y} ` : `M${x} ${y} `, '');
     if (P.river) {   // the river crosses twice; the road goes over on bridges
       for (const at of [2.5, 8.5]) { if (at > n - 2) continue; const y = yAt(at, H, s), bx = (X(Math.floor(at)) + X(Math.ceil(at))) / 2;
-        o += `<path d="M-10 ${y + 24} Q110 ${y - 26} 200 ${y} T400 ${y - 20}" stroke="${p.sea}" stroke-width="40" fill="none"/><path d="M-10 ${y + 24} Q110 ${y - 26} 200 ${y} T400 ${y - 20}" stroke="${p.sea2}" stroke-width="5" stroke-dasharray="26 40" stroke-linecap="round" fill="none"/>`;
+        o += `<path d="M-900 ${y + 24} H-10 Q110 ${y - 26} 200 ${y} T400 ${y - 20} H1290" stroke="${p.sea}" stroke-width="40" fill="none"/><path d="M-900 ${y + 24} H-10 Q110 ${y - 26} 200 ${y} T400 ${y - 20} H1290" stroke="${p.sea2}" stroke-width="5" stroke-dasharray="26 40" stroke-linecap="round" fill="none"/>`;
         o += `<rect x="${n1(bx - 36)}" y="${n1(y - 34)}" width="72" height="66" rx="10" fill="${mix(p.stone, '#8a6a4a', .35)}"/>`; }
     }
     const road = P.road || (A.dark() ? mix('#f7e6bf', '#1a1d40', .34) : '#f7e6bf');
@@ -124,6 +124,7 @@
     if (placeOf(s.w) === 1) o += `<path d="${line(pts)}" stroke="#00000026" stroke-width="32" stroke-dasharray="2.5 11" fill="none"/>`;   // a boardwalk
     let wk = 0; s.stops.forEach((x, i) => { if (st.of(x) === 'done' || st.of(x) === 'now') wk = i + 1; }); if (st.of(s.stops[0]) === 'next' || st.of(s.stops[0]) === 'far') wk = 0;
     if (wk) o += `<path d="${line(pts.slice(0, wk + 1))}" stroke="var(--c5)" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+    if (document.documentElement.classList.contains('tab')) s.stops.forEach((x, i) => { const y = yAt(i, H, s); for (const [tx, dy, z] of [[-80, 40, 1.4], [-210, 0, 1.2], [-350, 60, 1.35], ...(water ? [] : [[470, 26, 1.3], [590, 62, 1.45], [715, 10, 1.2]])]) if ((i * 7 + tx + 900) % 3) o += (i + tx) % 4 ? A.tree(tx, y + dy, z, p) : A.cyp(tx, y + dy, z * 1.1, p); });
     // scenery on the free side, never on the water
     s.stops.forEach((x, i) => { if (i >= n - 1) return; const px = X(i), left = px > 195 || (px === 195 && i % 8 === 0) || water, free = left ? px : 390 - px;
       if (x.extra || free < 170 && !(px === 195) || x === st.now) return; o += P.deco(left, px, yAt(i, H, s) + 26, (i + s.w) % 4); });
@@ -136,9 +137,9 @@
     return `<svg aria-hidden="true" viewBox="0 0 390 ${H}" preserveAspectRatio="none" class="rland">${o}</svg>`;
   }
   // the next place starts with a soft edge, not a straight line
-  function lip(nx, p) { if (nx.talo) { const C = stone(nx.w); return `<svg aria-hidden="true" class="rlip" viewBox="0 0 390 46" preserveAspectRatio="none"><path d="M0 0 H390 V22 Q195 46 0 22Z" fill="${C[0]}"/>${[-4, 13].map((y, k) => `<rect x="153" y="${y}" width="84" height="18" fill="${k ? '#ffd98a' : '#ffcf6b'}"/><rect x="153" y="${y + 12}" width="84" height="5" fill="#d99a1c" opacity=".8"/>`).join('')}</svg>`; }
+  function lip(nx, p) { if (nx.talo) { const C = stone(nx.w); return `<svg aria-hidden="true" class="rlip" viewBox="0 0 390 46" preserveAspectRatio="none"><path d="M-900 0 H1290 V22 H390 Q195 46 0 22 H-900Z" fill="${C[0]}"/>${[-4, 13].map((y, k) => `<rect x="153" y="${y}" width="84" height="18" fill="${k ? '#ffd98a' : '#ffcf6b'}"/><rect x="153" y="${y + 12}" width="84" height="5" fill="#d99a1c" opacity=".8"/>`).join('')}</svg>`; }
     const P = place(nx.w, p), H = height(nx), i = Math.floor((H + 30 - .01) / 150), road = P.road || (A.dark() ? mix('#f7e6bf', '#1a1d40', .34) : '#f7e6bf');
-    return `<svg aria-hidden="true" class="rlip" viewBox="0 0 390 46" preserveAspectRatio="none"><path d="M0 0 H390 V20 Q300 48 195 34 Q90 18 0 40Z" fill="${P.land[i % 3]}"/><path d="M195 -10 V35" stroke="#0000002b" stroke-width="40"/><path d="M195 -10 V35" stroke="${road}" stroke-width="32"/></svg>`; }
+    return `<svg aria-hidden="true" class="rlip" viewBox="0 0 390 46" preserveAspectRatio="none"><path d="M-900 0 H1290 V20 H390 Q300 48 195 34 Q90 18 0 40 H-900Z" fill="${P.land[i % 3]}"/><path d="M195 -10 V35" stroke="#0000002b" stroke-width="40"/><path d="M195 -10 V35" stroke="${road}" stroke-width="32"/></svg>`; }
   const ICON = { i: 'sun', t: 'talk', g: 'bell', r: 'book', l: 'ear', w: 'pen' };
   function stones(s, st) {
     const H = height(s), n = s.stops.length, pct = v => n1(v / 3.9) + '%', c = colOf(s.w);

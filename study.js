@@ -19,10 +19,10 @@
     d += ` C${n1(b[0] + (c[0] - a[0]) / 6)} ${n1(b[1] + (c[1] - a[1]) / 6)} ${n1(c[0] - (e[0] - b[0]) / 6)} ${n1(c[1] - (e[1] - b[1]) / 6)} ${c[0]} ${c[1]}`; } return d; })();
   function hill() {
     const p = A.palette(), H = 212;
-    return `<svg aria-hidden="true" viewBox="0 0 390 ${H}" style="position:absolute; inset:0; width:100%; height:100%; display:block"><defs><linearGradient id="stsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sky1}"/><stop offset="1" stop-color="${p.sky2}"/></linearGradient></defs>
-      <rect width="390" height="${H}" fill="url(#stsky)"/><circle cx="246" cy="34" r="25" fill="${p.sun}" opacity=".35"/><circle cx="246" cy="34" r="16" fill="${p.sun}"/>
-      <rect y="84" width="390" height="${H}" fill="${p.sea}"/>${[0, 1, 2, 3].map(i => `<path d="M${6 + i * 22} ${92 + i * 5} h20" stroke="${p.sea2}" stroke-width="2.4" stroke-linecap="round"/>`).join('')}
-      <path d="M86 85 Q150 52 214 64 Q290 34 390 52 V85Z" fill="${p.far}"/><path d="M0 ${H} V140 Q60 118 120 104 Q190 92 236 76 Q290 50 390 58 V${H}Z" fill="${p.h1}"/><path d="M0 ${H} V168 Q90 170 160 138 Q250 124 300 96 Q340 80 390 86 V${H}Z" fill="${p.h2}"/>
+    return `<svg aria-hidden="true" viewBox="0 0 390 ${H}" style="position:absolute; inset:0; width:100%; height:100%; display:block; overflow:visible"><defs><linearGradient id="stsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sky1}"/><stop offset="1" stop-color="${p.sky2}"/></linearGradient></defs>
+      <rect x="-900" width="2190" height="${H}" fill="url(#stsky)"/><circle cx="246" cy="34" r="25" fill="${p.sun}" opacity=".35"/><circle cx="246" cy="34" r="16" fill="${p.sun}"/>
+      <rect x="-900" y="84" width="2190" height="${H}" fill="${p.sea}"/>${[0, 1, 2, 3].map(i => `<path d="M${6 + i * 22} ${92 + i * 5} h20" stroke="${p.sea2}" stroke-width="2.4" stroke-linecap="round"/>`).join('')}
+      <path d="M86 85 Q150 52 214 64 Q290 34 390 52 H1290 V85Z" fill="${p.far}"/><path d="M-900 ${H} V146 Q-300 150 0 140 Q60 118 120 104 Q190 92 236 76 Q290 50 390 58 Q600 74 1290 60 V${H}Z" fill="${p.h1}"/><path d="M-900 ${H} V176 Q-300 160 0 168 Q90 170 160 138 Q250 124 300 96 Q340 80 390 86 Q620 112 1290 92 V${H}Z" fill="${p.h2}"/>
       ${A.town(322, 62, .62, p)}${A.cyp(372, 72, .6, p)}${A.tree(214, 92, .42, p)}${A.tree(58, 128, .5, p)}${A.tree(330, 118, .6, p)}${A.tree(240, 146, .62, p)}
       <path d="${LINE}" stroke="#0000001c" stroke-width="17" fill="none" stroke-linecap="round"/><path d="${LINE}" stroke="${p.stone}" stroke-width="13" fill="none" stroke-linecap="round"/>
       <path id="stdone" d="${LINE}" pathLength="1" stroke="var(--c5)" stroke-width="7" fill="none" stroke-dasharray="0 2"/></svg>`;
@@ -34,12 +34,14 @@
     return g;
   }
 
+  const TAB = () => D.documentElement.classList.contains('tab'), WIDE = () => D.documentElement.classList.contains('wide'), w1 = () => parseFloat(D.documentElement.style.getPropertyValue('--tw')) || innerWidth;
   // ---------- the header ----------
   let cur = 0, raf = 0, exitTo = null;
   function place(t) {
     const l = $('#stdone'), me = $('#stme'); if (!l || !me) return; t = Math.max(.1, Math.min(1, t));
     l.setAttribute('stroke-dasharray', `${t} 2`);
     let pt; try { pt = l.getPointAtLength(l.getTotalLength() * t); } catch { return; }
+    if (document.documentElement.classList.contains('tab')) { const s = l.ownerSVGElement.getBoundingClientRect(), q = me.parentNode.getBoundingClientRect(); if (q.height) { const dw = s.height * 390 / 212; me.style.left = (s.left - q.left + (s.width - dw) / 2 + pt.x / 390 * dw) / q.width * 100 + '%'; me.style.top = (s.top - q.top + (pt.y - 13) / 212 * s.height) / q.height * 100 + '%'; return; } }
     me.style.left = pt.x / 3.9 + '%'; me.style.top = D.body.classList.contains('talo') ? (pt.y - 49) / 1.32 + '%' : (pt.y - 15) / 2.12 + '%';
   }
   function walkTo(t) {
@@ -49,7 +51,7 @@
   }
   const X = () => A.ic('x', 22, 'currentColor');
   function on(kind, o = {}) {
-    const B = D.body, hero = o.hero || '', mode = hero ? 'hero-' + hero : 'walk', key = `${mode}|${B.classList.contains('talo')}|${A.part()}|${A.look()}|${A.dark()}`;
+    const B = D.body, hero = o.hero || '', mode = hero ? 'hero-' + hero : 'walk', key = `${mode}|${TAB() ? innerWidth : ''}|${B.classList.contains('talo')}|${A.part()}|${A.look()}|${A.dark()}`;
     closeSheet();
     for (const c of [...B.classList]) if (/^k-/.test(c)) B.classList.remove(c);
     B.classList.add('study', 'k-' + kind); B.classList.toggle('sthero', !!hero);
@@ -57,7 +59,7 @@
     if (!w || w.dataset.frame !== key || hero) {
       w?.remove(); w = D.createElement('div'); w.id = 'stwalk'; w.dataset.frame = key; w.className = hero;
       w.style.setProperty('--sky', A.palette().sky1);
-      w.innerHTML = `<div class="in">${hero ? A.scene(390, hero === 'me' ? 330 : 300, { hz: .52, townx: hero === 'me' ? .8 : .7, sun: hero === 'me' ? null : [110, 92, 28] }) : hill()}
+      w.innerHTML = `<div class="in">${hero ? A.scene(...(TAB() ? [Math.round(w1() / 1.2), WIDE() ? 217 : 317] : [390, hero === 'me' ? 330 : 300]), { hz: .52, townx: hero === 'me' ? .8 : .7, sun: hero === 'me' ? null : TAB() ? [150, 84, 26] : [110, 92, 28] }) : hill()}
         ${hero === 'me' ? `<svg aria-hidden="true" viewBox="0 0 390 330" style="position:absolute; inset:0; width:100%; height:100%; overflow:visible">${petals(9, 30, 195, 110, 70, 190)}</svg><div class="stpop" style="position:absolute; left:50%; top:${o.small ? 28 : 34}%; margin:-54px 0 0 -54px; border:6px solid #fff; border-radius:50%; display:flex">${WL.avatarHTML(WL.me(), 96)}</div>` : ''}
         ${hero ? '' : `<div id="stme">${WL.avatarHTML(WL.me(), 36)}</div>`}</div>
         <div class="sttop"><button class="stx" aria-label="Stop and go back">${X()}</button><span class="stlab" hidden></span></div>`;
@@ -69,6 +71,7 @@
     if (!hero) { const me = $('#stme'); me.setAttribute('role', 'img'); me.setAttribute('aria-label', `${Math.round((o.prog || 0) * 100)}% of the way up`); }
     return o.title ? `<div class="stkind"><span>${A.ic(o.icon || 'quiz', 28, 'currentColor', kind === 'idea' ? '#fff' : '#ffd66b', 'var(--pb)')}</span><b>${o.title}</b></div>` : '';
   }
+  addEventListener('resize', () => setTimeout(() => { if ($('#stme')) place(cur); }, 160));
   function off() { closeSheet(); cancelAnimationFrame(raf); cur = 0; $('#stwalk')?.remove(); const B = D.body; for (const c of [...B.classList]) if (/^(k-|study$|sthero$|talo$)/.test(c)) B.classList.remove(c); }
 
   // ---------- the answer sheet ----------

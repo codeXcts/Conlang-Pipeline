@@ -2,12 +2,17 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2026-12-24', version: 'v2.9.2',
+    day: '2026-12-24', version: 'v2.9.3',
     groups: [
+      ['📱 Made for the iPad too (v2.9.3)', [
+        'On an iPad, every grown-up page now uses the whole screen: larger text and buttons, tiles and lists side by side, and scenery from edge to edge',
+        'Held sideways, the menu stands on the left, and Today shows your ring beside your list',
+        'Lessons, cards and quizzes have more room. Phones look the same as before',
+      ]],
       ['🏘 New names (v2.9.2)', [
         'Our language is now called Hadzia (ha-DZI-a), and the town is Madzeria (ma-dze-RI-a). Lessons, stories, games and grammar all use the new names',
         'Outsiders call the language Madzerian',
-        'A new app icon: the H is two bell towers with the sun between them',
+        'A new app icon: Madzeria on its hill, with the sun behind the bell tower',
         'The app’s own fonts load again on every page',
       ]],
     ],

@@ -342,7 +342,7 @@
   // ---------- text size (per device) ----------
   const TS = 'wl.textsize';
   const textSize = () => store.get(TS, 1) || 1;
-  function applyTextSize() { const z = textSize(), d = document.documentElement; d.style.zoom = z === 1 ? '' : z;
+  function applyTextSize() { window.TABSIZE?.(); const z = textSize() * (window.TABZ || 1), d = document.documentElement; d.style.zoom = z === 1 ? '' : z; d.style.setProperty('--tz', z);
     d.style.setProperty('--bz', Math.min(1, Math.min(innerWidth, screen.width) / z / 345).toFixed(3)); }   // --bz keeps the six things in the top bar on one line with big text or a narrow phone
   addEventListener('resize', applyTextSize);
   function setTextSize(z) { store.set(TS, z); applyTextSize(); }
@@ -1803,7 +1803,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.9.2 · 2026-12-24';
+  const VERSION = 'v2.9.3 · 2026-12-24';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,

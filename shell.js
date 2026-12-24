@@ -112,7 +112,14 @@
     const old = $('.topbar'); if (old) { old.outerHTML = topHTML(); return; }
     const pv = document.getElementById('permPrev'); pv ? pv.insertAdjacentHTML('afterend', topHTML()) : document.body.insertAdjacentHTML('afterbegin', topHTML());
   }
-  function sky(h = 128, o = {}) { let s = $('.skyhead'); if (!s) { s = document.createElement('div'); s.className = 'skyhead'; document.body.prepend(s); } s.style.height = h + 'px'; s.innerHTML = A.scene(390, o.h || Math.max(h, 170), o); return s; }
+  let skyArg = null;
+  function sky(h = 128, o = {}) { let s = $('.skyhead'); if (!s) { s = document.createElement('div'); s.className = 'skyhead'; document.body.prepend(s); } s.style.height = h + 'px'; skyArg = [h, o];
+    const tab = document.documentElement.classList.contains('tab'); let w = 390, sh = o.h || Math.max(h, 170);
+    if (tab) { const W = s.offsetWidth || 700, H = s.offsetHeight || h, k = Math.max(1.2, Math.min(W / 390, H / 235)); w = Math.round(W / k); sh = Math.round(H / k); }
+    s.innerHTML = A.scene(w, sh, tab ? { ...o, townx: Math.max(o.townx ?? .74, .74) } : o); return s; }
+  // turning the iPad: draw the scenery (and pages that measure) again
+  let lay = ''; const layout = () => ['tab', 'wide'].filter(c => document.documentElement.classList.contains(c)).join(), relay = () => { const l = layout() + '|' + innerWidth; if (l === lay) return; const first = !lay; lay = l; if (!first && layout()) { if (skyArg && $('.skyhead')) sky(...skyArg); document.dispatchEvent(new CustomEvent('wl:layout')); } };
+  addEventListener('resize', () => { clearTimeout(relay.t); relay.t = setTimeout(relay, 120); }); setTimeout(relay, 0);
   function frame() {
     document.body.classList.add(kind + 'page');
     if (kind !== 'sub' || WL.kidsLocked()) return;
@@ -308,7 +315,9 @@
         : `<h2>${s[1]}</h2><p>${s[2]}</p><div class="row"><span class="dots" role="img" aria-label="${i + 1} of ${list.length}">${list.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span><button data-x>Skip</button><button class="tnx" data-n>Next</button></div>`;
       if (el) {
         if (!el.closest('.topbar, nav')) el.scrollIntoView({ block: 'center' }); else if (el.closest('.topbar')) window.scrollTo(0, 0);
-        const r = el.getBoundingClientRect(), p = 6, rad = parseFloat(getComputedStyle(el).borderRadius) || 20, H = innerHeight;
+        // in a zoomed page (iPad, or bigger text) some browsers give zoomed numbers here: measure 100px to find out
+        const pb = document.createElement('i'); pb.style.cssText = 'position:absolute; left:0; top:0; width:100px; height:0'; d.appendChild(pb); const f = pb.getBoundingClientRect().width / 100 || 1; pb.remove();
+        const q = el.getBoundingClientRect(), r = { left: q.left / f, top: q.top / f, bottom: q.bottom / f, width: q.width / f, height: q.height / f }, p = 6, rad = parseFloat(getComputedStyle(el).borderRadius) || 20, H = parseFloat(document.documentElement.style.getPropertyValue('--th')) || innerHeight;
         Object.assign(hole.style, { left: r.left - p + 'px', top: r.top - p + 'px', width: r.width + p * 2 + 'px', height: r.height + p * 2 + 'px', borderRadius: Math.min(rad + p, (r.height + p * 2) / 2) + 'px' });
         const h = tip.offsetHeight, below = r.bottom + 18 + h < H - 10; tip.style.top = (below ? r.bottom + 18 : Math.max(10, r.top - 18 - h)) + 'px';
       } else tip.style.top = '';

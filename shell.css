@@ -296,3 +296,62 @@ html[data-look] .mgpals .tp .pchip { flex: none; min-height: 42px; padding: 0 15
 .mgpals .tp .kick { font: 800 17px/1.3 var(--hfont); color: var(--ink); } .mgpals .tp .muted { color: var(--muted); }
 html[data-look] .mgpals .tp .cin { border: 2px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); min-height: 42px; padding: 6px 10px; }
 html[data-look] .mgpals .tp .pbig { border: 0; border-radius: 26px; min-height: 54px; font: 800 17px/1.2 var(--hfont); }
+
+/* ---------- 📱→🖥 tablets (v2.9.3). look.js sets html.tab (iPad-size) and html.wide (held sideways); phones never match ----------
+   --tz = the page zoom; --tw / --th = the window in page units (both measured in look.js, since browsers disagree about vw inside a zoomed page). --rail = the side menu when wide. */
+html.tab { --rail: 0px; --col: min(calc(var(--tw) - 48px), 780px); }
+html.wide { --rail: 104px; --col: min(calc(var(--tw) - var(--rail) - 56px), 1000px); }
+html.tab body { overflow-x: hidden; overflow-x: clip; }
+html.tab .topbar { max-width: var(--col); width: var(--col); }
+html.tab[data-look] main.hub { max-width: none; width: var(--col); margin: 0 auto; }
+html.tab .subtabs { margin: 12px auto 0; max-width: 620px; } html.tab[data-look] .subtabs button { min-height: 48px; font-size: 16px; }
+html.tab .hubsheet { padding: 30px 30px 34px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; align-items: start; gap: 24px 22px; }
+html.tab .hubsheet > * { grid-column: 1 / -1; min-width: 0; }
+html.tab .hubsheet > .mgl { grid-column: auto; }
+html.tab .hubsheet > a.hrow { grid-column: auto; box-sizing: border-box; height: 100%; } html.tab .hubsheet > a.hrow:not(:has(+ a.hrow)):not(a.hrow + a.hrow) { grid-column: 1 / -1; }
+html.tab .bolds { grid-template-columns: repeat(3, minmax(0, 1fr)); } html.tab #app:has(.race) .bolds { grid-template-columns: repeat(4, minmax(0, 1fr)); } html.tab .bold.w2 { min-height: 142px; }
+html.tab .softs { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+html.tab .steps .tile { width: 66px; height: 66px; border-radius: 24px; } html.tab .steps a, html.tab .steps button { max-width: 110px; font-size: 14px; }
+html.tab .moment { height: 230px; }
+html.tab .shelf .spine { zoom: 1.12; } html.tab .covers { margin: 0; padding: 0 0 8px; } html.tab .cover { flex: 0 0 calc((100% - 56px) / 5); min-width: 118px; }
+html.tab .tools .i { width: 78px; height: 72px; } html.tab .tools a { font-size: 15px; } html.tab .comp .in { max-width: var(--col); } html.tab .comp .q { flex-wrap: wrap; margin: 0; padding: 0; max-height: 44px; overflow: hidden; row-gap: 20px; }
+html.tab :is(.upsheet .p, #lookup .p, .ctsh) { max-width: 680px; }
+html.tab .upsheet { align-items: center; } html.tab .upsheet .p { border-radius: 32px; max-height: calc(var(--th) * .86); }
+/* ordinary pages: heading, search and list share one column */
+html.tab .pgsheet > * { max-width: var(--col); margin-left: auto; margin-right: auto; box-sizing: border-box; } html.tab .pgsheet > a.autoback { display: flex; width: var(--col); padding-left: 14px; } html.tab .pgsheet > main { width: 100%; }
+html.tab[data-pg=phrasebook] #cats { flex-wrap: wrap; overflow: visible; } html.tab[data-pg=phrasebook] #cats .chip { flex: none; }
+/* the lesson path and the road: land runs to both edges */
+html.tab .path .ph0, html.tab .rland, html.tab .rlip { overflow: visible; }
+html.tab #app:has(> .path) , html.tab body.roadpage #app { width: min(var(--col), 620px); }
+html.tab .road { overflow: visible; } html.tab .rsec { contain: none; } html.tab body.roadpage .skyhead { border-radius: 0; }
+html.tab .pnode .lab { max-width: 210px; } html.tab .pnode .lab b { font-size: 15px; } html.tab .pnode .lab small { font-size: 13.5px; }
+/* the family race */
+html.tab .race .sc { width: calc(var(--tw) - var(--rail)); margin-left: calc(50% - (var(--tw) - var(--rail)) / 2); } html.tab .race .rt { left: 6px; }
+html.tab:not(.wide) .race { zoom: 1.2; } html.tab:not(.wide) .race .sc { width: calc(var(--tw) / 1.2); margin-left: calc(50% - var(--tw) / 2.4); }
+
+/* held sideways: the menu stands on the left, and pages use two columns */
+html.wide[data-look] body:is(.hubpage, .subpage) { padding-left: var(--rail); padding-bottom: 24px; }
+html.wide .skyhead { left: var(--rail); }
+html.wide[data-look] nav.tabbar.v25 { top: 0; right: auto; bottom: 0; width: var(--rail); height: auto; box-sizing: border-box; flex-direction: column; justify-content: center; align-items: center; gap: 22px; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); border-radius: 0 28px 28px 0; box-shadow: 3px 0 14px #0000001f; }
+html.wide[data-look] nav.tabbar.v25 a { flex: none; width: 88px; max-width: none; } html.wide[data-look] nav.tabbar.v25 .lookbtn { margin: 8px 0 0; }
+html.wide[data-look] body.kb nav.tabbar.v25 { display: flex; }
+html.wide[data-look] #toast { bottom: 24px; } html.wide[data-look] .rback { bottom: 24px; margin-left: calc(var(--rail) / 2); }
+html.wide .comp { left: var(--rail); bottom: 0; padding-bottom: 14px; }
+/* Today: your ring over the town, the list beside it */
+html.wide body:has(#app > .ringbox) .skyhead { position: fixed; height: var(--th) !important; }
+html.wide #app:has(> .ringbox) { display: grid; grid-template-columns: minmax(270px, 5fr) 8fr; column-gap: 32px; align-items: start; }
+html.wide #app:has(> .ringbox) .subtabs { grid-column: 1 / -1; width: 620px; }
+html.wide #app > .ringbox { position: sticky; top: 130px; width: 270px; height: 270px; margin-top: 60px; } html.wide .ringbox .mid { inset: 45px; } html.wide .ringbox .mid b { font-size: 58px; } html.wide .ringbox .mid small { font-size: 16px; }
+html.wide #app:has(> .ringbox) .hubsheet { margin-top: 20px !important; border-radius: 34px; min-height: 0; padding: 26px 24px; }
+/* Library: the shelf beside the stories */
+html.wide .hubsheet:has(.shelf) > * { grid-column: auto; } html.wide .hubsheet:has(.shelf) > div:first-child { grid-row: 1; } html.wide .hubsheet:has(.shelf) > .hrow { grid-row: 2; grid-column: 1; } html.wide .hubsheet:has(.shelf) > div:nth-child(3) { grid-column: 2; grid-row: 1 / span 2; }
+html.wide .covers { flex-wrap: wrap; } html.wide .cover { flex: 0 0 calc((100% - 28px) / 3); min-width: 0; }
+/* lists of cards side by side */
+html.wide:is([data-pg=index], [data-pg=phrasebook], [data-pg=reader], [data-pg=new]) .pgsheet > main:has(> .card ~ .card) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+html.wide:is([data-pg=index], [data-pg=phrasebook], [data-pg=reader], [data-pg=new]) .pgsheet > main:has(> .card ~ .card) > * { grid-column: 1 / -1; margin-top: 0; margin-bottom: 0; min-width: 0; }
+html.wide:is([data-pg=index], [data-pg=phrasebook], [data-pg=reader], [data-pg=new]) .pgsheet > main:has(> .card ~ .card) > .card { grid-column: auto; box-sizing: border-box; height: 100%; }
+html.wide:is([data-pg=settings], [data-pg=insights]) .pgsheet > main:has(> .card ~ .card ~ .card ~ .card) { columns: 2; column-gap: 16px; } html.wide:is([data-pg=settings], [data-pg=insights]) .pgsheet > main > .card { break-inside: avoid; }
+html.wide:is([data-pg=settings], [data-pg=insights]) .pgsheet > main > :is(h1, .vtabs, .sum, .tapnote) { column-span: all; }
+html.wide[data-pg=grammar] .tools4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* one thing to read or answer: a narrower column is easier on the eyes */
+html.tab[data-pg=reader] .pgsheet > main:has(.rd) { max-width: 760px; }
