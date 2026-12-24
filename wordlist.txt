@@ -227,7 +227,7 @@ w1427 | zam /zam/ | Particle | most, -est
 w1439 | tsur /tsuʁ/ | Adjective | far
 w1499 | vëm /vəm/ | Adjective | fast
 w1512 | ūpi /ūpi/ | Verb | stir
-w15131 | bağ /badʒ/ | Noun | badge
+w15131 | badž /badʒ/ | Noun | badge
 w15153 | šek /ʃek/ | Noun | check (bank)
 w15173 | doz /doz/ | Noun | dose
 w15195 | gaz /ɡaz/ | Noun | gauze
@@ -285,6 +285,7 @@ w2551 | çius /ius/ | Verb | sneak
 w2559 | vru /vʁu/ | Verb | fasten
 w2571 | rulę /ʁul/ | Verb | cover
 w25753 | wat /wat/ | Noun | watt
+w26003 | dig /diɡ/ | Noun | breakwater
 w2602 | rųwa /ʁwa/ | Noun | knight
 w2608 | wosą /wos/ | Verb | drip
 w2612 | hulą /çul/ | Verb | giggle
@@ -424,6 +425,7 @@ w6651 | māk /māk/ | Noun | mask
 w6809 | twa /twa/ | Pronoun | you (stressed, one person: you!, it's you, you too)
 w7689 | šal /ʃal/ | Noun | shawl
 w8115 | rim /ʁim/ | Noun | rhyme
+w8198 | mus /mus/ | Noun | mousse
 w8554 | ese /ese/ | Noun | essay
 w8990 | kan /kan/ | Noun | Cannes
 w9295 | far /faʁ/ | Noun | headlight
@@ -1030,9 +1032,40 @@ w2576 | orbaç /oʁba/ | Verb | punish
 w2580 | prim /pʁim/ | Noun | bonus (extra pay)
 w2582 | prer /pʁeʁ/ | Verb | scrub
 w2587 | pādze /pādze/ | Verb | sow
+w25998 | mōto /mōto/ | Noun | must (fresh grape juice)
 w2600 | çirrëşą /iʁʁə/ | Verb | nod
+w26000 | bāto /bāto/ | Noun | packsaddle
+w26002 | žete /ʒete/ | Noun | jetty
+w26005 | ruže /ʁuʒe/ | Noun | red mullet
+w26012 | iris /iʁis/ | Noun | iris
+w26019 | agav /aɡav/ | Noun | agave
+w26085 | šušu /ʃuʃu/ | Noun | hair tie
+w26099 | pave /pave/ | Noun | cobblestone
+w26100 | kaba /kaba/ | Noun | shopping bag
+w26102 | ranp /ʁanp/ | Noun | handrail
 w2614 | vōfoço /vōfo/ | Verb | invent
+w26187 | dzāpo /dzāpo/ | Noun | jay
+w26193 | vīųvu /vīvu/ | Noun | gnat
+w26195 | šūpa /ʃūpa/ | Noun | marjoram
 w2622 | çašem /aʃem/ | Verb | obtain
+w26222 | fīpuç /fīpu/ | Noun | well rope
+w26225 | sītsa /sītsa/ | Adjective | windswept
+w26230 | muğa /mudʒa/ | Noun | whirlwind
+w26233 | naos /naos/ | Noun | evening stroll through the village
+w26234 | čōpiço /tʃōpi/ | Adjective | overgrown (with weeds)
+w26237 | šōbuço /ʃōbu/ | Verb | toddle
+w26241 | wūja /wūja/ | Noun | high five
+w26245 | šaim /ʃaim/ | Verb | blow one's nose
+w26247 | cōtsi /θōtsi/ | Verb | wade
+w26252 | vahuç /vaçu/ | Noun | pigtails
+w26254 | žadzeç /ʒadze/ | Noun | black eye
+w26257 | pēfa /pēfa/ | Noun | morsel
+w26258 | līve /līve/ | Noun | dish towel
+w26263 | kosu /kosu/ | Noun | lint
+w26265 | ğīha /dʒīça/ | Noun | kindling
+w26269 | cobu /θobu/ | Noun | roof tile
+w26270 | haji /çaji/ | Noun | after-school snack
+w26276 | jāųpa /jāpa/ | Verb | air out
 w2638 | urtsëç /uʁtsə/ | Verb | prove
 w2641 | dzūąwo /dzūwo/ | Noun | robber
 w2654 | nane /nane/ | noun (family) | godmother
@@ -1040,10 +1073,16 @@ w2667 | vitsu /vitsu/ | Noun | glass (the material)
 w2679 | cohe /θoçe/ | Noun | flavor
 w2689 | hųwas /çwas/ | Verb | force
 w2693 | joja /joja/ | Noun | boo-boo (a small hurt, kid word)
+w27033 | tsami /tsami/ | Noun | gristle
+w27097 | dzuwa /dzuwa/ | Verb | pluck (a bird)
+w27144 | rīįva /ʁīva/ | Noun | lunch packed for the fields
 w2718 | šuun /ʃuun/ | Verb | violate
+w27227 | rītsi /ʁītsi/ | Noun | daytime sleep (after a night shift)
+w27338 | fēvo /fēvo/ | Noun | bundle of herbs (for the pot)
 w2757 | boču /botʃu/ | Adverb | first
 w2763 | tsifi /tsifi/ | Verb | pass by
 w2768 | žedzoç /ʒedzo/ | Verb | recognize
+w27712 | hūni /çūni/ | Verb | lick one's fingers
 w2774 | ilfo /ilfo/ | Verb | doubt
 w2776 | vųwur /vwuʁ/ | Verb | comfort
 w2788 | çëncu /ənθu/ | Adjective | fragile
@@ -1051,18 +1090,32 @@ w2798 | oberį /obeʁ/ | Adjective | picky (eater)
 w2822 | tsoğeç /tsodʒe/ | Verb | realize
 w2852 | zamaço /zama/ | Verb | create
 w2857 | tsųwurço /tswuʁ/ | Verb | seal
+w28772 | cāfi /θāfi/ | Noun | coriander
 w2878 | dzuçotso /dzutso/ | Verb | describe
 w2885 | caše /θaʃe/ | Noun | role
 w2887 | trum /tʁum/ | Noun | flock
 w2900 | rëdi /ʁədi/ | Verb | grate
+w29066 | sašo /saʃo/ | Adjective | understaffed
+w29155 | dzīdu /dzīdu/ | Adjective | fluffy
 w2918 | lōçoda /lōda/ | Adjective | messy
+w29352 | čīho /tʃīço/ | Adjective | fiery (very spicy)
+w29355 | saži /saʒi/ | Noun | fairground
+w29448 | žōha /ʒōça/ | Verb | pitch (an idea)
+w29500 | siha /siça/ | Verb | let (dough) rest
+w29563 | bivi /bivi/ | Noun | hard-boiled egg
+w29675 | ğožu /dʒoʒu/ | Noun | defect
 w2981 | hotsa /çotsa/ | Noun | only child
 w2983 | arğuç /aʁdʒu/ | Adjective | mean (unkind)
+w29860 | zeğa /zedʒa/ | Verb | crack (an egg)
+w29885 | līąju /līju/ | Noun | tripe
+w29900 | gūvu /ɡūvu/ | Verb | sear
 w2995 | zįjanç /zjan/ | Adverb | back (returning)
+w29986 | dzezu /dzezu/ | Verb | work late
 w3001 | donk /donk/ | conjunction | so, therefore
 w3003 | kafe /kafe/ | Noun | coffee
 w3004 | sukr /sukʁ/ | Noun | sugar
 w3011 | gato /ɡato/ | Noun | cake
+w30113 | čūma /tʃūma/ | Noun | busy season
 w3012 | bjer /bjeʁ/ | Noun | beer
 w3019 | tren /tʁen/ | Noun | train
 w3022 | bije /bije/ | Noun | ticket
@@ -1070,14 +1123,23 @@ w3024 | tele /tele/ | Noun | TV
 w3027 | ekol /ekol/ | Noun | school
 w3034 | otel /otel/ | Noun | hotel
 w3045 | lege /leɡe/ | Noun | law
+w30465 | žīšo /ʒīʃo/ | Noun | new face in town
 w3050 | feda /feda/ | Noun | sheep
 w3055 | figa /fiɡa/ | Noun | fig
 w3057 | suba /suba/ | Noun | soup
 w3062 | fēta /fēta/ | Noun | village festival
+w30627 | žotsi /ʒotsi/ | Verb | help oneself (to food)
 w3064 | nave /nave/ | Noun | ship
+w30653 | pāğo /pādʒo/ | Adjective | fatty
+w30657 | gōlu /ɡōlu/ | Noun | back alley
 w3066 | vela /vela/ | Noun | sail
 w3068 | rede /ʁede/ | Noun | net
 w3074 | tasa /tasa/ | Noun | tax
+w30804 | bufe /bufe/ | Noun | buffet
+w30812 | pate /pate/ | Noun | pate
+w30817 | žigo /ʒiɡo/ | Noun | leg of lamb
+w30818 | moru /moʁu/ | Noun | salt cod
+w30894 | peve /peve/ | Noun | parking ticket
 w3090 | mars /maʁs/ | Noun | March
 w3102 | žëdi /ʒədi/ | Noun | Thursday
 w3108 | oton /oton/ | Noun | autumn
@@ -1260,7 +1322,6 @@ w5498 | čësoço /tʃəso/ | Noun | dungeon
 w5521 | šōjë /ʃōjə/ | Verb | eavesdrop
 w5541 | žōge /ʒōɡe/ | Noun | jump rope
 w5571 | zuçošu /zuʃu/ | Noun | debate
-w5583 | talo /talo/ | proper noun | Talo (the name of our language)
 w5621 | tseer /tseeʁ/ | Verb | change (trains)
 w5631 | hēva /çēva/ | Verb | chill
 w5643 | luçofe /lufe/ | Noun | manure
@@ -3036,6 +3097,7 @@ w24607 | čēgus /tʃēɡus/ | Noun | cub
 w24617 | čašam /tʃaʃam/ | Noun | inside joke
 w2463 | ğīlor /dʒīloʁ/ | Verb | chop
 w24652 | ğūjis /dʒūjis/ | Noun | blast
+w24653 | žūnërų /ʒūnəʁ/ | Verb | sit in a circle
 w24656 | codzas /θodzas/ | Noun | small talk
 w24673 | mağël /madʒəl/ | Verb | fit in
 w24675 | ğuwom /dʒuwom/ | Verb | promote
@@ -3146,87 +3208,290 @@ w2586 | grëva /ɡʁəva/ | Verb | annoy
 w2590 | žagan /ʒaɡan/ | Verb | interrupt
 w2596 | sodor /sodoʁ/ | Verb | delay
 w2597 | rulma /ʁulma/ | Verb | cancel
+w25995 | sedra /sedʁa/ | Noun | citron
+w25999 | kaljo /kaljo/ | Noun | rennet
+w26004 | sepja /sepja/ | Noun | cuttlefish
+w26009 | fezan /fezan/ | Noun | pheasant
+w26020 | aloes /aloes/ | Noun | aloe
+w26024 | roket /ʁoket/ | Noun | arugula
+w26043 | lunbe /lunbe/ | Noun | crescent moon
 w2605 | žlafu /ʒlafu/ | Verb | prepare
+w26082 | rolër /ʁoləʁ/ | Noun | roller skates
+w26086 | baret /baʁet/ | Noun | barrette
+w26088 | labimço /labim/ | Adjective | inside out
+w26089 | pātij /pātij/ | Noun | cough drop, lozenge
+w26090 | suver /suveʁ/ | Noun | coaster (for a drink)
+w26091 | ašųwar /aʃwaʁ/ | Noun | cleaver
+w26093 | vajer /vajeʁ/ | Noun | stag beetle
+w26094 | lesiv /lesiv/ | Noun | detergent
+w26096 | fiban /fiban/ | Noun | woodpile
 w2610 | tanan /tanan/ | Verb | arrange
+w26101 | pasan /pasan/ | Noun | passerby
+w26105 | pinbe /pinbe/ | Noun | booster seat
 w2613 | anhim /ançim/ | Verb | plan
+w26173 | ružol /ʁuʒol/ | Noun | measles
+w26174 | āpire /āpiʁe/ | Verb | vacuum (clean the floor)
+w26176 | toran /toʁan/ | Noun | olive net (spread under the trees)
+w26177 | korol /koʁol/ | Noun | bunch of grapes
+w26178 | cōwos /θōwos/ | Noun | billy goat
+w26179 | dēdzirą /dēdziʁ/ | Noun | halter
+w26180 | josam /josam/ | Noun | rockfall
+w26181 | duğos /dudʒos/ | Noun | undertow
+w26182 | metsam /metsam/ | Noun | barnacle
+w26183 | fāhun /fāçun/ | Noun | driftwood
+w26184 | ğešol /dʒeʃol/ | Noun | haze (over the sea)
+w26185 | ridos /ʁidos/ | Noun | North Star
+w26186 | zējun /zējun/ | Noun | vulture
+w26188 | šēğus /ʃēdʒus/ | Noun | hoopoe
+w26189 | nadul /nadul/ | Noun | dormouse
+w26190 | hašasį /çaʃas/ | Noun | marten
+w26191 | dobem /dobem/ | Noun | gecko
+w26192 | dažos /daʒos/ | Noun | grass snake
+w26194 | milun /milun/ | Noun | oregano
+w26196 | cotsen /θotsen/ | Noun | lemon balm
+w26197 | tihul /tiçul/ | Noun | chamomile
+w26198 | gōven /ɡōven/ | Noun | carnation
+w26199 | rašur /ʁaʃuʁ/ | Noun | honeysuckle
+w26200 | žoğonço /ʒodʒon/ | Noun | myrtle
+w26201 | hifun /çifun/ | Noun | holm oak
+w26202 | tugur /tuɡuʁ/ | Noun | mulberry
+w26203 | dzalenç /dzalen/ | Noun | jujube
+w26204 | radol /ʁadol/ | Noun | medlar
+w26205 | kowul /kowul/ | Noun | carob
+w26206 | jijan /jijan/ | Noun | broad bean
+w26207 | dūązar /dūzaʁ/ | Noun | green beans
+w26208 | datsër /datsəʁ/ | Noun | clove (of garlic)
+w26209 | kāpam /kāpam/ | Noun | seedling
+w26210 | haruğ /çaʁudʒ/ | Noun | bran
+w26211 | pujer /pujeʁ/ | Noun | corn cob
+w26212 | žōęhis /ʒōçis/ | Noun | bitter orange
+w26213 | roçuwu /ʁouwu/ | Noun | hairpin turn
+w26214 | ğenom /dʒenom/ | Noun | steep path
+w26215 | zahulę /zaçul/ | Noun | sun-warmed stone
+w26216 | nūlas /nūlas/ | Noun | sea spray
+w26217 | dzōlas /dzōlas/ | Noun | calm sea
+w26218 | gabam /ɡabam/ | Noun | sandbar
+w26219 | rūwur /ʁūwuʁ/ | Noun | tide pool
+w26220 | sëbam /səbam/ | Noun | cork bark
+w26221 | vōzus /vōzus/ | Noun | firebreak
+w26223 | cemur /θemuʁ/ | Noun | wild herbs (of the hillside)
+w26224 | nuğëm /nudʒəm/ | Noun | cow pat, dung
+w26226 | tsūkan /tsūkan/ | Adjective | sun-dried
+w26227 | wutsom /wutsom/ | Adjective | sheltered (from the wind)
+w26228 | dučol /dutʃol/ | Noun | sea glass
+w26229 | nāžom /nāʒom/ | Verb | skip stones (on water)
+w26231 | sodzar /sodzaʁ/ | Noun | smell of rain
+w26232 | relus /ʁelus/ | Noun | first autumn rain
+w26235 | paçosem /pasem/ | Noun | bird droppings
+w26236 | cānas /θānas/ | Adjective | loose (of a tooth)
+w26238 | dītsom /dītsom/ | Noun | blind man's bluff
+w26239 | wēągas /wēɡas/ | Noun | rock paper scissors
+w26240 | jaris /jaʁis/ | interjection | peekaboo!
+w26242 | fuzur /fuzuʁ/ | Noun | shoulder ride
+w26243 | reborę /ʁeboʁ/ | Noun | time-out (for a child)
+w26244 | gosas /ɡosas/ | Verb | squeal
+w26246 | bēfus /bēfus/ | Verb | do a cartwheel
+w26248 | nadoš /nadoʃ/ | Verb | daydream
+w26249 | nejen /nejen/ | Verb | sleepwalk
+w26250 | nažor /naʒoʁ/ | Verb | toss and turn
+w26251 | dzūšar /dzūʃaʁ/ | Noun | ponytail
+w26253 | cawanç /θawan/ | Noun | birthmark
+w26255 | jušam /juʃam/ | Noun | chickenpox
+w26256 | notsor /notsoʁ/ | Noun | heel of bread
+w26259 | wudël /wudəl/ | Noun | sourdough starter
+w26260 | šiëbu /ʃiəbu/ | Adjective | fond of sweets
+w26261 | vūjesą /vūjes/ | Noun | uninvited guest
+w26262 | kedom /kedom/ | Verb | darn
+w26264 | došen /doʃen/ | Noun | mildew
+w26266 | vūpis /vūpis/ | Noun | bellows
+w26267 | čëbom /tʃəbom/ | Noun | keyhole
+w26268 | zudumç /zudum/ | Noun | courtyard
+w26271 | dzelol /dzelol/ | Adjective | back to front
+w26272 | zujir /zujiʁ/ | Verb | dawdle
+w26273 | vuğur /vudʒuʁ/ | Verb | tag along
+w26274 | redul /ʁedul/ | Verb | dunk (bread in a drink)
+w26275 | rerim /ʁeʁim/ | Verb | prop open
+w26277 | rūhos /ʁūços/ | Verb | wring out
+w26278 | hozir /çoziʁ/ | Verb | shoo
+w26279 | tsošer /tsoʃeʁ/ | Adjective | tangled
+w26283 | tiğum /tidʒum/ | Adjective | teary
+w26284 | pigëlį /piɡəl/ | Noun | secret handshake
+w26285 | lūjem /lūjem/ | Verb | mop up sauce with bread
+w26286 | lešir /leʃiʁ/ | Verb | slouch
+w26289 | liğus /lidʒus/ | Verb | swap stories
+w26290 | vëjos /vəjos/ | Verb | wait up for someone
+w26291 | gōğër /ɡōdʒəʁ/ | Verb | have the last word
+w26292 | tudëm /tudəm/ | Adjective | too big (of hand-me-downs)
+w26293 | prëla /pʁəla/ | Noun | a rinse
+w26295 | vuris /vuʁis/ | Adjective | melt-in-the-mouth
 w2630 | komųwu /komwu/ | Verb | glow
 w2632 | geğas /ɡedʒas/ | Adjective | resourceful
 w2637 | vāpra /vāpʁa/ | Verb | narrate
+w26414 | kufus /kufus/ | Verb | cut corners
 w2642 | šowël /ʃowəl/ | Adjective | pregnant
 w2644 | hedir /çediʁ/ | Adjective | bald
+w26529 | netsur /netsuʁ/ | Noun | coffee break
 w2653 | činun /tʃinun/ | Adjective | blind
+w26594 | tsomar /tsomaʁ/ | Noun | busker
+w26673 | sožul /soʒul/ | Noun | manhole
 w2669 | šordzu /ʃoʁdzu/ | Noun | shorts
 w2671 | žamjë /ʒamjə/ | Adjective | fuzzy, downy
 w2672 | glaba /ɡlaba/ | Verb | marvel
 w2673 | movam /movam/ | Adjective | necessary
+w26879 | kešël /keʃəl/ | Verb | knock off work
 w2688 | famįcu /famθu/ | Verb | shoot
+w26891 | vinisę /vinis/ | Adjective | on duty
 w2695 | šarhu /ʃaʁçu/ | Adjective | impossible
+w26956 | dihar /diçaʁ/ | Verb | save some for later
 w2698 | vurčoço /vuʁtʃo/ | Verb | produce
 w2701 | tëgam /təɡam/ | Adjective | ordinary
 w2705 | žënri /ʒənʁi/ | Adjective | special
 w2707 | tsifer /tsifeʁ/ | Adjective | familiar
+w27077 | šaçočar /ʃatʃaʁ/ | Noun | garlic bread (rubbed with garlic and oil)
+w27114 | rišas /ʁiʃas/ | Noun | shop bell
 w2712 | wudas /wudas/ | Noun | burrow
+w27137 | rēdzor /ʁēdzoʁ/ | Adjective | sickly sweet
 w2717 | šlode /ʃlode/ | Adjective | local
+w27228 | tūžum /tūʒum/ | Adjective | seasonal
 w2731 | ğolgë /dʒolɡə/ | Verb | gulp
+w27374 | dičen /ditʃen/ | Noun | stockroom
 w2738 | olkom /olkom/ | Verb | crouch
+w27413 | sefar /sefaʁ/ | Noun | old folks' bench
+w27438 | gadar /ɡadaʁ/ | Noun | town meeting
+w27496 | mōęwas /mōwas/ | Adjective | family-run
+w27497 | zōhorço /zōçoʁ/ | Verb | shut up shop
 w2751 | danąko /danko/ | Verb | smell (to sniff)
+w27523 | dzūbirę /dzūbiʁ/ | Noun | earplugs
 w2758 | dzanųwo /dzanwo/ | Noun | hunter
+w27589 | seçotsas /setsas/ | Noun | market crate
 w2759 | prahe /pʁaçe/ | Adjective | frequent
+w27615 | čušul /tʃuʃul/ | Verb | set up a stall
 w2766 | johle /joçle/ | Adjective | distinct
 w2772 | gomtsi /ɡomtsi/ | Noun | claw
+w27726 | tuğer /tudʒeʁ/ | Noun | shop awning
+w27757 | zoğem /zodʒem/ | Noun | vise
 w2778 | nerdzaç /neʁdza/ | Adjective | public
 w2780 | tarën /taʁən/ | Adjective | curved
 w2785 | čadun /tʃadun/ | Adjective | shallow
 w2789 | ridzun /ʁidzun/ | Adjective | rotten
+w27895 | fūpim /fūpim/ | Noun | smell from the kitchen
+w27957 | vebem /vebem/ | Verb | sip soup noisily
 w2803 | jawun /jawun/ | Adjective | bland
+w28041 | jūįver /jūveʁ/ | Noun | candied orange peel
+w28059 | cōhom /θōçom/ | Noun | last of the bottle
+w28060 | kemen /kemen/ | Adjective | off duty
+w28097 | hūjas /çūjas/ | Verb | eat standing up
+w28116 | waremço /waʁem/ | Verb | stick to the pan
+w28119 | dzewun /dzewun/ | Verb | dilute
 w2816 | cātsesç /θātses/ | Adjective | rusty
 w2818 | pëbërço /pəbəʁ/ | Adjective | tidy
+w28208 | cūjonç /θūjon/ | Noun | day-old bread
+w28252 | meful /meful/ | Noun | street vendor
 w2826 | albulç /albul/ | Adjective | useless
+w28284 | cëwum /θəwum/ | Adjective | peckish
 w2829 | fusem /fusem/ | Noun | whisk
 w2831 | flōği /flōdʒi/ | Adjective | deaf
+w28449 | jelir /jeliʁ/ | Verb | shake on a deal
 w2846 | rirği /ʁiʁdʒi/ | Noun | grill
+w28464 | zubën /zubən/ | Verb | call in sick
 w2848 | mëlba /məlba/ | Noun | calf (of the leg)
 w2854 | këdzëm /kədzəm/ | Verb | revive
+w28606 | tsanilço /tsanil/ | Noun | sidewalk table
+w28652 | vazur /vazuʁ/ | Noun | crust at the bottom of the pot
 w2873 | viğënç /vidʒən/ | Verb | avoid
+w28738 | pilan /pilan/ | Verb | sweep the doorstep
+w28748 | rīdan /ʁīdan/ | Verb | scorch
+w28865 | šūzen /ʃūzen/ | Verb | drizzle (with oil)
 w2893 | zikro /zikʁo/ | Noun | wand
 w2898 | rasus /ʁasus/ | Adjective | evil
+w29036 | žeman /ʒeman/ | Noun | big shared dish
 w2906 | žëçorar /ʒəʁaʁ/ | Adjective | clean (not dirty)
+w29097 | čofen /tʃofen/ | Verb | boil over
 w2911 | tąjolo /tjolo/ | Verb | fail
+w29131 | tsidisço /tsidis/ | Noun | side job
 w2916 | činįtso /tʃintso/ | Verb | sort
+w29219 | šēdzur /ʃēdzuʁ/ | Verb | show someone the ropes
 w2923 | dzëmtsuço /dzəmtsu/ | Noun | turnip
 w2926 | kruhu /kʁuçu/ | Noun | beak
 w2928 | kragu /kʁaɡu/ | Noun | cage
+w29305 | rofëm /ʁofəm/ | Adjective | well-paid
 w2931 | rēzirço /ʁēziʁ/ | Noun | crown
+w29310 | pavam /pavam/ | Noun | wedge (of cheese or fruit)
+w29329 | pidzom /pidzom/ | Verb | slack off
 w2935 | dërtsë /dəʁtsə/ | Verb | isolate
+w29361 | fëšim /fəʃim/ | Noun | word of mouth
+w29364 | sağan /sadʒan/ | Noun | midnight snack
+w29492 | višos /viʃos/ | Noun | regular (at a shop or café)
+w29502 | zedën /zedən/ | Adjective | piping hot
+w29552 | gefor /ɡefoʁ/ | Noun | crosswalk
 w2956 | cruša /θʁuʃa/ | Verb | startle
+w29569 | gušisų /ɡuʃis/ | Noun | clamp
 w2960 | melçotsu /meltsu/ | Verb | discuss
+w29623 | revarį /ʁevaʁ/ | Noun | slow season
+w29647 | zafumço /zafum/ | Verb | do several things at once
+w29661 | vofas /vofas/ | Noun | workload
+w29665 | jožar /joʒaʁ/ | Adjective | sold out
+w29699 | dzujem /dzujem/ | Noun | rush hour
+w29755 | cōtol /θōtol/ | Verb | learn on the job
 w2976 | žačam /ʒatʃam/ | Verb | surround
+w29769 | bīsos /bīsos/ | Noun | loose change
 w2990 | šēpem /ʃēpem/ | Noun | scale (of a fish)
+w29908 | dzīsusį /dzīsus/ | Noun | blueprint
 w2991 | čatsim /tʃatsim/ | Noun | cruise
 w2994 | dafas /dafas/ | Adverb | earlier (today)
+w29979 | tsēbol /tsēbol/ | Noun | flat tire
+w29980 | cuwen /θuwen/ | Noun | fat drippings
 w2999 | vrojuç /vʁoju/ | Verb | faint
+w29996 | kožiną /koʒin/ | Noun | drumstick (of a bird)
 w3006 | patat /patat/ | Noun | potato
 w3007 | tomat /tomat/ | Noun | tomato
+w30081 | jājëm /jājəm/ | Verb | run a business
+w30101 | wājos /wājos/ | Noun | clay cooking pot
+w30120 | cūhur /θūçuʁ/ | Noun | marrow
 w3015 | frigo /fʁiɡo/ | Noun | fridge
+w30246 | tosus /tosus/ | Verb | window-shop
 w3025 | radjo /ʁadjo/ | Noun | radio
+w30293 | dzomim /dzomim/ | Noun | the usual (order)
 w3030 | polis /polis/ | Noun | police
+w30303 | tsūhom /tsūçom/ | Noun | power line
 w3031 | aržan /aʁʒan/ | Noun | money
 w3035 | turīt /tuʁīt/ | Noun | tourist
 w3039 | kruge /kʁuɡe/ | Noun | cross
+w30411 | sudus /sudus/ | Noun | farewell party
 w3042 | liber /libeʁ/ | Noun | book
+w30448 | këgos /kəɡos/ | Verb | chat over the counter
 w3047 | uliva /uliva/ | Noun | olive
 w3049 | kabra /kabʁa/ | Noun | goat
 w3054 | razin /ʁazin/ | Noun | grape
 w3058 | tubin /tubin/ | Noun | cooking pot
+w30587 | cehulį /θeçul/ | Noun | coffee grounds
 w3060 | plasa /plasa/ | Noun | village square
 w3061 | vezin /vezin/ | Noun | neighbor
 w3063 | barka /baʁka/ | Noun | boat
 w3065 | porto /poʁto/ | Noun | harbor
 w3071 | pretso /pʁetso/ | Noun | price
+w30711 | dojinço /dojin/ | Noun | scrambled eggs
+w30714 | pëwom /pəwom/ | Adjective | run-down (of a building)
 w3072 | soldo /soldo/ | Noun | coin
+w30726 | žegur /ʒeɡuʁ/ | Adjective | underpaid
 w3073 | banka /banka/ | Noun | bank
+w30797 | kānųwa /kānwa/ | Noun | nutcracker
+w30799 | kārol /kāʁol/ | Noun | saucepan
+w30800 | sašet /saʃet/ | Noun | tea bag
+w30802 | likër /likəʁ/ | Noun | liqueur
+w30806 | ekler /ekleʁ/ | Noun | eclair
+w30809 | kūkus /kūkus/ | Noun | couscous
 w3081 | žurne /ʒuʁne/ | Noun | day
+w30810 | semul /semul/ | Noun | semolina
+w30816 | kokij /kokij/ | Noun | scallop
 w3083 | sëmen /səmen/ | Noun | week
+w30837 | bërel /bəʁel/ | Noun | butter dish
+w30868 | dodan /dodan/ | Noun | speed bump
+w30870 | lavri /lavʁi/ | Noun | laundromat
+w30873 | kazje /kazje/ | Noun | locker
+w30878 | braze /bʁaze/ | Verb | solder
+w30886 | agraf /aɡʁaf/ | Noun | staple
+w30889 | kupon /kupon/ | Noun | coupon
 w3091 | avril /avʁil/ | Noun | April
 w3099 | lendi /lendi/ | Noun | Monday
 w3100 | mardi /maʁdi/ | Noun | Tuesday
@@ -3630,6 +3895,7 @@ w5569 | tsëvëm /tsəvəm/ | Noun | canyon
 w5572 | kūğis /kūdʒis/ | Noun | pliers
 w5574 | lafri /lafʁi/ | Noun | birth
 w5581 | guhinço /ɡuçin/ | Verb | conquer
+w5583 | hadzia /çadzia/ | proper noun | Hadzia (the name of our language)
 w5585 | vënšë /vənʃə/ | Noun | boarding pass
 w5587 | prādë /pʁādə/ | Noun | engagement
 w5593 | hluğu /çludʒu/ | Noun | thicket
@@ -4438,7 +4704,7 @@ w13740 | glasel /ɡlasel/ | Noun | ice-cream shop
 w13741 | slilel /slilel/ | Noun | fish market
 w13742 | ožalel /oʒalel/ | Noun | fruit stand
 w13743 | tsufeso /tsufeso/ | Noun | cheese shop
-w13745 | žuweso /ʒuweso/ | Noun | toy store
+w13745 | žųweso /ʒuweso/ | Noun | toy store
 w13746 | pjasel /pjasel/ | Noun | shoe store
 w13747 | madzaso /madzaso/ | Noun | clothing store
 w13748 | bižuso /biʒuso/ | Noun | jewelry store
@@ -4464,13 +4730,13 @@ w13922 | anpati /anpati/ | Noun | empathy
 w13935 | bufone /bufone/ | Noun | clown
 w1394 | gëğage /ɡədʒaɡe/ | Noun | mind
 w13943 | grasja /ɡʁasja/ | Noun | grace
-w13957 | hulala /çulala/ | Noun | a giggle
+w13957 | huląla /çulala/ | Noun | a giggle
 w13960 | wižila /wiʒila/ | Noun | a whisper
 w13967 | ërcala /əʁθala/ | Noun | confusion
 w13968 | ilfola /ilfola/ | Noun | doubt (the feeling)
 w13969 | ilfona /ilfona/ | Adjective | doubtful
 w13970 | žlolal /ʒlolal/ | Noun | hesitation
-w13998 | čomala /tʃomala/ | Noun | stupidity
+w13998 | čomąla /tʃomala/ | Noun | stupidity
 w14018 | sjeala /sjeala/ | Noun | recklessness
 w14019 | čāzala /tʃāzala/ | Noun | timidity
 w14021 | jufila /jufila/ | Noun | devotion
@@ -4478,7 +4744,7 @@ w14035 | draral /dʁaʁal/ | Noun | teasing
 w14046 | zadzana /zadzana/ | Adjective | memorable
 w14050 | ëmdina /əmdina/ | Adjective | imaginative
 w14053 | fēdzina /fēdzina/ | Adjective | ticklish
-w14057 | hulana /çulana/ | Adjective | giggly
+w14057 | huląna /çulana/ | Adjective | giggly
 w14060 | anzeli /anzeli/ | Noun | thinker
 w14061 | žëcana /ʒəθana/ | Adjective | fearful
 w14066 | tsidula /tsidula/ | Noun | astonishment
@@ -4545,11 +4811,11 @@ w15210 | odimil /odimil/ | Noun | borrower
 w15212 | tasali /tasali/ | Noun | tax collector
 w15216 | abosal /abosal/ | Noun | thrift
 w1524 | žroğur /ʒʁodʒuʁ/ | Verb | croak (a frog)
-w15251 | čikola /tʃikola/ | Noun | a hiccup
+w15251 | čiçola /tʃikola/ | Noun | a hiccup
 w15252 | buulal /buulal/ | Noun | a yawn
 w15254 | cūğula /θūdʒula/ | Noun | burn (an injury)
 w15257 | prizal /pʁizal/ | Noun | sting (the spot that hurts)
-w15258 | krësal /kʁəsal/ | Noun | bleeding
+w15258 | krëşal /kʁəsal/ | Noun | bleeding
 w15273 | rodzuna /ʁodzuna/ | Adjective | bloody
 w15274 | hërana /çəʁana/ | Adjective | rashy
 w15275 | blaral /blaʁal/ | Noun | a shave
@@ -4660,8 +4926,8 @@ w17041 | skulte /skulte/ | Verb | sculpt
 w17044 | cëgula /θəɡula/ | Noun | learning
 w17045 | cëguli /θəɡuli/ | Noun | learner
 w17046 | ğëdzala /dʒədzala/ | Noun | teaching
-w17064 | nërila /nəʁila/ | Noun | a copy
-w17067 | kafila /kafila/ | Noun | repetition
+w17064 | nërįla /nəʁila/ | Noun | a copy
+w17067 | çafila /kafila/ | Noun | repetition
 w17068 | mizila /mizila/ | Noun | measurement
 w17069 | ğëbula /dʒəbula/ | Noun | division (in math)
 w17072 | ëmbula /əmbula/ | Noun | counting
@@ -4680,7 +4946,7 @@ w17129 | šimili /ʃimili/ | Noun | chemist
 w17165 | sëfala /səfala/ | Noun | formality
 w17207 | global /ɡlobal/ | Adjective | global
 w17211 | otonom /otonom/ | Adjective | autonomous
-w17223 | tsuwëla /tsuwəla/ | Noun | existence
+w17223 | tsųwëla /tsuwəla/ | Noun | existence
 w17225 | olenal /olenal/ | Noun | expectation
 w17226 | žīžula /ʒīʒula/ | Noun | morality
 w17232 | wožila /woʒila/ | Noun | probability
@@ -4690,7 +4956,7 @@ w17257 | hūžala /çūʒala/ | Noun | exposure
 w17260 | kjaron /kjaʁon/ | Adjective | decisive
 w17264 | mufola /mufola/ | Noun | prohibition
 w17276 | vromal /vʁomal/ | Noun | growth
-w17281 | jekona /jekona/ | Adjective | immediate
+w17281 | jeçona /jekona/ | Adjective | immediate
 w17282 | kusena /kusena/ | Adjective | sudden
 w17286 | ulwūko /ulwūko/ | Adjective | inaccurate
 w17297 | ulzjoa /ulzjoa/ | Adjective | illogical
@@ -4743,7 +5009,7 @@ w17979 | legena /leɡena/ | Adjective | legal, lawful
 w1798 | brutsër /bʁutsəʁ/ | Noun | brick
 w17981 | srulal /sʁulal/ | Noun | unfairness
 w17983 | dožona /doʒona/ | Adjective | just (fair by law)
-w18021 | ruwala /ʁuwala/ | Noun | knighthood
+w18021 | rųwala /ʁuwala/ | Noun | knighthood
 w18028 | epokon /epokon/ | Adjective | of its time, period
 w18030 | ğëjala /dʒəjala/ | Noun | burial
 w18081 | norvež /noʁveʒ/ | Noun | Norway
@@ -4850,8 +5116,8 @@ w22286 | rëdina /ʁədina/ | Adjective | grated
 w22290 | gužala /ɡuʒala/ | Noun | mixture
 w22291 | gužana /ɡuʒana/ | Adjective | mixed
 w22293 | žiwona /ʒiwona/ | Adjective | peeled
-w22296 | riluna /ʁiluna/ | Adjective | roasted
-w22297 | riluse /ʁiluse/ | Noun | roasting pan
+w22296 | rilųna /ʁiluna/ | Adjective | roasted
+w22297 | rilųse /ʁiluse/ | Noun | roasting pan
 w22299 | docala /doθala/ | Noun | baking (the activity)
 w22302 | mağili /madʒili/ | Noun | eater
 w22303 | tsëtsela /tsətsela/ | Noun | chewing
@@ -4902,7 +5168,7 @@ w22450 | wiasil /wiasil/ | Noun | tightrope walker
 w22453 | zageli /zaɡeli/ | Noun | collector
 w22454 | zagela /zaɡela/ | Noun | collection
 w22464 | hehala /çeçala/ | Noun | a twirl
-w22465 | kulela /kulela/ | Noun | a toast (words before a drink)
+w22465 | çulela /kulela/ | Noun | a toast (words before a drink)
 w22466 | kalena /kalena/ | Noun | Christmas
 w22468 | karēma /kaʁēma/ | Noun | Lent
 w22469 | kabdan /kabdan/ | Noun | New Year's Day
@@ -4915,12 +5181,12 @@ w22487 | martir /maʁtiʁ/ | Noun | martyr
 w22495 | madona /madona/ | Noun | the Madonna, Our Lady
 w22498 | tenplu /tenplu/ | Noun | temple (building)
 w22509 | alowin /alowin/ | Noun | Halloween
-w22511 | kumola /kumola/ | Noun | a blessing
-w22512 | kumona /kumona/ | Adjective | blessed
+w22511 | çumola /kumola/ | Noun | a blessing
+w22512 | çumona /kumona/ | Adjective | blessed
 w22517 | keluna /keluna/ | Adjective | heavenly
 w22532 | ruruli /ʁuʁuli/ | Noun | worshipper
 w22533 | rurula /ʁuʁula/ | Noun | worship (the act)
-w22545 | kuaral /kuaʁal/ | Noun | a wave (of the hand)
+w22545 | çuaral /kuaʁal/ | Noun | a wave (of the hand)
 w22546 | tsofala /tsofala/ | Noun | clapping
 w22547 | kofena /kofena/ | Adjective | huggable
 w22550 | fēdzila /fēdzila/ | Noun | tickling
@@ -4983,8 +5249,8 @@ w25652 | studjo /studjo/ | Noun | studio
 w25670 | jairal /jaiʁal/ | Noun | attraction
 w25671 | jairon /jaiʁon/ | Adjective | attractive
 w25676 | fašuna /faʃuna/ | Adjective | named
-w25683 | lujala /lujala/ | Noun | a cuddle
-w25684 | kīdzula /kīdzula/ | Noun | tucking-in
+w25683 | lųjala /lujala/ | Noun | a cuddle
+w25684 | çīdzula /kīdzula/ | Noun | tucking-in
 w25692 | crimon /θʁimon/ | Adjective | torn
 w25693 | ulpola /ulpola/ | Noun | a fold
 w25694 | ğëbuna /dʒəbuna/ | Adjective | divided
@@ -5000,10 +5266,10 @@ w25728 | žurnal /ʒuʁnal/ | Noun | daily news, newscast
 w25737 | sirkųwi /siʁkwi/ | Noun | circuit
 w25738 | voltaž /voltaʒ/ | Noun | voltage
 w25745 | alžebr /alʒebʁ/ | Noun | algebra
-w25770 | bolula /bolula/ | Noun | a blow (of air)
-w25771 | wosala /wosala/ | Noun | a drip
-w25772 | zusala /zusala/ | Noun | printing
-w25773 | tenila /tenila/ | Noun | spending
+w25770 | bolųla /bolula/ | Noun | a blow (of air)
+w25771 | wosąla /wosala/ | Noun | a drip
+w25772 | zusąla /zusala/ | Noun | printing
+w25773 | tenįla /tenila/ | Noun | spending
 w25774 | eğoral /edʒoʁal/ | Noun | listening
 w25776 | tēnela /tēnela/ | Noun | thanks (the giving of thanks)
 w25777 | proson /pʁoson/ | Adjective | damaged
@@ -5043,9 +5309,41 @@ w25941 | afisal /afisal/ | Noun | smoothness
 w25942 | oncola /onθola/ | Noun | roughness
 w25944 | fovala /fovala/ | Noun | dampness
 w25947 | sojula /sojula/ | Noun | nosiness
+w26001 | drenaž /dʁenaʒ/ | Noun | drainage
 w2601 | rųwilëm /ʁwiləm/ | Noun | sponge
+w26010 | bukten /bukten/ | Noun | ibex
+w26011 | verven /veʁven/ | Noun | verbena
+w26013 | narsis /naʁsis/ | Noun | narcissus, daffodil
+w26014 | krokus /kʁokus/ | Noun | crocus
+w26018 | glisin /ɡlisin/ | Noun | wisteria
+w26023 | brokol /bʁokol/ | Noun | broccoli
+w26056 | sītsala /sītsala/ | Noun | exposure to the wind
+w26069 | ğëwoli /dʒəwoli/ | Noun | laying hen
+w26072 | čidela /tʃidela/ | Noun | a chirp
+w26073 | čidena /tʃidena/ | Adjective | chirpy
+w26080 | naosil /naosil/ | Noun | evening stroller (person)
+w26081 | muğana /mudʒana/ | Adjective | whirling
+w26087 | sertet /seʁtet/ | Noun | headband
+w26092 | trenke /tʁenke/ | Verb | clink glasses
+w26095 | vantuz /vantuz/ | Noun | plunger
+w26098 | trengl /tʁenɡl/ | Noun | curtain rod
+w26122 | nërįli /nəʁili/ | Noun | copycat
+w26126 | fibogu /fiboɡu/ | noun (family) | little brother
+w26127 | fižaso /fiʒaso/ | noun (family) | little sister
+w26133 | ulmadza /ulmadza/ | Verb | undress
+w26149 | cōtsila /θōtsila/ | Noun | wading
+w26154 | pēfabe /pēfabe/ | Noun | tiny taste
+w26156 | kosuna /kosuna/ | Adjective | linty
+w26167 | ğōšala /dʒōʃala/ | Noun | turn-taking
+w26168 | cažali /θaʒali/ | Noun | messy child
+w26175 | ralonž /ʁalonʒ/ | Noun | extension cord
 w2623 | šintsënç /ʃintsən/ | Noun | bruise
 w2624 | rjëmusç /ʁjəmus/ | Adjective | stiff
+w26280 | dzufudu /dzufudu/ | Adjective | worn thin
+w26281 | tibača /tibatʃa/ | Adjective | cooped up
+w26282 | žižuen /ʒiʒuen/ | Adjective | overtired
+w26287 | fōtsobo /fōtsobo/ | Noun | missing-tooth gap
+w26288 | bošāfi /boʃāfi/ | Noun | dent
 w2678 | složomą /sloʒom/ | Verb | succeed
 w2704 | çavjehu /avjeçu/ | Adjective | relieved
 w2710 | zomęcos /zomθos/ | Noun | dragonfly
@@ -5078,7 +5376,39 @@ w3053 | banāta /banāta/ | Noun | basket
 w3056 | kātana /kātana/ | Noun | chestnut
 w3075 | pagare /paɡaʁe/ | Verb | pay
 w3079 | komune /komune/ | Noun | town hall
+w30796 | saljer /saljeʁ/ | Noun | salt shaker
+w30798 | kapsul /kapsul/ | Noun | bottle cap
+w30805 | brijoš /bʁijoʃ/ | Noun | brioche
+w30811 | graten /ɡʁaten/ | Noun | gratin
+w30815 | badjan /badjan/ | Noun | star anise
+w30838 | čajube /tʃajube/ | Noun | small helping
+w30843 | wūžula /wūʒula/ | Noun | starvation
+w30845 | gūvuna /ɡūvuna/ | Adjective | seared
+w30848 | dzuwana /dzuwana/ | Adjective | plucked
+w30849 | sihala /siçala/ | Noun | resting (of dough)
+w30852 | zeğana /zedʒana/ | Adjective | cracked (of an egg)
+w30853 | tsamina /tsamina/ | Adjective | gristly
+w30856 | dzīdula /dzīdula/ | Noun | fluffiness
+w30857 | čīhola /tʃīçola/ | Noun | fieriness
+w30858 | pāğola /pādʒola/ | Noun | fattiness
+w30864 | krunon /kʁunon/ | Adjective | crusty
+w30867 | vebina /vebina/ | Adjective | nutty
+w30875 | vidanž /vidanʒ/ | Noun | oil change
+w30876 | plaket /plaket/ | Noun | brake pad
+w30879 | kablaž /kablaʒ/ | Noun | wiring
 w3088 | žanvje /ʒanvje/ | Noun | January
+w30882 | bulten /bulten/ | Noun | pay slip
+w30884 | asosje /asosje/ | Noun | business partner
+w30885 | tablër /tabləʁ/ | Noun | spreadsheet
+w30888 | manken /manken/ | Noun | mannequin
+w30892 | fanfar /fanfaʁ/ | Noun | brass band
+w30905 | ekolbe /ekolbe/ | Noun | nursery school
+w30907 | aserel /aseʁel/ | Noun | notice board
+w30919 | dzezula /dzezula/ | Noun | late work
+w30927 | žōhala /ʒōçala/ | Noun | a pitch
+w30929 | ğožuna /dʒoʒuna/ | Adjective | defective
+w30932 | sašola /saʃola/ | Noun | staff shortage
+w30934 | čūmana /tʃūmana/ | Adjective | busy (of a season)
 w3096 | oktobr /oktobʁ/ | Noun | October
 w3105 | dimanš /dimanʃ/ | Noun | Sunday
 w3110 | vakans /vakans/ | Noun | vacation
@@ -5301,11 +5631,11 @@ w4739 | šrasal /ʃʁasal/ | Noun | truth
 w4742 | zadzala /zadzala/ | Noun | memory
 w4746 | čacela /tʃaθela/ | Noun | bite (mouthful)
 w4750 | dzučona /dzutʃona/ | Adjective | rainy
-w4753 | huwona /çuwona/ | Adjective | windy
+w4753 | hųwona /çuwona/ | Adjective | windy
 w4758 | cujena /θujena/ | Adjective | hairy
 w4760 | dufuna /dufuna/ | Adjective | sweaty
 w4767 | cūğuna /θūdʒuna/ | Adjective | burnt
-w4771 | lujana /lujana/ | Adjective | cuddly
+w4771 | lųjana /lujana/ | Adjective | cuddly
 w4781 | fašube /faʃube/ | Noun | nickname
 w4782 | dzučobe /dzutʃobe/ | Noun | drizzle
 w4785 | dranbe /dʁanbe/ | Noun | pebble
@@ -5453,7 +5783,7 @@ w6649 | mikrob /mikʁob/ | Noun | germ
 w6652 | likorn /likoʁn/ | Noun | unicorn
 w6655 | hlolon /çlolon/ | Adjective | foggy
 w6657 | dranon /dʁanon/ | Adjective | rocky, stony
-w6658 | suwëna /suwəna/ | Adjective | leafy
+w6658 | sųwëna /suwəna/ | Adjective | leafy
 w6662 | colona /θolona/ | Adjective | hilly
 w6665 | šloeli /ʃloeli/ | Noun | swimmer
 w6668 | clusil /θlusil/ | Noun | writer
@@ -5625,7 +5955,7 @@ w9794 | žëdoša /ʒədoʃa/ | Verb | box (fight with fists)
 w9840 | flibus /flibus/ | Adjective | medieval
 w9883 | hamžum /çamʒum/ | Noun | resort
 w9909 | hiçažol /çiaʒol/ | Adjective | overdue
-w0005 | monfumo /monfumo/ | proper noun | the town's name (the ridge)
+w0005 | madzeria /madzeʁia/ | proper noun | Madzeria (the town's name)
 w0341 | tijente /tijente/ | interjection | hello, hi
 w0418 | duwesro /duwesʁo/ | Noun | forest
 w0727 | duwanti /duwanti/ | Noun | lie (untruth)
@@ -5745,7 +6075,7 @@ w13767 | sozunil /sozunil/ | Noun | cleaner (person)
 w13768 | čabiril /tʃabiʁil/ | Noun | street sweeper
 w13769 | wecunil /weθunil/ | Noun | caretaker
 w13774 | sozunal /sozunal/ | Noun | cleaning (the activity)
-w13778 | puweral /puweʁal/ | Noun | a knock
+w13778 | pųweral /puweʁal/ | Noun | a knock
 w13780 | sodoral /sodoʁal/ | Noun | a delay
 w13781 | dilcila /dilθila/ | Noun | a repair
 w13784 | žlisala /ʒlisala/ | Noun | bargaining
@@ -5783,17 +6113,17 @@ w13973 | tsercana /tseʁθana/ | Adjective | trustworthy
 w13974 | renunal /ʁenunal/ | Noun | forgiveness
 w13975 | renunon /ʁenunon/ | Adjective | forgiving
 w13976 | lōtomal /lōtomal/ | Noun | pity
-w13980 | arğukal /aʁdʒukal/ | Noun | meanness
+w13980 | arğuçal /aʁdʒukal/ | Noun | meanness
 w13981 | hebural /çebuʁal/ | Noun | loyalty
-w13983 | vuwural /vuwuʁal/ | Noun | comfort (what soothes you)
-w13984 | vuwuron /vuwuʁon/ | Adjective | comforting
+w13983 | vųwural /vuwuʁal/ | Noun | comfort (what soothes you)
+w13984 | vųwuron /vuwuʁon/ | Adjective | comforting
 w13985 | hënsina /çənsina/ | Adjective | soothing
 w13990 | modënal /modənal/ | Noun | laziness
 w13991 | šelžola /ʃelʒola/ | Noun | determination
 w13992 | zūwemal /zūwemal/ | Noun | boldness
 w13997 | tsëdamal /tsədamal/ | Noun | cleverness
 w14000 | sëljula /səljula/ | Noun | obedience
-w14002 | babësal /babəsal/ | Noun | grumpiness
+w14002 | babëşal /babəsal/ | Noun | grumpiness
 w14003 | romisal /ʁomisal/ | Noun | cheerfulness
 w14004 | tsëwilal /tsəwilal/ | Noun | satisfaction
 w14007 | grëvala /ɡʁəvala/ | Noun | annoyance
@@ -5807,15 +6137,15 @@ w14026 | sadural /saduʁal/ | Noun | tolerance
 w14027 | zubemal /zubemal/ | Noun | deception
 w14036 | kubunal /kubunal/ | Noun | mockery
 w14037 | kubunon /kubunon/ | Adjective | mocking
-w14041 | čëžekil /tʃəʒekil/ | Noun | cheater
-w14044 | logësal /loɡəsal/ | Noun | reminder
+w14041 | čëžeçil /tʃəʒekil/ | Noun | cheater
+w14044 | logëşal /loɡəsal/ | Noun | reminder
 w14045 | ğirpena /dʒiʁpena/ | Adjective | forgetful
 w14048 | nōbamon /nōbamon/ | Adjective | caring
 w14049 | tudzasal /tudzasal/ | Noun | help (what you give)
 w14052 | murbëna /muʁbəna/ | Adjective | worrying
-w14054 | kiržena /kiʁʒena/ | Adjective | sulky
+w14054 | çiržena /kiʁʒena/ | Adjective | sulky
 w14055 | njërena /njəʁena/ | Adjective | nagging
-w14056 | kaželil /kaʒelil/ | Noun | braggart
+w14056 | çaželil /kaʒelil/ | Noun | braggart
 w14062 | coğamon /θodʒamon/ | Adjective | terrifying
 w14063 | šlužola /ʃluʒola/ | Noun | betrayal
 w14064 | clēfala /θlēfala/ | Noun | rejection
@@ -5882,8 +6212,8 @@ w15214 | nonmeli /nonmeli/ | Noun | debtor
 w15215 | bōlënal /bōlənal/ | Noun | poverty
 w15217 | kemtsuli /kemtsuli/ | Noun | breadwinner
 w15218 | ğudulal /dʒudulal/ | Noun | investment
-w15229 | ajeleli /ajeleli/ | Noun | checker (person)
-w15230 | ajelela /ajelela/ | Noun | inspection
+w15229 | ajelęli /ajeleli/ | Noun | checker (person)
+w15230 | ajelęla /ajelela/ | Noun | inspection
 w15242 | anhimil /ançimil/ | Noun | planner (person)
 w15243 | suzason /suzason/ | Adjective | competitive
 w15247 | sroosal /sʁoosal/ | Noun | craftsmanship
@@ -5932,9 +6262,9 @@ w15368 | atmōfer /atmōfeʁ/ | Noun | atmosphere
 w15369 | ajsberg /ajsbeʁɡ/ | Noun | iceberg
 w15370 | avalanš /avalanʃ/ | Noun | avalanche
 w15375 | pētisid /pētisid/ | Noun | pesticide
-w15384 | omekose /omekose/ | Noun | pruning shears
-w15385 | omekola /omekola/ | Noun | pruning
-w15386 | itsokola /itsokola/ | Noun | a graft
+w15384 | omeçose /omekose/ | Noun | pruning shears
+w15385 | omeçola /omekola/ | Noun | pruning
+w15386 | itsoçola /itsokola/ | Noun | a graft
 w15388 | fağural /fadʒuʁal/ | Noun | grinding
 w15389 | pulcula /pulθula/ | Noun | farming
 w15391 | jočural /jotʃuʁal/ | Noun | a hunt, hunting
@@ -5943,7 +6273,7 @@ w15393 | ljatsoli /ljatsoli/ | Noun | olive grower
 w15394 | vlejili /vlejili/ | Noun | winegrower
 w15398 | mëltsaso /məltsaso/ | Noun | duck house
 w15399 | crōfala /θʁōfala/ | Noun | humidity
-w15402 | hilakal /çilakal/ | Noun | barrenness
+w15402 | hilaçal /çilakal/ | Noun | barrenness
 w15405 | jummela /jummela/ | Noun | tameness
 w15409 | plavabe /plavabe/ | Noun | islet
 w15410 | plavali /plavali/ | Noun | islander
@@ -5958,8 +6288,8 @@ w15431 | ciljula /θiljula/ | Noun | mowing
 w15432 | pludaso /pludaso/ | Noun | sawmill
 w15433 | ğavosbe /dʒavosbe/ | Noun | squall, little storm
 w15435 | zunzuna /zunzuna/ | Adjective | dripping
-w15441 | pijelil /pijelil/ | Noun | diver
-w15442 | pijelal /pijelal/ | Noun | a dive
+w15441 | pįjelil /pijelil/ | Noun | diver
+w15442 | pįjelal /pijelal/ | Noun | a dive
 w15444 | urdzulon /uʁdzulon/ | Adjective | wavy, choppy
 w15445 | šapreso /ʃapʁeso/ | Noun | sandpit
 w15449 | ljočese /ljotʃese/ | Noun | healing herb
@@ -6008,7 +6338,7 @@ w17051 | kuwimal /kuwimal/ | Noun | interpretation
 w17052 | kuwimil /kuwimil/ | Noun | interpreter
 w17056 | ultoral /ultoʁal/ | Noun | explanation
 w17058 | modosal /modosal/ | Noun | retelling
-w17060 | fokufal /fokufal/ | Noun | evaluation
+w17060 | foçufal /fokufal/ | Noun | evaluation
 w17070 | jafomal /jafomal/ | Noun | multiplication (in math)
 w17077 | gitaril /ɡitaʁil/ | Noun | guitarist
 w17079 | pjanoli /pjanoli/ | Noun | pianist
@@ -6022,11 +6352,11 @@ w17104 | šugumon /ʃuɡumon/ | Adjective | cyclical
 w17105 | rubimon /ʁubimon/ | Adjective | circular
 w17107 | lažolon /laʒolon/ | Adjective | elemental
 w17108 | vëbaral /vəbaʁal/ | Noun | consideration
-w17110 | oganula /oɡanula/ | Noun | solving
-w17111 | oganuli /oɡanuli/ | Noun | solver
+w17110 | oganųla /oɡanula/ | Noun | solving
+w17111 | oganųli /oɡanuli/ | Noun | solver
 w17112 | nulšala /nulʃala/ | Noun | reflection (careful thought)
 w17113 | luzemon /luzemon/ | Adjective | concentrated
-w17114 | orbakal /oʁbakal/ | Noun | punishment
+w17114 | orbaçal /oʁbakal/ | Noun | punishment
 w17119 | romanil /ʁomanil/ | Noun | novelist
 w17130 | fizikil /fizikil/ | Noun | physicist
 w17132 | teorina /teoʁina/ | Adjective | theoretical
@@ -6077,14 +6407,14 @@ w17203 | ierarši /ieʁaʁʃi/ | Noun | hierarchy
 w17210 | otantik /otantik/ | Adjective | authentic
 w17212 | radikal /ʁadikal/ | Adjective | radical
 w17215 | minimal /minimal/ | Adjective | minimal
-w17220 | warkola /waʁkola/ | Noun | a collapse
+w17220 | warçola /waʁkola/ | Noun | a collapse
 w17227 | movamal /movamal/ | Noun | necessity
 w17230 | gorlula /ɡoʁlula/ | Noun | preference
-w17234 | žedzokal /ʒedzokal/ | Noun | recognition
+w17234 | žedzoçal /ʒedzokal/ | Noun | recognition
 w17235 | žordula /ʒoʁdula/ | Noun | refusal
 w17236 | gëšoral /ɡəʃoʁal/ | Noun | relevance
 w17237 | ulgëšor /ulɡəʃoʁ/ | Adjective | irrelevant
-w17238 | ğutsekal /dʒutsekal/ | Noun | reliance
+w17238 | ğutseçal /dʒutsekal/ | Noun | reliance
 w17241 | potsumal /potsumal/ | Noun | significance, importance
 w17243 | junolal /junolal/ | Noun | subtlety
 w17244 | cramala /θʁamala/ | Noun | validity
@@ -6103,9 +6433,9 @@ w17266 | gwërala /ɡwəʁala/ | Noun | persuasion
 w17267 | gwërana /ɡwəʁana/ | Adjective | convincing
 w17268 | sjamila /sjamila/ | Noun | suggestion
 w17271 | dzirhola /dziʁçola/ | Noun | a promise
-w17272 | cuwënal /θuwənal/ | Noun | belief
-w17273 | cuwënil /θuwənil/ | Noun | believer
-w17274 | cuwënon /θuwənon/ | Adjective | believable
+w17272 | cųwënal /θuwənal/ | Noun | belief
+w17273 | cųwënil /θuwənil/ | Noun | believer
+w17274 | cųwënon /θuwənon/ | Adjective | believable
 w17275 | ğideral /dʒideʁal/ | Noun | growing up
 w17277 | hirbula /çiʁbula/ | Noun | becoming
 w17283 | ğuwisal /dʒuwisal/ | Noun | sameness
@@ -6214,15 +6544,15 @@ w17968 | militer /militeʁ/ | Adjective | military
 w17973 | feudona /feudona/ | Adjective | feudal
 w17978 | fusalon /fusalon/ | Adjective | victorious
 w17980 | onsural /onsuʁal/ | Noun | fairness
-w17990 | kabikal /kabikal/ | Noun | theft
-w17991 | kabikon /kabikon/ | Adjective | stolen
+w17990 | kabiçal /kabikal/ | Noun | theft
+w17991 | kabiçon /kabikon/ | Adjective | stolen
 w17996 | lëdëmil /lədəmil/ | Noun | attacker
 w17997 | lëdëmal /lədəmal/ | Noun | an attack
 w18000 | wigural /wiɡuʁal/ | Noun | a defeat
 w18001 | wiguron /wiɡuʁon/ | Adjective | defeated
-w18004 | jalkoli /jalkoli/ | Noun | killer
-w18005 | jalkola /jalkola/ | Noun | killing
-w18006 | bēitsula /bēitsula/ | Noun | a surrender
+w18004 | jalçoli /jalkoli/ | Noun | killer
+w18005 | jalçola /jalkola/ | Noun | killing
+w18006 | bēįtsula /bēitsula/ | Noun | a surrender
 w18007 | dzenvola /dzenvola/ | Noun | accusation
 w18008 | dzenvoli /dzenvoli/ | Noun | accuser
 w18009 | dzenvona /dzenvona/ | Adjective | accused
@@ -6315,8 +6645,8 @@ w22284 | racimon /ʁaθimon/ | Adjective | fried
 w22285 | ğīloron /dʒīloʁon/ | Adjective | chopped
 w22289 | cëtseron /θətseʁon/ | Adjective | sliced
 w22292 | sičaron /sitʃaʁon/ | Adjective | reheated
-w22294 | dinakal /dinakal/ | Noun | marinade
-w22295 | dinakon /dinakon/ | Adjective | marinated
+w22294 | dinaçal /dinakal/ | Noun | marinade
+w22295 | dinaçon /dinakon/ | Adjective | marinated
 w22298 | racimes /ʁaθimes/ | Noun | fryer
 w22301 | lëdelil /lədelil/ | Noun | drinker
 w22306 | halcali /çalθali/ | Noun | wine lover
@@ -6344,8 +6674,8 @@ w22379 | tonbola /tonbola/ | Noun | raffle
 w22385 | medajil /medajil/ | Noun | medalist
 w22389 | tenisil /tenisil/ | Noun | tennis player
 w22392 | bāketil /bāketil/ | Noun | basketball player
-w22399 | puwosal /puwosal/ | Noun | a kick
-w22400 | puwosil /puwosil/ | Noun | kicker
+w22399 | pųwosal /puwosal/ | Noun | a kick
+w22400 | pųwosil /puwosil/ | Noun | kicker
 w22406 | zoboral /zoboʁal/ | Noun | a hit
 w22407 | lëmjëla /ləmjəla/ | Noun | a punch
 w22421 | momural /momuʁal/ | Noun | greeting
@@ -6456,20 +6786,20 @@ w25733 | abonman /abonman/ | Noun | subscription
 w25734 | anbjans /anbjans/ | Noun | vibe, atmosphere (of a place)
 w25747 | rezītor /ʁezītoʁ/ | Noun | resistor
 w25756 | srësula /sʁəsula/ | Noun | closing
-w25775 | šëzësal /ʃəzəsal/ | Noun | waste (what is wasted)
-w25784 | fubësal /fubəsal/ | Noun | a chase
-w25791 | kežowal /keʒowal/ | Noun | a quarrel
-w25792 | kežowon /keʒowon/ | Adjective | quarrelsome
-w25794 | čëžekal /tʃəʒekal/ | Noun | cheating
-w25795 | onulela /onulela/ | Noun | survival
-w25796 | onuleli /onuleli/ | Noun | survivor
-w25798 | urtsëkon /uʁtsəkon/ | Adjective | proven
-w25799 | huwason /çuwason/ | Adjective | forceful
-w25800 | fajaral /fajaʁal/ | Noun | a swap
-w25801 | pujesal /pujesal/ | Noun | a bother
-w25802 | pujeson /pujeson/ | Adjective | bothersome
-w25805 | pōfukon /pōfukon/ | Adjective | rushed
-w25807 | rawimal /ʁawimal/ | Noun | a blush
+w25775 | šëzëşal /ʃəzəsal/ | Noun | waste (what is wasted)
+w25784 | fubëşal /fubəsal/ | Noun | a chase
+w25791 | çežowal /keʒowal/ | Noun | a quarrel
+w25792 | çežowon /keʒowon/ | Adjective | quarrelsome
+w25794 | čëžeçal /tʃəʒekal/ | Noun | cheating
+w25795 | onulęla /onulela/ | Noun | survival
+w25796 | onulęli /onuleli/ | Noun | survivor
+w25798 | urtsëçon /uʁtsəkon/ | Adjective | proven
+w25799 | hųwason /çuwason/ | Adjective | forceful
+w25800 | fąjaral /fajaʁal/ | Noun | a swap
+w25801 | pųjesal /pujesal/ | Noun | a bother
+w25802 | pųjeson /pujeson/ | Adjective | bothersome
+w25805 | pōfuçon /pōfukon/ | Adjective | rushed
+w25807 | rąwimal /ʁawimal/ | Noun | a blush
 w25809 | šrujina /ʃʁujina/ | Adjective | collected
 w25810 | prirala /pʁiʁala/ | Noun | warning
 w25811 | prirana /pʁiʁana/ | Adjective | warning (giving a warning)
@@ -6530,13 +6860,13 @@ w25892 | cōperal /θōpeʁal/ | Noun | dedication
 w25893 | šomgola /ʃomɡola/ | Noun | consolation
 w25894 | šlašala /ʃlaʃala/ | Noun | reassurance
 w2593 | mąjelžël /mjelʒəl/ | Noun | firefly
-w25943 | këltsala /kəltsala/ | Noun | unevenness
-w25945 | këncula /kənθula/ | Noun | fragility
-w25946 | kazaral /kazaʁal/ | Noun | coziness
+w25943 | çëltsala /kəltsala/ | Noun | unevenness
+w25945 | çëncula /kənθula/ | Noun | fragility
+w25946 | çazaral /kazaʁal/ | Noun | coziness
 w25950 | zuğomal /zudʒomal/ | Noun | prosperity
 w25951 | timrola /timʁola/ | Noun | roundness
 w25952 | zorzala /zoʁzala/ | Noun | paleness
-w25953 | čalkola /tʃalkola/ | Noun | craziness
+w25953 | čalçola /tʃalkola/ | Noun | craziness
 w25954 | žëžural /ʒəʒuʁal/ | Noun | numbness
 w25955 | blulela /blulela/ | Noun | stickiness
 w25956 | bisaral /bisaʁal/ | Noun | itchiness
@@ -6565,6 +6895,69 @@ w25991 | roniral /ʁoniʁal/ | Noun | activity
 w25992 | ulronir /ulʁoniʁ/ | Adjective | inactive
 w25993 | šuklola /ʃuklola/ | Noun | childishness
 w25994 | gurfola /ɡuʁfola/ | Noun | strictness
+w25997 | komkųwat /komkwat/ | Noun | kumquat
+w26006 | arabeda /aʁabeda/ | Noun | limpet
+w26007 | solstis /solstis/ | Noun | solstice
+w26008 | ekinoks /ekinoks/ | Noun | equinox
+w26025 | pųwavron /pwavʁon/ | Noun | sweet pepper
+w26027 | ğīčames /dʒītʃames/ | Noun | olive press (the machine)
+w26028 | ğīčamel /dʒītʃamel/ | Noun | pressing room
+w26038 | filslil /filslil/ | Noun | fishing line
+w26041 | lunurğo /lunuʁdʒo/ | Noun | full moon
+w26047 | sreğuso /sʁedʒuso/ | Noun | anthill
+w26049 | žutomat /ʒutomat/ | Noun | tomato juice
+w26050 | korolbe /koʁolbe/ | Noun | small cluster of grapes
+w26051 | ğešolon /dʒeʃolon/ | Adjective | hazy
+w26052 | josamon /josamon/ | Adjective | prone to rockfalls
+w26053 | dzōlason /dzōlason/ | Adjective | calm (of the sea)
+w26054 | nūlason /nūlason/ | Adjective | salty with spray
+w26055 | wutsomal /wutsomal/ | Noun | shelter from the wind
+w26057 | tugurel /tuɡuʁel/ | Noun | mulberry grove
+w26058 | hifunel /çifunel/ | Noun | holm oak wood
+w26059 | kowulel /kowulel/ | Noun | carob grove
+w26060 | kāpamel /kāpamel/ | Noun | seedling bed
+w26061 | ğenombe /dʒenombe/ | Noun | little shortcut between terraces
+w26062 | cemuron /θemuʁon/ | Adjective | herby, smelling of wild herbs
+w26063 | gōvenel /ɡōvenel/ | Noun | carnation field
+w26064 | fibanbe /fibanbe/ | Noun | small stack of wood
+w26071 | fezrala /fezʁala/ | Noun | a hoot
+w26074 | zirlëla /ziʁləla/ | Noun | a trickle
+w26077 | būčimal /būtʃimal/ | Noun | shedding
+w26079 | nāžomal /nāʒomal/ | Noun | stone skipping
+w26083 | origami /oʁiɡami/ | Noun | origami
+w26084 | kuvrëfë /kuvʁəfə/ | Noun | curfew
+w26097 | portkle /poʁtkle/ | Noun | key ring
+w26103 | bizunųwi /bizunwi/ | Noun | goodnight kiss
+w26106 | hīfambe /çīfambe/ | Noun | training wheels
+w26107 | dzemgoğa /dzemɡodʒa/ | Noun | arm wrestling
+w26111 | dzemfēdzi /dzemfēdzi/ | Noun | tickle fight
+w26115 | dzombler /dzombleʁ/ | Noun | treehouse
+w26120 | čëldube /tʃəldube/ | Noun | scaredy-cat
+w26121 | pëbasbe /pəbasbe/ | Noun | sleepyhead
+w26124 | brubogu /bʁuboɡu/ | noun (family) | big brother
+w26125 | bružaso /bʁuʒaso/ | noun (family) | big sister
+w26135 | ğuhuzus /dʒuçuzus/ | Noun | runny nose
+w26137 | sreğula /sʁedʒula/ | Noun | pins and needles
+w26145 | tsųworil /tsuwoʁil/ | Noun | town crier
+w26147 | gosasal /ɡosasal/ | Noun | a squeal
+w26148 | bēfusal /bēfusal/ | Noun | a cartwheel
+w26150 | nadošal /nadoʃal/ | Noun | a daydream
+w26151 | nadošil /nadoʃil/ | Noun | daydreamer
+w26152 | nadošon /nadoʃon/ | Adjective | lost in daydreams
+w26153 | nejenil /nejenil/ | Noun | sleepwalker
+w26155 | došenon /doʃenon/ | Adjective | mildewed
+w26157 | zujiril /zujiʁil/ | Noun | dawdler
+w26158 | zujiral /zujiʁal/ | Noun | dawdling
+w26159 | vuğuril /vudʒuʁil/ | Noun | tagalong
+w26160 | redulal /ʁedulal/ | Noun | dunking
+w26162 | tsošeral /tsoʃeʁal/ | Noun | a tangle
+w26163 | tiğumal /tidʒumal/ | Noun | teariness
+w26164 | šiëbula /ʃiəbula/ | Noun | a sweet tooth
+w26165 | çušasil /kuʃasil/ | Noun | tattletale
+w26166 | çušasal /kuʃasal/ | Noun | tattling
+w26169 | leširon /leʃiʁon/ | Adjective | slouchy
+w26171 | lūjemal /lūjemal/ | Noun | sauce-mopping
+w26172 | liğusal /lidʒusal/ | Noun | story swapping
 w2709 | prummëmį /pʁumməm/ | Noun | echo
 w2771 | zonhųwem /zonçwem/ | Noun | hinge
 w2850 | damfųwem /damfwem/ | Noun | south
@@ -6582,7 +6975,54 @@ w3059 | karjera /kaʁjeʁa/ | Noun | lane (steep street)
 w3069 | merkado /meʁkado/ | Noun | market
 w3077 | vendere /vendeʁe/ | Verb | sell
 w3078 | sindago /sindaɡo/ | Noun | mayor
+w30795 | kasonad /kasonad/ | Noun | brown sugar
+w30814 | kurkuma /kuʁkuma/ | Noun | turmeric
+w30819 | milkšek /milkʃek/ | Noun | milkshake
+w30825 | ūfobōhu /ūfobōçu/ | Noun | sparkling water
+w30828 | gëlkafe /ɡəlkafe/ | Noun | coffee bean
+w30829 | kubsukr /kubsukʁ/ | Noun | sugar cube
+w30836 | rilamde /ʁilamde/ | Noun | rice pudding
+w30840 | biğomon /bidʒomon/ | Adjective | poached
+w30846 | rīdanon /ʁīdanon/ | Adjective | scorched
+w30847 | dzewunon /dzewunon/ | Adjective | diluted
+w30850 | šūzenal /ʃūzenal/ | Noun | a drizzle (of oil)
+w30851 | diharon /diçaʁon/ | Adjective | saved for later
+w30854 | pavambe /pavambe/ | Noun | sliver
+w30855 | wājosbe /wājosbe/ | Noun | ramekin
+w30859 | cëwumal /θəwumal/ | Noun | small hunger
+w30860 | sağanil /sadʒanil/ | Noun | midnight snacker
+w30861 | cuwenon /θuwenon/ | Adjective | dripping with fat
+w30862 | fūpimon /fūpimon/ | Adjective | smelling of good food
+w30871 | presing /pʁesinɡ/ | Noun | dry cleaner
+w30872 | depanëz /depanəz/ | Noun | tow truck
+w30874 | pųwentëz /pwentəz/ | Noun | time clock
+w30881 | pansjon /pansjon/ | Noun | pension
+w30883 | frilans /fʁilans/ | Noun | freelancer
 w3089 | fevrije /fevʁije/ | Noun | February
+w30890 | grafiti /ɡʁafiti/ | Noun | graffiti
+w30900 | tadilbe /tadilbe/ | Noun | odd job
+w30909 | ërohala /əʁoçala/ | Noun | opening time
+w30912 | brazese /bʁazese/ | Noun | soldering iron
+w30913 | brazela /bʁazela/ | Noun | soldering
+w30914 | pidzomil /pidzomil/ | Noun | slacker
+w30915 | pidzomal /pidzomal/ | Noun | slacking off
+w30916 | kufusil /kufusil/ | Noun | corner-cutter
+w30917 | šēdzuril /ʃēdzuʁil/ | Noun | mentor (at work)
+w30918 | šēdzural /ʃēdzuʁal/ | Noun | hands-on training
+w30920 | jeliral /jeliʁal/ | Noun | handshake deal
+w30921 | tosusal /tosusal/ | Noun | window-shopping
+w30922 | tosusil /tosusil/ | Noun | window-shopper
+w30923 | këgosal /kəɡosal/ | Noun | counter talk
+w30924 | kešëlal /keʃəlal/ | Noun | quitting time
+w30925 | čušulil /tʃuʃulil/ | Noun | stallholder
+w30926 | jājëmil /jājəmil/ | Noun | business owner
+w30928 | cōtolil /θōtolil/ | Noun | person learning on the job
+w30930 | mefulbe /mefulbe/ | Noun | kid with a stand
+w30931 | pëwomal /pəwomal/ | Noun | dilapidation
+w30933 | žegural /ʒeɡuʁal/ | Noun | low pay
+w30935 | dzujemon /dzujemon/ | Adjective | packed with traffic
+w30936 | fëšimon /fəʃimon/ | Adjective | known by word of mouth
+w30937 | višosel /viʃosel/ | Noun | favorite haunt
 w3097 | novanbr /novanbʁ/ | Noun | November
 w3098 | desanbr /desanbʁ/ | Noun | December
 w3106 | prentan /pʁentan/ | Noun | spring
@@ -6830,7 +7270,7 @@ w6661 | sinumon /sinumon/ | Adjective | smoky
 w6664 | dzovaril /dzovaʁil/ | Noun | builder
 w6670 | kabrali /kabʁali/ | Noun | goatherd
 w6673 | šrūwula /ʃʁūwula/ | Noun | watering, irrigation
-w6674 | čuwares /tʃuwaʁes/ | Noun | dryer (for clothes)
+w6674 | čųwares /tʃuwaʁes/ | Noun | dryer (for clothes)
 w6679 | modzovar /modzovaʁ/ | Verb | rebuild
 w6683 | ğīlores /dʒīloʁes/ | Noun | chopping board
 w6685 | brodase /bʁodase/ | Noun | dustpan
@@ -6848,7 +7288,7 @@ w6767 | polenta /polenta/ | Noun | polenta
 w6768 | ravjolo /ʁavjolo/ | Noun | ravioli
 w6779 | inferno /infeʁno/ | Noun | hell
 w6788 | baptīma /baptīma/ | Noun | baptism
-w6802 | suwison /suwison/ | Adjective | Swiss
+w6802 | sųwison /suwison/ | Adjective | Swiss
 w6806 | izolado /izolado/ | Noun | city block
 w8325 | anporte /anpoʁte/ | Noun | takeout food
 w8350 | prëgase /pʁəgase/ | Noun | beating pole (for olives and nuts)
@@ -6983,18 +7423,18 @@ w13949 | galeğada /ɡaledʒada/ | Noun | tall tale
 w13950 | ētranbor /ētʁanboʁ/ | Noun | fervor, great excitement
 w13963 | bludusal /bludusal/ | Noun | envy (the feeling)
 w13964 | bluduson /bluduson/ | Adjective | envious
-w13971 | vizërela /vizəʁela/ | Noun | confidence
-w13979 | čuwošala /tʃuwoʃala/ | Noun | cruelty
+w13971 | vizëręla /vizəʁela/ | Noun | confidence
+w13979 | čųwošala /tʃuwoʃala/ | Noun | cruelty
 w13989 | krazelal /kʁazelal/ | Noun | stubbornness
-w13993 | tsëmunula /tsəmunula/ | Noun | humility
-w13994 | honeğala /çonedʒala/ | Noun | arrogance
+w13993 | tsëmųnula /tsəmunula/ | Noun | humility
+w13994 | honęğala /çonedʒala/ | Noun | arrogance
 w13999 | fommusal /fommusal/ | Noun | silliness
-w14005 | hešëmila /çeʃəmila/ | Noun | offense (hurt feelings)
-w14006 | umğulkal /umdʒulkal/ | Noun | distress
-w14008 | kemcaral /kemθaʁal/ | Noun | homesickness
-w14010 | bomomela /bomomela/ | Noun | eagerness
+w14005 | hešëmįla /çeʃəmila/ | Noun | offense (hurt feelings)
+w14006 | umğulçal /umdʒulkal/ | Noun | distress
+w14008 | çemcaral /kemθaʁal/ | Noun | homesickness
+w14010 | bomomęla /bomomela/ | Noun | eagerness
 w14042 | drešulil /dʁeʃulil/ | Noun | trickster
-w14047 | cesolena /θesolena/ | Adjective | protective
+w14047 | cesolęna /θesolena/ | Adjective | protective
 w14102 | grasjana /ɡʁasjana/ | Adjective | gracious
 w15112 | demisjon /demisjon/ | Noun | resignation
 w15119 | sekreter /sekʁeteʁ/ | Noun | secretary
@@ -7005,19 +7445,19 @@ w15144 | fotokopi /fotokopi/ | Noun | photocopy
 w15159 | bankjere /bankjeʁe/ | Noun | banker
 w15178 | širuržen /ʃiʁuʁʒen/ | Noun | surgeon
 w15193 | optisjen /optisjen/ | Noun | optician
-w15219 | kūgesela /kūɡesela/ | Noun | trading
-w15220 | kūgeseli /kūɡeseli/ | Noun | trader
+w15219 | kūgesęla /kūɡesela/ | Noun | trading
+w15220 | kūgesęli /kūɡeseli/ | Noun | trader
 w15221 | ešanžela /eʃanʒela/ | Noun | an exchange
-w15225 | rīcëmela /ʁīθəmela/ | Noun | loading
-w15227 | činitsoli /tʃinitsoli/ | Noun | sorter (person)
-w15228 | činitsola /tʃinitsola/ | Noun | sorting
-w15234 | zamakoli /zamakoli/ | Noun | creator
-w15235 | zamakola /zamakola/ | Noun | creation
-w15236 | vōfokoli /vōfokoli/ | Noun | inventor
-w15237 | vōfokola /vōfokola/ | Noun | invention
-w15238 | rišokola /ʁiʃokola/ | Noun | discovery
-w15260 | këmšukal /kəmʃukal/ | Noun | sturdiness
-w15268 | zunmëson /zunməson/ | Adjective | feverish
+w15225 | rīcëmęla /ʁīθəmela/ | Noun | loading
+w15227 | činįtsoli /tʃinitsoli/ | Noun | sorter (person)
+w15228 | činįtsola /tʃinitsola/ | Noun | sorting
+w15234 | zamaçoli /zamakoli/ | Noun | creator
+w15235 | zamaçola /zamakola/ | Noun | creation
+w15236 | vōfoçoli /vōfokoli/ | Noun | inventor
+w15237 | vōfoçola /vōfokola/ | Noun | invention
+w15238 | rišoçola /ʁiʃokola/ | Noun | discovery
+w15260 | çëmšuçal /kəmʃukal/ | Noun | sturdiness
+w15268 | zunmëşon /zunməson/ | Adjective | feverish
 w15270 | aleržina /aleʁʒina/ | Adjective | allergic
 w15272 | zurnanon /zuʁnanon/ | Adjective | muscular
 w15278 | vaksenal /vaksenal/ | Noun | vaccination
@@ -7040,7 +7480,7 @@ w15379 | mųwasonëz /mwasonəz/ | Noun | combine harvester
 w15380 | tilkolal /tilkolal/ | Noun | grazing
 w15387 | blegamal /bleɡamal/ | Noun | threshing
 w15400 | gliromal /ɡliʁomal/ | Noun | a freeze
-w15401 | dëjurula /dəjuʁula/ | Noun | a thaw
+w15401 | dëjurųla /dəjuʁula/ | Noun | a thaw
 w15404 | tuworala /tuwoʁala/ | Noun | wildness
 w15406 | vlandana /vlandana/ | Adjective | mountainous
 w15407 | vlandali /vlandali/ | Noun | mountain dweller, highlander
@@ -7053,7 +7493,7 @@ w15424 | vrogusel /vʁoɡusel/ | Noun | oak wood
 w15425 | prehorel /pʁeçoʁel/ | Noun | reed bed
 w15434 | lelhelon /lelçelon/ | Adjective | breezy
 w15439 | šlomvina /ʃlomvina/ | Adjective | swarming
-w15447 | keplëson /kepləson/ | Adjective | mossy
+w15447 | keplëşon /kepləson/ | Adjective | mossy
 w15448 | hindanil /çindanil/ | Noun | mushroom picker
 w15451 | planeton /planeton/ | Adjective | planetary
 w16984 | sengulje /senɡulje/ | Adjective | singular
@@ -7066,20 +7506,20 @@ w17012 | mikrōkop /mikʁōkop/ | Noun | microscope
 w17030 | entervju /enteʁvju/ | Noun | interview
 w17039 | trubadur /tʁubaduʁ/ | Noun | troubadour
 w17040 | tanburin /tanbuʁin/ | Noun | tambourin (long Provençal drum)
-w17054 | dzukotsola /dzukotsola/ | Noun | description
-w17055 | dzukotsona /dzukotsona/ | Adjective | descriptive
-w17057 | bročekal /bʁotʃekal/ | Noun | comparison
-w17061 | hišinela /çiʃinela/ | Noun | criticism
-w17062 | hišineli /çiʃineli/ | Noun | critic
-w17063 | hišinena /çiʃinena/ | Adjective | critical (finding fault)
+w17054 | dzuçotsola /dzukotsola/ | Noun | description
+w17055 | dzuçotsona /dzukotsona/ | Adjective | descriptive
+w17057 | bročeçal /bʁotʃekal/ | Noun | comparison
+w17061 | hišinęla /çiʃinela/ | Noun | criticism
+w17062 | hišinęli /çiʃineli/ | Noun | critic
+w17063 | hišinęna /çiʃinena/ | Adjective | critical (finding fault)
 w17078 | vjolonil /vjolonil/ | Noun | violinist
 w17080 | tanburil /tanbuʁil/ | Noun | drummer
-w17084 | ītuwaron /ītuwaʁon/ | Adjective | historical
-w17085 | ītuwaril /ītuwaʁil/ | Noun | historian
+w17084 | ītųwaron /ītuwaʁon/ | Adjective | historical
+w17085 | ītųwaril /ītuwaʁil/ | Noun | historian
 w17088 | grameron /ɡʁameʁon/ | Adjective | grammatical
 w17089 | alfabena /alfabena/ | Adjective | alphabetical
 w17092 | literana /liteʁana/ | Adjective | literary
-w17106 | dzujajula /dzujajula/ | Noun | equality
+w17106 | dzųjajula /dzujajula/ | Noun | equality
 w17109 | guwūwëla /ɡuwūwəla/ | Noun | a guess
 w17118 | moclusal /moθlusal/ | Noun | rewriting
 w17121 | komedili /komedili/ | Noun | comedian
@@ -7098,18 +7538,18 @@ w17202 | supstans /supstans/ | Noun | substance
 w17208 | obžektif /obʒektif/ | Adjective | objective
 w17213 | rasjonel /ʁasjonel/ | Adjective | rational
 w17216 | spesifik /spesifik/ | Adjective | specific
-w17217 | šufulela /ʃufulela/ | Noun | ability
+w17217 | šufulęla /ʃufulela/ | Noun | ability
 w1722 | kofrëfor /kofʁəfoʁ/ | Noun | safe (strongbox)
-w17221 | žugenkal /ʒuɡenkal/ | Noun | commitment
-w17222 | žugenkon /ʒuɡenkon/ | Adjective | committed
+w17221 | žugençal /ʒuɡenkal/ | Noun | commitment
+w17222 | žugençon /ʒuɡenkon/ | Adjective | committed
 w17231 | posiblal /posiblal/ | Noun | possibility
-w17242 | kësdzesal /kəsdzesal/ | Noun | steadiness
-w17295 | hëskokal /çəskokal/ | Noun | perfection
+w17242 | çësdzesal /kəsdzesal/ | Noun | steadiness
+w17295 | hëskoçal /çəskokal/ | Noun | perfection
 w17296 | ulralųhinę /ulʁalçin/ | Adjective | incomplete
-w17302 | hužukola /çuʒukola/ | Noun | maturity
-w17311 | kënčosal /kəntʃosal/ | Noun | vastness
-w17312 | vulidzela /vulidzela/ | Noun | enormity
-w17318 | dadamala /dadamala/ | Noun | popularity
+w17302 | hužuçola /çuʒukola/ | Noun | maturity
+w17311 | çënčosal /kəntʃosal/ | Noun | vastness
+w17312 | vulįdzela /vulidzela/ | Noun | enormity
+w17318 | dadamąla /dadamala/ | Noun | popularity
 w17320 | prelnola /pʁelnola/ | Noun | fame
 w17334 | otonomal /otonomal/ | Noun | autonomy
 w17912 | ğenerale /dʒeneʁale/ | Noun | general (of an army)
@@ -7126,7 +7566,7 @@ w17984 | praloron /pʁaloʁon/ | Adjective | wounded
 w17985 | patriana /patʁiana/ | Adjective | patriotic
 w17986 | eziliona /eziliona/ | Adjective | exiled
 w17987 | inperona /inpeʁona/ | Adjective | imperial
-w18011 | bodaruli /bodaʁuli/ | Noun | rescuer
+w18011 | bodarųli /bodaʁuli/ | Noun | rescuer
 w18017 | windzëral /windzəʁal/ | Noun | kingship
 w18018 | windzërel /windzəʁel/ | Noun | kingdom
 w18019 | windzëron /windzəʁon/ | Adjective | kingly
@@ -7194,8 +7634,8 @@ w22278 | frëpruna /fʁəpʁuna/ | Adjective | peppery
 w22287 | brummona /bʁummona/ | Adjective | mashed
 w22288 | gronsana /ɡʁonsana/ | Adjective | stuffed
 w22300 | šlihemal /ʃliçemal/ | Noun | spiciness
-w22304 | huwagula /çuwaɡula/ | Noun | taste (of food)
-w22305 | huwaguli /çuwaɡuli/ | Noun | taster
+w22304 | hųwagula /çuwaɡula/ | Noun | taste (of food)
+w22305 | hųwaguli /çuwaɡuli/ | Noun | taster
 w22307 | mutardon /mutaʁdon/ | Adjective | mustardy
 w22313 | šokolali /ʃokolali/ | Noun | chocolatier
 w22314 | šokolana /ʃokolana/ | Adjective | chocolatey
@@ -7206,7 +7646,7 @@ w22370 | animatër /animatəʁ/ | Noun | entertainer (host of a show)
 w22377 | arlekino /aʁlekino/ | Noun | harlequin, jester
 w22386 | žongleli /ʒonɡleli/ | Noun | juggler
 w22393 | ëmbualil /əmbualil/ | Noun | scorer
-w22405 | famicula /famiθula/ | Noun | a shot (at the goal)
+w22405 | famįcula /famiθula/ | Noun | a shot (at the goal)
 w22419 | ulnočana /ulnotʃana/ | Adjective | uninvited
 w22425 | žriwoson /ʒʁiwoson/ | Adjective | ghostly
 w22427 | čanširon /tʃanʃiʁon/ | Adjective | gigantic
@@ -7239,9 +7679,9 @@ w22530 | kalenana /kalenana/ | Adjective | Christmassy
 w22538 | drulcuna /dʁulθuna/ | Adjective | funereal
 w22540 | martiral /maʁtiʁal/ | Noun | martyrdom
 w22541 | dābounon /dābounon/ | Adjective | bridal
-w22555 | danakola /danakola/ | Noun | a sniff
-w22556 | žakemola /ʒakemola/ | Noun | a gasp
-w22565 | goglëson /ɡoɡləson/ | Adjective | bearded
+w22555 | danąkola /danakola/ | Noun | a sniff
+w22556 | žaçemola /ʒakemola/ | Noun | a gasp
+w22565 | goglëşon /ɡoɡləson/ | Adjective | bearded
 w22566 | slutsulon /slutsulon/ | Adjective | mustached
 w22569 | gāmirola /ɡāmiʁola/ | Noun | preaching
 w22571 | ulpušomo /ulpuʃomo/ | Adjective | unholy
@@ -7269,12 +7709,12 @@ w25601 | silansjë /silansjə/ | Noun | muffler
 w25611 | klinotan /klinotan/ | Noun | turn signal
 w25636 | algoritm /alɡoʁitm/ | Noun | algorithm
 w25639 | repondër /ʁepondəʁ/ | Noun | voicemail
-w25655 | lejërula /lejəʁula/ | Noun | behavior
-w25656 | lejëruna /lejəʁuna/ | Adjective | well-behaved
+w25655 | lęjërula /lejəʁula/ | Noun | behavior
+w25656 | lęjëruna /lejəʁuna/ | Adjective | well-behaved
 w25661 | adaptela /adaptela/ | Noun | adjustment
 w25662 | blesuron /blesuʁon/ | Adjective | injured
-w25663 | cesolela /θesolela/ | Noun | protection
-w25664 | cesoleli /θesoleli/ | Noun | protector
+w25663 | cesolęla /θesolela/ | Noun | protection
+w25664 | cesolęli /θesoleli/ | Noun | protector
 w25677 | ulfašuna /ulfaʃuna/ | Adjective | nameless
 w25680 | mekanola /mekanola/ | Noun | mechanics (the trade)
 w25709 | rāvūžola /ʁāvūʒola/ | Noun | requirement
@@ -7285,29 +7725,29 @@ w25736 | prototip /pʁototip/ | Noun | prototype
 w25742 | prosesër /pʁosesəʁ/ | Noun | processor
 w25744 | ekųwasjon /ekwasjon/ | Noun | equation
 w25746 | žeometri /ʒeometʁi/ | Noun | geometry
-w25803 | wekogula /wekoɡula/ | Noun | daring
-w25847 | nowosela /nowosela/ | Noun | a bounce
-w25848 | nowosena /nowosena/ | Adjective | bouncy
-w25849 | bodarula /bodaʁula/ | Noun | rescuing
-w25853 | tūukesal /tūukesal/ | Noun | a crash
-w25855 | kendjeli /kendjeli/ | Noun | whistler
-w25868 | komuwula /komuwula/ | Noun | a glow
-w25869 | komuwuna /komuwuna/ | Adjective | glowing
-w25870 | viğënkal /vidʒənkal/ | Noun | avoidance
-w25871 | tajolola /tajolola/ | Noun | failure
-w25872 | tajolona /tajolona/ | Adjective | failed
-w25874 | vrojukal /vʁojukal/ | Noun | fainting
-w25877 | zëfujala /zəfujala/ | Noun | a scolding
-w25878 | wāidzimal /wāidzimal/ | Noun | mending
-w25879 | tsasomkal /tsasomkal/ | Noun | dismissal
-w25880 | lursëkon /luʁsəkon/ | Adjective | faded
-w25881 | šimzukal /ʃimzukal/ | Noun | prevention
-w25882 | larajala /laʁajala/ | Noun | knitting
-w25883 | larajana /laʁajana/ | Adjective | knitted
-w25884 | jiferela /jifeʁela/ | Noun | a splash
+w25803 | weçogula /wekoɡula/ | Noun | daring
+w25847 | nowosęla /nowosela/ | Noun | a bounce
+w25848 | nowosęna /nowosena/ | Adjective | bouncy
+w25849 | bodarųla /bodaʁula/ | Noun | rescuing
+w25853 | tūųkesal /tūukesal/ | Noun | a crash
+w25855 | çendjeli /kendjeli/ | Noun | whistler
+w25868 | komųwula /komuwula/ | Noun | a glow
+w25869 | komųwuna /komuwuna/ | Adjective | glowing
+w25870 | viğënçal /vidʒənkal/ | Noun | avoidance
+w25871 | tąjolola /tajolola/ | Noun | failure
+w25872 | tąjolona /tajolona/ | Adjective | failed
+w25874 | vrojuçal /vʁojukal/ | Noun | fainting
+w25877 | zëfųjala /zəfujala/ | Noun | a scolding
+w25878 | wāįdzimal /wāidzimal/ | Noun | mending
+w25879 | tsasomçal /tsasomkal/ | Noun | dismissal
+w25880 | lursëçon /luʁsəkon/ | Adjective | faded
+w25881 | šimzuçal /ʃimzukal/ | Noun | prevention
+w25882 | larąjala /laʁajala/ | Noun | knitting
+w25883 | larąjana /laʁajana/ | Adjective | knitted
+w25884 | jiferęla /jifeʁela/ | Noun | a splash
 w25890 | kliğison /klidʒison/ | Adjective | rattly
-w25891 | fotuwala /fotuwala/ | Noun | imitation
-w25895 | zūdzerkal /zūdzeʁkal/ | Noun | resentment
+w25891 | fotųwala /fotuwala/ | Noun | imitation
+w25895 | zūdzerçal /zūdzeʁkal/ | Noun | resentment
 w25896 | pagjeral /paɡjeʁal/ | Noun | pretending
 w25897 | pagjeron /paɡjeʁon/ | Adjective | pretend, make-believe
 w25904 | pagarena /paɡaʁena/ | Adjective | paid
@@ -7317,12 +7757,37 @@ w25913 | meritena /meʁitena/ | Adjective | deserving
 w25914 | flërtena /fləʁtena/ | Adjective | flirty
 w25915 | zlaboral /zlaboʁal/ | Noun | stammering
 w25916 | bulegana /buleɡana/ | Adjective | bustling about
-w25948 | hogokola /çoɡokola/ | Noun | certainty
-w25949 | šikodala /ʃikodala/ | Noun | humanity
+w25948 | hogoçola /çoɡokola/ | Noun | certainty
+w25949 | šiçodala /ʃikodala/ | Noun | humanity
 w25975 | ljurfola /ljuʁfola/ | Noun | looseness
 w25976 | čumfasal /tʃumfasal/ | Noun | tightness
 w25980 | modernal /modeʁnal/ | Noun | modernity
-w25986 | numjukal /numjukal/ | Noun | directness
+w25986 | numjuçal /numjukal/ | Noun | directness
+w25996 | bergamot /beʁɡamot/ | Noun | bergamot
+w26015 | žeranjom /ʒeʁanjom/ | Noun | geranium
+w26017 | lorjeroz /loʁjeʁoz/ | Noun | oleander
+w26022 | nektarin /nektaʁin/ | Noun | nectarine
+w26031 | gātsuzuza /ɡātsuzuza/ | Noun | drone (male bee)
+w26032 | kabofeda /kabofeda/ | Noun | sheepdog
+w26036 | drančēda /dʁantʃēda/ | Noun | limestone
+w26042 | zlëfilun /zləfilun/ | Noun | new moon
+w26044 | roğomēgu /ʁodʒomēɡu/ | Noun | Milky Way
+w26067 | klëjeral /kləjeʁal/ | Noun | hatching
+w26068 | klëjeril /kləjeʁil/ | Noun | hatchling
+w26070 | hāgrosal /çāɡʁosal/ | Noun | a bray
+w26078 | tilkolil /tilkolil/ | Noun | grazing animal
+w26104 | flağosbe /fladʒosbe/ | Noun | baby step
+w26108 | dzembahas /dzembaças/ | Noun | thumb war
+w26109 | dzemtanwë /dzemtanwə/ | Noun | pillow fight
+w26110 | dzemwišul /dzemwiʃul/ | Noun | snowball fight
+w26123 | drešulbe /dʁeʃulbe/ | Noun | goofball
+w26128 | žanadzūli /ʒanadzūli/ | noun (family) | great-aunt
+w26131 | fedawoğu /fedawodʒu/ | Noun | black sheep (of the family)
+w26136 | pānmanbe /pānmanbe/ | Noun | band-aid
+w26144 | čēdahada /tʃēdaçada/ | Noun | whitewash
+w26161 | žižuenal /ʒiʒuenal/ | Noun | overtiredness
+w26170 | bošāfina /boʃāfina/ | Adjective | dented
+w26294 | madzerjen /madzeʁjen/ | proper noun | Madzerian (the outsiders' name for our language)
 w2643 | mënįtardzo /məntaʁdzo/ | Noun | legend
 w2663 | jidrudesę /jidʁudes/ | Noun | spinach
 w2809 | šručamęta /ʃʁutʃamta/ | Verb | mourn
@@ -7332,6 +7797,22 @@ w3067 | pēkadore /pēkadoʁe/ | Noun | fisherman
 w3070 | merkante /meʁkante/ | Noun | merchant
 w3076 | komprare /kompʁaʁe/ | Verb | buy
 w3080 | bandjera /bandjeʁa/ | Noun | flag
+w30801 | aperitif /apeʁitif/ | Noun | aperitif
+w30803 | someljer /someljeʁ/ | Noun | sommelier
+w30807 | vinegret /vineɡʁet/ | Noun | vinaigrette
+w30808 | margarin /maʁɡaʁin/ | Noun | margarine
+w30813 | kardamom /kaʁdamom/ | Noun | cardamom
+w30841 | klalžena /klalʒena/ | Adjective | beaten (of eggs)
+w30842 | trenkela /tʁenkela/ | Noun | clinking of glasses
+w30863 | gëlpobar /ɡəlpobaʁ/ | Noun | poppy seed
+w30865 | vliziron /vliziʁon/ | Adjective | doughy
+w30869 | kenkajri /kenkajʁi/ | Noun | hardware store
+w30891 | tanponëz /tanponəz/ | Noun | bumper cars
+w30893 | orodatër /oʁodatəʁ/ | Noun | parking meter
+w30895 | kāktadil /kāktadil/ | Noun | hard hat
+w30901 | bruhīfam /bʁuçīfam/ | Noun | Ferris wheel
+w30903 | dzimalčul /dzimaltʃul/ | Noun | power outage
+w30904 | dzomnihil /dzomniçil/ | Noun | retirement home
 w3095 | septanbr /septanbʁ/ | Noun | September
 w3101 | merkrëdi /meʁkʁədi/ | Noun | Wednesday
 w3103 | vandrëdi /vandʁədi/ | Noun | Friday
@@ -7407,12 +7888,12 @@ w4708 | ūfošëmmi /ūfoʃəmmi/ | Noun | flower water (from distilling)
 w4712 | žinšëmmi /ʒinʃəmmi/ | Noun | flower time (home word for summer)
 w4713 | žinuliva /ʒinuliva/ | Noun | olive time (home word for autumn)
 w4721 | žletsuron /ʒletsuʁon/ | Adjective | pink
-w4754 | fēžuwona /fēʒuwona/ | Adjective | cloudy
+w4754 | fēžųwona /fēʒuwona/ | Adjective | cloudy
 w4756 | buwonona /buwonona/ | Adjective | muddy
 w4761 | wonğiron /wondʒiʁon/ | Adjective | wooden
 w4765 | gliromon /ɡliʁomon/ | Adjective | frozen
 w4775 | gartsemon /ɡaʁtsemon/ | Adjective | dangerous
-w4778 | huwaguna /çuwaɡuna/ | Adjective | tasty
+w4778 | hųwaguna /çuwaɡuna/ | Adjective | tasty
 w4780 | zronzona /zʁonzona/ | Adjective | powerful
 w4783 | muwafibe /muwafibe/ | Noun | pond
 w4805 | cujecomi /θujeθomi/ | Noun | eyelash
@@ -7441,7 +7922,7 @@ w5962 | kontinan /kontinan/ | Noun | continent
 w5969 | seremoni /seʁemoni/ | Noun | ceremony
 w5978 | anglëtër /anɡlətəʁ/ | proper noun | England
 w5996 | bųwatletr /bwatletʁ/ | Noun | mailbox
-w5998 | luwajeli /luwajeli/ | Noun | landlord
+w5998 | lųwajeli /luwajeli/ | Noun | landlord
 w6001 | mopagare /mopaɡaʁe/ | Verb | pay back, repay
 w6005 | furnisër /fuʁnisəʁ/ | Noun | supplier
 w6006 | livrezon /livʁezon/ | Noun | delivery
@@ -7472,7 +7953,7 @@ w6735 | vendemja /vendemja/ | Noun | grape harvest
 w6757 | kalamaro /kalamaʁo/ | Noun | squid
 w6783 | ebīkobus /ebīkobus/ | Noun | bishop
 w6786 | prosesjo /pʁosesjo/ | Noun | procession
-w6800 | irwosela /iʁwosela/ | Noun | pickle (something cured in brine)
+w6800 | irwosęla /iʁwosela/ | Noun | pickle (something cured in brine)
 w7403 | debranše /debʁanʃe/ | Verb | unplug
 w8352 | blegames /blegames/ | Noun | flail
 w8353 | blegamil /blegamil/ | Noun | thresher (person)
@@ -7533,7 +8014,7 @@ w13618 | ulfosumon /ulfosumon/ | Adjective | hopeless
 w13677 | tobasroği /tobasʁodʒi/ | Noun | nightstand
 w13681 | kuwičudzom /kuwitʃudzom/ | Noun | house key
 w13682 | numerodzom /numeʁodzom/ | Noun | house number
-w13688 | kuwijerbe /kuwijeʁbe/ | Noun | teaspoon (the little spoon)
+w13688 | kųwijerbe /kuwijeʁbe/ | Noun | teaspoon (the little spoon)
 w13693 | merkadoru /meʁkadoʁu/ | Noun | street market
 w13702 | kamjondzin /kamjondzin/ | Noun | fire truck
 w13704 | mamğolort /mamdʒoloʁt/ | Noun | garden gate
@@ -7549,24 +8030,24 @@ w13933 | tradidore /tʁadidoʁe/ | Noun | traitor
 w13944 | simpadigo /simpadiɡo/ | Adjective | likable
 w13948 | bartavela /baʁtavela/ | Noun | chatterbox
 w13988 | rëgretela /ʁəɡʁetela/ | Noun | regret (the feeling)
-w13996 | drelčakal /dʁeltʃakal/ | Noun | selfishness
+w13996 | drelčaçal /dʁeltʃakal/ | Noun | selfishness
 w14001 | ulsëljuna /ulsəljuna/ | Adjective | disobedient
-w14012 | čimbimela /tʃimbimela/ | Noun | tenderness
-w14016 | bilkočala /bilkotʃala/ | Noun | misery
-w14020 | gemkorola /ɡemkoʁola/ | Noun | cunning (the skill)
-w14024 | riğalkola /ʁidʒalkola/ | Noun | temptation
-w14025 | riğalkona /ʁidʒalkona/ | Adjective | tempting
-w14028 | jëšëmkona /jəʃəmkona/ | Adjective | discouraging
-w14029 | žënğunula /ʒəndʒunula/ | Noun | encouragement
-w14030 | žënğununa /ʒəndʒununa/ | Adjective | encouraging
-w14031 | cokocëmal /θokoθəmal/ | Noun | respect (the feeling)
-w14032 | cokocëmon /θokoθəmon/ | Adjective | respectful
-w14033 | amšuwosal /amʃuwosal/ | Noun | admiration
-w14034 | amšuwosil /amʃuwosil/ | Noun | admirer
-w14038 | širpuwila /ʃiʁpuwila/ | Noun | an insult
-w14039 | garšokoli /ɡaʁʃokoli/ | Noun | gossip (person)
-w14040 | garšokola /ɡaʁʃokola/ | Noun | gossip (the talk)
-w14043 | bumğemela /bumdʒemela/ | Noun | a chat
+w14012 | čimbimęla /tʃimbimela/ | Noun | tenderness
+w14016 | bilçočala /bilkotʃala/ | Noun | misery
+w14020 | gemçorola /ɡemkoʁola/ | Noun | cunning (the skill)
+w14024 | riğalçola /ʁidʒalkola/ | Noun | temptation
+w14025 | riğalçona /ʁidʒalkona/ | Adjective | tempting
+w14028 | jëšëmçona /jəʃəmkona/ | Adjective | discouraging
+w14029 | žënğunųla /ʒəndʒunula/ | Noun | encouragement
+w14030 | žënğunųna /ʒəndʒununa/ | Adjective | encouraging
+w14031 | coçocëmal /θokoθəmal/ | Noun | respect (the feeling)
+w14032 | coçocëmon /θokoθəmon/ | Adjective | respectful
+w14033 | amšųwosal /amʃuwosal/ | Noun | admiration
+w14034 | amšųwosil /amʃuwosil/ | Noun | admirer
+w14038 | širpųwila /ʃiʁpuwila/ | Noun | an insult
+w14039 | garšoçoli /ɡaʁʃokoli/ | Noun | gossip (person)
+w14040 | garšoçola /ɡaʁʃokola/ | Noun | gossip (the talk)
+w14043 | bumğemęla /bumdʒemela/ | Noun | a chat
 w14051 | avanturon /avantuʁon/ | Adjective | adventurous
 w14098 | pasjonena /pasjonena/ | Adjective | passionate
 w14101 | kodardola /kodaʁdola/ | Noun | cowardice
@@ -7587,15 +8068,15 @@ w15174 | djagnōtik /djaɡnōtik/ | Noun | diagnosis
 w15181 | enfarktus /enfaʁktus/ | Noun | heart attack
 w15186 | depresjon /depʁesjon/ | Noun | depression
 w15206 | promosjon /pʁomosjon/ | Noun | promotion (a step up at work)
-w15207 | crēčësela /θʁētʃəsela/ | Noun | hiring
+w15207 | crēčëşęla /θʁētʃəsela/ | Noun | hiring
 w15213 | kredidoli /kʁedidoli/ | Noun | creditor
-w15226 | nenturkil /nentuʁkil/ | Noun | packer
+w15226 | nenturçil /nentuʁkil/ | Noun | packer
 w15231 | devlopela /devlopela/ | Noun | development
-w15232 | vurčokoli /vuʁtʃokoli/ | Noun | producer
-w15233 | vurčokola /vuʁtʃokola/ | Noun | production
+w15232 | vurčoçoli /vuʁtʃokoli/ | Noun | producer
+w15233 | vurčoçola /vuʁtʃokola/ | Noun | production
 w15246 | endūtrina /endūtʁina/ | Adjective | industrial
-w15261 | rjëmuskal /ʁjəmuskal/ | Noun | stiffness
-w15267 | nuzuskola /nuzuskola/ | Noun | toughness
+w15261 | rjëmusçal /ʁjəmuskal/ | Noun | stiffness
+w15267 | nuzusçola /nuzuskola/ | Noun | toughness
 w15301 | benevolal /benevolal/ | Noun | volunteering
 w15302 | enportela /enpoʁtela/ | Noun | an import
 w15303 | enstalela /enstalela/ | Noun | installation
@@ -7608,15 +8089,15 @@ w15415 | duwesrobe /duwesʁobe/ | Noun | grove, little wood
 w16988 | vokabuler /vokabuleʁ/ | Noun | vocabulary
 w17019 | enstruman /enstʁuman/ | Noun | instrument (music)
 w17024 | tajkrejon /tajkʁejon/ | Noun | pencil sharpener
-w17047 | tëlhëlela /təlçəlela/ | Noun | pronunciation
-w17065 | šarbakola /ʃaʁbakola/ | Noun | recording
-w17066 | šarbakose /ʃaʁbakose/ | Noun | recorder (device)
+w17047 | tëlhëlęla /təlçəlela/ | Noun | pronunciation
+w17065 | šarbaçola /ʃaʁbakola/ | Noun | recording
+w17066 | šarbaçose /ʃaʁbakose/ | Noun | recorder (device)
 w17076 | tronpetil /tʁonpetil/ | Noun | trumpeter
-w17093 | cōsarkona /θōsaʁkona/ | Adjective | poetic
-w17094 | cōsarkola /θōsaʁkola/ | Noun | poetry
+w17093 | cōsarçona /θōsaʁkona/ | Adjective | poetic
+w17094 | cōsarçola /θōsaʁkola/ | Noun | poetry
 w17101 | konektela /konektela/ | Noun | connection (to a network)
-w17115 | zerivakal /zeʁivakal/ | Noun | testing
-w17116 | zerivakil /zeʁivakil/ | Noun | tester
+w17115 | zerįvaçal /zeʁivakal/ | Noun | testing
+w17116 | zerįvaçil /zeʁivakil/ | Noun | tester
 w17123 | metaforon /metafoʁon/ | Adjective | metaphorical
 w17125 | melodiana /melodiana/ | Adjective | melodic
 w17126 | armoniana /aʁmoniana/ | Adjective | harmonious
@@ -7629,22 +8110,22 @@ w17201 | potansjel /potansjel/ | Noun | potential
 w17205 | entegrite /enteɡʁite/ | Noun | integrity
 w17206 | entųwisjon /entwisjon/ | Noun | intuition
 w17209 | subžektif /subʒektif/ | Adjective | subjective
-w17218 | tižurkola /tiʒuʁkola/ | Noun | awareness
-w17219 | bikožoral /bikoʒoʁal/ | Noun | assumption
-w17224 | pëkogrila /pəkoɡʁila/ | Noun | expansion
-w17228 | bolzuwula /bolzuwula/ | Noun | opposition
-w17229 | bolzuwuli /bolzuwuli/ | Noun | opponent
-w17233 | vanlikola /vanlikola/ | Noun | pursuit
-w17239 | conšunila /θonʃunila/ | Noun | resistance
-w17240 | conšunina /θonʃunina/ | Adjective | resistant
-w17247 | karfuwala /kaʁfuwala/ | Noun | an increase
-w17248 | konugamal /konuɡamal/ | Noun | reduction
-w17250 | kruzijula /kʁuzijula/ | Noun | dependence
-w17251 | žokozanal /ʒokozanal/ | Noun | independence
-w17269 | gelkoğala /ɡelkodʒala/ | Noun | insistence
-w17270 | gelkoğana /ɡelkodʒana/ | Adjective | insistent
-w17278 | balburila /balbuʁila/ | Noun | occurrence
-w17314 | bumkakola /bumkakola/ | Noun | intensity
+w17218 | tižurçola /tiʒuʁkola/ | Noun | awareness
+w17219 | biçožoral /bikoʒoʁal/ | Noun | assumption
+w17224 | pëçogrila /pəkoɡʁila/ | Noun | expansion
+w17228 | bolzųwula /bolzuwula/ | Noun | opposition
+w17229 | bolzųwuli /bolzuwuli/ | Noun | opponent
+w17233 | vanliçola /vanlikola/ | Noun | pursuit
+w17239 | conšunįla /θonʃunila/ | Noun | resistance
+w17240 | conšunįna /θonʃunina/ | Adjective | resistant
+w17247 | karfųwala /kaʁfuwala/ | Noun | an increase
+w17248 | konųgamal /konuɡamal/ | Noun | reduction
+w17250 | kruzįjula /kʁuzijula/ | Noun | dependence
+w17251 | žoçozanal /ʒokozanal/ | Noun | independence
+w17269 | gelçoğala /ɡelkodʒala/ | Noun | insistence
+w17270 | gelçoğana /ɡelkodʒana/ | Adjective | insistent
+w17278 | balburįla /balbuʁila/ | Noun | occurrence
+w17314 | bumkaçola /bumkakola/ | Noun | intensity
 w17332 | iluzjonon /iluzjonon/ | Adjective | illusory
 w17931 | tētamentu /tētamentu/ | Noun | will (a last testament)
 w17943 | koalisjon /koalisjon/ | Noun | coalition
@@ -7655,22 +8136,22 @@ w17969 | propagand /pʁopaɡand/ | Noun | propaganda
 w17971 | politikon /politikon/ | Adjective | political
 w17974 | koloniana /koloniana/ | Adjective | colonial
 w17989 | skandalon /skandalon/ | Adjective | scandalous
-w17992 | guhinkoli /ɡuçinkoli/ | Noun | conqueror
-w17993 | guhinkola /ɡuçinkola/ | Noun | conquest
-w18002 | tūunajula /tūunajula/ | Noun | destruction
-w18003 | tūunajuli /tūunajuli/ | Noun | destroyer
-w18070 | rēzirkola /ʁēziʁkola/ | Noun | coronation
-w18071 | rēzirkona /ʁēziʁkona/ | Adjective | crowned
+w17992 | guhinçoli /ɡuçinkoli/ | Noun | conqueror
+w17993 | guhinçola /ɡuçinkola/ | Noun | conquest
+w18002 | tūųnąjula /tūunajula/ | Noun | destruction
+w18003 | tūųnąjuli /tūunajuli/ | Noun | destroyer
+w18070 | rēzirçola /ʁēziʁkola/ | Noun | coronation
+w18071 | rēzirçona /ʁēziʁkona/ | Adjective | crowned
 w18111 | antarktik /antaʁktik/ | Noun | Antarctica
 w18123 | telefërik /telefəʁik/ | Noun | cable car
 w18162 | kanpingil /kanpinɡil/ | Noun | camper (person)
 w18164 | randoneli /ʁandoneli/ | Noun | hiker
-w18185 | srocasala /sʁoθasala/ | Noun | drifting
+w18185 | srocasąla /sʁoθasala/ | Noun | drifting
 w18221 | randonela /ʁandonela/ | Noun | hiking
 w2087 | horblūhomç /çoʁblūçom/ | Noun | gravel
 w22235 | parmiğano /paʁmidʒano/ | Noun | parmesan
-w22321 | fumunisil /fumunisil/ | Noun | brewer
-w22322 | fumunisel /fumunisel/ | Noun | brewery
+w22321 | fumųnisil /fumunisil/ | Noun | brewer
+w22322 | fumųnisel /fumunisel/ | Noun | brewery
 w22358 | badminton /badminton/ | Noun | badminton
 w22360 | tranpolin /tʁanpolin/ | Noun | trampoline
 w22395 | ulwiguron /ulwiɡuʁon/ | Adjective | undefeated
@@ -7686,8 +8167,8 @@ w22518 | infernona /infeʁnona/ | Adjective | hellish
 w22521 | djaboluna /djaboluna/ | Adjective | devilish
 w22531 | kampanali /kampanali/ | Noun | bell ringer
 w22539 | profedana /pʁofedana/ | Adjective | prophetic
-w22544 | kirrësala /kiʁʁəsala/ | Noun | a nod
-w22557 | fajoliral /fajoliʁal/ | Noun | a sob
+w22544 | çirrëşąla /kiʁʁəsala/ | Noun | a nod
+w22557 | fąjoliral /fajoliʁal/ | Noun | a sob
 w22568 | baptīmana /baptīmana/ | Adjective | baptized
 w2476 | krevolbas /kʁevolbas/ | Noun | grudge
 w2547 | bralšidilço /bʁalʃidil/ | Noun | sieve
@@ -7697,47 +8178,87 @@ w25608 | paralelīm /paʁalelīm/ | Noun | wheel alignment
 w25628 | aluminjom /aluminjom/ | Noun | aluminum
 w25642 | prožektër /pʁoʒektəʁ/ | Noun | projector
 w25645 | teknoloži /teknoloʒi/ | Noun | technology
-w25659 | fonnurala /fonnuʁala/ | Noun | adoption
-w25660 | fonnurana /fonnuʁana/ | Adjective | adopted
-w25687 | dzufërkola /dzufəʁkola/ | Noun | babysitting
+w25659 | fonnurąla /fonnuʁala/ | Noun | adoption
+w25660 | fonnurąna /fonnuʁana/ | Adjective | adopted
+w25687 | dzufërçola /dzufəʁkola/ | Noun | babysitting
 w25689 | zumblosal /zumblosal/ | Noun | a buzz
 w25731 | konferans /konfeʁans/ | Noun | conference
 w25732 | ēpozisjon /ēpozisjon/ | Noun | exhibition
 w25741 | tranzītor /tʁanzītoʁ/ | Noun | transistor
 w25749 | enduktans /enduktans/ | Noun | inductance
 w25750 | multimetr /multimetʁ/ | Noun | multimeter
-w25826 | gokomëlon /ɡokoməlon/ | Adjective | guaranteed
-w25873 | melkotsula /melkotsula/ | Noun | discussion
-w25875 | vjağikola /vjadʒikola/ | Noun | a carving
-w25876 | vjağikoli /vjadʒikoli/ | Noun | carver
-w25885 | dzokoliral /dzokoliʁal/ | Noun | postponement
-w25886 | frehikola /fʁeçikola/ | Noun | gathering
-w25898 | vuwanvola /vuwanvola/ | Noun | suffering
-w25899 | suwëmmula /suwəmmula/ | Noun | a struggle
-w25900 | nuwulbala /nuwulbala/ | Noun | snoring
-w25901 | nuwulbali /nuwulbali/ | Noun | snorer
-w25902 | složomala /sloʒomala/ | Noun | succeeding
-w25903 | famečison /fametʃison/ | Adjective | ignored
-w25906 | ğuwašlola /dʒuwaʃlola/ | Noun | trembling
-w25907 | trožuwana /tʁoʒuwana/ | Adjective | stuck-on
-w25908 | belčorula /beltʃoʁula/ | Noun | handing over, delivering
-w25909 | prugankal /pʁuɡankal/ | Noun | jogging
-w25910 | prugankil /pʁuɡankil/ | Noun | jogger
-w25911 | limjenana /limjenana/ | Adjective | erased
-w25917 | šuneriral /ʃuneʁiʁal/ | Noun | disagreement
+w25826 | goçomëlon /ɡokoməlon/ | Adjective | guaranteed
+w25873 | melçotsula /melkotsula/ | Noun | discussion
+w25875 | vjağiçola /vjadʒikola/ | Noun | a carving
+w25876 | vjağiçoli /vjadʒikoli/ | Noun | carver
+w25885 | dzoçoliral /dzokoliʁal/ | Noun | postponement
+w25886 | frehiçola /fʁeçikola/ | Noun | gathering
+w25898 | vųwanvola /vuwanvola/ | Noun | suffering
+w25899 | sųwëmmula /suwəmmula/ | Noun | a struggle
+w25900 | nųwulbala /nuwulbala/ | Noun | snoring
+w25901 | nųwulbali /nuwulbali/ | Noun | snorer
+w25902 | složomąla /sloʒomala/ | Noun | succeeding
+w25903 | famęčison /fametʃison/ | Adjective | ignored
+w25906 | ğųwašlola /dʒuwaʃlola/ | Noun | trembling
+w25907 | trožųwana /tʁoʒuwana/ | Adjective | stuck-on
+w25908 | belčorųla /beltʃoʁula/ | Noun | handing over, delivering
+w25909 | prugançal /pʁuɡankal/ | Noun | jogging
+w25910 | prugançil /pʁuɡankil/ | Noun | jogger
+w25911 | limjenąna /limjenana/ | Adjective | erased
+w25917 | šunęriral /ʃuneʁiʁal/ | Noun | disagreement
 w25918 | modzovaral /modzovaʁal/ | Noun | rebuilding
 w25919 | ulsëljula /ulsəljula/ | Noun | disobedience
 w25920 | demandela /demandela/ | Noun | a request
 w25921 | venderela /vendeʁela/ | Noun | selling
 w25922 | resiklena /ʁesiklena/ | Adjective | recycled
-w25971 | pëbërkola /pəbəʁkola/ | Noun | tidiness
-w25972 | bërbukola /bəʁbukola/ | Noun | purity
-w25979 | rurazusal /ʁuʁazusal/ | Noun | tininess
+w25971 | pëbërçola /pəbəʁkola/ | Noun | tidiness
+w25972 | bërbuçola /bəʁbukola/ | Noun | purity
+w25979 | rurązusal /ʁuʁazusal/ | Noun | tininess
 w25981 | otantikal /otantikal/ | Noun | authenticity
-w25983 | hurënkola /çuʁənkola/ | Noun | intimacy
-w25990 | rohorkola /ʁoçoʁkola/ | Noun | delicacy
+w25983 | hurënçola /çuʁənkola/ | Noun | intimacy
+w25990 | rohorçola /ʁoçoʁkola/ | Noun | delicacy
+w26016 | bugenvile /buɡenvile/ | Noun | bougainvillea
+w26021 | ëkaliptus /əkaliptus/ | Noun | eucalyptus
+w26026 | sųwëluliva /swəluliva/ | Noun | olive leaf
+w26030 | zlībazuza /zlībazuza/ | Noun | beeswax
+w26040 | fēžųwodzučo /fēʒwodzutʃo/ | Noun | raincloud
+w26075 | vavarçola /vavaʁkola/ | Noun | an overflow
+w26076 | vavarçona /vavaʁkona/ | Adjective | overflowing
+w26112 | wompilūfo /wompilūfo/ | Noun | water balloon
+w26113 | dzjëzolūfo /dzjəzolūfo/ | Noun | water gun
+w26114 | bōhusavon /bōçusavon/ | Noun | soap bubble
+w26119 | vlizirblo /vliziʁblo/ | Noun | play dough
+w26129 | vovalōzul /vovalōzul/ | noun (family) | great-uncle
+w26130 | fotojōsin /fotojōsin/ | Noun | family photo
+w26132 | hluladzedo /çluladzedo/ | Noun | belly laugh
+w26138 | sirohonim /siʁoçonim/ | Noun | cough syrup
+w26141 | brumağili /bʁumadʒili/ | Noun | big eater
+w26142 | lasetobas /lasetobas/ | Noun | head of the table
+w26143 | tobasfube /tobasfube/ | Noun | kids' table
+w26146 | letramula /letʁamula/ | Noun | love letter
 w2905 | bengęjurin /benɡjuʁin/ | Noun | ridge
 w3026 | ordinatër /oʁdinatəʁ/ | Noun | computer
+w30821 | subakožos /subakoʒos/ | Noun | onion soup
+w30822 | subaliber /subalibeʁ/ | Noun | chicken soup
+w30823 | pųwanuliva /pwanuliva/ | Noun | olive bread
+w30824 | ūfožletsur /ūfoʒletsuʁ/ | Noun | rose water
+w30830 | sribowadzu /sʁibowadzu/ | Noun | sea salt
+w30831 | šerğëpųwan /ʃeʁdʒəpwan/ | Noun | bread knife
+w30832 | wilduhlil /wilduçlil/ | Noun | iced tea
+w30833 | šokolažom /ʃokolaʒom/ | Noun | hot chocolate
+w30834 | cānëpumfe /θānəpumfe/ | Noun | rabbit stew
+w30835 | forulslil /foʁulslil/ | Noun | fishbone
+w30839 | ulsribona /ulsʁibona/ | Adjective | unsalted
+w30844 | blātsinala /blātsinala/ | Noun | ravenous hunger
+w30866 | muwolçona /muwolkona/ | Adjective | rubbery
+w30877 | dīžonktër /dīʒonktəʁ/ | Noun | circuit breaker
+w30880 | ženeratër /ʒeneʁatəʁ/ | Noun | generator
+w30887 | kartvizit /kaʁtvizit/ | Noun | business card
+w30897 | žiletadil /ʒiletadil/ | Noun | safety vest
+w30902 | panosolej /panosolej/ | Noun | solar panel
+w30906 | slisilnųwi /slisilnwi/ | Noun | night watchman
+w30908 | ërsrësula /əʁsʁəsula/ | Noun | closing time
+w30910 | papjekado /papjekado/ | Noun | gift wrap
 w3131 | medikaman /medikaman/ | Noun | medicine
 w3229 | enprimant /enpʁimant/ | Noun | printer
 w3232 | enfirmjer /enfiʁmjeʁ/ | Noun | nurse
@@ -7839,8 +8360,8 @@ w13783 | mopagarela /mopaɡaʁela/ | Noun | refund
 w13917 | motivasjon /motivasjon/ | Noun | motivation
 w13931 | entroverti /entʁoveʁti/ | Adjective | introverted
 w13941 | malinkonia /malinkonia/ | Noun | melancholy
-w13982 | cinkošumal /θinkoʃumal/ | Noun | faithfulness
-w14009 | ulhogokola /ulçoɡokola/ | Noun | uncertainty
+w13982 | cinçošumal /θinkoʃumal/ | Noun | faithfulness
+w14009 | ulhogoçola /ulçoɡokola/ | Noun | uncertainty
 w14099 | nostalžina /nostalʒina/ | Adjective | nostalgic
 w14100 | anbisjonon /anbisjonon/ | Adjective | ambitious
 w14107 | antuzjāmon /antuzjāmon/ | Adjective | enthusiastic
@@ -7855,7 +8376,7 @@ w15241 | organizese /oʁɡanizese/ | Noun | planner (notebook)
 w15372 | anvironman /anviʁonman/ | Noun | environment
 w17021 | repetisjon /ʁepetisjon/ | Noun | rehearsal
 w17027 | utilizatër /utilizatəʁ/ | Noun | user
-w17049 | traduwiril /tʁaduwiʁil/ | Noun | translator
+w17049 | tradųwiril /tʁaduwiʁil/ | Noun | translator
 w17102 | fotografal /fotoɡʁafal/ | Noun | photography
 w17120 | bjografili /bjoɡʁafili/ | Noun | biographer
 w17175 | revolusjon /ʁevolusjon/ | Noun | revolution
@@ -7882,26 +8403,43 @@ w18108 | mediterane /mediteʁane/ | Noun | the Mediterranean
 w18135 | anglëtëron /anɡlətəʁon/ | Adjective | English (from England)
 w18149 | portugalon /poʁtuɡalon/ | Adjective | Portuguese (from Portugal)
 w18154 | pruvensana /pʁuvensana/ | Adjective | Provençal
-w18157 | damfuwemon /damfuwemon/ | Adjective | southern
+w18157 | damfųwemon /damfuwemon/ | Adjective | southern
 w18174 | kontinanon /kontinanon/ | Adjective | continental
-w18189 | konduwiral /konduwiʁal/ | Noun | driving
+w18189 | kondųwiral /konduwiʁal/ | Noun | driving
 w22224 | buljabaisa /buljabaisa/ | Noun | bouillabaisse (fish stew)
 w22388 | žimnātikil /ʒimnātikil/ | Noun | gymnast
-w22416 | pōvufukola /pōvufukola/ | Noun | decoration
-w22417 | pōvufukona /pōvufukona/ | Adjective | decorated
+w22416 | pōvufuçola /pōvufukola/ | Noun | decoration
+w22417 | pōvufuçona /pōvufukona/ | Adjective | decorated
 w22490 | sagramentu /saɡʁamentu/ | Noun | sacrament
 w2333 | trirhunįtol /tʁiʁçuntol/ | Noun | neighborhood
 w25597 | alternatër /alteʁnatəʁ/ | Noun | alternator
 w25603 | karburatër /kaʁbuʁatəʁ/ | Noun | carburetor
 w25644 | elektronik /elektʁonik/ | Adjective | electronic
-w25681 | konduwiril /konduwiʁil/ | Noun | motorist
+w25681 | kondųwiril /konduwiʁil/ | Noun | motorist
 w25729 | asosjasjon /asosjasjon/ | Noun | association
 w25730 | federasjon /fedeʁasjon/ | Noun | federation
 w25923 | egzaminela /eɡzaminela/ | Noun | examination
-w25924 | traduwiron /tʁaduwiʁon/ | Adjective | translated
+w25924 | tradųwiron /tʁaduwiʁon/ | Adjective | translated
 w25925 | felisitela /felisitela/ | Noun | congratulations
-w25977 | duwabirula /duwabiʁula/ | Noun | cuteness
-w25978 | tolacijela /tolaθijela/ | Noun | innocence
+w25977 | dųwabirųla /duwabiʁula/ | Noun | cuteness
+w25978 | tolącįjela /tolaθijela/ | Noun | innocence
+w26029 | šlazurzuza /ʃlazuʁzuza/ | Noun | queen bee
+w26033 | flağosdran /fladʒosdʁan/ | Noun | stone steps
+w26035 | purğardzučo /puʁdʒaʁdzutʃo/ | Noun | rain barrel
+w26037 | romovlanda /ʁomovlanda/ | Noun | foot of the mountain
+w26045 | brunzabler /bʁunzableʁ/ | Noun | tree frog
+w26046 | dagendorno /daɡendoʁno/ | Noun | earthworm
+w26066 | roğomkabra /ʁodʒomkabʁa/ | Noun | goat track
+w26116 | fëralnuldi /fəʁalnuldi/ | Noun | puppet show
+w26117 | liberžlutsa /libeʁʒlutsa/ | Noun | coloring book
+w26134 | krëşalğuhu /kʁəsaldʒuçu/ | Noun | nosebleed
+w26140 | bëčinaldzom /bətʃinaldzom/ | Noun | home cooking
+w30820 | lorrotomat /loʁʁotomat/ | Noun | tomato sauce
+w30826 | lamdešuzro /lamdeʃuzʁo/ | Noun | almond milk
+w30896 | tjafutadil /tjafutadil/ | Noun | work gloves
+w30898 | tadilžurne /tadilʒuʁne/ | Noun | day shift
+w30899 | tadilunval /tadilunval/ | Noun | morning shift
+w30911 | ulpagarena /ulpaɡaʁena/ | Adjective | unpaid
 w3153 | guvernëman /ɡuveʁnəman/ | Noun | government
 w3186 | supermarše /supeʁmaʁʃe/ | Noun | supermarket
 w3215 | fonksjoner /fonksjoneʁ/ | Noun | clerk, official
@@ -7950,29 +8488,36 @@ w8464 | gatodāboun /ɡatodāboun/ | Noun | wedding cake
 w11645 | resepsjonīt /ʁesepsjonīt/ | Noun | receptionist
 w13701 | šofërkamjon /ʃofəʁkamjon/ | Noun | truck driver
 w13912 | personalite /peʁsonalite/ | Noun | personality
-w13986 | šručametala /ʃʁutʃametala/ | Noun | mourning
-w13987 | šručametali /ʃʁutʃametali/ | Noun | mourner
-w13995 | karglušakal /kaʁɡluʃakal/ | Noun | stinginess
+w13986 | šručamętala /ʃʁutʃametala/ | Noun | mourning
+w13987 | šručamętali /ʃʁutʃametali/ | Noun | mourner
+w13995 | çarglušaçal /kaʁɡluʃakal/ | Noun | stinginess
 w15245 | profesjonon /pʁofesjonon/ | Adjective | professional
 w15279 | medikamanon /medikamanon/ | Adjective | medicinal
 w15288 | demisjoneli /demisjoneli/ | Noun | quitter
 w15329 | bankarotana /bankaʁotana/ | Adjective | bankrupt
-w15428 | kunžilktoso /kunʒilktoso/ | Noun | cornfield
+w15428 | kunžilçtoso /kunʒilktoso/ | Noun | cornfield
 w16980 | prepozisjon /pʁepozisjon/ | Noun | preposition
 w17099 | ordinatërbe /oʁdinatəʁbe/ | Noun | laptop
 w17174 | enstitusjon /enstitusjon/ | Noun | institution
 w17330 | evolusjonon /evolusjonon/ | Adjective | evolutionary
 w17972 | demokrasina /demokʁasina/ | Adjective | democratic
-w17975 | mënitardzona /mənitaʁdzona/ | Adjective | legendary
-w18016 | situwajenal /situwajenal/ | Noun | citizenship
-w18156 | buwanğëmena /buwandʒəmena/ | Adjective | northern
-w22563 | vosepijoson /vosepijoson/ | Adjective | wrinkled
-w22564 | mobënkmimon /mobənkmimon/ | Adjective | freckled
+w17975 | mënįtardzona /mənitaʁdzona/ | Adjective | legendary
+w18016 | sitųwajenal /situwajenal/ | Noun | citizenship
+w18156 | bųwanğëmęna /buwandʒəmena/ | Adjective | northern
+w22563 | vosepįjoson /vosepijoson/ | Adjective | wrinkled
+w22564 | mobënçmimon /mobənkmimon/ | Adjective | freckled
 w25598 | transmisjon /tʁansmisjon/ | Noun | transmission
 w25672 | enteližanal /enteliʒanal/ | Noun | intelligence
 w25740 | kondansatër /kondansatəʁ/ | Noun | capacitor
-w25982 | žinsujōmola /ʒinsujōmola/ | Noun | gracefulness
+w25982 | žinsųjōmola /ʒinsujōmola/ | Noun | gracefulness
+w26034 | roğomhumvën /ʁodʒomçumvən/ | Noun | mule track
+w26039 | kuwančaslil /kuwantʃaslil/ | Noun | fishhook
+w26048 | šëmmikuržet /ʃəmmikuʁʒet/ | Noun | zucchini flower
+w26065 | zlivululiva /zlivululiva/ | Noun | olive fly (pest)
+w26118 | krejonzlība /kʁejonzlība/ | Noun | crayon
+w26139 | ëmsulpiknik /əmsulpiknik/ | Noun | picnic blanket
 w2840 | papjetųwalet /papjetwalet/ | Noun | toilet paper
+w30827 | gëlturnesol /ɡəltuʁnesol/ | Noun | sunflower seed
 w3166 | elektrisite /elektʁisite/ | Noun | electricity
 w3192 | rezervasjon /ʁezeʁvasjon/ | Noun | reservation
 w3257 | enformasjon /enfoʁmasjon/ | Noun | information
@@ -7993,8 +8538,8 @@ w15300 | dezenfektese /dezenfektese/ | Noun | disinfectant
 w17176 | sivilizasjon /sivilizasjon/ | Noun | civilization
 w17331 | revolusjonon /ʁevolusjonon/ | Adjective | revolutionary
 w17939 | konstitusjon /konstitusjon/ | Noun | constitution
-w22277 | sidajorguron /sidajoʁɡuʁon/ | Adjective | minty
-w22429 | vroluječuson /vʁolujetʃuson/ | Adjective | cursed
+w22277 | sidąjorguron /sidajoʁɡuʁon/ | Adjective | minty
+w22429 | vrolųječuson /vʁolujetʃuson/ | Adjective | cursed
 w25638 | notifikasjon /notifikasjon/ | Noun | notification
 w25649 | entroduksjon /entʁoduksjon/ | Noun | introduction
 w25654 | prezantasjon /pʁezantasjon/ | Noun | presentation
@@ -8002,5 +8547,5 @@ w4670 | bjonkodāboun /bjonkodāboun/ | Noun | wedding ring
 w4705 | tësnurētanka /təsnuʁētanka/ | Noun | terrace wall (dry-stone)
 w5867 | konversasjon /konveʁsasjon/ | Noun | conversation
 w25646 | adminītrasjon /adminītʁasjon/ | Noun | administration
-w25673 | šlorbëruhoron /ʃloʁbəʁuçoʁon/ | Adjective | surprising
+w25673 | šlorbërųhoron /ʃloʁbəʁuçoʁon/ | Adjective | surprising
 w25682 | elektrisitena /elektʁisitena/ | Adjective | electrical
