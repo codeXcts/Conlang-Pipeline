@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Hadzia</title>
+<!-- 🎨 Another app icon for one person (Mom, 2026-12-26). iPhone and iPad take the icon from the page that is open when the app is
+     added to the Home Screen, so this page carries the chosen one; the app itself still opens on learn.html. Upload alone. -->
+<script>
+  var K = ['town', 'books', 'letter', 'word'], k = (location.search.match(/i=(\w+)/) || [])[1], on = K.indexOf(k) >= 0;
+  document.write(on ? '<link rel="apple-touch-icon" href="icon-cozy-' + k + '.png"><link rel="icon" href="icon-cozy-' + k + '.png"><link rel="manifest" href="icon-cozy-' + k + '.webmanifest">' : '<link rel="icon" href="icon-192.png">');
+</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hadzia">
+<meta name="theme-color" content="#efe5d7">
+<style>
+  @font-face { font-family: Lora; src: url(lora.ttf) format('truetype'), url(fonts/lora.ttf) format('truetype'); font-weight: 400 700; }
+  body { margin: 0; background: #efe5d7; color: #3f3a2e; font: 18px/1.5 system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: calc(36px + env(safe-area-inset-top)) 22px 60px; box-sizing: border-box; }
+  h1 { font: 700 34px/1.2 Lora, serif; margin: 0 0 6px; } h2 { font: 700 23px/1.3 Lora, serif; margin: 30px 0 8px; } p { margin: 0 0 12px; }
+  .g { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 18px; margin: 24px 0 8px; }
+  .g a { display: block; border-radius: 24%; } .g img { display: block; width: 100%; border-radius: 22.5%; box-shadow: 0 6px 18px #5b453740; }
+  .g a[aria-current] { outline: 4px solid #6f735c; outline-offset: 5px; } a:focus-visible { outline: 4px solid #94706b; outline-offset: 5px; }
+  ol { padding-left: 1.3em; margin: 0; } li { margin-bottom: 10px; } .n { background: #fbf5ea; border-radius: 20px; padding: 16px 20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pick your icon</h1>
+  <p>Tap the one you like. It only changes the icon on this device.</p>
+  <div class="g" id="g"></div>
+  <div id="how"></div>
+</main>
+<script>
+  var N = { town: 'The town', books: 'The town among books', letter: 'The letter H', word: 'The name' };
+  document.getElementById('g').innerHTML = K.map(function (x) { return '<a href="icon.html?i=' + x + '"' + (x === k ? ' aria-current="true"' : '') + '><img src="icon-cozy-' + x + '.png" alt="' + N[x] + '"></a>'; }).join('');
+  var inApp = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  document.getElementById('how').innerHTML = inApp ? '<p class="n">You’re inside the app. Open this page in Safari instead, then pick your icon there.</p>' : on ?
+    '<h2>Now add it</h2><ol><li>Tap the Share button in Safari, then <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open the new app and set up Family sync in Settings, the same way as before. Wait until it says it’s synced.</li><li>Check that your progress is there. Then you can delete the old app.</li></ol><p class="n" style="margin-top:18px">Keep the old app until the new one shows your progress. A new Home Screen app starts empty.</p>' : '';
+</script>
+</body>
+</html>

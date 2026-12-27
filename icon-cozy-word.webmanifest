@@ -1,0 +1,16 @@
+{
+  "name": "Hadzia",
+  "short_name": "Hadzia",
+  "start_url": "learn.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#efe5d7",
+  "theme_color": "#4b3fc7",
+  "icons": [
+    {
+      "src": "icon-cozy-word.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
