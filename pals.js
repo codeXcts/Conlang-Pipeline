@@ -108,7 +108,7 @@
 .tp .nt { position: absolute; width: 138px; height: 138px; transition: transform .14s; } .tp .nt.dn { transform: translateY(7px); }
 .tp .nf { position: absolute; inset: 0; border-radius: 34px; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #fff; }
 .tp .nf b { font-weight: 800; font-size: 21px; line-height: 1; }
-.tp .n-pal { background: #d84a35; box-shadow: inset 0 5px 0 #fff5, 0 12px 0 #a12c1c; } .tp .n-coin { background: #ffd05e; box-shadow: inset 0 5px 0 #fff8, 0 12px 0 #d08d10; color: #4a3000; } .tp .n-sur { background: #6a5be0; box-shadow: inset 0 5px 0 #fff5, 0 12px 0 #3d329f; } .tp .n-again { background: #4f7d28; box-shadow: inset 0 5px 0 #fff5, 0 12px 0 #3b5e1c; }
+.tp .n-pal { background: #d84a35; box-shadow: inset 0 5px 0 #fff5, 0 12px 0 #a12c1c; } .tp .n-coin { background: #ffd05e; box-shadow: inset 0 5px 0 #fff8, 0 12px 0 #d08d10; color: #4a3000; } .tp .n-sur { background: #6a5be0; box-shadow: inset 0 5px 0 #fff5, 0 12px 0 #3d329f; } .tp .n-again { background: #4f7d28; box-shadow: inset 0 5px 0 #fff5, 0 12px 0 #3b5e1c; } .tp .n-none { background: #f3e4c3; box-shadow: inset 0 5px 0 #fff8, 0 12px 0 #c7a871; }
 .tp .ngl { opacity: 0; transform: scale(.4); transition: opacity .7s, transform .8s cubic-bezier(.3,1.5,.5,1); box-shadow: inset 0 5px 0 #fff5, 0 12px 0 #a12c1c, 0 0 0 6px #ffe9a8, 0 0 34px 12px #ffc23d; } .tp .nb.night .ngl { opacity: 1; transform: none; animation: nglow 1.1s .8s ease-in-out infinite alternate; }
 .tp .nl { position: absolute; width: 32px; transform-origin: 16px 0; animation: nsway 2.8s var(--dl) ease-in-out infinite alternate; } .tp .nl .on { opacity: 0; transition: opacity .5s; } .tp .nl.lit .on { opacity: 1; }
 .tp .nd { position: absolute; left: 232px; top: 258px; } .tp .nd.go { animation: ntum .7s ease-out; }
@@ -172,10 +172,11 @@
   // ⚙️ control panel settings (shared by all players; defaults = the plan's starting numbers)
   const DEF = { cap: 4, rDay: 2, cDay: 10, rLesson: 2, rKnown: 1, rStreak: 1, streakLen: 5, board: { pal: 2, coin: 5, again: 2, sur: 3 }, soft: 6, hard: 12, coin: 5, surMin: 3, surMax: 10,
     picBonus: 50, raceBonus: 10, price: 20, prices: {}, basics: { bow: 5, scarf: 10 }, skin: 30, reruns: true, monthly: true, lessonDays: [2, 4, 6],
-    gLesson: 2, gGoal: 1, gKnown: 1, gStory: 1, gcLesson: 5, gcGoal: 5, gcWeek: 15, gTreats: false, gCap: 2, gBoard: { pal: 1, coin: 8, again: 0, sur: 3 },   // grown-ups' own board and daily roll cap (v2.8.2)
+    gLesson: 2, gGoal: 1, gKnown: 1, gStory: 1, gcLesson: 5, gcGoal: 5, gcWeek: 15, gTreats: false, gCap: 2, gBoard: { pal: 1, coin: 3, again: 0, sur: 2 },   // grown-ups' own board and daily roll cap (v2.8.2); spaces that don't add up to 12 are empty (v2.9.4)
     treats: [['sweet', '🍪', 'Sweet before dinner', 40], ['movie', '🎬', 'Pick the movie', 60], ['ipad', '📱', 'iPad hour (school night)', 80]] };
   let CFG = ls.get(CFGK, null);
-  const cfg = () => { const c = ls.get(CFGK, null)?.c || {}; return { ...DEF, ...c, board: { ...DEF.board, ...c.board }, gBoard: { ...DEF.gBoard, ...c.gBoard }, prices: { ...DEF.prices, ...c.prices }, basics: { ...DEF.basics, ...c.basics } }; };
+  const oldG = b => b && b.pal === 1 && b.coin === 8 && !b.again && b.sur === 3;   // the grown-ups' board before v2.9.4, saved along with other settings
+  const cfg = () => { const c = { ...(ls.get(CFGK, null)?.c || {}) }; if (oldG(c.gBoard)) delete c.gBoard; return { ...DEF, ...c, board: { ...DEF.board, ...c.board }, gBoard: { ...DEF.gBoard, ...c.gBoard }, prices: { ...DEF.prices, ...c.prices }, basics: { ...DEF.basics, ...c.basics } }; };
   const saveCfg = c => { CFG = { c, t: Date.now() }; ls.set(CFGK, CFG); };
   const TREATS = { find: f => cfg().treats.find(f), map: f => cfg().treats.map(f) };
   const priceOf = a => BASICS[a] ? cfg().basics[a] ?? 5 : cfg().prices[a] ?? cfg().price;
@@ -186,9 +187,10 @@
   const DEF_BOARD = ['pal', 'coin', 'sur', 'coin', 'again', 'coin', 'pal', 'sur', 'coin', 'again', 'sur', 'coin'];
   const capOf = () => GROWN ? cfg().gCap : cfg().cap;
   function BOARDF() {   // the 12 spaces, spread evenly from the control panel counts
-    const b = GROWN ? cfg().gBoard : cfg().board, ks = ['pal', 'coin', 'sur', 'again'], n = ks.reduce((s, k) => s + (+b[k] || 0), 0);
+    const b = { ...(GROWN ? cfg().gBoard : cfg().board) }, ks = ['pal', 'coin', 'sur', 'again']; let n = ks.reduce((s, k) => s + (+b[k] || 0), 0);
+    if (GROWN && n < 12) { b.none = 12 - n; n = 12; ks.push('none'); }   // grown-ups: the rest are empty spaces
     if (n !== 12 || !GROWN && (b.pal === 2 && b.coin === 5 && b.again === 2 && b.sur === 3)) return DEF_BOARD;
-    const out = [], placed = { pal: 0, coin: 0, sur: 0, again: 0 };
+    const out = [], placed = { pal: 0, coin: 0, sur: 0, again: 0, none: 0 };
     for (let i = 0; i < 12; i++) { let best = null, bv = -9; for (const k of ks) { const v = b[k] * (i + 1) / 12 - placed[k]; if (b[k] > placed[k] && v > bv) { bv = v; best = k; } } out.push(best); placed[best]++; }
     return out;
   }
@@ -198,15 +200,48 @@
   const addDays = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return WL.day(x); };
   const mondayOf = d => { const x = new Date(d + 'T12:00:00'); return addDays(d, -((x.getDay() + 6) % 7)); };
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const newCycle = (n, kind, pals, pack, start) => ({ n, kind, pals, pics: pals.map(p => PIC_OF[p]).filter(Boolean), pack: pack || null, start: start || mondayOf(today()), ticket: false });
+  const newCycle = (n, kind, pals, pack, start) => ({ n, kind, pals, pics: pals.map(p => PIC_OF[p]).filter(Boolean), pack: pack || null, start: start || mondayOf(today()), ticket: false, made: Date.now() });
   const fresh = () => ({ v: 2, coins: 0, rolls: 0, pos: 0, pity: 0, week: 1, owned: {}, unlocked: {}, pics: {}, lessons: {}, lessonLog: [], firstOk: {},
     earned: { d: '', n: 0 }, stickers: [], treats: [], showoff: null, rollsUsed: 0, landings: 0, days: {}, gamesOpen: '', streak: 0,
     cyc: null, history: [], tickets: 0, queued: false, lastRerun: [], lastMonthly: '' });
   let NAME = null, GROWN = false, S = fresh();
-  const save = () => { if (!NAME) return; S.t = Date.now(); ls.set(PKEY(NAME), S); };
+  // v2.9.4: coins and rolls are a RECORD (S.log): every change is a line with its own id, and two devices join their lines (WL.palMerge, core.js).
+  // Before, the newest save replaced the other one whole: a device that was behind could undo a pal, its clothes and what was already paid.
+  // S.coins / S.rolls are only the totals of S.base + S.log. Never change them directly: use tx().
+  const join = WL.palMerge || ((a, b) => (b.t || 0) > (a.t || 0) ? { ...a, ...b } : { ...b, ...a });
+  const total = () => { if (WL.palSum) Object.assign(S, WL.palSum(S)); };
+  let RAW = null;   // the save as this page last read or wrote it
+  const rawOf = n => { try { return localStorage.getItem(PKEY(n)); } catch { return null; } };
+  const bare = s => JSON.stringify({ ...s, t: 0, at: 0 });
+  function pull() {   // another page or a sync wrote this save meanwhile: join it in
+    const raw = rawOf(NAME); if (!raw || raw === RAW) return false;
+    let o = null; try { o = JSON.parse(raw); } catch {} if (!o) return false;
+    Object.assign(S, join(S, o)); RAW = raw; return true;
+  }
+  const save = mine => {   // mine === false: not the player's own move (the calendar, Dada, a pop-up), so their board and outfits stay as they left them
+    if (!NAME) return; if (mine !== false) S.at = Date.now(); pull();
+    const was = RAW; if (was) { try { if (bare(JSON.parse(was)) === bare(S)) return; } catch {} }
+    S.t = Date.now(); ls.set(PKEY(NAME), S); RAW = rawOf(NAME);
+  };
+  function tx(k, o = {}) {   // one line in the record; an id that is already there is never paid twice
+    const i = o.id || k + '|' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); if (S.log.some(x => x.i === i)) return false;
+    const e = { i, t: Date.now(), d: o.d || today(), k }; if (o.c) e.c = o.c; if (o.r) e.r = o.r; if (o.n) e.n = o.n; if (o.m != null) e.m = o.m;
+    S.log.push(e); if (WL.palSum) total(); else { S.coins += o.c || 0; S.rolls += o.r || 0; } return true;
+  }
+  const capUsed = d => (S.log || []).reduce((a, x) => a + (x.m != null && x.d === d ? x.r || 0 : 0), 0) + (GROWN ? S.led?.[d]?.r || 0 : S.earned?.d === d ? S.earned.n : 0);   // led / earned: what was paid before the record
+  // A grown-up who turned TalPals on is a grown-up everywhere, also when they play in the Kids app: one board, one daily cap, rolls only
+  // from their own learning (Mom's report, 2026-12-28: the Kids door gave her the kids' board and a second cap on the same save).
+  const isGrown = n => !!(ls.get(OPTK, {}).on || {})[n] && WL.people().includes(n);
   function use(name, grown) {   // load a player (kids: their name; grown-ups who opted in: theirs)
-    NAME = name; GROWN = !!grown;
-    S = Object.assign(fresh(), ls.get(PKEY(name), {}));
+    NAME = name; GROWN = !!grown || isGrown(name);
+    S = Object.assign(fresh(), ls.get(PKEY(name), {})); RAW = rawOf(name);
+    if (!S.base) { S.base = { c: S.coins || 0, r: S.rolls || 0, t: S.t || 0, d: today() }; S.log = []; S.at = S.t || 0; }   // the record starts with what they have
+    S.log ||= [];
+    if (S.log.length > 2500 && WL.palSum) {   // a long record: everything older than three months becomes the new starting numbers
+      const f = addDays(today(), -92).slice(0, 8) + '01', old = WL.palSum({ base: S.base, log: S.log.filter(x => x.d < f) });
+      if (f > (S.base.f || '')) { S.base = { c: old.coins, r: old.rolls, t: S.base.t, d: f, f }; S.log = S.log.filter(x => x.d >= f); }
+    }
+    total();
     if (!S.cyc) { S.cyc = newCycle(1, 'new', PACKS[0].pals, 1); S.lastMonthly ||= today(); }
     if (GROWN) S.start ||= today();
     for (const p of Object.values(PIC_OF)) S.pics[p] ??= 0;
@@ -218,11 +253,11 @@
   const missingPals = () => released().filter(p => !S.owned[p]);
   // per-day numbers for the Pals insights
   const day = (d = today()) => S.days[d] ||= { cE: 0, cS: 0, sp: { acc: 0, treat: 0 }, rE: { lesson: 0, known: 0, streak: 0, again: 0 }, rU: 0, capHit: 0, g: { r: 0, f: 0, m: 0, ns: 0 }, lessons: 0 };
-  const addCoins = n => { S.coins += n; day().cE += n; };
-  const spend = (n, kind) => { S.coins -= n; day().cS += n; day().sp[kind] += n; };
-  function earn(n, why, src = 'lesson', quiet) {   // rolls from learning, capped per day
-    if (S.earned.d !== today()) S.earned = { d: today(), n: 0 };
-    const CAP = capOf(), k = Math.max(0, Math.min(n, CAP - S.earned.n)); S.earned.n += k; S.rolls += k; day().rE[src] += k; if (k < n) day().capHit = 1; save();
+  const addCoins = (n, k, o) => { if (tx(k, { ...o, c: n })) { day().cE += n; return true; } return false; };
+  const spend = (n, kind, o) => { if (tx(kind === 'treat' ? 'treat' : 'buy', { ...o, c: -n })) { day().cS += n; day().sp[kind] += n; } };
+  function earn(n, why, src = 'lesson', quiet) {   // rolls from learning, capped per day (kids only: grown-ups' rolls come from grownSync)
+    if (GROWN) return 0;
+    const CAP = capOf(), k = Math.max(0, Math.min(n, CAP - capUsed(today()))); if (k) tx('learn', { r: k, n: why, m: CAP }); day().rE[src] += k; if (k < n) day().capHit = 1; save();
     if (!quiet) { if (k) toast(`🎲 +${k} roll${k > 1 ? 's' : ''} for your pals · ${why}`); else if (n) toast(`🎲 That's all the rolls for today (${CAP}). More tomorrow!`); }
     return k;
   }
@@ -236,7 +271,7 @@
       const w = d >= addDays(st, 7) && S.cyc.pals.length ? 2 : 1; if (w !== S.week) { S.week = w; moved = true; }
       break;
     }
-    if (moved) save();
+    if (moved) save(false);
   }
 
   // ---------- art: plush pals + weekly pictures (locked look) ----------
@@ -907,25 +942,25 @@ return {SC,art,W,H};
   const dayList = (from, to) => { const out = []; for (let d = from; d <= to && out.length < 62; d = addDays(d, 1)) out.push(d); return out; };
   function grownSync() {
     if (!GROWN) return [];
-    const c = cfg(), L = (S.led ||= {}), got = [], dayPts = d => Object.values(WL.activity(NAME, true)[d] || {}).reduce((s, v) => s + v, 0);
-    const lessonsOn = d => { try { return (WL.usage(NAME).done || []).filter(x => WL.day(new Date(x.t)) === d).reduce((s, x) => s + (x.k === 'lesson' || x.k === 'extra' ? 1 : x.k === 'stop' ? .5 : 0), 0) | 0; } catch { return 0; } };
+    // every lesson, story, goal and word has its own line id, so it pays once, on whichever device sees it first
+    const c = cfg(), got = [], act = WL.activity(NAME, true), raw = WL.activityRaw(NAME), dayPts = d => Object.values(act[d] || {}).reduce((s, v) => s + v, 0);
+    let done = []; try { done = WL.usage(NAME).done || []; } catch {}
+    const lessonsOn = d => done.filter(x => WL.day(new Date(x.t)) === d).reduce((s, x) => s + (x.k === 'lesson' || x.k === 'extra' ? 1 : x.k === 'stop' ? .5 : 0), 0) | 0;
+    const pay = (id, d, label, r, co) => { const rr = Math.max(0, Math.min(r, c.gCap - capUsed(d)));
+      if (!tx('learn', { id, d, c: co, r: rr, n: label, m: c.gCap })) return; if (rr) day(d).rE.lesson += rr; if (rr < r) day(d).capHit = 1; if (co) day(d).cE += co; if (rr || co) got.push(label); };
     const knownNow = []; try { for (const [id, s] of WL.strength(NAME)) if (s.level === 'known' || s.level === 'solid') knownNow.push(id); } catch {}
     if (!S.gKnownInit) { S.gKnown = {}; for (const id of knownNow) S.gKnown[id] = S.start; S.gKnownInit = 1; }   // words already known at opt-in don't pay
-    const newKnown = knownNow.filter(id => !S.gKnown[id]);
-    for (const d of dayList(S.start, today())) {
-      const x = L[d] ||= { r: 0, c: 0, lesson: 0, story: 0, goal: 0, known: 0 };
-      const want = { lesson: lessonsOn(d), story: WL.activityRaw(NAME)[d]?.read || 0, goal: dayPts(d) >= WL.goal(NAME) ? 1 : 0, known: d === today() ? x.known + newKnown.length : x.known };
-      let r = 0, co = 0;
-      for (const k of ['lesson', 'story', 'goal', 'known']) { const n = Math.max(0, want[k] - x[k]); if (!n) continue; x[k] += n;
-        r += n * { lesson: c.gLesson, story: c.gStory, goal: c.gGoal, known: c.gKnown }[k]; co += n * ({ lesson: c.gcLesson, goal: c.gcGoal }[k] || 0);
-        got.push({ lesson: '📚 lesson', story: '📖 story', goal: '🎯 daily goal', known: '⭐ word known' }[k] + (n > 1 ? ` ×${n}` : '')); }
-      const room = Math.max(0, c.gCap - x.r), rr = Math.min(room, r); x.r += rr; S.rolls += rr; if (rr) day(d).rE.lesson += rr; if (rr < r) day(d).capHit = 1;
-      if (co) { S.coins += co; x.c += co; day(d).cE += co; }
+    const from = addDays(today(), -30), paid = (d, k) => S.led?.[d]?.[k] || 0;
+    for (const d of dayList(S.start > from ? S.start : from, today())) {
+      const g = WL.goal(NAME);
+      for (let n = paid(d, 'lesson') + 1, N = lessonsOn(d); n <= N; n++) pay(`g|${d}|lesson|${n}`, d, 'Finished a lesson', c.gLesson, c.gcLesson);
+      for (let n = paid(d, 'story') + 1, N = raw[d]?.read || 0; n <= N; n++) pay(`g|${d}|story|${n}`, d, 'Read a story', c.gStory, 0);
+      if (!paid(d, 'goal') && dayPts(d) >= g) pay(`g|${d}|goal`, d, 'Hit the daily goal', c.gGoal, c.gcGoal);
     }
-    for (const id of newKnown) S.gKnown[id] = today();
-    const wk = WL.weekDays()[0]; (S.wkPaid ||= {});
-    if (!S.wkPaid[wk] && WL.weekCount(NAME) >= WL.weekGoal(NAME)) { S.wkPaid[wk] = 1; S.coins += c.gcWeek; day().cE += c.gcWeek; got.push('🏆 weekly goal'); }
-    save(); return got;
+    for (const id of knownNow) if (!S.gKnown[id]) { S.gKnown[id] = today(); pay('g|known|' + id, today(), `${WL.words().find(x => x.id === id)?.word || 'A word'} became Known`, c.gKnown, 0); }
+    const wk = WL.weekDays()[0];
+    if (!S.wkPaid?.[wk] && WL.weekCount(NAME) >= WL.weekGoal(NAME)) pay('g|week|' + wk, today(), 'Hit the weekly goal', 0, c.gcWeek);
+    save(false); return got;
   }
 
   // ---------- 🧑‍🍼 Lesson with Dada ----------
@@ -1041,9 +1076,9 @@ return {SC,art,W,H};
     return { done: ok, text: `Finish a Lesson with Dada that uses <b>${esc(w)}</b>`, prog: ok ? '✓' : '' };
   }
   function checkSpecials(quiet) {
-    for (const pid of Object.keys(PALS)) for (const [a, kind] of PALS[pid].special) {
+    for (const pid of Object.keys(S.owned)) for (const [a, kind] of PALS[pid]?.special || []) {   // only pals they have: next week's pal keeps its surprise
       if (S.unlocked[a] || !goalOf(pid, kind).done) continue;
-      S.unlocked[a] = Date.now(); save();
+      S.unlocked[a] = Date.now(); tx('star', { id: 'star|' + a, n: `${nameOf(a)} for ${PALS[pid].name}` }); save();
       if (!quiet) setTimeout(() => { toast(`⭐ Special unlocked: ${nameOf(a)} for ${PALS[pid].name}!`); WL.celebrate(); }, 900);
     }
   }
@@ -1076,7 +1111,7 @@ return {SC,art,W,H};
     const sz = rel.length > 3 ? (rel.length > 4 ? 64 : 74) : 96;   // more pals: smaller, and the shelf wraps
     const pals = [...own.map(p => `<a href="#pal/${p}" style="text-decoration:none;color:inherit;text-align:center">${palSVG(p, 'happy', sz)}<div style="font-size:12px;font-weight:700">${PALS[p].name}${showoff() === p ? ' ⭐' : ''}</div></a>`), ...miss.map(() => `<div style="text-align:center">${silhouette(sz - 10)}<div class="muted" style="font-size:11px">?</div></div>`)];
     const done = Object.keys(S.pics).filter(n => S.pics[n] === 6);
-    const kw = [...new Set(LESSONS.flatMap(L => L.words.map(w => w.form)).concat(Object.values(PALS).map(p => p.word)))].filter(known);
+    const kw = [...new Set(LESSONS.flatMap(L => L.words.map(w => w.form)).concat(released().map(p => PALS[p].word)))].filter(known);
     paint(`${head('My pals', '', `<span class="stat">${coin()} ${S.coins}</span>`)}
       <div class="ptabs" style="margin-top:-4px"><span class="pchip ${S.cyc.kind === 'rerun' ? 'on' : ''}">${cycLabel()}</span>${S.queued ? '<span class="pchip">🎟️ Rerun next cycle</span>' : S.tickets ? `<a class="pchip on" href="#ticket" style="text-decoration:none">🎟️ ${S.tickets} rerun ticket${S.tickets > 1 ? 's' : ''}</a>` : ''}</div>
       <div style="margin:0 16px 12px;border-radius:24px;background:linear-gradient(#f9e9d2 0 72%,#e4c58f 72%);border:2px solid var(--line);padding:10px 8px 14px">
@@ -1084,6 +1119,7 @@ return {SC,art,W,H};
         <div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap">${done.map(n => `<div style="padding:5px;background:#8a5a2b;border-radius:6px;box-shadow:inset 0 0 0 3px #b07a3f">${picture(n, 6, 130)}</div>`).join('') || '<div class="muted" style="padding:14px">Finished pictures hang here.</div>'}</div></div>
       ${miss.length ? `<div class="pcard"><div class="row"><b class="grow">❓ ${miss.length} pal${miss.length > 1 ? 's' : ''} still to find</b><span class="muted">${miss.some(p => S.cyc.pals.includes(p)) ? (S.week === 2 ? 'next pal space: guaranteed' : own.some(p => S.cyc.pals.includes(p)) ? 'comes next week' : 'one hatches this week') : 'come back in a rerun'}</span></div></div>` : ''}
       ${OPTS.roomExtra ? OPTS.roomExtra() : ''}
+      <a class="pcard" href="#record" style="color:inherit;text-decoration:none"><div class="row"><span style="font-size:30px">📒</span><div class="grow"><b>Record</b><div class="muted">every coin, roll and pal, day by day</div></div><span>›</span></div></a>
       <div class="pcard"><div class="kick">Board stickers</div><div style="font-size:28px;margin-top:6px;letter-spacing:4px">${S.stickers.join('') || '<span class="muted" style="font-size:13px;letter-spacing:0">Surprise spaces give stickers.</span>'}</div></div>
       <div class="pcard"><div class="kick">Words I know ⭐</div><div style="margin-top:6px">${kw.map(w => `<span class="pchip lword" style="margin:0 4px 4px 0">${esc(w)}</span>`).join('') || '<span class="muted">Keep playing: words become known.</span>'}</div></div>
       ${GROWN && !cfg().gTreats ? '' : `<div class="pcard"><div class="kick">🧾 Treats I got</div><div class="muted" style="margin-top:4px">${S.treats.filter(t => t.st === 'yes').map(t => `${esc(TREATS.find(x => x[0] === t.id)?.[2] || t.id)} · ${new Date(t.t).toLocaleDateString()}`).join('<br>') || 'None yet.'}</div></div>`}`, 'room');
@@ -1126,7 +1162,7 @@ return {SC,art,W,H};
       const price = skinPrice(pid, k), n = p.skins.find(x => x[0] === k)[1];
       if (S.coins < price) return toast(`Need ${price - S.coins} more coins`);
       if (!confirm(`Buy the ${n} look for ${price} coins?`)) return;
-      spend(price, 'acc'); (o.skins ||= []).push(k); o.skin = k; save(); WL.celebrate(); palPage(pid);
+      spend(price, 'acc', { id: `buy|${pid}|look.${k}`, n: `${n} look for ${p.name}` }); (o.skins ||= []).push(k); o.skin = k; save(); WL.celebrate(); palPage(pid);
     });
     ROOT.querySelectorAll('[data-it]').forEach(b => b.onclick = () => {
       const a = b.dataset.it, kind = b.dataset.k, s = slotOf(a);
@@ -1135,9 +1171,26 @@ return {SC,art,W,H};
       const price = priceOf(a);
       if (S.coins < price) return toast(`Need ${price - S.coins} more coins`);
       if (!confirm(`Buy ${nameOf(a)} for ${price} coins?`)) return;
-      spend(price, 'acc'); (o.items ||= []).push(a); wear[s] = a; save(); WL.celebrate(); palPage(pid);
+      spend(price, 'acc', { id: `buy|${pid}|${a}`, n: `${nameOf(a)} for ${p.name}` }); (o.items ||= []).push(a); wear[s] = a; save(); WL.celebrate(); palPage(pid);
     });
   }
+
+  // ---------- 📒 the record: what came in, what went out, and when ----------
+  const REC = { learn: '📚', roll: '🎲', buy: '🛍️', treat: '🍪', pal: '🐣', star: '⭐', gift: '🎁', pic: '🖼️' };
+  const dLong = d => new Date(d + 'T12:00:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  function recordHTML(s) {
+    const log = s.log || [], by = {}; for (const x of log) (by[x.d] ||= []).push(x);
+    const pm = (n, u) => n ? `<b style="color:${n > 0 ? 'var(--good)' : 'var(--accent)'};white-space:nowrap">${n > 0 ? '+' : '−'}${Math.abs(n)}${u}</b>` : '', days = Object.keys(by).sort().reverse();
+    const row = x => `<div class="row" style="margin-top:8px;flex-wrap:nowrap;align-items:flex-start"><span>${REC[x.k] || '•'}</span><div class="grow"><span style="font-size:14px">${x.k === 'pal' ? `<b>${esc(x.n)} hatched!</b>` : x.k === 'star' ? `Special unlocked: ${esc(x.n)}` : x.k === 'pic' ? `Finished the picture “${esc(x.n)}”` : esc(x.n || '')}</span><div class="muted" style="font-size:11px">${WL.day(new Date(x.t)) === x.d ? new Date(x.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'counted ' + dLong(WL.day(new Date(x.t)))}${x.m != null && !x.r && !x.c ? ' · daily rolls were full' : ''}</div></div><span style="text-align:right;display:flex;gap:8px">${pm(x.c, '🪙')}${pm(x.r, '🎲')}</span></div>`;
+    const sum = (l, f) => l.reduce((a, x) => a + f(x), 0), card = d => { const l = by[d].sort((a, b) => b.t - a.t);
+      return `<details class="pcard" ${d === days[0] ? 'open' : ''}><summary><b>${d === today() ? 'Today' : dLong(d)}</b> <span class="muted">· +${sum(l, x => Math.max(0, x.c || 0))} coins${l.some(x => x.c < 0) ? ` · −${-sum(l, x => Math.min(0, x.c || 0))} spent` : ''}${l.some(x => x.k === 'roll') ? ` · ${l.filter(x => x.k === 'roll').length} rolled` : ''}</span></summary>${l.map(row).join('')}</details>`; };
+    const pals = Object.entries(s.owned || {}).filter(([p]) => PALS[p]).sort((a, b) => a[1].got - b[1].got);
+    return `<div class="pcard"><div class="row"><b class="grow">Right now</b><span class="stat">${coin()} ${s.coins}</span><span class="stat">${die(5, 22)} ${s.rolls}</span></div></div>
+      <div class="pcard"><div class="kick">🐾 Pals and their things</div>${pals.map(([p, o]) => `<div style="margin-top:8px"><b>${PALS[p].name}</b> <span class="muted">· ${o.got ? new Date(o.got).toLocaleDateString([], { month: 'short', day: 'numeric' }) : ''}</span><div class="muted">${[...(o.items || []).map(nameOf), ...(o.skins || []).map(k => (PALS[p].skins.find(x => x[0] === k)?.[1] || k) + ' look'), ...PALS[p].special.filter(([a]) => s.unlocked?.[a]).map(([a]) => '⭐ ' + nameOf(a))].map(esc).join(', ') || 'nothing yet'}</div></div>`).join('') || '<div class="muted" style="margin-top:6px">No pals yet.</div>'}</div>
+      ${days.slice(0, 60).map(card).join('')}
+      <div class="pcard muted">${s.base ? `The record starts ${dLong(s.base.d || today())} with ${s.base.c} coins and ${s.base.r} roll${s.base.r === 1 ? '' : 's'}. Nothing before that was written down.` : 'The record starts the next time this player opens their pals.'}</div>`;
+  }
+  function record() { paint(`${head('Record', '#room')}${recordHTML(S)}`, 'room'); }
 
   // ---------- 🛍️ shop ----------
   let shopTab = 'pals';
@@ -1166,7 +1219,7 @@ return {SC,art,W,H};
   // ---------- 👩 grown-ups: how you earn (on the board) ----------
   function earnCard() {
     const got = grownSync(); if (got.length) setTimeout(() => toast('🐾 Earned from your learning: ' + got.join(', ')), 400);
-    const c = cfg(), led = S.led?.[today()] || { r: 0 };
+    const c = cfg(), led = { r: capUsed(today()) };
     return `<details class="pcard" style="border-color:var(--accent);background:var(--soft)"><summary><b>🐾 How you earn</b> <span class="muted">· rolls today ${led.r} of ${capOf()}</span></summary>
       ${[['📚', 'Finish a lesson', `+${c.gLesson} rolls · +${c.gcLesson} coins`, 'learn.html'], ['🎯', 'Hit your daily goal', `+${c.gGoal} roll · +${c.gcGoal} coins`, 'learn.html'], ['⭐', 'A word becomes Known', `+${c.gKnown} roll`, 'flashcards.html'], ['📖', 'Read a story to the end', `+${c.gStory} roll`, 'reader.html'], ['🏆', 'Hit your weekly goal', `+${c.gcWeek} coins`, 'progress.html']]
         .map(([e, a, b, h]) => `<a class="row" href="${h}" style="margin-top:8px;color:inherit;text-decoration:none"><span style="font-size:22px">${e}</span><div class="grow"><b style="font-size:14px">${a}</b><div class="muted">${b}</div></div><span>›</span></a>`).join('')}
@@ -1179,7 +1232,7 @@ return {SC,art,W,H};
     const miss = missingPals(), nextNew = PACKS.find(pk => !S.history.some(h => h.pack === pk.id));
     const pick = () => { let pool = miss.filter(p => !S.lastRerun.includes(p)); if (!pool.length) pool = miss; return shuffle([...pool]).slice(0, 2); };
     let kind, pals = [], pack = null;
-    if (c.reruns && miss.length && S.queued) { kind = 'ticket'; pals = pick(); S.queued = false; }
+    if (c.reruns && miss.length && S.queued) { kind = 'ticket'; pals = pick(); S.queued = false; S.qt = Date.now(); }
     else if (c.reruns && c.monthly && miss.length && addDays(S.lastMonthly || start, 28) <= start) { kind = 'monthly'; pals = pick(); S.lastMonthly = start; }
     else if (nextNew) { kind = 'new'; pals = [...nextNew.pals]; pack = nextNew.id; }
     else if (c.reruns && miss.length) { kind = 'catchup'; pals = pick(); }
@@ -1203,11 +1256,12 @@ return {SC,art,W,H};
   const N_COIN = (s, c = '') => `<svg ${HID} class="${c}" viewBox="0 0 60 60" width="${s}" height="${s}"><circle cx="30" cy="33" r="25" fill="#b87908"/><circle cx="30" cy="28" r="25" fill="#ffe08a"/><circle cx="30" cy="28" r="19" fill="#ffc23d"/><path d="M22 21h16M30 21v17" stroke="#a86c00" stroke-width="5.500" stroke-linecap="round"/><path d="M13 20 a19 19 0 0 1 10 -10" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
   const N_GIFT = (s, c = '') => `<svg ${HID} class="${c}" viewBox="0 0 60 60" width="${s}" height="${s}"><rect x="9" y="27" width="42" height="29" rx="5" fill="#ff8fb0"/><rect x="25" y="27" width="10" height="29" fill="#fff"/><g class="lid"><rect x="5" y="18" width="50" height="13" rx="5" fill="#e86a92"/><rect x="25" y="18" width="10" height="13" fill="#fff"/><path d="M30 18 C18 2 8 10 18 18Z M30 18 C42 2 52 10 42 18Z" fill="#ffc23d"/></g></svg>`;
   const N_DIE = (s, c = '') => `<svg ${HID} class="${c}" viewBox="0 0 60 60" width="${s}" height="${s}"><rect x="7" y="9" width="46" height="47" rx="12" fill="#cfc6e4"/><rect x="7" y="4" width="46" height="46" rx="12" fill="#fff"/>${[[20, 16], [40, 16], [20, 27], [40, 27], [20, 38], [40, 38]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.500" fill="#4b3fc7"/>`).join('')}</svg>`;
+  const N_PAW = s => `<svg ${HID} viewBox="0 0 60 60" width="${s}" height="${s}" fill="#d9bf8c"><ellipse cx="30" cy="40" rx="14" ry="12"/><ellipse cx="12" cy="27" rx="5.5" ry="7.5"/><ellipse cx="24" cy="17" rx="5.5" ry="8"/><ellipse cx="37" cy="17" rx="5.5" ry="8"/><ellipse cx="48" cy="27" rx="5.5" ry="7.5"/></svg>`;
   const PIPXY = [[26, 24], [26, 46], [26, 68], [48, 46], [70, 24], [70, 46], [70, 68]], PIPN = { 1: [3], 2: [0, 6], 3: [0, 3, 6], 4: [0, 2, 4, 6], 5: [0, 2, 3, 4, 6], 6: [0, 1, 2, 4, 5, 6] };
   const LANC = ['#ff7a5c', '#ffb82e', '#7fc36a', '#5aa9e6', '#a98be8', '#ff8fb0'];
   const lanN = () => Math.min(6, Math.max(0, Math.floor(S.pity / Math.max(1, cfg().soft) * 6)));   // 6 lanterns, whatever number the control panel uses
   const lanSay = () => { const n = cfg().soft - S.pity; return lit() ? 'Lantern night! Glowing eggs are pals' : n === 1 ? '1 more roll to lantern night!' : `${n} more rolls to lantern night`; };
-  const tileFace = (t, i, glow) => `<span class="nf n-${t}${glow ? ' ngl' : ''}" style="--dl:${i * .3}s">${{ pal: N_EGG(70, 'wob1'), coin: N_COIN(64, 'trn'), sur: N_GIFT(66, 'lid1'), again: N_DIE(62) }[t]}<b>${{ pal: 'Pal!', coin: '+' + cfg().coin, sur: 'Surprise', again: 'Again' }[t]}</b></span>`;
+  const tileFace = (t, i, glow) => `<span class="nf n-${t}${glow ? ' ngl' : ''}" style="--dl:${i * .3}s">${{ pal: N_EGG(70, 'wob1'), coin: N_COIN(64, 'trn'), sur: N_GIFT(66, 'lid1'), again: N_DIE(62), none: N_PAW(58) }[t]}${t === 'none' ? '' : `<b>${{ pal: 'Pal!', coin: '+' + cfg().coin, sur: 'Surprise', again: 'Again' }[t]}</b>`}</span>`;
   function boardArt() {
     const so = showoff(), B = BOARDF();
     return `<svg ${HID} class="nslab" viewBox="0 0 640 650" width="640" height="650"><rect y="20" width="640" height="630" rx="62" fill="#a98352"/><rect width="640" height="630" rx="62" fill="#e9d3a6"/><rect x="14" y="14" width="612" height="602" rx="50" fill="none" stroke="#d3b57c" stroke-width="5" stroke-dasharray="26 14"/><rect x="177" y="172" width="286" height="286" rx="40" fill="#d9bf8c"/><circle cx="320" cy="345" r="92" fill="#f3e4c3"/><circle cx="320" cy="345" r="92" fill="none" stroke="#c9a868" stroke-width="6" stroke-dasharray="16 9"/><path d="M185 192 Q320 262 455 192" stroke="#7d5328" stroke-width="4" fill="none"/></svg>
@@ -1231,21 +1285,22 @@ return {SC,art,W,H};
     const w = nbWide(), so = showoff(), box = ROOT.clientWidth || innerWidth, k = w ? Math.min((innerHeight - 214) / 650, innerWidth * .52 / 640) : Math.min((box - 12) / 640, OPTS.kids ? Math.max(.45, (innerHeight - 392) / 650) : .9);
     const sc = o => window.ART.scene(OPTS.kids ? innerWidth : box, OPTS.kids ? innerHeight : 640, { hz: .22, townx: w ? .3 : .75, ...o }), P1 = window.ART.palette('morning'), P2 = window.ART.palette('evening');
     const hill = p => `<svg ${HID} viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 34 Q42 24 100 34 V100 H0Z" fill="${p.h2}"/><path d="M0 70 Q42 62 100 72 V100 H0Z" fill="${p.h3}"/></svg>`;
-    paint(`${GROWN ? earnCard() : ''}<div class="nb${w ? ' w' : ''}${OPTS.kids ? ' kd' : ''}"><div class="nbg">${sc({ t: 'morning' })}${hill(P1)}<div class="ngt">${sc({ t: 'evening', stars: 1 })}${hill(P2)}</div></div>
+    const ec = GROWN ? earnCard() : '';   // pays what they earned; the card itself only shows on their own side (the Kids app board fills the screen)
+    paint(`${OPTS.kids ? '' : ec}<div class="nb${w ? ' w' : ''}${OPTS.kids ? ' kd' : ''}"><div class="nbg">${sc({ t: 'morning' })}${hill(P1)}<div class="ngt">${sc({ t: 'evening', stars: 1 })}${hill(P2)}</div></div>
       <div class="nleft"><div class="nsay" id="nsay" role="status"></div><div class="npal">${so ? palSVG(so, 'happy', w ? 240 : 130) : N_EGG(w ? 200 : 110, 'wob1')}</div><button class="nroll" id="roll"></button></div>
       <div class="nbox" style="width:${640 * k}px;height:${650 * k}px"><div class="nin" style="transform:scale(${k})">${boardArt()}</div></div>
       ${OPTS.kids ? '' : `<div class="nst"><span>${N_COIN(26)}<b data-nc></b></span><span>${N_DIE(26)}<b data-nr></b></span></div>`}</div>`, 'board');
     const nb = ROOT.querySelector('.nb'); nb.classList.add('still'); setDie(S.lastDie || 5); setTok(); busy = false; upd(); void nb.offsetWidth; requestAnimationFrame(() => nb.classList.remove('still'));
-    nsay(S.rolls ? (lit() ? 'Lantern night!' : 'Your turn!') : 'No rolls yet', S.rolls ? lanSay() : OPTS.kids ? 'Do a lesson or play a game!' : 'Learning earns rolls');
+    nsay(S.rolls ? (lit() ? 'Lantern night!' : 'Your turn!') : 'No rolls yet', S.rolls ? lanSay() : OPTS.kids && !GROWN ? 'Do a lesson or play a game!' : 'Learning earns rolls');
     $('#roll').onclick = roll;
   }
   const onBoard = () => ROOT && !!ROOT.querySelector('.nb');
   async function roll() {
-    if (busy || !S.rolls) return; busy = true; const who = NAME; S.rolls--; S.rollsUsed++; day().rU++;
+    if (busy || !S.rolls) return; busy = true; const who = NAME; S.rollsUsed++; day().rU++;
     let d = 1 + Math.floor(Math.random() * 6);
     if (S.pity >= cfg().hard - 1) { for (let k = 1; k <= 6; k++) if (kindAt((S.pos + k) % 12) === 'pal') { d = k; break; } }   // hard pity: roll N lands on a pal
     // the landing is worked out and saved first, so leaving in the middle never loses it
-    const from = S.pos, wasLit = lit(); S.pos = (S.pos + d) % 12; const t = kindAt(S.pos), show = land(t); S.lastDie = d; save();
+    const from = S.pos, wasLit = lit(); S.pos = (S.pos + d) % 12; const t = kindAt(S.pos), show = land(t, d); S.lastDie = d; save();
     const nb = ROOT.querySelector('.nb'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; $('#roll').disabled = true; $('#nfx').innerHTML = $('#nfx2').innerHTML = '';
     nb.querySelectorAll('[data-nr]').forEach(e => e.textContent = S.rolls - (t === 'again' ? 1 : 0)); document.querySelectorAll('[data-rolls]').forEach(e => e.textContent = S.rolls - (t === 'again' ? 1 : 0));
     nsay('Rolling…'); const nd = $('#nd'); nd.classList.remove('go'); void nd.offsetWidth; nd.classList.add('go');
@@ -1264,19 +1319,21 @@ return {SC,art,W,H};
     $('#nfx2').innerHTML = ''; busy = false; upd(); if (lit() && !wasLit) { nsay('Lantern night!', 'Glowing eggs are pals!'); WL.celebrate?.(); }
   }
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  function land(t) {   // gives the reward and saves it; returns what to show: { a: words } or { then: next screen }
+  function land(t, die1) {   // gives the reward and saves it; returns what to show: { a: words } or { then: next screen }
+    const line = (n, c = 0, r = 0) => { tx('roll', { c, r: r - 1, n: `Rolled ${die1}: ${n}` }); if (c) day().cE += c; };   // one line per roll
     if (t !== 'pal') S.pity++;
-    if (t === 'coin') { const c = cfg().coin; addCoins(c); return { a: `+${c} coins!` }; }
-    if (t === 'again') { S.rolls++; day().rE.again++; return { a: 'A free roll!' }; }
-    if (t === 'sur') { if (Math.random() < .5) { const st = STICKERS[Math.floor(Math.random() * STICKERS.length)]; S.stickers.push(st); return { a: 'A sticker for your room!', st: `<i>${st}</i>` }; }
-      const lo = cfg().surMin, hi = Math.max(lo, cfg().surMax), c = lo + Math.floor(Math.random() * (hi - lo + 1)); addCoins(c); return { a: `Surprise! +${c} coins` }; }
+    if (t === 'none') { line('empty space'); return { a: 'A quiet spot. Nothing here.' }; }
+    if (t === 'coin') { const c = cfg().coin; line('coins', c); return { a: `+${c} coins!` }; }
+    if (t === 'again') { line('free roll', 0, 1); day().rE.again++; return { a: 'A free roll!' }; }
+    if (t === 'sur') { if (Math.random() < .5) { const st = STICKERS[Math.floor(Math.random() * STICKERS.length)]; S.stickers.push(st); line('sticker ' + st); return { a: 'A sticker for your room!', st: `<i>${st}</i>` }; }
+      const lo = cfg().surMin, hi = Math.max(lo, cfg().surMax), c = lo + Math.floor(Math.random() * (hi - lo + 1)); line('surprise', c); return { a: `Surprise! +${c} coins` }; }
     // a pal space: lucky meter resets, a picture color comes in, maybe a pal hatches
     S.pity = 0; S.landings++; const P0 = curPic(), k = S.pics[P0] || 0, full = !S.cyc.pals.length || k >= 6;
     if (!full) S.pics[P0] = k + 1;
-    const pid = toHatch();
+    const pid = toHatch(), wait0 = !pid && !S.cyc.pals.length; line(pid ? 'an egg!' : full ? 'pal space' : 'pal space, +1 picture color', wait0 ? cfg().coin : 0);
     if (pid) return { hatch: 1, then: () => { pendingColor = !full; go('#hatch/' + pid); } };
     if (!full && S.pics[P0] === 6) return { then: finale };
-    if (!S.cyc.pals.length) { addCoins(cfg().coin); return { then: () => result(egg(60), 'A pal space!', `New pals are on the way. +${cfg().coin} coins for now.`) }; }
+    if (!S.cyc.pals.length) { return { then: () => result(egg(60), 'A pal space!', `New pals are on the way. +${cfg().coin} coins for now.`) }; }
     return { then: () => result(egg(60), full ? 'A pal space!' : '+1 color for your picture!', full ? 'Your picture is already done this week.' : `${S.pics[P0]} of 6 colors`, !full) };
   }
   let pendingColor = false;
@@ -1307,7 +1364,7 @@ return {SC,art,W,H};
       <div class="pcard" style="margin-top:30px;width:calc(100% - 32px);text-align:left"><div class="kick">This week's pals</div><div class="row" style="margin-top:6px">${S.cyc.pals.map(p => ART.plush(ART.P[PALS[p].art], 'happy', 56)).join('')}<div class="muted grow">One of these is in the egg!</div></div></div></div>`, false);
     draw();
     const bind = () => { $('#eg').onclick = () => { taps++; if (taps >= 3) return open(); draw(); bind(); const e = $('#eg'); e.classList.add('wob'); }; };
-    const open = () => { S.owned[pid] = { got: Date.now(), wear: {}, how: 'egg' }; if (!S.showoff) S.showoff = pid; save(); reveal(pid, true); };
+    const open = () => { S.owned[pid] = { got: Date.now(), wear: {}, how: 'egg' }; if (!S.showoff) S.showoff = pid; tx('pal', { id: 'pal|' + pid, n: PALS[pid].name }); save(); reveal(pid, true); checkSpecials(); };
     bind();
   }
   function reveal(pid, fresh) {
@@ -1326,7 +1383,7 @@ return {SC,art,W,H};
 
   // ---------- 🖼️ pictures ----------
   function finale() {
-    const P0 = curPic(); addCoins(cfg().picBonus); addPts(cfg().raceBonus); save(); WL.celebrate();
+    const P0 = curPic(); if (addCoins(cfg().picBonus, 'pic', { id: `pic|${P0}`, n: PIX.SC[P0]?.t || 'Picture' })) addPts(cfg().raceBonus); save(); WL.celebrate();
     const both = S.cyc.pals.length > 1 && S.cyc.pics.every(x => S.pics[x] === 6) && !S.cyc.ticket; if (both) { S.cyc.ticket = true; S.tickets++; save(); }
     paint(`<div class="pfull" style="position:relative;min-height:calc(100vh - 40px);background:linear-gradient(#3b2f6b,#c4502f 70%,#f2c14e);color:#fff">
       ${Array.from({ length: 22 }, (_, i) => spark((i * 67) % 370, (i * 113) % 700, i % 3 ? '#fff' : '#f2c14e', 4 + i % 6)).join('')}
@@ -1358,13 +1415,13 @@ return {SC,art,W,H};
         <div class="muted">${miss.length ? "It's a surprise who! Egg first, then the other one next week." : 'Keep it. It works when a pal is missing.'}</div></div>
       ${S.queued ? '<div class="pcard note" style="width:calc(100% - 32px)">🎟️ A rerun is already coming next cycle.</div>' : `<button class="pbig sun" style="width:calc(100% - 32px)" id="use" ${S.tickets && miss.length ? '' : 'disabled'}>Use it next cycle</button>`}
       <a class="pbig pghost" style="width:calc(100% - 32px)" href="#room">Save it for later</a></div>`, false);
-    const u = $('#use'); if (u) u.onclick = () => { S.tickets--; S.queued = true; save(); toast('🎟️ Your rerun starts next cycle'); go('#home'); };
+    const u = $('#use'); if (u) u.onclick = () => { S.tickets--; S.queued = true; S.qt = Date.now(); save(); toast('🎟️ Your rerun starts next cycle'); go('#home'); };
   }
 
 
   // ---------- 🧒 kids' games feed the pals: right in a row, words becoming Known, specials ----------
   function onKidWord(p, id, ok, more, wasKnown) {
-    if (NAME !== p || GROWN) use(p, false);
+    if (NAME !== p || GROWN !== isGrown(p)) use(p, false);
     const d = day(), ns = !!more?.ns;
     d.g.r++; ok ? d.g.f++ : ns ? d.g.ns++ : d.g.m++;
     if (ns) { (S.ns ||= {})[id] = (S.ns[id] || 0) + 1; }
@@ -1389,18 +1446,18 @@ return {SC,art,W,H};
   // ---------- 🧔 Workshop → 🐾 Pals: requests, kids insights, players, control panel ----------
   const kidNames = () => { try { return (WL.store.get('wl.kids.players', []) || []).map(p => p.name).filter(Boolean); } catch { return []; } };
   const optedIn = () => Object.keys(ls.get(OPTK, {}).on || {});
-  const allPlayers = () => [...kidNames().map(n => [n, false]), ...optedIn().filter(n => !kidNames().includes(n)).map(n => [n, true])];
+  const allPlayers = () => [...kidNames().map(n => [n, isGrown(n)]), ...optedIn().filter(n => !kidNames().includes(n)).map(n => [n, true])];
   function pending() {   // treat requests waiting for Dada (Workshop badge)
     let n = 0; for (const [name] of allPlayers()) n += (peek(name).treats || []).filter(t => t.st === 'ask').length; return n;
   }
-  let aTab = 'req', aKid = null, AROOT = null, gWho = null, gC = 0, gR = 0;
+  let aTab = 'req', aKid = null, AROOT = null, gWho = null, rWho = null, gC = 0, gR = 0;
   const pct = (a, b) => b ? Math.round(a / b * 100) : null;
   function lastDays(n) { const out = [], d = today(); for (let i = n - 1; i >= 0; i--) out.push(addDays(d, -i)); return out; }
   function admin(root) {
     AROOT = root || AROOT; if (!AROOT) return;
     const kids = kidNames(); if (!kids.includes(aKid)) aKid = kids[0] || null;
     const asks = allPlayers().flatMap(([n, g]) => (peek(n).treats || []).filter(t => t.st === 'ask').map(t => ({ ...t, who: n, g })));
-    const tabs = [['req', `🔔 Requests${asks.length ? ` (${asks.length})` : ''}`], ['eco', '💰 Coins & rolls'], ['words', '📚 Words'], ['les', '🧑‍🍼 Lessons'], ['ppl', '👥 Players'], ['cp', '⚙️ Control panel']];
+    const tabs = [['req', `🔔 Requests${asks.length ? ` (${asks.length})` : ''}`], ['rec', '📒 Record'], ['eco', '💰 Coins & rolls'], ['words', '📚 Words'], ['les', '🧑‍🍼 Lessons'], ['ppl', '👥 Players'], ['cp', '⚙️ Control panel']];
     const kidPick = ['eco', 'words', 'les'].includes(aTab) && kids.length > 1 ? `<div class="ptabs">${kids.map(n => `<button class="pchip ${n === aKid ? 'on' : ''}" data-kid="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
     if (aKid && ['eco', 'words', 'les'].includes(aTab)) use(aKid, false);
     let body = '';
@@ -1415,7 +1472,10 @@ return {SC,art,W,H};
           return `<div class="row" style="margin-top:10px;flex-wrap:nowrap"><div style="font-size:34px">${tr[1]}</div><div class="grow"><b>${esc(tr[2])}</b><div class="muted">${esc(t.who)} · ${tr[3]} coins · has ${peek(t.who).coins}</div></div><button class="pchip on" data-yes="${t.t}" data-who="${esc(t.who)}">✅ Yes</button><button class="pchip" data-no="${t.t}" data-who="${esc(t.who)}">Not now</button></div>`; }).join('') || '<div class="muted" style="margin-top:6px">Nothing to approve.</div>'}
         <div class="muted" style="margin-top:8px">"Not now" keeps their coins. They see "Dada says maybe later."</div></div>
         ${kids.map(n => { const st = status(n); return `<div class="pcard"><div class="kick">🎮 ${esc(n)}'s games today</div><div class="row" style="margin-top:6px"><div class="grow muted">${st.open ? (st.opened && st.due ? 'Open (you opened them today)' : 'Open') : 'Locked: a Lesson with Dada is due'}${st.next ? ` · next: Lesson ${st.next.n}` : ' · all lessons done'}</div>${st.open ? '' : `<button class="pchip on" data-open="${esc(n)}">Open without a lesson</button>`}</div></div>`; }).join('')}`;
-    } else if (!aKid) {
+    } else if (aTab === 'rec') {
+      const who = allPlayers(); if (!who.some(([n]) => n === rWho)) rWho = who[0]?.[0] || null;
+      body = `<div class="ptabs">${who.map(([n]) => `<button class="pchip ${n === rWho ? 'on' : ''}" data-rw="${esc(n)}">${esc(n)}</button>`).join('')}</div>${rWho ? recordHTML(peek(rWho)) : '<div class="pcard muted">No players yet.</div>'}`;
+    } else if (!aKid && !['ppl', 'cp'].includes(aTab)) {
       body = '<div class="pcard muted">No kids players yet. Add one in the Kids app.</div>';
     } else if (aTab === 'eco') {
       const ds = lastDays(7), rec = ds.map(d => S.days[d] || null), sum = k => rec.reduce((a, r) => a + (r ? k(r) : 0), 0);
@@ -1463,9 +1523,10 @@ return {SC,art,W,H};
     A('[data-kid]').forEach(b => b.onclick = () => { aKid = b.dataset.kid; admin(); });
     if (aTab === 'cp' && AROOT.querySelector('#cpSave')) bindControl();
     A('[data-w]').forEach(b => b.onclick = () => wordSheet(b.dataset.w));
-    A('[data-yes]').forEach(b => b.onclick = () => { use(b.dataset.who, !kidNames().includes(b.dataset.who)); const t = S.treats.find(x => x.t === +b.dataset.yes), tr = cfg().treats.find(x => x[0] === t?.id);
-      if (!t || !tr) return admin(); if (S.coins < tr[3]) return toast('Not enough coins anymore'); spend(tr[3], 'treat'); t.st = 'yes'; save(); toast('✅ Approved'); admin(); });
-    A('[data-no]').forEach(b => b.onclick = () => { use(b.dataset.who, !kidNames().includes(b.dataset.who)); const t = S.treats.find(x => x.t === +b.dataset.no); if (t) { t.st = 'no'; save(); } admin(); });
+    A('[data-yes]').forEach(b => b.onclick = () => { use(b.dataset.who, isGrown(b.dataset.who) || !kidNames().includes(b.dataset.who)); const t = S.treats.find(x => x.t === +b.dataset.yes), tr = cfg().treats.find(x => x[0] === t?.id);
+      if (!t || !tr) return admin(); if (S.coins < tr[3]) return toast('Not enough coins anymore'); spend(tr[3], 'treat', { id: 'treat|' + t.t, n: tr[2] }); t.st = 'yes'; save(false); toast('✅ Approved'); admin(); });
+    A('[data-no]').forEach(b => b.onclick = () => { use(b.dataset.who, isGrown(b.dataset.who) || !kidNames().includes(b.dataset.who)); const t = S.treats.find(x => x.t === +b.dataset.no); if (t) { t.st = 'no'; save(false); } admin(); });
+    A('[data-rw]').forEach(b => b.onclick = () => { rWho = b.dataset.rw; admin(); });
     A('[data-gw]').forEach(b => b.onclick = () => { gWho = b.dataset.gw; keepG(); admin(); });
     A('[data-gc]').forEach(b => b.onclick = () => { AROOT.querySelector('#gC').value = (+AROOT.querySelector('#gC').value || 0) + +b.dataset.gc; });
     A('[data-gr]').forEach(b => b.onclick = () => { AROOT.querySelector('#gR').value = (+AROOT.querySelector('#gR').value || 0) + +b.dataset.gr; });
@@ -1475,20 +1536,20 @@ return {SC,art,W,H};
       if (!gC && !gR) return toast('Pick some coins or rolls first');
       if (!confirm(`Give ${gWho} ${[gC && gC + ' coins', gR && gR + ' roll' + (gR > 1 ? 's' : '')].filter(Boolean).join(' and ')}?`)) return;
       give(gWho, gC, gR, note); toast(`🎁 Sent to ${gWho}`); gC = gR = 0; admin(); };
-    A('[data-open]').forEach(b => b.onclick = () => { use(b.dataset.open, false); S.gamesOpen = today(); save(); toast('🎮 Games open today'); admin(); });
+    A('[data-open]').forEach(b => b.onclick = () => { use(b.dataset.open, false); S.gamesOpen = today(); save(false); toast('🎮 Games open today'); admin(); });
     A('[data-opt]').forEach(b => b.onclick = () => setOptIn(b.dataset.opt, !(ls.get(OPTK, {}).on || {})[b.dataset.opt]) && admin());
   }
   // 🎁 rewards from Dada (outside the app learning): coins + rolls, not capped; the player sees a pop-up next time
   function give(name, c, r, note) {
     use(name, !kidNames().includes(name));
-    S.coins += c; S.rolls += r; const d = day(); d.cE += c; d.gC = (d.gC || 0) + c; d.gR = (d.gR || 0) + r;
-    S.gifts = [...(S.gifts || []), { c, r, note, t: Date.now(), seen: false }].slice(-50); save();
+    const at = Date.now(); tx('gift', { id: 'gift|' + at, c, r, n: note || 'From Dada' }); const d = day(); d.cE += c; d.gC = (d.gC || 0) + c; d.gR = (d.gR || 0) + r;
+    S.gifts = [...(S.gifts || []), { c, r, note, t: at, seen: false }].slice(-50); save(false);
   }
   // v2.9.0: a kid finished everything on today's list: rolls inside the daily cap; what doesn't fit is paid in coins (Chilly, 2026-12-21)
   function dayGift(name) {
-    const c = cfg(); if (!c.rDay || !kidNames().includes(name) || peek(name).dayGift === today()) return null;
+    const c = cfg(); if (!c.rDay || !kidNames().includes(name) || isGrown(name) || peek(name).dayGift === today()) return null;
     const keep = [NAME, GROWN]; use(name, false);
-    S.dayGift = today(); const k = earn(c.rDay, 'everything done today', 'lesson', true), co = Math.round(c.cDay * (c.rDay - k) / c.rDay); if (co) addCoins(co); save();
+    S.dayGift = today(); const k = earn(c.rDay, 'everything done today', 'lesson', true), co = Math.round(c.cDay * (c.rDay - k) / c.rDay); if (co) addCoins(co, 'learn', { id: 'day|' + today(), n: 'Everything done today' }); save();
     if (keep[0] && (keep[0] !== name || keep[1])) use(keep[0], keep[1]);
     return { rolls: k, coins: co };
   }
@@ -1497,7 +1558,7 @@ return {SC,art,W,H};
     const s = peek(name), un = (s.gifts || []).filter(g => !g.seen); if (!un.length) return;
     const c = un.reduce((a, g) => a + g.c, 0), r = un.reduce((a, g) => a + g.r, 0), notes = un.map(g => g.note).filter(Boolean);
     const keep = [NAME, GROWN]; use(name, GROWN && name === NAME);
-    S.gifts.forEach(g => g.seen = true); save();
+    S.gifts.forEach(g => g.seen = true); save(false);
     if (keep[0] && keep[0] !== name) use(keep[0], keep[1]);
     const { sh, close } = sheet(`<div style="text-align:center"><div style="font-size:64px" class="hop">🎁</div><div class="kick">From Dada</div>
       <h2 style="margin:4px 0 8px">${notes.length ? notes.map(esc).join('<br>') : 'Great job speaking Hadzia!'}</h2>
@@ -1563,7 +1624,7 @@ return {SC,art,W,H};
         ${line('Coins on a coin space', num('coin', c.coin))}${line('Surprise coins (min)', num('surMin', c.surMin))}${line('Surprise coins (max)', num('surMax', c.surMax))}
         ${line('Finished picture coins', num('picBonus', c.picBonus))}${line('Finished picture race points', num('raceBonus', c.raceBonus))}</div>
       <div class="pcard"><div class="kick">👩 Grown-ups who opt in</div><div class="muted" style="margin:2px 0 4px">From their own learning only, with their own board and daily roll cap.</div>
-        ${line('Rolls per day (cap)', num('gCap', c.gCap))}${line(`Board spaces <span class="muted">(must add up to 12: now ${['pal', 'coin', 'again', 'sur'].reduce((s, k) => s + (+c.gBoard[k] || 0), 0)})</span>`, '')}
+        ${line('Rolls per day (cap)', num('gCap', c.gCap))}${line(`Board spaces <span class="muted">(up to 12; the rest are empty: ${12 - ['pal', 'coin', 'again', 'sur'].reduce((s, k) => s + (+c.gBoard[k] || 0), 0)} now)</span>`, '')}
         ${['pal', 'coin', 'again', 'sur'].map(k => line(`&nbsp;&nbsp;${{ pal: '🥚 Pal', coin: '🪙 Coins', again: '🎲 Roll again', sur: '🎁 Surprise' }[k]}`, num('gBoard.' + k, c.gBoard[k]))).join('')}
         ${line('Rolls: finish a lesson', num('gLesson', c.gLesson))}${line('Rolls: hit the daily goal', num('gGoal', c.gGoal))}${line('Rolls: a word becomes Known', num('gKnown', c.gKnown))}${line('Rolls: read a story to the end', num('gStory', c.gStory))}
         ${line('Coins: finish a lesson', num('gcLesson', c.gcLesson))}${line('Coins: hit the daily goal', num('gcGoal', c.gcGoal))}${line('Coins: hit the weekly goal', num('gcWeek', c.gcWeek))}
@@ -1581,26 +1642,26 @@ return {SC,art,W,H};
       return c; };
     A('[data-ld]').forEach(i => i.onchange = () => i.parentElement.classList.toggle('on', i.checked));
     Q('#cpSave').onclick = () => { const c = read(), s = ['pal', 'coin', 'again', 'sur'].reduce((x, k) => x + c.board[k], 0);
-      if (s !== 12) return toast(`Board spaces add up to ${s}, not 12`); const gs = ['pal', 'coin', 'again', 'sur'].reduce((x, k) => x + c.gBoard[k], 0); if (gs !== 12) return toast(`Grown-ups' board spaces add up to ${gs}, not 12`); if (c.hard <= c.soft) return toast('Hard pity must be bigger than soft');
+      if (s !== 12) return toast(`Board spaces add up to ${s}, not 12`); const gs = ['pal', 'coin', 'again', 'sur'].reduce((x, k) => x + c.gBoard[k], 0); if (gs > 12) return toast(`Grown-ups' board spaces add up to ${gs}, more than 12`); if (!c.gBoard.pal) return toast('The grown-ups\' board needs a pal space'); if (c.hard <= c.soft) return toast('Hard pity must be bigger than soft');
       saveCfg(c); toast('⚙️ Settings saved'); admin(); };
     Q('#cpDef').onclick = () => { if (!confirm('Go back to the starting numbers?')) return; saveCfg({}); admin(); };
     Q('#cpAdd').onclick = () => { const c = read(); c.treats.push(['t' + Date.now(), '🎁', 'New treat', 50]); saveCfg(c); admin(); };
     A('[data-del]').forEach(b => b.onclick = () => { const c = read(); c.treats.splice(+b.dataset.del, 1); saveCfg(c); admin(); });
-    A('[data-rr]').forEach(b => b.onclick = () => { use(b.dataset.rr, !!b.dataset.g); if (!missingPals().length && !S.queued) return toast('No missing pals to rerun'); S.queued = !S.queued; save(); toast(S.queued ? `🔁 Rerun next cycle for ${b.dataset.rr}` : 'Rerun cancelled'); admin(); });
+    A('[data-rr]').forEach(b => b.onclick = () => { use(b.dataset.rr, !!b.dataset.g); if (!missingPals().length && !S.queued) return toast('No missing pals to rerun'); S.queued = !S.queued; S.qt = Date.now(); save(false); toast(S.queued ? `🔁 Rerun next cycle for ${b.dataset.rr}` : 'Rerun cancelled'); admin(); });
   }
 
   // ---------- router + public API ----------
   let PATH = 'board';
   function route(path) {
     PATH = path || 'board'; if (!NAME) return;
-    tick();
+    if (pull()) total(); tick();
     const [h, arg] = PATH.split('/');
     if (h === 'lesson') return lesson(arg);
     if (h === 'lessons') return lessonsList();
     if (h === 'hatch') return hatch(arg);
     if (h === 'pal') return palPage(arg);
     if (h === 'ticket') return ticket(arg === 'new');
-    ({ room, shop, picture: pictureView }[h] || board)();
+    ({ room, shop, picture: pictureView, record }[h] || board)();
   }
   async function mount(root, o = {}) {
     ROOT = root; OPTS = o; use(o.name, o.grown);

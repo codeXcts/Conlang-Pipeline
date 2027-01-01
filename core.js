@@ -981,6 +981,52 @@
       s.style.cssText = `position:fixed; z-index:80; pointer-events:none; left:${Math.random() * 100}vw; top:-30px; font-size:${18 + Math.random() * 16}px; transition:transform ${1.4 + Math.random()}s linear, opacity 2.4s`;
       document.body.appendChild(s); requestAnimationFrame(() => { s.style.transform = `translateY(${innerHeight + 60}px) rotate(${Math.random() * 360}deg)`; s.style.opacity = '.3'; }); setTimeout(() => s.remove(), 2600); }
   }
+  // ---------- 🐾 one pals save from two devices (v2.9.4; sync.js and pals.js use it) ----------
+  // Coins and rolls: s.base (where the record starts) + s.log (one line per change, joined by id). Lines with m count toward that day's roll cap.
+  function palSum(s) {
+    let c = s.base?.c || 0, r = s.base?.r || 0; const cap = {};
+    for (const x of s.log || []) { c += x.c || 0; if (x.m == null) r += x.r || 0; else { const q = cap[x.d] ||= { r: 0, m: 0 }; q.r += x.r || 0; q.m = Math.max(q.m, x.m); } }
+    for (const q of Object.values(cap)) r += Math.min(q.r, q.m);
+    return { coins: Math.max(0, c), rolls: Math.max(0, r) };
+  }
+  function palMerge(a, b) {   // a = this device's save (its key order stays, so nothing looks changed when nothing is)
+    const isO = x => x && typeof x === 'object' && !Array.isArray(x), when = s => s.at != null ? s.at : s.t || 0;
+    const fill = (x, y) => { const o = { ...x }; for (const [k, v] of Object.entries(y || {})) if (o[k] === undefined) o[k] = v; return o; };
+    const most = (x, y) => { if (x == null) return y; if (y == null) return x; if (isO(x) && isO(y)) { const o = { ...x }; for (const k of Object.keys(y)) o[k] = most(o[k], y[k]); return o; } return y > x ? y : x; };
+    const least = (x, y) => { const o = { ...x }; for (const [k, v] of Object.entries(y || {})) if (o[k] == null || v < o[k]) o[k] = v; return o; };
+    const uni = (x, y) => [...(x || []), ...(y || []).filter(v => !(x || []).includes(v))];
+    const bNew = when(b) > when(a), o = bNew ? { ...a, ...b } : fill(a, b);   // what can only be one thing (place on the board, lanterns, show-off pal): the player's latest
+    // money: the record
+    const A = a.base, B = b.base;
+    if (A || B) {
+      o.base = !B ? A : !A ? B : (B.f || '') !== (A.f || '') ? ((B.f || '') > (A.f || '') ? B : A) : B.t > A.t ? B : A;
+      const mine = new Map((a.log || []).map(x => [x.i, x])), add = (b.log || []).filter(x => !mine.has(x.i) || x.t < mine.get(x.i).t);   // the same line from both: the earlier one counts
+      for (const x of add) mine.set(x.i, x);
+      o.log = (add.length ? [...mine.values()].sort((x, y) => x.t - y.t || (x.i < y.i ? -1 : 1)) : a.log || []).filter(x => !o.base.f || x.d >= o.base.f);
+      Object.assign(o, palSum(o));
+    } else { const n = (b.t || 0) > (a.t || 0) ? b : a; o.coins = n.coins || 0; o.rolls = n.rolls || 0; }
+    // pals and what they own are never lost
+    o.owned = { ...a.owned }; for (const [p, y] of Object.entries(b.owned || {})) { const x = o.owned[p]; if (!x) { o.owned[p] = y; continue; }
+      const z = bNew ? { ...x, ...y } : fill(x, y); z.got = Math.min(x.got || y.got, y.got || x.got); if (x.items || y.items) z.items = uni(x.items, y.items); if (x.skins || y.skins) z.skins = uni(x.skins, y.skins); o.owned[p] = z; }
+    o.unlocked = least(a.unlocked, b.unlocked);
+    for (const k of ['pics', 'days', 'led', 'ns', 'wkPaid', 'firstOk']) if (a[k] || b[k]) o[k] = most(a[k] || {}, b[k] || {});
+    for (const k of ['rollsUsed', 'landings', 't', 'gamesOpen', 'dayGift', 'gKnownInit', 'lastMonthly']) if (a[k] != null || b[k] != null) o[k] = most(a[k], b[k]);
+    if (a.at != null || b.at != null) o.at = Math.max(when(a), when(b));
+    if (a.gKnown || b.gKnown) o.gKnown = least(a.gKnown, b.gKnown);
+    if (a.start || b.start) o.start = [a.start, b.start].filter(Boolean).sort()[0];
+    if (a.earned && b.earned) o.earned = b.earned.d > a.earned.d || b.earned.d === a.earned.d && b.earned.n > a.earned.n ? b.earned : a.earned;
+    o.lessons = { ...a.lessons }; for (const [n, y] of Object.entries(b.lessons || {})) { const x = o.lessons[n]; o.lessons[n] = !x ? y : { ...((y.done || 0) > (x.done || 0) ? { ...x, ...y } : x), times: Math.max(x.times || 1, y.times || 1) }; }
+    const llk = x => x.n + '|' + x.d, ll = new Set((a.lessonLog || []).map(llk)); o.lessonLog = [...(a.lessonLog || []), ...(b.lessonLog || []).filter(x => !ll.has(llk(x)))];
+    o.stickers = (b.stickers || []).length > (a.stickers || []).length ? b.stickers : a.stickers || [];
+    const rank = { ask: 0, no: 1, yes: 2 }, byT = (x, y, f) => { const m = new Map((x || []).map(v => [v.t, v])); for (const v of y || []) m.set(v.t, m.has(v.t) ? f(m.get(v.t), v) : v); return [...m.values()].sort((p, q) => p.t - q.t); };
+    o.treats = byT(a.treats, b.treats, (x, y) => { const z = (rank[y.st] || 0) > (rank[x.st] || 0) ? y : x; return x.seen || y.seen ? { ...z, seen: x.seen || y.seen } : z; });
+    if (a.gifts || b.gifts) o.gifts = byT(a.gifts, b.gifts, (x, y) => y.seen && !x.seen ? { ...x, seen: true } : x).slice(-50);
+    // the two-week cycle: the one that is further along; the same one made twice = the one made first
+    if (a.cyc && b.cyc) { const w = b.cyc.n !== a.cyc.n ? (b.cyc.n > a.cyc.n ? b : a) : (b.cyc.made || 0) < (a.cyc.made || 0) ? b : a;
+      o.cyc = a.cyc.n === b.cyc.n && (a.cyc.ticket || b.cyc.ticket) ? { ...w.cyc, ticket: true } : w.cyc; o.history = w.history || []; o.lastRerun = w.lastRerun || []; o.week = w.week; }
+    if ((a.qt || 0) !== (b.qt || 0)) { const q = (b.qt || 0) > (a.qt || 0) ? b : a; o.queued = q.queued; o.qt = q.qt; }
+    return o;
+  }
   // reading stories is not tracked as practice (there's no way to know it was read), so it never counts
   const NOT_PRACTICE = ['read'];
   // 🎙 recordings fill the rings but don't keep a streak or count in the family race / totals
@@ -1803,7 +1849,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.9.3 · 2026-12-24';
+  const VERSION = 'v2.9.4 · 2027-01-01';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1812,7 +1858,7 @@
     toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp, master, slug, mix, mixBar, famGoal, famCount, setFamGoal, famRingHTML, famCheck, familyNames, hasSecret, setSecret, gateOpen, trashPerson, trashList, restorePerson, askWho, claimName, familyNames,
     famInfo, recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
     wordResult, wordStats, drillResult, drillStats, answer, unanswer, asked, answerLog, monday, strength, wordLevel, LEVELS, LEVEL_LABEL,
-    people, addPerson, me, setMe, day, log, activity, activityRaw, streak, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,
+    people, addPerson, me, setMe, day, log, activity, activityRaw, streak, palMerge, palSum, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,
     wordSheet, analysisHTML, morphHTML, sayHTML, SAYHINT: SAY, GHOST, tappable, tokenRe,
     pace, setPace, PACES, look, setLook, LOOKS, applyLook, motion, setMotion, celebrate, newWords, recapDays, storiesReadIn, phrasesSaidIn, known, knownList, storyKnown, markStoryRead, markWeek, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
     tonightPhrase, tonightCandidates, swapTonight, tick, weekDays, ticksFor, saidToday, saidCount, tonightState, setTonight, info,

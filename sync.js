@@ -111,6 +111,7 @@
     if (mine && /^talo\.write\./.test(k)) {   // 📖 writing from the course and the answers to it: the newest of each, from either phone
       const items = { ...mine.items }, when = x => x.t || x.at || 0; let ch = 0; for (const [q, x] of Object.entries(v.items || {})) if (!items[q] || when(x) > when(items[q])) { items[q] = x; ch = 1; }
       if (ch) store.set(k, { t: Math.max(mine.t || 0, v.t || 0), items }); continue; }
+    if (mine && WL.palMerge && /^talo\.pals\.p\./.test(k)) { const x = WL.palMerge(mine, v); if (JSON.stringify(x) !== JSON.stringify(mine)) store.set(k, x); continue; }   // 🐾 v2.9.4: pals, clothes, coins and rolls from both devices
     if (!mine || (v.t || 0) > (mine.t || 0)) store.set(k, v); } }
   const fingerprint = s => JSON.stringify({ ...s, updated: 0 });
 

@@ -2,6 +2,18 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
+    day: '2027-01-01', version: 'v2.9.4',
+    groups: [
+      ['🐾 TalPals: nothing gets lost (v2.9.4)', [
+        'Pals, clothes, coins and rolls from two devices now join together. Before, a device that was behind could undo a new pal and pay you twice',
+        'New: 📒 Record, in My pals. Every coin, roll and pal, day by day',
+        'Grown-ups have one board and one set of rolls, also in the Kids app',
+        'The grown-ups\' board has quiet spaces now, so not every spot gives coins',
+        'A pal\'s special things unlock once you have that pal, not before',
+      ]],
+    ],
+  },
+  {
     day: '2026-12-24', version: 'v2.9.3',
     groups: [
       ['📱 Made for the iPad too (v2.9.3)', [
