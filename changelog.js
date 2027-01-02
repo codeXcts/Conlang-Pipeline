@@ -2,8 +2,15 @@
  * Each update adds its lines to today's entry (or starts a new day at the top). */
 window.CHANGELOG = [
   {
-    day: '2027-01-01', version: 'v2.9.4',
+    day: '2027-01-01', version: 'v2.9.6',
     groups: [
+      ['🔒 Two devices, nothing lost (v2.9.6)', [
+        'Kids\' stickers, badges, letters, missions and sticker room now join together when two devices sync. So do Conquest moves and the practice pile',
+      ]],
+      ['📒 TalPals: the record shows more (v2.9.5)', [
+        'Each line in the Record now shows your coins after it, and days before the record show their totals',
+        'For Dada: Manage → Pals → Record checks that the numbers add up, shows where coins come from, and flags a device with an old version',
+      ]],
       ['🐾 TalPals: nothing gets lost (v2.9.4)', [
         'Pals, clothes, coins and rolls from two devices now join together. Before, a device that was behind could undo a new pal and pay you twice',
         'New: 📒 Record, in My pals. Every coin, roll and pal, day by day',

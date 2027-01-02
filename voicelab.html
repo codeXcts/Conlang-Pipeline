@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Voice test</title>
+<link rel="stylesheet" href="core.css"><link rel="stylesheet" href="v2.css"><link rel="stylesheet" href="themes.css"><script src="look.js"></script>
+<script>try { if (!sessionStorage.getItem('talo.pals.open')) location.replace('testing.html'); } catch {}</script>
+<style>
+  body { max-width: 640px; margin: 0 auto; padding: 18px 16px 60px; }
+  nav.tabbar { display: none !important; }
+  h1 { font-size: 28px; margin: 6px 0 4px; } .vt { background: var(--panel, #fff); border: 1px solid var(--line, #ddd); border-radius: 18px; padding: 14px; margin-top: 12px; }
+  .vt b.w { font-size: 20px; } .vt .m { opacity: .7; font-size: 14px; margin-top: 2px; } .vr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .vr button, .sp button { min-height: 46px; border-radius: 14px; border: 1px solid var(--line, #ddd); background: var(--bg, #faf7f0); color: inherit; font: 600 14px/1.15 inherit; font-family: inherit; }
+  .vr button.on { background: var(--accent, #4b3fc7); color: #fff; } #own { width: 100%; box-sizing: border-box; font-size: 18px; padding: 12px; border-radius: 14px; border: 1px solid var(--line, #ddd); background: var(--bg, #fff); color: inherit; }
+  .sp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; } .sp button[aria-pressed=true] { outline: 3px solid var(--accent, #4b3fc7); }
+</style></head><body>
+<a href="testing.html">‹ Testing</a><h1>🗣 Voice test</h1>
+<p>Nobody recorded these. <b>1</b> and <b>2</b> are made by the app from your sound rules. <b>3</b> is the French voice already on this phone; it can't say <i>c</i> or <i>h</i>, so it says <i>s</i> and <i>š</i> there.</p>
+<div class="sp" id="sp"></div>
+<div class="vt"><b>Try your own</b><input id="own" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Write anything in Hadzia" style="margin-top:8px"><div class="m" id="ipa"></div><div class="vr" id="ownb"></div></div>
+<div id="list"></div><p id="note" class="m"></p>
+<script src="core.js"></script><script src="voice.js"></script>
+<script>
+(() => {
+  const { $, esc } = WL, L = [['baši', 'Dad'], ['ūfo', 'water'], ['cimu', 'hand: the c sound'], ['hifo', 'wash: the h sound'], ['frūtsu', 'delicious'], ['pųwan', 'bread: silent ų'], ['miroto', 'good morning'], ['anmūči', 'goodnight'], ['tobas', 'table'], ['klubi', 'please'], ['maği pųwan tse baši an dzom.', '(I) eat bread with Dad at home.'], ['dzešta tsa komsi dze baši.', 'Do it like Dad does.'], ['jeço an ven baši, mağiši hi.', "As soon as Dad comes, we'll eat."]];
+  let rate = .9, lit = null; const B = [['a', '1 · low'], ['b', '2 · high'], ['fr', '3 · phone']];
+  const light = b => { lit?.classList.remove('on'); lit = b; b?.classList.add('on'); $('#note').textContent = ''; };
+  const fr = () => (window.speechSynthesis?.getVoices() || []).filter(v => /^fr/i.test(v.lang)).sort((x, y) => /enhanced|premium/i.test(y.name) - /enhanced|premium/i.test(x.name) || /FR/.test(y.lang) - /FR/.test(x.lang))[0];
+  function play(t, k, b) { if (!t.trim()) return; VOICE.stop(); try { speechSynthesis.cancel(); } catch {} light(b);
+    if (k !== 'fr') return VOICE.say(t, { voice: k, rate }).then(ok => { if (!ok && lit === b) $('#note').textContent = 'The sound would not start. Check the silent switch and tap again.'; });
+    const v = fr(); if (!v) { $('#note').textContent = 'This device has no French voice.'; return; } const u = new SpeechSynthesisUtterance(VOICE.french(t)); u.voice = v; u.lang = v.lang; u.rate = rate; speechSynthesis.speak(u); }
+  const btns = t => B.map(([k, n]) => `<button data-v="${k}"${t ? ` data-t="${esc(t)}"` : ''}>${n}</button>`).join('');
+  const speeds = () => { $('#sp').innerHTML = [[.7, 'Slow'], [.9, 'Clear'], [1.1, 'Normal']].map(([r, n]) => `<button data-r="${r}" aria-pressed="${r === rate}">${n}</button>`).join(''); };
+  speeds(); $('#ownb').innerHTML = btns(); const draw = () => { $('#list').innerHTML = L.map(([t, m]) => `<div class="vt"><b class="w">${esc(t)}</b><div class="m">${esc(m)} · ${esc(VOICE.phones(t))}</div><div class="vr">${btns(t)}</div></div>`).join(''); };
+  const go = () => { if (WL.words().length > 100) draw(); }; go(); document.addEventListener('wl:words', go); try { speechSynthesis.getVoices(); } catch {}
+  $('#own').oninput = () => { $('#ipa').textContent = $('#own').value.trim() ? VOICE.phones($('#own').value) : ''; };
+  document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.r) { rate = +b.dataset.r; speeds(); } else if (b.dataset.v) play(b.dataset.t || $('#own').value, b.dataset.v, b); });
+})();
+</script></body></html>

@@ -1027,6 +1027,28 @@
     if ((a.qt || 0) !== (b.qt || 0)) { const q = (b.qt || 0) > (a.qt || 0) ? b : a; o.queued = q.queued; o.qt = q.qt; }
     return o;
   }
+  // ---------- one kid's record from two devices (v2.9.6): stickers, badges, letters, missions and counts are never lost ----------
+  function kidMerge(a, b) {
+    const o = { ...a }, nb = (b.t || 0) > (a.t || 0), up = (x, y) => { if (y == null) return x; if (x == null) return y; if (typeof x === 'object' && typeof y === 'object') { const z = { ...x }; for (const k of Object.keys(y)) z[k] = up(z[k], y[k]); return z; } return y > x ? y : x; };
+    for (const k of Object.keys(b)) if (o[k] === undefined) o[k] = b[k];
+    // looks, picture and sticker room: whoever changed that thing last (ft = when), not whoever played last
+    for (const k of ['avatar', 'look', 'page']) { const ta = a.ft?.[k] || 0, tb = b.ft?.[k] || 0; if (b[k] !== undefined && (tb > ta || tb === ta && nb)) o[k] = b[k]; }
+    if (a.ft || b.ft) o.ft = up(a.ft, b.ft);
+    const ca = a.cleared || 0, cb = b.cleared || 0, A = ca < cb ? [] : a.stickers || [], B = cb < ca ? [] : b.stickers || [];   // Dada cleared the stickers: older ones stay gone
+    const n = l => l.reduce((m, e) => (m[e] = (m[e] || 0) + 1, m), {}), have = n(A); o.stickers = [...A]; for (const [e, c] of Object.entries(n(B))) for (let i = have[e] || 0; i < c; i++) o.stickers.push(e);
+    if (ca || cb) o.cleared = Math.max(ca, cb);
+    for (const k of ['stats', 'trace', 'missions', 'abc']) if (a[k] || b[k]) o[k] = up(a[k], b[k]);
+    if (a.badges || b.badges) { o.badges = { ...b.badges, ...a.badges }; for (const [k, d] of Object.entries(b.badges || {})) if (d < o.badges[k]) o.badges[k] = d; }
+    if (a.daily && b.daily) o.daily = a.daily.day === b.daily.day ? up(a.daily, b.daily) : a.daily.day > b.daily.day ? a.daily : b.daily;
+    for (const k of Object.keys(b)) if (!['name', 't', 'ft', 'avatar', 'look', 'page', 'stickers', 'cleared', 'stats', 'trace', 'missions', 'abc', 'badges', 'daily'].includes(k) && nb && b[k] !== undefined) o[k] = b[k];
+    o.t = Math.max(a.t || 0, b.t || 0) || undefined; if (o.t === undefined) delete o.t; return o;
+  }
+  // the practice pile: the last thing done with each word (added or taken off) counts
+  function pileMerge(a, b) {
+    const o = { ...a, words: {}, phrases: {}, _t: Math.max(a._t || 0, b._t || 0) }, off = { ...a.off }; for (const [k, t] of Object.entries(b.off || {})) if (!(off[k] >= t)) off[k] = t;
+    for (const k of ['words', 'phrases']) { for (const x of [a, b]) for (const [q, t] of Object.entries(x[k] || {})) if (!(o[k][q] >= t)) o[k][q] = t; for (const q of Object.keys(o[k])) if ((off[k + '|' + q] || 0) >= o[k][q]) delete o[k][q]; }
+    if (Object.keys(off).length) o.off = off; return o;
+  }
   // reading stories is not tracked as practice (there's no way to know it was read), so it never counts
   const NOT_PRACTICE = ['read'];
   // 🎙 recordings fill the rings but don't keep a streak or count in the family race / totals
@@ -1190,8 +1212,8 @@
   // practice pile: things someone missed, practised first next time
   const PILE = p => 'wl.pile.' + p;
   const pile = p => store.get(PILE(p), { words: {}, phrases: {} });
-  function pileAdd(p, type, key) { if (!p) return; const x = pile(p); x[type][key] = Date.now(); x._t = Date.now(); store.set(PILE(p), x); }
-  function pileRemove(p, type, key) { if (!p) return; const x = pile(p); if (x[type][key]) { delete x[type][key]; x._t = Date.now(); store.set(PILE(p), x); } }
+  function pileAdd(p, type, key) { if (!p) return; const x = pile(p); x[type][key] = Date.now(); if (x.off) delete x.off[type + '|' + key]; x._t = Date.now(); store.set(PILE(p), x); }
+  function pileRemove(p, type, key) { if (!p) return; const x = pile(p); if (x[type][key]) { delete x[type][key]; x.off = Object.fromEntries([...Object.entries(x.off || {}).filter(([, t]) => t > Date.now() - 120 * 864e5), [type + '|' + key, Date.now()]]); x._t = Date.now(); store.set(PILE(p), x); } }
   // ---------- my cards: cards a person makes from Lookup, Build or any word sheet ----------
   // { id: { word, meaning, note, t, del } } per person; deletes are kept (del) so sync can't bring them back
   const MYC = p => 'wl.mycards.' + p;
@@ -1319,7 +1341,7 @@
   function setDrawn(n, d) { const a = store.get(AVS, {}); a[n] = { ...(a[n] || {}), d: d || null, t: Date.now() }; store.set(AVS, a); document.dispatchEvent(new CustomEvent('wl:avatar', { detail: n })); }
   function setPersonAvatar(n, e) {
     const kids = store.get('wl.kids.players', []) || [], k = kids.find(x => x.name === n);
-    if (k) { k.avatar = e; k.t = Date.now(); store.set('wl.kids.players', kids); }   // same person on both sides: one emoji
+    if (k) { k.avatar = e; k.t = Date.now(); k.ft = { ...k.ft, avatar: k.t }; store.set('wl.kids.players', kids); }   // same person on both sides: one emoji
     const a = store.get(AVS, {}); a[n] = { e, d: null, t: Date.now() }; store.set(AVS, a);
     document.dispatchEvent(new CustomEvent('wl:avatar', { detail: n }));
   }
@@ -1414,10 +1436,10 @@
       for (const [ph, s] of Object.entries(theirs)) if (!out[ph] || (s.last || 0) > (out[ph].last || 0)) out[ph] = s;
       return out;
     }
-    if (k.startsWith('wl.pile.')) return { words: { ...theirs.words, ...mine.words }, phrases: { ...theirs.phrases, ...mine.phrases } };
+    if (k.startsWith('wl.pile.')) return pileMerge(mine, theirs);
     if (k === 'wl.kids.players') {
       const out = mine.map(p => ({ ...p }));
-      for (const p of theirs) { const m = out.find(x => x.name === p.name); if (!m) out.push(p); else if (p.stickers.length > m.stickers.length) m.stickers = p.stickers; }
+      for (const p of theirs) { const m = out.find(x => x.name === p.name); if (!m) out.push(p); else Object.assign(m, kidMerge(m, p)); }
       return out;
     }
     if (k.startsWith('wl.wstats.') || k.startsWith('wl.drill.stats.')) {   // combining backups: keep the larger counts (safe to repeat)
@@ -1849,7 +1871,7 @@
   }
   document.addEventListener('DOMContentLoaded', () => { if (isIOS() && !standalone() && /^https:$/.test(location.protocol)) showInstall(); });
 
-  const VERSION = 'v2.9.4 · 2027-01-01';
+  const VERSION = 'v2.9.6 · 2027-01-01';
   window.WL = {
     VERSION, checkForUpdate,
     store, fold, soundKey, esc, $, $$, isVowel,
@@ -1858,7 +1880,7 @@
     toast, download, mountNav, importDialog, importWords, noWordsHTML, grownUp, master, slug, mix, mixBar, famGoal, famCount, setFamGoal, famRingHTML, famCheck, familyNames, hasSecret, setSecret, gateOpen, trashPerson, trashList, restorePerson, askWho, claimName, familyNames,
     famInfo, recordChanges, changes, markChangesSeen, newDot, backupExport, backupRestore, combineValue, unGone, isGone,
     wordResult, wordStats, drillResult, drillStats, answer, unanswer, asked, answerLog, monday, strength, wordLevel, LEVELS, LEVEL_LABEL,
-    people, addPerson, me, setMe, day, log, activity, activityRaw, streak, palMerge, palSum, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,
+    people, addPerson, me, setMe, day, log, activity, activityRaw, streak, palMerge, palSum, kidMerge, pileMerge, kidsMode, kidsLocked, setKidsMode: on => { store.set(KM, !!on); if (!on) sessionStorage.removeItem(KM_UNTIL); }, theme, setTheme, textSize, setTextSize, goal, weekGoal, isKid, setGoal, todayCount, weekCount, ringHTML, goalDialog, celebrate, myCards, addMyCard, delMyCard, cardBtn, formCardBtn, paradigm, formsHTML, isVerb, isFamily, pile, pileAdd, pileRemove, renamePersonData, deletePersonData, wordOfDay, phraseOfDay, personAvatar, setPersonAvatar, avatarDialog,
     wordSheet, analysisHTML, morphHTML, sayHTML, SAYHINT: SAY, GHOST, tappable, tokenRe,
     pace, setPace, PACES, look, setLook, LOOKS, applyLook, motion, setMotion, celebrate, newWords, recapDays, storiesReadIn, phrasesSaidIn, known, knownList, storyKnown, markStoryRead, markWeek, readLog, rootOf, tokensOf, ipa, ipaHTML, spellIPA,
     tonightPhrase, tonightCandidates, swapTonight, tick, weekDays, ticksFor, saidToday, saidCount, tonightState, setTonight, info,

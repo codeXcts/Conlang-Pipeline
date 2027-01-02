@@ -389,7 +389,16 @@
   const shelfHTML = p => `<h2>🏆 ${esc(p.name)}'s badges <span class="muted" style="font-size:15px">${BADGES.filter(b => (p.badges || {})[b.id]).length} of ${BADGES.length}</span></h2>
     <div class="shelf">${BADGES.map(b => `<button class="badge ${(p.badges || {})[b.id] ? '' : 'no'}" data-b="${b.id}" aria-label="${esc(b.name)}">${b.ic}</button>`).join('')}</div>`;
 
-  const savePlayers = (changed) => { if (changed) changed.t = Date.now(); store.set(PKEY, players); };
+  // v2.9.6: saving joins what a sync brought in meanwhile, and notes when a look, picture or sticker room was changed (WL.kidMerge)
+  let SNAP = {}; const snap = () => { SNAP = Object.fromEntries(players.map(p => [p.name, JSON.stringify([p.avatar, p.look, p.page])])); }; snap();
+  const savePlayers = (changed, whole) => {
+    if (changed) { const t = changed.t = Date.now(), was = JSON.parse(SNAP[changed.name] || '[]');
+      ['avatar', 'look', 'page'].forEach((k, i) => { if (changed[k] !== undefined && JSON.stringify(changed[k]) !== JSON.stringify(was[i] ?? undefined) && !(k === 'page' && !changed.page.length && !was[i])) changed.ft = { ...changed.ft, [k]: t }; }); }
+    if (!whole) { const cur = store.get(PKEY, []) || [];
+      if (changed) { const i = players.findIndex(p => p.name === changed.name); if (i >= 0) players[i] = changed; else players.push(changed); }   // a game that was open during a sync still holds the older copy
+      for (const c of cur) { const p = players.find(x => x.name === c.name); if (p) { const m = WL.kidMerge(p, c); Object.assign(p, m); } else if (changed) players.push(c); } }
+    store.set(PKEY, players); snap();
+  };
   const player = () => players.find(p => p.name === me);
 
 
@@ -424,13 +433,13 @@
       const p = pick(b.dataset.ren); const n = (prompt('New name:', p.name) || '').trim();
       if (!n || n === p.name) return;
       if (players.some(x => x.name === n)) return toast('That name is taken');
-      WL.renamePersonData(p.name, n); if (me === p.name) setKid(n); p.name = n; savePlayers(p); managePlayers(); });
+      WL.renamePersonData(p.name, n); if (me === p.name) setKid(n); p.name = n; savePlayers(p, true); managePlayers(); });
     $('#app').querySelectorAll('[data-clr]').forEach(b => b.onclick = async () => {
-      const p = pick(b.dataset.clr); if (confirm(`Clear all of ${p.name}'s stickers?`) && await WL.master(`Clear ${p.name}'s stickers`)) { p.stickers = []; savePlayers(p); managePlayers(); } });
+      const p = pick(b.dataset.clr); if (confirm(`Clear all of ${p.name}'s stickers?`) && await WL.master(`Clear ${p.name}'s stickers`)) { p.stickers = []; p.cleared = Date.now(); savePlayers(p); managePlayers(); } });
     $('#app').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
       const p = pick(b.dataset.del); if (!confirm(`Delete ${p.name} and their stickers?\n\nA grown-up can bring them back from ⚙️ Settings → 🗑️ Recently deleted for 30 days.`)) return;
       if (!await WL.master(`Delete ${p.name}`)) return;
-      WL.trashPerson(p.name); players.splice(+b.dataset.del, 1); if (!WL.people().includes(p.name)) WL.deletePersonData(p.name); if (me === p.name) setKid(players[0]?.name || null); savePlayers(); managePlayers(); });
+      WL.trashPerson(p.name); players.splice(+b.dataset.del, 1); if (!WL.people().includes(p.name)) WL.deletePersonData(p.name); if (me === p.name) setKid(players[0]?.name || null); savePlayers(null, true); managePlayers(); });
   }
   function newPlayer() {
     kidLook(null); topbar('👋 New player');
@@ -1633,7 +1642,7 @@
   async function start() { await PICS.loadPack(); await buildPool(); computeWeek(); buildSentences(); route();
     if (window.SENTENCES) SENTENCES.refresh().then(buildSentences); }   // the newest sentences.txt
   document.addEventListener('wl:synced', () => {
-    players = store.get(PKEY, []);
+    players = store.get(PKEY, []); snap();
     if (!players.some(p => p.name === me)) me = players[0]?.name || null;
     if (!document.querySelector('.hud, .stpick, .reward, .bigline')) route();
   });

@@ -93,7 +93,7 @@
         kid: kids.find(k => k.name === n) || null,
       };
     }
-    return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), shared: { lessons: store.get('wl.lessons.current', null), secret: store.get('wl.gate.secret', null), trash: store.get('wl.trash', null), famgoal: store.get('wl.famgoal', null), perm: store.get('wl.perm', null), side: sideData(), stories: { added: (store.get('wl.reader.texts', []) || []).filter(t => !t.builtin), removed: store.get('wl.reader.removed', {}) || {} }, tonight: { pick: store.get('wl.tonight.pick', null), ticks: store.get('wl.tonight.ticks', null) } }, people };
+    return { app: 'family-language-sync', v: 1, device: { ...device(), label: cfg()?.label || device().label, app: appV() }, updated: new Date().toISOString(), gone: store.get(GONE, {}), added: store.get('wl.sync.added', {}), shared: { lessons: store.get('wl.lessons.current', null), secret: store.get('wl.gate.secret', null), trash: store.get('wl.trash', null), famgoal: store.get('wl.famgoal', null), perm: store.get('wl.perm', null), side: sideData(), stories: { added: (store.get('wl.reader.texts', []) || []).filter(t => !t.builtin), removed: store.get('wl.reader.removed', {}) || {} }, tonight: { pick: store.get('wl.tonight.pick', null), ticks: store.get('wl.tonight.ticks', null) } }, people };
   }
   // side data (v2.3.4): other 'talo.*' records that every phone should share; each has its own t and the newest wins
   const SIDE_RE = /^talo\.(pals\.(p\..+|cfg|optin)|conquest\.(game|p\..+)|board\.p\..+|ring\.p\..+|road\.p\..+|write\.[pr]\..+)$/;   // v2.5.0: + the family board (one list per person) and whose ring was celebrated today
@@ -108,6 +108,9 @@
       const x = { ...mine, done: early(mine.done, v.done), miss: big(mine.miss, v.miss), met: { ...v.met, ...mine.met } };
       if ((v.mt || 0) > (mine.mt || 0)) { x.mode = v.mode; x.mt = v.mt; } if ((v.st || 0) > (mine.st || 0)) { x.start = v.start; x.st = v.st; }
       if (JSON.stringify(x) !== JSON.stringify(mine)) { x.t = Math.max(mine.t || 0, v.t || 0); store.set(k, x); } continue; }
+    if (mine && /^talo\.conquest\.p\./.test(k)) {   // ⚔️ v2.9.6: one person's moves from two devices: every move counts
+      const have = new Set((mine.ev || []).map(e => e.id)), add = (v.ev || []).filter(e => !have.has(e.id) && (!mine.cut || e.at > mine.cut));
+      if (add.length) { const ev = [...(mine.ev || []), ...add].sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1)); store.set(k, { ...mine, t: Math.max(mine.t || 0, v.t || 0), ev: ev.slice(-800), ...(ev.length > 800 ? { cut: ev[ev.length - 801].at } : {}) }); } continue; }
     if (mine && /^talo\.write\./.test(k)) {   // 📖 writing from the course and the answers to it: the newest of each, from either phone
       const items = { ...mine.items }, when = x => x.t || x.at || 0; let ch = 0; for (const [q, x] of Object.entries(v.items || {})) if (!items[q] || when(x) > when(items[q])) { items[q] = x; ch = 1; }
       if (ch) store.set(k, { t: Math.max(mine.t || 0, v.t || 0), items }); continue; }
@@ -177,14 +180,11 @@
       if (p.goal) { const g = store.get('wl.goals', {}) || {}; if (!g[n] || (p.goal.t || 0) > (g[n].t || 0)) { g[n] = p.goal; store.set('wl.goals', g); } }
       if (p.mycards) store.set('wl.mycards.' + n, WL.combineValue('wl.mycards.x', store.get('wl.mycards.' + n, null), p.mycards));
       if (p.phrases) store.set('wl.quiz.phr.stats.' + n, WL.combineValue('wl.quiz.phr.stats.x', store.get('wl.quiz.phr.stats.' + n, null), p.phrases));
-      if (p.pile) { const mine = store.get('wl.pile.' + n, null); if (!mine || (p.pile._t || 0) > (mine._t || 0)) store.set('wl.pile.' + n, p.pile); }
+      if (p.pile) { const mine = store.get('wl.pile.' + n, null), x = mine ? WL.pileMerge(mine, p.pile) : p.pile; if (JSON.stringify(x) !== JSON.stringify(mine)) store.set('wl.pile.' + n, x); }
       if (p.kid) {
         const i = kids.findIndex(k => k.name === n);
         if (i < 0) { kids.push(p.kid); kidsChanged = true; }
-        else if ((p.kid.t || 0) > (kids[i].t || 0)) {
-          // a phone still on an older version doesn't know the v2.0 fields: keep them instead of dropping them
-          const keep = {}; for (const f of ['page', 'missions', 'daily']) if (p.kid[f] == null && kids[i][f] != null) keep[f] = kids[i][f];
-          kids[i] = { ...p.kid, ...keep }; kidsChanged = true; }
+        else { const x = WL.kidMerge(kids[i], p.kid); if (JSON.stringify(x) !== JSON.stringify(kids[i])) { kids[i] = x; kidsChanged = true; } }   // v2.9.6: both devices' stickers, badges and counts
       }
     }
     if (kidsChanged) store.set('wl.kids.players', kids);
@@ -215,14 +215,14 @@
           if (!f.name.endsWith('.json')) continue;
           const id = f.name.replace(/\.json$/, '');
           if (id === me.id) { mineSha = f.sha; continue; }
-          if (rem.shas[id] === f.sha && rem.devices[id]) continue;          // unchanged since last time
+          if (rem.shas[id] === f.sha && rem.devices[id] && rem.devices[id].app != null) continue;          // unchanged since last time
           const fr = await gh('/contents/' + f.path, { headers: { Accept: 'application/vnd.github.raw+json' } });
           if (!fr.ok) continue;
           let d; try { d = await fr.json(); } catch { continue; }
           if (d.app !== 'family-language-sync') continue;
           mergeDevice(d);
           // keep only what's needed for streaks and the device list
-          rem.devices[id] = { label: d.device?.label || id, updated: d.updated,
+          rem.devices[id] = { label: d.device?.label || id, updated: d.updated, app: d.device?.app || '',
             people: Object.fromEntries(Object.entries(d.people || {}).map(([n, p]) => [n, { activity: p.activity || {}, wstats: p.wstats || null, drills: p.drills || null, alog: p.alog || null, usage: p.usage || null }])) };
           rem.shas[id] = f.sha;
         }
@@ -276,10 +276,11 @@
     if (!c || !c.on) setStatus({ state: 'off' });
     lastPushed = null; schedule();
   }
+  const appV = () => String(WL.VERSION || '').split(' ')[0];   // v2.9.5: which app version a device runs, for the pals check
   function devices() {
     const rem = store.get(REM, null) || { devices: {} };
-    return [{ id: device().id, label: (cfg()?.label || device().label) + ' (this one)', updated: status().at ? new Date(status().at).toISOString() : null, me: true },
-      ...Object.entries(rem.devices).map(([id, d]) => ({ id, label: d.label, updated: d.updated, people: Object.keys(d.people || {}) }))];
+    return [{ id: device().id, label: (cfg()?.label || device().label) + ' (this one)', updated: status().at ? new Date(status().at).toISOString() : null, me: true, app: appV() },
+      ...Object.entries(rem.devices).map(([id, d]) => ({ id, label: d.label, updated: d.updated, app: d.app || '', people: Object.keys(d.people || {}) }))];
   }
   function forget() { store.set(REM, null); setCfg(null); }
 

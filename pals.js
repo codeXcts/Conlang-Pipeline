@@ -225,7 +225,7 @@
   };
   function tx(k, o = {}) {   // one line in the record; an id that is already there is never paid twice
     const i = o.id || k + '|' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); if (S.log.some(x => x.i === i)) return false;
-    const e = { i, t: Date.now(), d: o.d || today(), k }; if (o.c) e.c = o.c; if (o.r) e.r = o.r; if (o.n) e.n = o.n; if (o.m != null) e.m = o.m;
+    const e = { i, t: Date.now(), d: o.d || today(), k }; if (o.c) e.c = o.c; if (o.r) e.r = o.r; if (o.n) e.n = o.n; if (o.m != null) e.m = o.m; const dv = ls.get('wl.sync.device', null)?.id; if (dv) e.v = dv;   // v = the device that wrote it
     S.log.push(e); if (WL.palSum) total(); else { S.coins += o.c || 0; S.rolls += o.r || 0; } return true;
   }
   const capUsed = d => (S.log || []).reduce((a, x) => a + (x.m != null && x.d === d ? x.r || 0 : 0), 0) + (GROWN ? S.led?.[d]?.r || 0 : S.earned?.d === d ? S.earned.n : 0);   // led / earned: what was paid before the record
@@ -940,12 +940,15 @@ return {SC,art,W,H};
   const dayName = d => d === today() ? 'today' : d === addDays(today(), 1) ? 'tomorrow' : DOWN[dow(d)];
 
   const dayList = (from, to) => { const out = []; for (let d = from; d <= to && out.length < 62; d = addDays(d, 1)) out.push(d); return out; };
+  function learned(name) {   // what a grown-up did on a day, from every synced device (grownSync pays from it, the audit checks against it)
+    const act = WL.activity(name, true), raw = WL.activityRaw(name); let done = []; try { done = WL.usage(name).done || []; } catch {}
+    return { dayPts: d => Object.values(act[d] || {}).reduce((s, v) => s + v, 0), storiesOn: d => raw[d]?.read || 0,
+      lessonsOn: d => done.filter(x => WL.day(new Date(x.t)) === d).reduce((s, x) => s + (x.k === 'lesson' || x.k === 'extra' ? 1 : x.k === 'stop' ? .5 : 0), 0) | 0 };
+  }
   function grownSync() {
     if (!GROWN) return [];
     // every lesson, story, goal and word has its own line id, so it pays once, on whichever device sees it first
-    const c = cfg(), got = [], act = WL.activity(NAME, true), raw = WL.activityRaw(NAME), dayPts = d => Object.values(act[d] || {}).reduce((s, v) => s + v, 0);
-    let done = []; try { done = WL.usage(NAME).done || []; } catch {}
-    const lessonsOn = d => done.filter(x => WL.day(new Date(x.t)) === d).reduce((s, x) => s + (x.k === 'lesson' || x.k === 'extra' ? 1 : x.k === 'stop' ? .5 : 0), 0) | 0;
+    const c = cfg(), got = [], { lessonsOn, storiesOn, dayPts } = learned(NAME);
     const pay = (id, d, label, r, co) => { const rr = Math.max(0, Math.min(r, c.gCap - capUsed(d)));
       if (!tx('learn', { id, d, c: co, r: rr, n: label, m: c.gCap })) return; if (rr) day(d).rE.lesson += rr; if (rr < r) day(d).capHit = 1; if (co) day(d).cE += co; if (rr || co) got.push(label); };
     const knownNow = []; try { for (const [id, s] of WL.strength(NAME)) if (s.level === 'known' || s.level === 'solid') knownNow.push(id); } catch {}
@@ -954,7 +957,7 @@ return {SC,art,W,H};
     for (const d of dayList(S.start > from ? S.start : from, today())) {
       const g = WL.goal(NAME);
       for (let n = paid(d, 'lesson') + 1, N = lessonsOn(d); n <= N; n++) pay(`g|${d}|lesson|${n}`, d, 'Finished a lesson', c.gLesson, c.gcLesson);
-      for (let n = paid(d, 'story') + 1, N = raw[d]?.read || 0; n <= N; n++) pay(`g|${d}|story|${n}`, d, 'Read a story', c.gStory, 0);
+      for (let n = paid(d, 'story') + 1, N = storiesOn(d); n <= N; n++) pay(`g|${d}|story|${n}`, d, 'Read a story', c.gStory, 0);
       if (!paid(d, 'goal') && dayPts(d) >= g) pay(`g|${d}|goal`, d, 'Hit the daily goal', c.gGoal, c.gcGoal);
     }
     for (const id of knownNow) if (!S.gKnown[id]) { S.gKnown[id] = today(); pay('g|known|' + id, today(), `${WL.words().find(x => x.id === id)?.word || 'A word'} became Known`, c.gKnown, 0); }
@@ -1178,19 +1181,88 @@ return {SC,art,W,H};
   // ---------- 📒 the record: what came in, what went out, and when ----------
   const REC = { learn: '📚', roll: '🎲', buy: '🛍️', treat: '🍪', pal: '🐣', star: '⭐', gift: '🎁', pic: '🖼️' };
   const dLong = d => new Date(d + 'T12:00:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-  function recordHTML(s) {
-    const log = s.log || [], by = {}; for (const x of log) (by[x.d] ||= []).push(x);
-    const pm = (n, u) => n ? `<b style="color:${n > 0 ? 'var(--good)' : 'var(--accent)'};white-space:nowrap">${n > 0 ? '+' : '−'}${Math.abs(n)}${u}</b>` : '', days = Object.keys(by).sort().reverse();
-    const row = x => `<div class="row" style="margin-top:8px;flex-wrap:nowrap;align-items:flex-start"><span>${REC[x.k] || '•'}</span><div class="grow"><span style="font-size:14px">${x.k === 'pal' ? `<b>${esc(x.n)} hatched!</b>` : x.k === 'star' ? `Special unlocked: ${esc(x.n)}` : x.k === 'pic' ? `Finished the picture “${esc(x.n)}”` : esc(x.n || '')}</span><div class="muted" style="font-size:11px">${WL.day(new Date(x.t)) === x.d ? new Date(x.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'counted ' + dLong(WL.day(new Date(x.t)))}${x.m != null && !x.r && !x.c ? ' · daily rolls were full' : ''}</div></div><span style="text-align:right;display:flex;gap:8px">${pm(x.c, '🪙')}${pm(x.r, '🎲')}</span></div>`;
+  const RFIL = { all: ['All', () => true], inn: ['Coins in', x => x.c > 0], out: ['Spent', x => x.c < 0], rolls: ['Rolls', x => x.k === 'roll' || x.r], pals: ['Pals', x => ['pal', 'star', 'pic', 'buy'].includes(x.k)] };
+  const what = x => x.k === 'pal' ? `${x.n} hatched!` : x.k === 'star' ? `Special unlocked: ${x.n}` : x.k === 'pic' ? `Finished the picture “${x.n}”` : x.k === 'buy' ? `Bought ${x.n}` : x.n || x.k;
+  const plus = (n, u) => n ? `${n > 0 ? '+' : '−'}${Math.abs(n)}${u}` : '';
+  const devName = id => (window.SYNC?.devices?.() || []).find(d => d.id === id)?.label.replace(' (this one)', '') || '';
+  const itemsOf = (p, o) => [...(o.items || []).map(a => [`buy|${p}|${a}`, nameOf(a)]), ...(o.skins || []).map(k => [`buy|${p}|look.${k}`, (PALS[p].skins.find(x => x[0] === k)?.[1] || k) + ' look'])];
+  // does everything fit together? [[ok | info | bad, words]]
+  function audit(name) {
+    const s = peek(name), out = [], bad = t => out.push(['bad', t]), info = t => out.push(['info', t]), pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    const ver = v => String(v || '').replace(/^v/, '').split('.').reduce((a, x) => a * 1000 + (+x || 0), 0), cur = String(WL.VERSION).split(' ')[0];
+    if (window.SYNC?.on?.()) {
+      for (const d of SYNC.devices()) { if (d.me || !(d.people || []).includes(name) || Date.now() - new Date(d.updated || 0) > 30 * 864e5) continue;
+        if (ver(d.app) < ver(cur)) bad(`<b>${esc(d.label)}</b> has ${d.app ? 'version ' + esc(d.app) : 'an older version of the app'}. Close and reopen the app there.`); }
+      const at = SYNC.status()?.at; if (!at || Date.now() - at > 864e5) info('This device has not synced today, so newer moves may be missing here.');
+    } else info('Sync is off here, so this only knows what happened on this device.');
+    if (!s.base) { info('The record starts when they next open their pals.'); return out; }
+    const log = s.log || [], ids = new Set(log.map(x => x.i)), sum = WL.palSum(s), raw = s.base.c + log.reduce((a, x) => a + (x.c || 0), 0), rawR = s.base.r + log.reduce((a, x) => a + (x.r || 0), 0);
+    if (sum.coins !== s.coins || sum.rolls !== s.rolls) bad(`The balance says ${s.coins} coins and ${pl(s.rolls, 'roll')}, but the lines add up to ${sum.coins} and ${sum.rolls}. An older version changed it; it corrects itself when they open their pals.`);
+    if (raw < 0) bad(`Two devices spent the same coins: ${-raw} more than there were.`);
+    if (rawR < 0) bad(`Two devices used the same rolls: ${-rawR} more than there were.`);
+    for (const x of log) { if (x.k === 'pal' && !s.owned[x.i.slice(4)]) bad(`${esc(x.n)} hatched on ${dLong(x.d)} but is not in the room.`);
+      if (x.k === 'buy') { const [, p, a] = x.i.split('|'), o = s.owned[p]; if (!o || !itemsOf(p, o).some(([i]) => i === x.i)) bad(`${esc(x.n)} was paid for on ${dLong(x.d)} but is missing.`); } }
+    for (const [p, o] of Object.entries(s.owned || {})) { if (!PALS[p] || s.base.f || o.got < s.base.t && !ids.has('pal|' + p)) continue;
+      if (!ids.has('pal|' + p)) { if (o.got > (log[0]?.t || Infinity)) bad(`${PALS[p].name} is in the room, but no line says when it hatched.`); continue; }
+      for (const [i, n] of itemsOf(p, o)) if (!ids.has(i)) bad(`${PALS[p].name} has ${esc(n)}, but no line says it was bought.`); }
+    const cap = {}; for (const x of log) if (x.m != null) { const q = cap[x.d] ||= { r: 0, m: 0 }; q.r += x.r || 0; q.m = Math.max(q.m, x.m); }
+    for (const [d, q] of Object.entries(cap)) if (q.r > q.m) info(`${dLong(d)}: two devices gave ${q.r} rolls. Only ${q.m} count.`);
+    if (isGrown(name)) { const L = learned(name); let n = 0, miss = 0;
+      for (const d of dayList(s.base.d > addDays(today(), -30) ? s.base.d : addDays(today(), -30), today())) for (const [k, w, real] of [['lesson', 'lesson', L.lessonsOn(d)], ['story', 'story', L.storiesOn(d)]]) {
+        const got = (s.led?.[d]?.[k] || 0) + log.filter(x => x.i.startsWith(`g|${d}|${k}|`)).length; n += got;
+        if (got > real) bad(`${dLong(d)}: paid for ${got} × ${w}, but ${real} found in their learning.`); else miss += real - got; }
+      if (miss) info(`Lessons and stories finished but not collected yet: ${miss}. They are paid when the board opens.`);
+      else if (n && !out.some(x => x[0] === 'bad')) out.push(['ok', `Each of the ${n} lessons and stories paid for matches their learning.`]); }
+    return out;
+  }
+  function auditCard(name) {
+    const a = audit(name), b = a.filter(x => x[0] === 'bad').length, s = peek(name);
+    return `<div class="pcard" style="border-color:${b ? 'var(--accent)' : 'var(--good)'}"><b style="font-size:16px">${b ? `⚠️ ${b} thing${b > 1 ? 's' : ''} to look at` : s.base ? '✅ Everything adds up' : '⏳ Nothing to check yet'}</b>
+      ${a.sort((x, y) => (y[0] === 'bad') - (x[0] === 'bad')).map(([k, t]) => `<div class="row" style="margin-top:8px;flex-wrap:nowrap;align-items:flex-start"><span>${{ bad: '⚠️', info: 'ℹ️', ok: '✅' }[k]}</span><div class="grow" style="font-size:14px">${t}</div></div>`).join('')}</div>`;
+  }
+  const SRC = [['Learning', x => x.k === 'learn'], ['Board', x => x.k === 'roll'], ['Pictures', x => x.k === 'pic'], ['From Dada', x => x.k === 'gift'], ['Shop', x => x.k === 'buy'], ['Real treats', x => x.k === 'treat']];
+  function weeks(s) {   // where the coins and rolls came from: this week and last week
+    const m0 = mondayOf(today()), m1 = addDays(m0, -7), log = s.log || [], w0 = log.filter(x => x.d >= m0), w1 = log.filter(x => x.d >= m1 && x.d < m0), c = (l, f) => l.filter(f).reduce((a, x) => a + (x.c || 0), 0);
+    const td = (v, b) => `<td style="text-align:right;padding:5px 0;${b ? 'font-weight:800' : ''}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}</td>`, n = (l, f) => l.reduce((a, x) => a + f(x), 0);
+    const tr = (t, a, b, k) => `<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0;${k ? 'font-weight:800' : ''}">${t}</td>${td(a, k)}${td(b, k)}</tr>`;
+    return `<div class="pcard"><div class="kick">Where it comes from</div><table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:6px"><tr class="muted"><td></td><td style="text-align:right">This week</td><td style="text-align:right">Last week</td></tr>
+      ${SRC.map(([t, f]) => [t, c(w0, f), c(w1, f)]).filter(x => x[1] || x[2]).map(x => tr(...x)).join('')}${tr('🪙 Change in coins', c(w0, () => true), c(w1, () => true), 1)}
+      ${tr('🎲 Rolls earned', n(w0, x => x.k === 'roll' ? 0 : x.r || 0), n(w1, x => x.k === 'roll' ? 0 : x.r || 0))}<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">🎲 Rolled</td><td style="text-align:right">${w0.filter(x => x.k === 'roll').length}</td><td style="text-align:right">${w1.filter(x => x.k === 'roll').length}</td></tr></table></div>`;
+  }
+  let rFil = 'all';
+  function recordHTML(s, dada) {
+    const all = s.log || [], after = new Map(), by = {}, older = s.base ? Object.keys(s.days || {}).filter(d => d < s.base.d).sort().reverse().slice(0, 60) : [];
+    { let c = s.base?.c || 0; for (const x of [...all].sort((a, b) => a.t - b.t)) after.set(x, c += x.c || 0); }
+    for (const x of all.filter(RFIL[rFil][1])) (by[x.d] ||= []).push(x);
+    const pm = (n, u) => n ? `<b style="color:${n > 0 ? 'var(--good)' : 'var(--accent)'};white-space:nowrap">${plus(n, u)}</b>` : '', days = Object.keys(by).sort().reverse();
+    const when = x => WL.day(new Date(x.t)) === x.d ? new Date(x.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'counted ' + dLong(WL.day(new Date(x.t)));
+    const row = x => { const dv = dada && x.v ? devName(x.v) : ''; return `<div class="row" style="margin-top:8px;flex-wrap:nowrap;align-items:flex-start"><span>${REC[x.k] || '•'}</span><div class="grow"><span style="font-size:14px">${esc(what(x))}</span><div class="muted" style="font-size:11px">${when(x)}${dv ? ' · ' + esc(dv) : ''}${x.m != null && !x.r && !x.c ? ' · daily rolls were full' : ''}</div></div><div style="text-align:right;white-space:nowrap">${pm(x.c, '🪙')} ${pm(x.r, '🎲')}${x.c ? `<div class="muted" style="font-size:11px">${Math.max(0, after.get(x))} coins</div>` : ''}</div></div>`; };
     const sum = (l, f) => l.reduce((a, x) => a + f(x), 0), card = d => { const l = by[d].sort((a, b) => b.t - a.t);
       return `<details class="pcard" ${d === days[0] ? 'open' : ''}><summary><b>${d === today() ? 'Today' : dLong(d)}</b> <span class="muted">· +${sum(l, x => Math.max(0, x.c || 0))} coins${l.some(x => x.c < 0) ? ` · −${-sum(l, x => Math.min(0, x.c || 0))} spent` : ''}${l.some(x => x.k === 'roll') ? ` · ${l.filter(x => x.k === 'roll').length} rolled` : ''}</span></summary>${l.map(row).join('')}</details>`; };
-    const pals = Object.entries(s.owned || {}).filter(([p]) => PALS[p]).sort((a, b) => a[1].got - b[1].got);
+    const ids = new Set(all.map(x => x.i)), pals = Object.entries(s.owned || {}).filter(([p]) => PALS[p]).sort((a, b) => a[1].got - b[1].got), short = t => t ? new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '';
+    const cyc = [...(s.history || []), s.cyc].filter(c => c && c.pals?.length).slice(-6).reverse();
     return `<div class="pcard"><div class="row"><b class="grow">Right now</b><span class="stat">${coin()} ${s.coins}</span><span class="stat">${die(5, 22)} ${s.rolls}</span></div></div>
-      <div class="pcard"><div class="kick">🐾 Pals and their things</div>${pals.map(([p, o]) => `<div style="margin-top:8px"><b>${PALS[p].name}</b> <span class="muted">· ${o.got ? new Date(o.got).toLocaleDateString([], { month: 'short', day: 'numeric' }) : ''}</span><div class="muted">${[...(o.items || []).map(nameOf), ...(o.skins || []).map(k => (PALS[p].skins.find(x => x[0] === k)?.[1] || k) + ' look'), ...PALS[p].special.filter(([a]) => s.unlocked?.[a]).map(([a]) => '⭐ ' + nameOf(a))].map(esc).join(', ') || 'nothing yet'}</div></div>`).join('') || '<div class="muted" style="margin-top:6px">No pals yet.</div>'}</div>
-      ${days.slice(0, 60).map(card).join('')}
-      <div class="pcard muted">${s.base ? `The record starts ${dLong(s.base.d || today())} with ${s.base.c} coins and ${s.base.r} roll${s.base.r === 1 ? '' : 's'}. Nothing before that was written down.` : 'The record starts the next time this player opens their pals.'}</div>`;
+      ${dada ? auditCard(dada) + weeks(s) : ''}
+      <details class="pcard" ${dada ? '' : 'open'}><summary><b>🐾 Pals and their things</b></summary>${pals.map(([p, o]) => `<div style="margin-top:8px"><b>${PALS[p].name}</b> <span class="muted">· ${short(o.got)}</span><div class="muted">${[...itemsOf(p, o).map(([i, n]) => { const x = all.find(y => y.i === i); return esc(n) + (x ? ` (${short(x.t)}, ${-x.c} coins)` : ''); }), ...PALS[p].special.filter(([a]) => s.unlocked?.[a]).map(([a]) => `⭐ ${esc(nameOf(a))} (${short(s.unlocked[a])})`)].join(', ') || 'nothing yet'}</div></div>`).join('') || '<div class="muted" style="margin-top:6px">No pals yet.</div>'}
+        ${dada && cyc.length ? `<div class="kick" style="margin-top:14px">Two-week packs</div>${cyc.map(c => `<div class="muted" style="margin-top:4px">${dLong(c.start)}: ${c.pals.map(p => (PALS[p]?.name || p) + (s.owned?.[p] ? ' ✅' : ' · not found yet')).join(', ')}${c.kind === 'rerun' ? ' (rerun)' : ''}</div>`).join('')}` : ''}</details>
+      <div class="ptabs">${Object.entries(RFIL).map(([k, [t]]) => `<button class="pchip ${k === rFil ? 'on' : ''}" data-rf="${k}">${t}</button>`).join('')}</div>
+      ${days.slice(0, 90).map(card).join('') || '<div class="pcard muted">Nothing here yet.</div>'}
+      ${older.length ? `<details class="pcard"><summary><b>Before the record</b> <span class="muted">· daily totals only</span></summary>${older.map(d => { const x = s.days[d]; return `<div class="row" style="margin-top:6px;font-size:14px"><span class="grow">${dLong(d)}</span><span class="muted">+${x.cE || 0} coins · −${x.cS || 0} spent · ${x.rU || 0} rolled</span></div>`; }).join('')}<div class="muted" style="margin-top:8px">These come from the old way of saving, so a day may be missing something.</div></details>` : ''}
+      <div class="pcard muted">${s.base ? `The record starts ${dLong(s.base.d || today())} with ${s.base.c} coins and ${s.base.r} roll${s.base.r === 1 ? '' : 's'}.` : 'The record starts the next time this player opens their pals.'}</div>
+      ${dada ? '<button class="pbig pghost" id="recCopy">📋 Copy this report</button>' : ''}`;
   }
-  function record() { paint(`${head('Record', '#room')}${recordHTML(S)}`, 'room'); }
+  function reportText(name) {
+    const s = peek(name), strip = t => t.replace(/<[^>]+>/g, ''); let c = s.base?.c || 0;
+    return [`TalPals report · ${name} · ${new Date().toLocaleString()} · ${WL.VERSION}`, `Now: ${s.coins} coins, ${s.rolls} rolls`, '', 'Check:', ...(audit(name).map(([k, t]) => `${{ bad: '[!]', info: '[i]', ok: '[ok]' }[k]} ${strip(t)}`)), '',
+      'Devices:', ...(window.SYNC?.devices?.() || []).map(d => `${d.label}: ${d.app || 'old version'}, synced ${d.updated ? new Date(d.updated).toLocaleString() : 'never'}`), '',
+      'Pals:', ...Object.entries(s.owned || {}).filter(([p]) => PALS[p]).map(([p, o]) => `${PALS[p].name} (${o.got ? new Date(o.got).toLocaleString() : '?'}): ${itemsOf(p, o).map(x => x[1]).join(', ') || '-'}`), '',
+      `Record from ${s.base?.d || '-'} (${s.base?.c ?? '-'} coins, ${s.base?.r ?? '-'} rolls):`, ...[...(s.log || [])].sort((a, b) => a.t - b.t).map(x => { c += x.c || 0; return [new Date(x.t).toLocaleString(), x.d, what(x), plus(x.c, ' coins'), plus(x.r, ' rolls'), x.c ? '= ' + c : '', x.v ? devName(x.v) : ''].filter(Boolean).join(' · '); }).slice(-400)].join('\n');
+  }
+  async function copyReport(name) {
+    const t = reportText(name); try { await navigator.clipboard.writeText(t); toast('📋 Copied. Paste it anywhere'); }
+    catch { const { sh } = sheet('<b>Copy this report</b><textarea class="cin" readonly style="width:100%;height:50vh;margin-top:8px;box-sizing:border-box;font-size:12px"></textarea>'); const a = sh.querySelector('textarea'); a.value = t; a.focus(); a.select(); }
+  }
+  function record() { paint(`${head('Record', '#room')}${recordHTML(S)}`, 'room'); ROOT.querySelectorAll('[data-rf]').forEach(b => b.onclick = () => { rFil = b.dataset.rf; const y = scrollY; record(); scrollTo(0, y); }); }
 
   // ---------- 🛍️ shop ----------
   let shopTab = 'pals';
@@ -1474,7 +1546,7 @@ return {SC,art,W,H};
         ${kids.map(n => { const st = status(n); return `<div class="pcard"><div class="kick">🎮 ${esc(n)}'s games today</div><div class="row" style="margin-top:6px"><div class="grow muted">${st.open ? (st.opened && st.due ? 'Open (you opened them today)' : 'Open') : 'Locked: a Lesson with Dada is due'}${st.next ? ` · next: Lesson ${st.next.n}` : ' · all lessons done'}</div>${st.open ? '' : `<button class="pchip on" data-open="${esc(n)}">Open without a lesson</button>`}</div></div>`; }).join('')}`;
     } else if (aTab === 'rec') {
       const who = allPlayers(); if (!who.some(([n]) => n === rWho)) rWho = who[0]?.[0] || null;
-      body = `<div class="ptabs">${who.map(([n]) => `<button class="pchip ${n === rWho ? 'on' : ''}" data-rw="${esc(n)}">${esc(n)}</button>`).join('')}</div>${rWho ? recordHTML(peek(rWho)) : '<div class="pcard muted">No players yet.</div>'}`;
+      body = `<div class="ptabs">${who.map(([n]) => `<button class="pchip ${n === rWho ? 'on' : ''}" data-rw="${esc(n)}">${esc(n)}</button>`).join('')}</div>${rWho ? recordHTML(peek(rWho), rWho) : '<div class="pcard muted">No players yet.</div>'}`;
     } else if (!aKid && !['ppl', 'cp'].includes(aTab)) {
       body = '<div class="pcard muted">No kids players yet. Add one in the Kids app.</div>';
     } else if (aTab === 'eco') {
@@ -1526,6 +1598,8 @@ return {SC,art,W,H};
     A('[data-yes]').forEach(b => b.onclick = () => { use(b.dataset.who, isGrown(b.dataset.who) || !kidNames().includes(b.dataset.who)); const t = S.treats.find(x => x.t === +b.dataset.yes), tr = cfg().treats.find(x => x[0] === t?.id);
       if (!t || !tr) return admin(); if (S.coins < tr[3]) return toast('Not enough coins anymore'); spend(tr[3], 'treat', { id: 'treat|' + t.t, n: tr[2] }); t.st = 'yes'; save(false); toast('✅ Approved'); admin(); });
     A('[data-no]').forEach(b => b.onclick = () => { use(b.dataset.who, isGrown(b.dataset.who) || !kidNames().includes(b.dataset.who)); const t = S.treats.find(x => x.t === +b.dataset.no); if (t) { t.st = 'no'; save(false); } admin(); });
+    A('[data-rf]').forEach(b => b.onclick = () => { rFil = b.dataset.rf; const y = scrollY; admin(); scrollTo(0, y); });
+    if (AROOT.querySelector('#recCopy')) AROOT.querySelector('#recCopy').onclick = () => copyReport(rWho);
     A('[data-rw]').forEach(b => b.onclick = () => { rWho = b.dataset.rw; admin(); });
     A('[data-gw]').forEach(b => b.onclick = () => { gWho = b.dataset.gw; keepG(); admin(); });
     A('[data-gc]').forEach(b => b.onclick = () => { AROOT.querySelector('#gC').value = (+AROOT.querySelector('#gC').value || 0) + +b.dataset.gc; });
@@ -1671,7 +1745,7 @@ return {SC,art,W,H};
   }
   loadLessons();
   window.TALPALS = {
-    mount, route, admin, pending, status, use, ready: loadLessons, PALS, PACKS, ART, PIX,
+    mount, route, admin, audit, pending, status, use, ready: loadLessons, PALS, PACKS, ART, PIX,
     optedIn: n => !!(ls.get(OPTK, {}).on || {})[n], setOptIn: (n, on) => { const o = ls.get(OPTK, {}); o.on ||= {}; if (on) o.on[n] = today(); else delete o.on[n]; o.t = Date.now(); ls.set(OPTK, o); },
     lessons: () => LESSONS,
     // words from Lessons with Dada done in the last 7 days (they come first in the games)
